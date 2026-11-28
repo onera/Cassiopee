@@ -56,4 +56,3 @@ if __name__ == "__main__":
     T1.instantiate({'R': 1., 'alpha': 0.})
 
     D.DRIVER.plot()
-    
