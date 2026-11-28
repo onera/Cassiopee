@@ -69,16 +69,15 @@ gemma-26b: SUCCESS
 Read @tools/agents/AGENTS_user.md for generic instructions.
 Write a python script that creates 
 a 2D parametric sketch of a
-"star". 
+"star" with 5 branches.
 Choose the parameters to have 3 parameters that are key parameters to the shape.
-One parameter should be the number of branches of the star.
 Write all script and artifacs to @/tools/sandbox/star.
 
 semia-small: 
 semia-large: FAIL (the trigo trick)
 gemma4-26b: FAIL
 
-## parametric 2D two cubes
+## parametric 3D two cubes
 
 Read @tools/agents/AGENTS_user.md for generic instructions.
 Write a python script that create 

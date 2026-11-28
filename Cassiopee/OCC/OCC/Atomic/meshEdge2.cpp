@@ -804,6 +804,13 @@ E_Int __getParamHminHmaxHausdF5(const TopoDS_Edge& E, E_Float hmin, E_Float hmax
 
   // Find faces of E
   const TopTools_ListOfShape& facesAtE = edgeFaceMap.FindFromKey(E);
+  
+  // fall back to edge curvature if not face around edge
+  if (facesAtE.Size() == 0) 
+  {
+    return __getParamHminHmaxHausdE4(E, hmin, hmax, hausd, nbPoints, ue);
+  } 
+
   // add faces that touch extremities
   //TopoDS_Vertex v1, v2;
   //TopExp::Vertices(E, v1, v2);
@@ -1166,6 +1173,7 @@ PyObject* K_OCC::meshOneEdge(PyObject* self, PyObject* args)
 
   if (N > 0 && externalEdge == Py_None)
   {
+    // uniform with N points
     nbPoints = N;
     __getUniform(E, nbPoints, ue);
     PyObject* o = K_ARRAY::buildArray3(4, "x,y,z,u", nbPoints, 1, 1, 1);
@@ -1177,8 +1185,9 @@ PyObject* K_OCC::meshOneEdge(PyObject* self, PyObject* args)
   }
   else if ( ((hausd > 0 && std::abs(hmax-hmin) < 1.e-12 && hmax > 0) ||
             (hausd < 0 && hmax > 0)) &&
-            externalEdge == Py_None ) // pure hmax
+            externalEdge == Py_None )
   {
+    // uniform h (=hmax)
     __getParamHmax(E, hmax, nbPoints, ue);
     PyObject* o = K_ARRAY::buildArray3(4, "x,y,z,u", nbPoints, 1, 1, 1);
     FldArrayF* f; K_ARRAY::getFromArray3(o, f);
@@ -1187,8 +1196,9 @@ PyObject* K_OCC::meshOneEdge(PyObject* self, PyObject* args)
     RELEASESHAREDS(o, f);
     return o;
   }
-  else if (hmax < 0 && hausd > 0 && externalEdge == Py_None) // pure hausd
+  else if (hmax < 0 && hausd > 0 && externalEdge == Py_None)
   {
+    // variable from only hausd
     __getParamHausd(E, hausd, nbPoints, ue);
     PyObject* o = K_ARRAY::buildArray3(4, "x,y,z,u", nbPoints, 1, 1, 1);
     FldArrayF* f; K_ARRAY::getFromArray3(o, f);
@@ -1199,7 +1209,7 @@ PyObject* K_OCC::meshOneEdge(PyObject* self, PyObject* args)
   }
   else if (not useFaces && hmax > 0 && hausd > 0 && externalEdge == Py_None) // mix hmax + hausd
   {
-    // courbure uniquement sur edge
+    // variable from hmin,hmax,hausd using only edge curvature
     __getParamHminHmaxHausdE4(E, hmin, hmax, hausd, nbPoints, ue);
     PyObject* o = K_ARRAY::buildArray3(4, "x,y,z,u", nbPoints, 1, 1, 1);
     FldArrayF* f; K_ARRAY::getFromArray3(o, f);
