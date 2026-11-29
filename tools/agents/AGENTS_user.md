@@ -159,8 +159,8 @@ calling driver.plot (for the user) at the end.
 ### Write a generic script
 Otherwise, write a script using only the functions of Cassiopee. 
 You can find documentation by reading the pyTree file of each modules
-and in the Module/test/*PT.py examples. You will find an example for
-each function of each module.
+and in the Module/test/<function>PT.py examples. You will find an example 
+for each function <function> of each module.
 Test it by running script in terminal.
 You can use Internal.printTree(t) to display a pyTree to screen.
 To access bases, use Internal.getBases(t).
