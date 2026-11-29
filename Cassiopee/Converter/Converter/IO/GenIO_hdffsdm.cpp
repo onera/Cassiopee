@@ -192,8 +192,8 @@ E_Int createGridElementsNGon(hid_t fid, E_Int istart,
   E_Int sizeLoc, nface2Node, ndims;
   E_Int nfacesBC = 0;
   E_Int nface2NodeBC = 0;
-  E_Int* f2nc2 = new E_Int [0];
-  E_Int* f2n2 = new E_Int [0];
+  E_Int* f2nc2;
+  E_Int* f2n2;
   hid_t tid, did, sid, gid, mid;
 
   // NGon BCs
