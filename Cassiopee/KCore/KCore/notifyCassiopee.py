@@ -33,6 +33,8 @@ IGNORE_TESTS_DBG = [
     "KCore/empty_t1.py",
     "Connector/prepAMRFull_t1.py",
     "Connector/prepAMRFull_t2.py",
+    "Connector/prepareAMRDataPT_t2.py",
+    "Connector/prepareAMRDataPT_t3.py",
     "Generator/adaptMeshPT_t1.py",
     "Generator/createHook4AdaptMeshPT_t1.py",
     "Generator/generateAMRMeshMultiRes2DPT_t1.py",
