@@ -12,7 +12,7 @@ def sphere(x,y,z):
 # Champ en noeuds non structure TETRA
 a = G.cartTetra((-2.,-1.,-1.),(0.1,0.1,0.1), (21,21,21))
 b = T.translate(a,(2,0,0)); b[0] = 'cart2'
-t = C.newPyTree(['Cart']); t[2][1][2]+=[a,b]
+t = C.newPyTree(['Cart', a, b])
 t = C.initVars(t,'Density',1.)
 t = C.initVars(t,'cellN', sphere, ['CoordinateX','CoordinateY','CoordinateZ'], isVectorized=True)
 nod = 1
@@ -24,7 +24,7 @@ for d in [-2,-1,0,1,2,5]:
 # Champ cellN en centres
 a = G.cartTetra((-2.,-1.,-1.),(0.1,0.1,0.1), (21,21,21))
 b = T.translate(a,(2,0,0)); b[0] = 'cart2'
-t = C.newPyTree(['Cart']); t[2][1][2]+=[a,b]
+t = C.newPyTree(['Cart', a, b])
 t = C.initVars(t,'Density',1.)
 t = C.initVars(t,'centers:cellN', sphere, ['centers:CoordinateX','centers:CoordinateY','centers:CoordinateZ'], isVectorized=True)
 for d in [-2,-1,0,1,2,5]:

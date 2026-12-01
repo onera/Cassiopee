@@ -5,6 +5,7 @@ __pycache__
 core.*
 setup.cfg
 Dist
+tools/sandbox
 docs/doc/*.pdf
 docs/Download
 buildInfo.json

@@ -26,7 +26,7 @@ a = G.cylinder((0.,0.,0.), 0.5, 1., 360., 0., 2., (50,50,3))
 # --- CL
 a = C.addBC2Zone(a,'wall','BCWall','jmin')
 # --- champ aux noeuds
-t = C.newPyTree(['Cylindre']); t[2][1][2].append(a)
+t = C.newPyTree(['Cylindre', a])
 # --- Equation state
 t[2][1] = C.addState(t[2][1], 'EquationDimension', 3)
 b = G.cylinder((1.5,0.,0.), 0.5, 1., 360., 0., 4., (50,50,3))

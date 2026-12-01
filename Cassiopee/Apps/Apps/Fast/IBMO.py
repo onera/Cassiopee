@@ -59,7 +59,7 @@ def buildAllBodies__(t_case, distrib, motion=False):
     tbibm = C.newPyTree()
     # chargement des zones Chimere par proc
     bases = Internal.getBases(tb)
-    baseNamesChim=[]
+    baseNamesChim = []
 
     for b in bases:
         isChimera = False

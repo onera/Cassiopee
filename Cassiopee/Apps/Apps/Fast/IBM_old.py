@@ -2217,8 +2217,8 @@ def loads(t_case, tc_in=None, tc2_in=None, wall_out=None, alpha=0., beta=0., gra
     zw = T.reorderAll(zw, 1)
 
     ts = C.newPyTree(['SKIN']);
-    if famZones:ts[2][1][2]=zw
-    else:ts[2][1][2]=zw[2][1][2]
+    if famZones: ts[2][1][2] = zw
+    else: ts[2][1][2] = zw[2][1][2]
     #==============================
     # Reference state
     #==============================

@@ -778,7 +778,6 @@ def createDragonMeshForBladeInChannel(ts, dictOfParams={}, check=False, director
 
     extFaces = P.exteriorFaces(mesh_final); extFaces = T.splitSharpEdges(extFaces, 60)
     extBCs = ['INLET','OUTLET','PERIOP','PERIOM']
-    ZBC={}
     for bcname in extBCs:
         zbc = Internal.getZones(Internal.getNodeFromName(ts,bcname))[0]
         DTW._distance2Walls(extFaces, zbc, loc='nodes')
@@ -791,7 +790,7 @@ def createDragonMeshForBladeInChannel(ts, dictOfParams={}, check=False, director
             C._addBC2Zone(mesh_final,bcname,'FamilySpecified:%s'%bcname,subzone=extFaces[efound])
 
     print('add families')
-    tp = C.newPyTree(['Base']); tp[2][1][2] += [mesh_final]
+    tp = C.newPyTree(['Base', mesh_final])
     base = Internal.getNodeFromType1(tp, 'CGNSBase_t')
     C._addFamily2Base(base, 'INLET', bndType='BCInflow')
     C._addFamily2Base(base, 'OUTLET', bndType='BCOutflow')

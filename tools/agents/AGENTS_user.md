@@ -127,7 +127,7 @@ using "python", the bash environement is already set
 to use the Cassiopee modules.
 Dont try to install third party modules.
 
-The system is msys, you can use linux style file paths and bash
+If the system is msys, you can use linux style file paths and bash
 commands.
 
 ## Coding rules
@@ -159,8 +159,9 @@ calling driver.plot (for the user) at the end.
 ### Write a generic script
 Otherwise, write a script using only the functions of Cassiopee. 
 You can find documentation by reading the pyTree file of each modules
-and in the Module/test/<function>PT.py examples. You will find an example 
-for each function <function> of each module.
+and in the Module/test/<function>PT.py examples. 
+You will find an example for each function <function> of each module.
+Dont use <function>PT_t1.py or <function>PT_m1.py as models.
 Test it by running script in terminal.
 You can use Internal.printTree(t) to display a pyTree to screen.
 To access bases, use Internal.getBases(t).

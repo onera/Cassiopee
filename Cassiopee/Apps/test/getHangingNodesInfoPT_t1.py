@@ -16,7 +16,7 @@ s = D.circle((0,0,0), 1., N=100)
 o = G.octree([s], [0.8], balancing=1,dfar=5.)
 a = T.splitNParts(o,N=NP, recoverBC=False)
 for z in Internal.getZones(a):
-    z[0]='ZONE_%d'%rank
+    z[0] = 'ZONE_%d'%rank
     Cmpi._setProc(z,rank)
 
 t = C.newPyTree(['Base']); t[2][1][2]=[Internal.getZones(a)[rank]]

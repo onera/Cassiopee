@@ -55,7 +55,7 @@ def interpolationDonorPoints(fsmesh,clac,discParaDict,discSelectionParaDict, mar
     np_boundary_markers_celltype = numpy.array(fs_boundary_markers_celltype.Buffer(), copy=True)
     indices = numpy.ravel(numpy.argwhere(np_boundary_markers_celltype==marker_IBM[0]))
     nb_nodes_IBM = len(indices)
-    if wall_boundary_markers!=[]:
+    if wall_boundary_markers != []:
         wall_numpy_IBM = numpy.concatenate([wall_numpy[indices], wallBF_numpy[indices_wall]])
         donor_numpy_IBM = numpy.concatenate([donor_numpy[indices],wallBF_numpy[indices_wall]])
     else:
@@ -543,7 +543,6 @@ def extractNotIBMWallFields(t, IBM_parameters, list_boundary_values_to_extract, 
         FS_1.append(FS_)
 
     # only one
-    pytree_new = C.newPyTree(["PyTree"])
     indicesF=[]; f = P.exteriorFaces(z, indices=indicesF)
     hook = C.createHook(f, 'elementCenters')
 

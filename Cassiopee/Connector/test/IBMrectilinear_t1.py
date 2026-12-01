@@ -35,9 +35,9 @@ densityOfPts = 200
 a = D.circle((0.,0.,0.), diam*0.5, N=densityOfPts)
 
 C._initVars(a, '{CoordinateZ}=0')
-tb           = C.newPyTree(["CYLINDER"]); tb[2][1][2] = Internal.getZones(a)
-snear        = 1.0e-2
-ModelTmp     = Model
+tb = C.newPyTree(["CYLINDER"]); tb[2][1][2] = Internal.getZones(a)
+snear = 1.0e-2
+ModelTmp = Model
 D_IBM._setSnear(tb, snear)
 D_IBM._setDfar(tb, dfar)
 D_IBM._setIBCType(tb,"noslip")
@@ -53,7 +53,7 @@ C.convertPyTree2File(tbOneOver, LOCAL+'/tbOneOver.cgns')
 
 ##ADD DIRECTION OF ONE OVER IN TB RECTILINEAR REGION
 FileNameOneOver = LOCAL+'/tbOneOver.cgns'
-listOneOver     = [[2,1,1,0]]
+listOneOver = [[2,1,1,0]]
 tbOneOver = C.convertFile2PyTree(FileNameOneOver)
 D_IBM._addOneOverLocally(tbOneOver, listOneOver)
 

@@ -20,7 +20,7 @@ if Cmpi.rank == 0:
     C._initVars(b,'F',1.); C._initVars(b,'centers:G',2.)
     C._addBC2Zone(b,'wall','BCWall','jmin')
     C._addBC2Zone(b,'overlap','BCOverlap','jmax')
-    t = C.newPyTree(['Base']); t[2][1][2] += [a,b]
+    t = C.newPyTree(['Base', a, b])
     C._addState(t[2][1], 'EquationDimension', 3)
     t = T.splitNParts(t, 4, multigrid=0, dirs=[1,2,3])
     C.convertPyTree2File(t, LOCAL+'/in.cgns')

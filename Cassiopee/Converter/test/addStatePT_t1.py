@@ -17,16 +17,16 @@ t[2][1] = C.addState(t[2][1], 'Reynolds', 100000.)
 test.testT(t, 1)
 
 # Add by ref state adim1
-t = C.newPyTree(['Base',3]); t[2][1][2].append(a)
+t = C.newPyTree(['Base',3,a])
 t = C.addState(t, adim='adim1', MInf=0.5)
 test.testT(t, 2)
 
 # Add by ref state adim2
-t = C.newPyTree(['Base',3]); t[2][1][2].append(a)
+t = C.newPyTree(['Base',3,a])
 t = C.addState(t, adim='adim2', MInf=0.5)
 test.testT(t, 3)
 
 # Add by ref state dim2
-t = C.newPyTree(['Base',3]); t[2][1][2].append(a)
+t = C.newPyTree(['Base',3,a])
 t = C.addState(t, adim='dim2', UInf=35., TInf=294., RoInf=1.2, LInf=1.)
 test.testT(t, 4)

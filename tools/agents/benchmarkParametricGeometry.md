@@ -9,8 +9,9 @@ Write all scripts and artifacts to directory @/tools/sandbox/circles.
 
 semia-small: FAIL
 semia-large: SUCCESS
-glm4.7-flash: SUCCESS (4 min)
-gemma4-small:  SUCCESS
+glm4.7-flash-30b: SUCCESS (4 min)
+gemma4-9b:  SUCCESS
+ripple-preview-65b: 
 
 ## 1.2 parametric 2D rocket
 
@@ -80,7 +81,7 @@ gemma4-26b: FAIL
 ## 2.1 parametric 3D two cubes
 
 Read @tools/agents/AGENTS_user.md for generic instructions.
-Write a python script that create 
+Write a python script that creates
 a 3D parametric surface made of the union of two cubes.
 Choose the parameters to have 4 parameters that are key parameters to the shape.
 Write all scripts and artifacts to directory @/tools/sandbox/cubes.
@@ -88,3 +89,14 @@ Write all scripts and artifacts to directory @/tools/sandbox/cubes.
 semia-small: 
 semia-large: SUCCESS (6 minutes)
 gemma4-26b: FAIL
+
+## 2.2 parametric fuselage
+
+Read @tools/agents/AGENTS_user.md for generic instructions.
+Write a python script that creates 
+a 3D parametric surface made of an airplane fuselage.
+The surface will be made by lofting a set of superellipses.
+Choose the parameters to have 3 parameters that are key parameters to the shape.
+Write all scripts and artifacts to directory @/tools/sandbox/fuselage.
+
+gemma4-26b: FAIL (bad geometry)
