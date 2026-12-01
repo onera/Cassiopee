@@ -7,6 +7,7 @@ Write a python script that converts create a structured cartesian
 grid with a field 'F' initialized at nodes and a field 'G' initialized at centers. 
 Write all scripts and artifacts to directory @/tools/sandbox/example.
 
+semia-small: SUCCESS
 gemma4-26b: SUCCESS
 
 ## 1.2 file format conversion

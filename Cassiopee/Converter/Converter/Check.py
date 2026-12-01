@@ -1613,7 +1613,8 @@ def checkFieldConformity(t, verbose=True):
                         msg = 'Field %s has not the right shape %s for field in structured zone %s.'%(d[0],str(shapet),z[0])
                         errors += [d, c, msg]
                         if verbose: print(msg)
-                    elif loc == ncells and (shape[0] != zdim[1]-1 or shape[1] != zdim[2]-1 or shape[1] != max(zdim[3]-1,1)):
+                    elif loc == ncells and (shape[0] != zdim[1]-1 or shape[1] != max(zdim[2]-1,1) or shape[1] != max(zdim[3]-1,1)):
+                        shapet = (zdim[1]-1, max(zdim[2]-1,1), max(zdim[3]-1,1)) # target shape
                         msg = 'Field %s has not the right shape %s for field in structured zone %s.'%(d[0],str(shapet),z[0])
                         errors += [d, c, msg]
                         if verbose: print(msg)

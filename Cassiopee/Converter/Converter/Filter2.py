@@ -929,7 +929,7 @@ def chunk2part(dt):
     for n in fnameNodes:
         Internal.addChild(z, n, -1)
 
-    # copy extra nodes from dt
+    # copy extra orig nodes from dt
     adds = []
     for node in dt[2]:
         if node[3] != 'CGNSBase_t': adds.append(node)

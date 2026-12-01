@@ -1117,10 +1117,20 @@ E_Int K_IO::GenIO::xyzwrite(
       if (isize == si)
       {
         int* iblank = new int[ni[i]*nj[i]*nk[i]];
-        for (E_Int ind = 0; ind < ni[i]*nj[i]*nk[i]; ind++)
+        if (convertEndian == true)
         {
-          iblank[ind] = (int)pf[ind];
-          if (convertEndian == true) iblank[ind] = IBE(iblank[ind]);
+          for (E_Int ind = 0; ind < ni[i]*nj[i]*nk[i]; ind++)
+          {
+            iblank[ind] = (int)pf[ind];
+            iblank[ind] = IBE(iblank[ind]);
+          }
+        }
+        else
+        {
+          for (E_Int ind = 0; ind < ni[i]*nj[i]*nk[i]; ind++)
+          {
+            iblank[ind] = (int)pf[ind];
+          }
         }
         fwrite(iblank, isize, ni[i]*nj[i]*nk[i], ptrFile);
         delete [] iblank;
@@ -1128,10 +1138,20 @@ E_Int K_IO::GenIO::xyzwrite(
       else
       {
         E_LONG* iblank = new E_LONG[ni[i]*nj[i]*nk[i]];
-        for (E_Int ind = 0; ind < ni[i]*nj[i]*nk[i]; ind++)
+        if (convertEndian == true)
         {
-          iblank[ind] = (E_LONG)pf[ind];
-          if (convertEndian == true) iblank[ind] = LBE(iblank[ind]);
+          for (E_Int ind = 0; ind < ni[i]*nj[i]*nk[i]; ind++)
+          {
+            iblank[ind] = (E_LONG)pf[ind];
+            iblank[ind] = LBE(iblank[ind]);
+          }
+        }
+        else
+        {
+          for (E_Int ind = 0; ind < ni[i]*nj[i]*nk[i]; ind++)
+          {
+            iblank[ind] = (E_LONG)pf[ind];
+          }
         }
         fwrite(iblank, isize, ni[i]*nj[i]*nk[i], ptrFile);
         delete [] iblank;

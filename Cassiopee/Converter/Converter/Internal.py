@@ -5881,23 +5881,23 @@ def autoSetContainers(t):
   if node is not None:
     __GridCoordinates__ = node[0]
   nodes = getNodesFromType1(z, 'FlowSolution_t')
-  foundNode = 0; foundCenter = 0
+  FN = {}; FC = {}
   for n in nodes:
     loc = getNodeFromType1(n, 'GridLocation_t')
     data = getNodeFromType1(n, 'DataArray_t')
     if data is not None and data[1] is not None:
-      if loc is not None and getValue(loc) == 'CellCenter':
-        if foundCenter == 0: __FlowSolutionCenters__ = n[0]
-        foundCenter += 1
-      else:
-        if foundNode == 0: __FlowSolutionNodes__ = n[0]
-        foundNode += 1
-  if __FlowSolutionNodes__ == __FlowSolutionCenters__:
-    if foundNode == 0: __FlowSolutionNodes__ = ''
-    elif foundCenter == 0: __FlowSolutionCenters__ = ''
-    else: print('Warning: autoSetContainers: FlowSolutionNodes and FlowSolutionCenters have the same name (%s).'%__FlowSolutionNodes__)
-  if foundNode > 1: print('Warning: autoSetContainers: multiple FlowSolutionNodes containers found (selected: %s)'%__FlowSolutionNodes__)
-  if foundCenter > 1: print('Warning: autoSetContainers: multiple FlowSolutionCenters containers found (selected: %s)'%__FlowSolutionCenters__)
+      if loc is not None and getValue(loc) == 'CellCenter': FC[n[0]] = 1
+      else: FN[n[0]] = 1
+
+  # prefered names
+  if 'FlowSolution' in FN: __FlowSolutionNodes__ = 'FlowSolution'
+  elif len(FN): __FlowSolutionNodes__ = next(iter(FN))
+  if 'FSC#CellAvgState' in FC: __FlowSolutionCenters__ = 'FSC#CellAvgState'
+  elif 'FlowSolution#Centers' in FC: __FlowSolutionCenters__ = 'FlowSolution#Centers'
+  elif len(FC): __FlowSolutionCenters__ = next(iter(FC))
+
+  if len(FN) > 1: print('Warning: autoSetContainers: multiple FlowSolutionNodes containers found (selected: %s)'%__FlowSolutionNodes__)
+  if len(FC) > 1: print('Warning: autoSetContainers: multiple FlowSolutionCenters containers found (selected: %s)'%__FlowSolutionCenters__)
   return None
 
 #==============================================================================

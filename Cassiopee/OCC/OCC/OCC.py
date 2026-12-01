@@ -525,13 +525,19 @@ def ultimate(hook, hmax, hausd=-1, metric=True):
             meshFaceInUV(hook, i, edges, 1., mesh, FAILED2)
 
     FAIL1 = len(FAILED1)
-    print("METRICFAILURE = %d / %d"%(FAIL1, nbFaces))
-    for f in FAILED1:
-        print("METRICFAILED on face = %03d_edgeUV.plt"%f)
+    if FAIL1 == 0:
+        print("METRIC SUCCESS = %d / %d"%(nbFaces, nbFaces))
+    else:
+        print("METRIC FAILURE = %d / %d"%(FAIL1, nbFaces))
+        for f in FAILED1:
+            print("METRIC FAILED on face = %03d_edgeUV.plt"%f)
     FAIL2 = len(FAILED2)
-    print("FINAL FAILURE = %d / %d"%(FAIL2,nbFaces))
-    for f in FAILED2:
-        print("FINAL FAILED on face = %03d_edgeUV.plt"%f)
+    if FAIL2 == 0:
+        print("FINAL SUCCESS = %d / %d"%(nbFaces,nbFaces))
+    else:
+        print("FINAL FAILURE = %d / %d"%(FAIL2,nbFaces))
+        for f in FAILED2:
+            print("FINAL FAILED on face = %03d_edgeUV.plt"%f)
 
     return mesh
 
@@ -878,13 +884,19 @@ def meshAllFacesTri(hook, dedges, metric=True, faceList=[], hList=[], close=True
             dfaces[i] = occ.evalFace(hook, f, i+1)
 
     FAIL1 = len(FAILED1)
-    print("METRICFAILURE = %d / %d"%(FAIL1, nbFaces))
-    for f in FAILED1:
-        print("METRICFAILED on face = %03d_edgeUV.plt"%f)
+    if FAIL1 == 0:
+        print("METRIC SUCCESS = %d / %d"%(nbFaces, nbFaces))
+    else:
+        print("METRIC FAILURE = %d / %d"%(FAIL1, nbFaces))
+        for f in FAILED1:
+            print("METRIC FAILED on face = %03d_edgeUV.plt"%f)
     FAIL2 = len(FAILED2)
-    print("FINAL FAILURE = %d / %d"%(FAIL2, nbFaces))
-    for f in FAILED2:
-        print("FINAL FAILED on face = %03d_edgeUV.plt"%f)
+    if FAIL2 == 0:
+        print("FINAL SUCCESS = %d / %d"%(nbFaces,nbFaces))
+    else:
+        print("FINAL FAILURE = %d / %d"%(FAIL2,nbFaces))
+        for f in FAILED2:
+            print("FINAL FAILED on face = %03d_edgeUV.plt"%f)
 
     return dfaces
 
@@ -928,9 +940,12 @@ def meshAllFacesStruct(hook, dedges, faceList=[]):
             nloct.append(0)
 
     FAIL1 = len(FAILED1)
-    print("STRUCTFAILURE = %d / %d"%(FAIL1, nbFaces))
-    for f in FAILED1:
-        print("STRUCTFAILED on face = %03d_edgeUV.plt"%f)
+    if FAIL1 == 0:
+        print("STRUCT SUCCESS = %d / %d"%(nbFaces, nbFaces))
+    else:
+        print("STRUCT FAILURE = %d / %d"%(FAIL1, nbFaces))
+        for f in FAILED1:
+            print("STRUCT FAILED on face = %03d_edgeUV.plt"%f)
 
     return dfaces, nloct, nofacet
 
