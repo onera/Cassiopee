@@ -109,7 +109,7 @@ if OSMesa:
     extensions += [
         Extension('CPlot.cplotOSMesa',
                   sources=['CPlot/cplotOSMesa.cpp'],
-                  include_dirs=["CPlot", "CPlot/Shaders2.0"]+additionalIncludePaths+includeDirs+[OSMesaIncDir],
+                  include_dirs=["CPlot", "CPlot/Shaders150"]+additionalIncludePaths+includeDirs+[OSMesaIncDir],
                   library_dirs=additionalLibPaths+libraryDirs+[OSMesaLibDir],
                   libraries=['cplot', 'cplot2', 'cplot', 'cplot2', OSMesaLibname]+libraries+additionalLibs+libGL,
                   extra_compile_args=EXTRA+['-D__MESA__'],

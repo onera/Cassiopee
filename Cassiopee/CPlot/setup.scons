@@ -103,7 +103,7 @@ if mpi: EXTRA += ['-D_MPI']
 env2 = Environment(tools=tools, CC=cc, CXX=cxx, AR=AR, CPPFLAGS=[], CCFLAGS=[],
                    LIBPATH=additionalLibPaths+libraryDirs+[OSMesaLibDir],
                    LIBS=libraries+additionalLibs+[OSMesaLibname],
-                   CPPPATH=["CPlot/Shaders2.0", "CPlot"]+additionalIncludePaths+includeDirs+[OSMesaIncDir],
+                   CPPPATH=["CPlot/Shaders150", "CPlot"]+additionalIncludePaths+includeDirs+[OSMesaIncDir],
                    SHLIBSUFFIX=so_ext, SHLIBPREFIX='',
                    LINKFLAGS=Dist.getLinkArgs(),
                    ENV=Dist.getEnvForScons())
@@ -140,7 +140,7 @@ dp3 = env.Install(modDir, 'ttk-themes/themes.tar')
 env.AddPostAction(dp3, extractThemes)
 env.AlwaysBuild(dp3)
 
-if srcs.SHADERS1 == 4:
+if srcs.SHADERS1 == 400:
     dp10 = env.Install(modDir, Glob('CPlot/Textures/*.png'))
     dp11 = env.Install(modDir, Glob('CPlot/Textures/*.ico'))
     dp12 = env.Install(modDir, Glob('CPlot/Shaders/*.frag'))
@@ -148,16 +148,24 @@ if srcs.SHADERS1 == 4:
     dp14 = env.Install(modDir, Glob('CPlot/Shaders/*.geom'))
     dp15 = env.Install(modDir, Glob('CPlot/Shaders/*.tcs'))
     dp16 = env.Install(modDir, Glob('CPlot/Shaders/*.tes'))
+elif srcs.SHADERS1 == 150:
+    dp10 = env.Install(modDir, Glob('CPlot/Textures/*.png'))
+    dp11 = env.Install(modDir, Glob('CPlot/Textures/*.ico'))
+    dp12 = env.Install(modDir, Glob('CPlot/Shaders150/*.frag'))
+    dp13 = env.Install(modDir, Glob('CPlot/Shaders150/*.vert'))
+    dp14 = env.Install(modDir, Glob('CPlot/Shaders150/*.geom'))
+    dp15 = env.Install(modDir, Glob('CPlot/Shaders150/*.tcs'))
+    dp16 = env.Install(modDir, Glob('CPlot/Shaders150/*.tes'))
 else:
     dp10 = env.Install(modDir, Glob('CPlot/Textures/*.png'))
     dp11 = env.Install(modDir, Glob('CPlot/Textures/*.ico'))
-    dp12 = env.Install(modDir, Glob('CPlot/Shaders2.0/*.frag'))
-    dp13 = env.Install(modDir, Glob('CPlot/Shaders2.0/*.vert'))
-    dp14 = env.Install(modDir, Glob('CPlot/Shaders2.0/*.geom'))
-    dp15 = env.Install(modDir, Glob('CPlot/Shaders2.0/*.tcs'))
-    dp16 = env.Install(modDir, Glob('CPlot/Shaders2.0/*.tes'))
+    dp12 = env.Install(modDir, Glob('CPlot/Shaders120/*.frag'))
+    dp13 = env.Install(modDir, Glob('CPlot/Shaders120/*.vert'))
+    dp14 = env.Install(modDir, Glob('CPlot/Shaders120/*.geom'))
+    dp15 = env.Install(modDir, Glob('CPlot/Shaders120/*.tcs'))
+    dp16 = env.Install(modDir, Glob('CPlot/Shaders120/*.tes'))
 
-if srcs.SHADERS2 == 4:
+if srcs.SHADERS2 == 400:
     dp20 = env.Install(modDir+'/OSMESA', Glob('CPlot/Textures/*.png'))
     dp21 = env.Install(modDir+'/OSMESA', Glob('CPlot/Textures/*.ico'))
     dp22 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders/*.frag'))
@@ -165,14 +173,22 @@ if srcs.SHADERS2 == 4:
     dp24 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders/*.geom'))
     dp25 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders/*.tcs'))
     dp26 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders/*.tes'))
+elif srcs.SHADERS2 == 150:
+    dp20 = env.Install(modDir+'/OSMESA', Glob('CPlot/Textures/*.png'))
+    dp21 = env.Install(modDir+'/OSMESA', Glob('CPlot/Textures/*.ico'))
+    dp22 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders150/*.frag'))
+    dp23 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders150/*.vert'))
+    dp24 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders150/*.geom'))
+    dp25 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders150/*.tcs'))
+    dp26 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders150/*.tes'))
 else:
     dp20 = env.Install(modDir+'/OSMESA', Glob('CPlot/Textures/*.png'))
     dp21 = env.Install(modDir+'/OSMESA', Glob('CPlot/Textures/*.ico'))
-    dp22 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders2.0/*.frag'))
-    dp23 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders2.0/*.vert'))
-    dp24 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders2.0/*.geom'))
-    dp25 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders2.0/*.tcs'))
-    dp26 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders2.0/*.tes'))
+    dp22 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders120/*.frag'))
+    dp23 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders120/*.vert'))
+    dp24 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders120/*.geom'))
+    dp25 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders120/*.tcs'))
+    dp26 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders120/*.tes'))
 
 env.Alias(target="install", source=[dp0,dp3,dp10,dp11,dp12,dp13,dp14,dp15,dp16,dp20,dp21,dp22,dp23,dp24,dp25,dp26])
 if isGL: env1.Alias(target="install", source=[dp1])

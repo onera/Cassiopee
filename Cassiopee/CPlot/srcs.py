@@ -7,9 +7,10 @@ if MPEG:
     (mpeg, mpegIncDir, mpegLib) = Dist.checkMpeg()
 else: mpeg = False
 
-# Choix des SHADERS (2 ou 4) pour GL et OSMESA
-SHADERS1 = 4
-SHADERS2 = 2
+# choice of SHADERS version (120, 150 or 400) for GL
+SHADERS1 = 400
+# choice of SHADERS version (120, 150 or 400) for OSMESA
+SHADERS2 = 150
 
 #==============================================================================
 # Fichiers C++
@@ -184,7 +185,7 @@ cpp_srcs2 = [
     'CPlot/GLEW/glew2.c'
 ]
 
-if SHADERS1 == 4 and SHADERS2 == 4:
+if SHADERS1 == 400 and SHADERS2 == 400:
     cpp_srcs += [
         'CPlot/Shaders/TesselationShaderManager.cpp',
         'CPlot/Shaders/TesselationControlShader.cpp',
@@ -197,17 +198,17 @@ if SHADERS1 == 4 and SHADERS2 == 4:
         'CPlot/Shaders/Shader.cpp',
         'CPlot/Shaders/ShaderManager.cpp'
     ]
-elif SHADERS1 == 2 and SHADERS2 == 2:
+elif SHADERS1 == 150 and SHADERS2 == 150:
     cpp_srcs += [
-        'CPlot/Shaders2.0/triggerShader.cpp',
-        'CPlot/Shaders2.0/FragmentShader.cpp',
-        'CPlot/Shaders2.0/VertexShader.cpp',
-        'CPlot/Shaders2.0/GeomShader.cpp',
-        'CPlot/Shaders2.0/ShaderObject.cpp',
-        'CPlot/Shaders2.0/Shader.cpp',
-        'CPlot/Shaders2.0/ShaderManager.cpp'
+        'CPlot/Shaders150/triggerShader.cpp',
+        'CPlot/Shaders150/FragmentShader.cpp',
+        'CPlot/Shaders150/VertexShader.cpp',
+        'CPlot/Shaders150/GeomShader.cpp',
+        'CPlot/Shaders150/ShaderObject.cpp',
+        'CPlot/Shaders150/Shader.cpp',
+        'CPlot/Shaders150/ShaderManager.cpp'
     ]
-elif SHADERS1 == 4 and SHADERS2 == 2:
+elif SHADERS1 == 400 and SHADERS2 == 150:
     cpp_srcs1 += [
         'CPlot/Shaders/TesselationShaderManager.cpp',
         'CPlot/Shaders/TesselationControlShader.cpp',
@@ -221,23 +222,23 @@ elif SHADERS1 == 4 and SHADERS2 == 2:
         'CPlot/Shaders/ShaderManager.cpp'
     ]
     cpp_srcs2 += [
-        'CPlot/Shaders2.0/triggerShader.cpp',
-        'CPlot/Shaders2.0/FragmentShader.cpp',
-        'CPlot/Shaders2.0/VertexShader.cpp',
-        'CPlot/Shaders2.0/GeomShader.cpp',
-        'CPlot/Shaders2.0/ShaderObject.cpp',
-        'CPlot/Shaders2.0/Shader.cpp',
-        'CPlot/Shaders2.0/ShaderManager.cpp'
+        'CPlot/Shaders150/triggerShader.cpp',
+        'CPlot/Shaders150/FragmentShader.cpp',
+        'CPlot/Shaders150/VertexShader.cpp',
+        'CPlot/Shaders150/GeomShader.cpp',
+        'CPlot/Shaders150/ShaderObject.cpp',
+        'CPlot/Shaders150/Shader.cpp',
+        'CPlot/Shaders150/ShaderManager.cpp'
     ]
 else:
     cpp_srcs1 += [
-        'CPlot/Shaders2.0/triggerShader.cpp',
-        'CPlot/Shaders2.0/FragmentShader.cpp',
-        'CPlot/Shaders2.0/VertexShader.cpp',
-        'CPlot/Shaders2.0/GeomShader.cpp',
-        'CPlot/Shaders2.0/ShaderObject.cpp',
-        'CPlot/Shaders2.0/Shader.cpp',
-        'CPlot/Shaders2.0/ShaderManager.cpp'
+        'CPlot/Shaders150/triggerShader.cpp',
+        'CPlot/Shaders150/FragmentShader.cpp',
+        'CPlot/Shaders150/VertexShader.cpp',
+        'CPlot/Shaders150/GeomShader.cpp',
+        'CPlot/Shaders150/ShaderObject.cpp',
+        'CPlot/Shaders150/Shader.cpp',
+        'CPlot/Shaders150/ShaderManager.cpp'
     ]
     cpp_srcs2 += [
         'CPlot/Shaders/TesselationShaderManager.cpp',
