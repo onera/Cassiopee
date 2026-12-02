@@ -888,11 +888,11 @@ def chunk2part(dt):
     #        info = Internal.getPeriodicInfo__(gc)
     #        info = [], []
     #        rot, trans = info
-    #        if rot != []: 
+    #        if rot != []:
     #            rots.append(rot)
     #            plist = Internal.getNodeFromName1(gc, 'PointList')
     #            gcs.append(plist[1].ravel('k'))
-    #        if trans != []: 
+    #        if trans != []:
     #            transs.append(trans)
     #            plist = Internal.getNodeFromName1(gc, 'PointList')
     #            gcs.append(plist[1].ravel('k'))
@@ -941,7 +941,7 @@ def chunk2part(dt):
                     node2 = Internal.newBCDataSet(parent=node, value='BCDirichlet', gridLocation='FaceCenter')
                     node2 = Internal.newBCData(parent=node2)
                     Internal.newDataArray(name, value=bcf, parent=node2)
-    
+
     t = C.newPyTree(['Base', zo])
     Cmpi._setProc(t, Cmpi.rank)
 
