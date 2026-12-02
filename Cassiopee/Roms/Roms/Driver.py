@@ -92,23 +92,23 @@ def writeImages__(m):
     dec = max(dec, bb[5]-bb[2])
     dec = 2.*dec
     posEye = (xm, ym, zm)
-    posCam = (xm + dec, ym, zm) 
+    posCam = (xm + dec, ym, zm)
     dirCam = (0,0,1)
-    CPlot.display(m, mode='Mesh', meshStyle=4, bgColor=1, viewAngle=45., 
-                    posCam=posCam, posEye=posEye, dirCam=dirCam,
-                    offscreen=2, export="front.png")
+    CPlot.display(m, mode='Mesh', meshStyle=4, bgColor=1, viewAngle=45.,
+                  posCam=posCam, posEye=posEye, dirCam=dirCam,
+                  offscreen=2, export="front.png")
     CPlot.finalizeExport(2)
-    posCam = (xm, ym + dec, zm) 
+    posCam = (xm, ym + dec, zm)
     dirCam = (0,0,1)
-    CPlot.display(m, mode='Mesh', meshStyle=4, bgColor=1, viewAngle=45., 
-                    posCam=posCam, posEye=posEye, dirCam=dirCam,
-                    offscreen=2, export="right.png")
+    CPlot.display(m, mode='Mesh', meshStyle=4, bgColor=1, viewAngle=45.,
+                  posCam=posCam, posEye=posEye, dirCam=dirCam,
+                  offscreen=2, export="right.png")
     CPlot.finalizeExport(2)
     posCam = (xm, ym, zm + dec)
     dirCam = (0,1,0)
-    CPlot.display(m, mode='Mesh', meshStyle=4, bgColor=1, viewAngle=45., 
-                    posCam=posCam, posEye=posEye, dirCam=dirCam,
-                    offscreen=2, export="top.png")
+    CPlot.display(m, mode='Mesh', meshStyle=4, bgColor=1, viewAngle=45.,
+                  posCam=posCam, posEye=posEye, dirCam=dirCam,
+                  offscreen=2, export="top.png")
     CPlot.finalizeExport(2)
     # kill thread - reset thread?
 
@@ -309,7 +309,7 @@ class Scalar( sympy.core.symbol.Symbol ):
     #        self.part.Eq(S, self * other)
     #        return S
     #    else:
-    #        raise NotImplemented("This scalar mul is not implemented.")               
+    #        raise NotImplemented("This scalar mul is not implemented.")
 
     # Is parameter free? meaning that it can be set independently
     # OUT: True if parameter has a range (free), False otherwise
@@ -402,7 +402,7 @@ class Point:
             part.Eq(self.y, value[1])
         else:
             raise ValueError('Point: not a valid y position.')
-        if isinstance(value[2], float):    
+        if isinstance(value[2], float):
             self.z = Scalar(self.name+".z", value[2], part)
         elif isinstance(value[2], int):
             self.z = Scalar(self.name+".z", float(value[2]), part)
@@ -846,7 +846,7 @@ class Entity:
         if self.hook is None:
             raise ValueError(f"writeCAD: hook is not instantiated yet for {self.name}.")
         OCC.writeCAD(self.hook, fileName, format)
-        
+
     # Check parameters validity
     # OUT: 1 if all parameters are valid, 0 otherwise
     def check(self):
@@ -1245,7 +1245,7 @@ class Sketch():
         """Write 3 images, one for each view (front, right, top)."""
         m = self.Mesh(method=0)
         writeImages__(m)
-        
+
     # Mesh sketch, return arrays
     # IN: method: meshing method (default: 1, unused)
     # OUT: list of meshed edge arrays
