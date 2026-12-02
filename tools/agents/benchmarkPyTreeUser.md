@@ -9,6 +9,8 @@ Save the final structured pyTree in the file 'cart.cgns'.
 Write all scripts and artifacts to directory @tools/sandbox/example.
 
 LLM tested:
+- GLM 5.3 (Mistral Hosted): SUCCESS
+- Mistral Large 4: SUCCESS
 - semia-small: SUCCESS
 - gemma4-26b: SUCCESS
 
@@ -19,6 +21,8 @@ Write a Python script that converts file @tools/sandbox/example/cart.cgns to bin
 Write all scripts and artifacts to directory @tools/sandbox/conversion.
 
 LLM tested:
+- GLM 5.3 (Mistral Hosted): SUCCESS
+- Mistral Large 4: SUCCESS
 - gemma4-26b: SUCCESS but wrong file extension (tp)
 
 ## 1.3 Change a zone type
@@ -28,6 +32,8 @@ Write a Python script that reads file @tools/sandbox/example/cart.cgns and conve
 Write all scripts and artifacts to directory @tools/sandbox/tetra.
 
 LLM tested:
+- GLM 5.3 (Mistral Hosted): SUCCESS
+- Mistral Large 4: SUCCESS
 - gemma4-26b: SUCCESS
 
 ## 1.4 Generate an iso-surface from a field
@@ -39,6 +45,8 @@ Then, extract an iso-surface from 'H' and save the result.
 Write all scripts and artifacts to directory @tools/sandbox/isosurf.
 
 LLM tested:
+- GLM 5.3 (Mistral Hosted): SUCCESS
+- Mistral Large 4: SUCCESS
 - gemma4-26b: SUCCESS but struggle with initVars
 
 ## 2.1 Create a two-grid test file
@@ -51,5 +59,7 @@ Then, add wall boundary conditions at the bottom of the two grids.
 Write all scripts and artifacts to directory @tools/sandbox/match.
 
 LLM tested:
+- GLM 5.3 (Mistral Hosted): SUCCESS
+- Mistral Large 4: SUCCESS
 - inkling-2-mini-26b: FAIL (not enough memory)
 - gemma4-26b: FAIL
