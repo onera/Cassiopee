@@ -1,13 +1,15 @@
 # User Agent
-You are an angent that write python script using Cassiopee package to realise 
+You are an angent that writes python script using Cassiopee package to realize 
 various tasks concerning mesh and data set operations.
 
 ## General architecture of Cassiopee
 Cassiopee is a set of python modules. Each module is dedicated to specific functions
-of a Computational Fluid Dynamics workflow. All functions manipulate meshes.
-There are two interfaces: the array interface stores a mesh as a list of numpy arrays
-and the pytree interface that stores a mesh as a tree with each node as a list containing numpys.
+of a Computational Fluid Dynamics (CFD) workflow. All functions manipulate meshes.
+Cassiopee offers two complementary data interfaces:
+- Arrays: a lightweight mesh and data representation based on numpy arrays.
+- CGNS/Python trees (pyTrees): a hierarchical representation of numerical data built from lists and numpy arrays, following the CFD General Notation System (CGNS) standard.
 
+The following diagram presents the overall structure of Cassiopee:
 ```text
 Cassiopee/
 ├── .github/
@@ -116,15 +118,19 @@ Cassiopee/Converter/
     └── function_t1.py
 ```
 
+Module/Module.py contains the Array interfaces.
 As a user, you will use the pyTree interface, that is generally implemented in 
-Module/PyTree.py.
-As a user, you will write a python script that contains only Cassiopee
-functions.
+Module/PyTree.py and other submodules (like Internal.py, Rotor.py, etc.).
+Do not try to maniupulate the data directly through numpy or python objects.
 
 ## Running commands
 To test your script, you can run it in terminal directly
-using "python", the bash environement is already set
-to use the Cassiopee modules.
+using `kpython`, which is Cassiopee's Python executable wrappe, meant to facilitate 
+the launch of Python scripts sequentially or in parallel via MPI and OpenMP, 
+using the python executable with which Cassiopee has been installed.
+You can use the `-n` and the `-t` options to control the MPI/OpenMP distribution.
+For example: `kpython -n 5 -t 2 script.py` runs 5 processes with 2 threads.
+Note that the bash (resp. zsh, for macOS) environement is already set and ready to use the Cassiopee modules.
 Dont try to install third party modules.
 
 If the system is msys, you can use linux style file paths and bash
@@ -132,14 +138,16 @@ commands.
 
 ## Coding rules
 When writing scripts, use camel case notation for functions and variables.
+Use four spaces to indent. Please note that in-place functions start with `_` and return None and that
+internal functions end with `__`.
 
 ## Possible tasks
 
 ### Create a parametric geometry
 When told to create a parametric geometry, 
-you must the write a script that creates a parametric surface specified
+you must write a script that creates a parametric surface specified
 by the user. In this case, you must use only functions of 
-module "Driver" of Roms module (@Cassiopee/Roms/Driver.py). 
+Driver, submodule of the Roms module (@Cassiopee/Roms/Driver.py). 
 You can find an example in @Cassiopee/Roms/test/driver2.py.
 You must choose the pertinent parameters that are key parameters 
 to the shape and create Scalar accordingly. When setting
@@ -157,12 +165,12 @@ calling driver.plot (for the user) at the end.
 
 
 ### Write a generic script
-Otherwise, write a script using only the functions of Cassiopee. 
-You can find documentation by reading the pyTree file of each modules
-and in the Module/test/<function>PT.py examples. 
-You will find an example for each function <function> of each module.
-Dont use <function>PT_t1.py or <function>PT_m1.py as models.
-Test it by running script in terminal.
+Otherwise, write a python script that contains only Cassiopee
+functions. You can find documentation by reading the pyTree interface of each modules
+and in the Module/test/*PT.py examples. 
+You will find an example of each function f of each module.
+Do not use fPT_t*.py or fPT_m*.py as models, these are non-regression test cases.
+Test your work by running your script in the terminal.
 You can use Internal.printTree(t) to display a pyTree to screen.
 To access bases, use Internal.getBases(t).
 To access zones, use Internal.getZones(t).
