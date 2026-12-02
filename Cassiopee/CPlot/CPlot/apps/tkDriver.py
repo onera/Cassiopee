@@ -152,8 +152,6 @@ def update(event=None):
     if MODE == 0: # mesh
         out = []
         for E in ENTITIES:
-            if E.h is None:
-                E.h = (0.1, 0.1, 0.01) # a mieux regler automatiquement
             m = E.Mesh(method=0)
             out += m
         CPlot.display(out, mode='Mesh', meshStyle=4, bgColor=1)

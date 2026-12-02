@@ -80,6 +80,38 @@ def getH(h, hook):
         h = [h,h,1.]
     return h
 
+# write 3 view of input mesh list of meshes m
+def writeImages__(m):
+    import Generator
+    import CPlot
+    bb = Generator.bbox(m)
+    xm = bb[0]+bb[3]
+    ym = bb[1]+bb[4]
+    zm = bb[2]+bb[5]
+    dec = max(bb[3]-bb[0], bb[4]-bb[1])
+    dec = max(dec, bb[5]-bb[2])
+    dec = 2.*dec
+    posEye = (xm, ym, zm)
+    posCam = (xm + dec, ym, zm) 
+    dirCam = (0,0,1)
+    CPlot.display(m, mode='Mesh', meshStyle=4, bgColor=1, viewAngle=45., 
+                    posCam=posCam, posEye=posEye, dirCam=dirCam,
+                    offscreen=2, export="front.png")
+    CPlot.finalizeExport(2)
+    posCam = (xm, ym + dec, zm) 
+    dirCam = (0,0,1)
+    CPlot.display(m, mode='Mesh', meshStyle=4, bgColor=1, viewAngle=45., 
+                    posCam=posCam, posEye=posEye, dirCam=dirCam,
+                    offscreen=2, export="right.png")
+    CPlot.finalizeExport(2)
+    posCam = (xm, ym, zm + dec)
+    dirCam = (0,1,0)
+    CPlot.display(m, mode='Mesh', meshStyle=4, bgColor=1, viewAngle=45., 
+                    posCam=posCam, posEye=posEye, dirCam=dirCam,
+                    offscreen=2, export="top.png")
+    CPlot.finalizeExport(2)
+    # kill thread - reset thread?
+
 #============================================================
 class Transform:
     """Define a rigid transformation."""
@@ -264,6 +296,21 @@ class Scalar( sympy.core.symbol.Symbol ):
         S.range = self.range
         return S
 
+    #def __mul__(self, other):
+    #    """Scalar mul."""
+    #    if isinstance(other, float):
+    #        if name is None: name = getName(self.name+'M')
+    #        S = Scalar(name, self.v)
+    #        self.part.Eq(S, self * other)
+    #        return S
+    #    elif isinstance(other, int):
+    #        if name is None: name = getName(self.name+'M')
+    #        S = Scalar(name, self.v)
+    #        self.part.Eq(S, self * other)
+    #        return S
+    #    else:
+    #        raise NotImplemented("This scalar mul is not implemented.")               
+
     # Is parameter free? meaning that it can be set independently
     # OUT: True if parameter has a range (free), False otherwise
     def isFree(self):
@@ -337,9 +384,34 @@ class Point:
         if name is not None: self.name = name
         else: self.name = getName("point")
         # parameters
-        self.x = Scalar(self.name+".x", value[0], part)
-        self.y = Scalar(self.name+".y", value[1], part)
-        self.z = Scalar(self.name+".z", value[2], part)
+        if isinstance(value[0], float):
+            self.x = Scalar(self.name+".x", value[0], part)
+        elif isinstance(value[0], int):
+            self.x = Scalar(self.name+".x", float(value[0]), part)
+        elif isinstance(value[0], Scalar):
+            self.x = Scalar(self.name+".x", value[0].v, part)
+            part.Eq(self.x, value[0])
+        else:
+            raise ValueError('Point: not a valid x position.')
+        if isinstance(value[1], float):
+            self.y = Scalar(self.name+".y", value[1], part)
+        elif isinstance(value[1], int):
+            self.y = Scalar(self.name+".y", float(value[1]), part)
+        elif isinstance(value[1], Scalar):
+            self.y = Scalar(self.name+".y", value[1].v, part)
+            part.Eq(self.y, value[1])
+        else:
+            raise ValueError('Point: not a valid y position.')
+        if isinstance(value[2], float):    
+            self.z = Scalar(self.name+".z", value[2], part)
+        elif isinstance(value[2], int):
+            self.z = Scalar(self.name+".z", float(value[2]), part)
+        elif isinstance(value[2], Scalar):
+            self.z = Scalar(self.name+".z", value[2].v, part)
+            part.Eq(self.z, value[2])
+        else:
+            raise ValueError('Point: not a valid z position.')
+
         # register
         self.part = part
         if part is not None: part.registerPoint(self)
@@ -774,7 +846,7 @@ class Entity:
         if self.hook is None:
             raise ValueError(f"writeCAD: hook is not instantiated yet for {self.name}.")
         OCC.writeCAD(self.hook, fileName, format)
-
+        
     # Check parameters validity
     # OUT: 1 if all parameters are valid, 0 otherwise
     def check(self):
@@ -1168,6 +1240,12 @@ class Sketch():
             raise ValueError("writeCAD: hook is not instantiated yet.")
         OCC.writeCAD(self.hook, fileName, format)
 
+    # write 3 views images
+    def writeImages(self):
+        """Write 3 images, one for each view (front, right, top)."""
+        m = self.Mesh(method=0)
+        writeImages__(m)
+        
     # Mesh sketch, return arrays
     # IN: method: meshing method (default: 1, unused)
     # OUT: list of meshed edge arrays
@@ -1659,6 +1737,12 @@ class Surface():
         if self.hook is None:
             raise ValueError("writeCAD: hook is not instantiated yet.")
         OCC.writeCAD(self.hook, fileName, format)
+
+    # write 3 views images
+    def writeImages(self):
+        """Write 3 images, one for each view (front, right, top)."""
+        m = self.Mesh(method=0)
+        writeImages__(m)
 
     # Mesh surface, return arrays
     # IN: close: whether to close the mesh (default: True)
@@ -3453,7 +3537,7 @@ class Driver:
         OCC.writeCAD(hook, fileName, format)
         OCC.freeHook(hook)
 
-    # Display an interactive GUI for given entity
+    # Display an interactive GUI for given entity or part
     # IN: entity: Entity/Sketch/Surface object to visualize
     def plot(self, part=None, entity=None):
         """Trigger the GUI enabling interactive manipulation and visualization."""
@@ -3480,6 +3564,25 @@ class Driver:
         module.showApp()
         win.deiconify(); win.focus_set()
         win.mainloop()
+
+    # Dump the 3 views front.png, right.png, top.png
+    def writeImages(self):
+        """Write 3 images, one for each view (front, right, top)."""
+        k = list(self.parts.keys())
+        if len(k) == 0: raise ValueError("plot: driver has no part.")
+        out = []
+        for k in self.parts:
+            part = self.parts[k]
+            for s in part.sketches:
+                E = part.sketches[s]
+                m = E.Mesh(method=0)
+                out += m
+            for s in part.surfaces:
+                E = part.surfaces[s]
+                m = E.Mesh(method=0)
+                out += m
+        if len(out) == 0: raise ValueError("plot: driver has no sketch nor surface.")
+        writeImages__(out)
 
     # merge parts in one part, put all scalar, ... entities in one
     def mergeParts(self):

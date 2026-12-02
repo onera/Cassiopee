@@ -554,7 +554,7 @@ def check(t):
     for i in a: Generator.check(i)
 
 def bbox(t):
-    """Returns the bounding box of a pytree.
+    """Returns the bounding box [xmin,ymin,zmin,xmax,ymax,zmax].
     Usage: bbox(t)"""
     A = C.getFields(Internal.__GridCoordinates__, t, api=3)
     return Generator.bbox(A)
