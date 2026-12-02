@@ -846,6 +846,8 @@ def chunk2part(dt):
     for n in nodes: fnameNodes.append(n)
 
     # extract bcNames and bcTypes from chunked zone
+    # bcs is a list of PL
+    # bcdataset is a list of list of arrays
     zonebc = Internal.getNodeFromType1(z, 'ZoneBC_t')
     bcs = [] # list of numpys of PL
     bcNames = []; bcTypes = {}
@@ -874,10 +876,29 @@ def chunk2part(dt):
             bcfields.append(dl)
             bcfieldNames.append(dn)
 
-    # bcs is a list of PL
-    # bcdataset is a list of list of arrays
-    arrays.append([cx,cy,cz,ngonc,ngonso,nfacec,nfaceso,solc,sol,bcs,bcfields])
+    # extract zone periodic GC
+    #zonegc = Internal.getNodeFromType1(z, 'ZoneGridConnectivity_t')
+    #gcs = [] # list of numpys PL
+    #rots = [] # rotation data
+    #transs = [] # translation data
+    #if zonegc is not None:
+    #    GCs = Internal.getNodesFromType1(zonegc, 'GridConnectivity_t')
+    #    for gc in GCs:
+    #        # is info loaded?
+    #        info = Internal.getPeriodicInfo__(gc)
+    #        info = [], []
+    #        rot, trans = info
+    #        if rot != []: 
+    #            rots.append(rot)
+    #            plist = Internal.getNodeFromName1(gc, 'PointList')
+    #            gcs.append(plist[1].ravel('k'))
+    #        if trans != []: 
+    #            transs.append(trans)
+    #            plist = Internal.getNodeFromName1(gc, 'PointList')
+    #            gcs.append(plist[1].ravel('k'))
 
+    # perform chunk 2 part
+    arrays.append([cx,cy,cz,ngonc,ngonso,nfacec,nfaceso,solc,sol,bcs,bcfields])
     RES = XCore.xcore.chunk2partNGon(arrays)
     (mesh, commData, solc, sol, bcs, bcfields, cells, faces, points) = RES
     Cmpi.barrier()
@@ -920,7 +941,7 @@ def chunk2part(dt):
                     node2 = Internal.newBCDataSet(parent=node, value='BCDirichlet', gridLocation='FaceCenter')
                     node2 = Internal.newBCData(parent=node2)
                     Internal.newDataArray(name, value=bcf, parent=node2)
-
+    
     t = C.newPyTree(['Base', zo])
     Cmpi._setProc(t, Cmpi.rank)
 

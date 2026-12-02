@@ -36,7 +36,7 @@
 #define INTMIN -(E_IDX_NONE-1)
 
 // Return the position of element in distribution
-static E_Int get_proc(E_Int element, E_Int *distribution, E_Int nproc)
+static E_Int getProc(E_Int element, E_Int *distribution, E_Int nproc)
 {
   for (E_Int j = 0; j < nproc; j++) 
   {
@@ -268,7 +268,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
   std::vector<int> scount(nproc, 0);
   for (const auto& face : PE)
   {
-    E_Int target = get_proc(face.first, faces_dist, nproc);
+    E_Int target = getProc(face.first, faces_dist, nproc);
     scount[target] += 1 + 1 + face.second.size(); // id + size + own/nei
   }
 
@@ -290,7 +290,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
 
   for (const auto& face : PE) 
   {
-    E_Int target = get_proc(face.first, faces_dist, nproc);
+    E_Int target = getProc(face.first, faces_dist, nproc);
     sdata[idx[target]++] = face.first;
     sdata[idx[target]++] = face.second.size();
     for (const auto& elem : face.second)
@@ -342,7 +342,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
   for (E_Int i = 0; i < nproc; i++) scount[i] = 0;
   for (const auto& cell : CADJ) 
   {
-    E_Int target = get_proc(cell.first, cells_dist, nproc);
+    E_Int target = getProc(cell.first, cells_dist, nproc);
     scount[target] += 1 + 1 + cell.second.size(); // cell + size + neis
   }
   
@@ -360,7 +360,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
   for (E_Int i = 0; i < nproc; i++) idx[i] = sdist[i];
   for (const auto& cell : CADJ) 
   {
-    E_Int target = get_proc(cell.first, cells_dist, nproc);
+    E_Int target = getProc(cell.first, cells_dist, nproc);
     sdata[idx[target]++] = cell.first;
     sdata[idx[target]++] = cell.second.size();
     for (const auto& elem : cell.second)
@@ -621,7 +621,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
         if (FT.find(face) == FT.end()) 
         {
           FT[face] = nnfaces++;
-          E_Int src = get_proc(face-1, faces_dist, nproc);
+          E_Int src = getProc(face-1, faces_dist, nproc);
           f_rcount[src]++;
         }
       }
@@ -659,7 +659,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
         if (!vfaces[FT[face]]) 
         {
           vfaces[FT[face]]++;
-          E_Int src = get_proc(face-1, faces_dist, nproc);
+          E_Int src = getProc(face-1, faces_dist, nproc);
           rfaces[idx[src]++] = face;
         }
       }
@@ -747,7 +747,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
         if (PT.find(point) == PT.end()) 
         {
           PT[point] = nnpoints++;
-          E_Int src = get_proc(point-1, points_dist, nproc);
+          E_Int src = getProc(point-1, points_dist, nproc);
           p_rcount[src]++;
         }
       }
@@ -783,7 +783,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
         if (!vpoints[PT[point]]) 
         {
           vpoints[PT[point]]++;
-          E_Int src = get_proc(point-1, points_dist, nproc);
+          E_Int src = getProc(point-1, points_dist, nproc);
           rpoints[idx[src]++] = point;
         }
       }
@@ -851,7 +851,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
     for (E_Int j = 0; j < f_scount[i]; j++) 
     {
       E_Int face = ptr[j];
-      assert(rank == get_proc(face-1, faces_dist, nproc));
+      assert(rank == getProc(face-1, faces_dist, nproc));
       face -= 1 + faces_dist[rank];
       E_Int own = A[2*face];
       E_Int nei = A[2*face+1];
@@ -899,12 +899,12 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
       if (ho && !hn) 
       {
         // nei is remote neighbor
-        E_Int src = get_proc(nei, cells_dist, nproc);
+        E_Int src = getProc(nei, cells_dist, nproc);
         rncount[src]++;
       } 
       else if (!ho && hn) 
       {
-        E_Int src = get_proc(own, cells_dist, nproc);
+        E_Int src = getProc(own, cells_dist, nproc);
         rncount[src]++;
       } 
       else 
@@ -963,7 +963,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
       if (ho && !hn) 
       {
         // nei is remote neighbor
-        E_Int src = get_proc(nei, cells_dist, nproc);
+        E_Int src = getProc(nei, cells_dist, nproc);
         rncells[idx[src]] = nei;
         pfaces[idx[src]] = face;
         idx[src]++;
@@ -971,7 +971,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
       else if (!ho && hn) 
       {
         // own is remote neighbor
-        E_Int src = get_proc(own, cells_dist, nproc);
+        E_Int src = getProc(own, cells_dist, nproc);
         rncells[idx[src]] = own;
         pfaces[idx[src]] = face;
         idx[src]++;
@@ -993,7 +993,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
     for (E_Int j = 0; j < sncount[i]; j++) 
     {
       E_Int cell = ptr[j];
-      assert(rank == get_proc(cell, cells_dist, nproc));
+      assert(rank == getProc(cell, cells_dist, nproc));
       cell -= cells_dist[rank];
       E_Int where = part[cell];
       ptr[j] = where;
@@ -1210,7 +1210,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
         for (E_Int j = 0; j < c_scount[i]; j++) 
         {
           E_Int cell = ptr[j] - cells_dist[rank];
-          assert(rank == get_proc(ptr[j], cells_dist, nproc));
+          assert(rank == getProc(ptr[j], cells_dist, nproc));
           c_sdata[idx[i]++] = csols[k][cell];
         }
       }
@@ -1267,7 +1267,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
         for (E_Int j = 0; j < p_scount[i]; j++) 
         {
           E_Int point = ptr[j] - points_dist[rank] - 1;
-          assert(rank == get_proc(ptr[j]-1, points_dist, nproc));
+          assert(rank == getProc(ptr[j]-1, points_dist, nproc));
           p_sdata[idx[i]++] = psols[k][point];
         }
       }
@@ -1315,13 +1315,6 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
         E_Float* field; E_Int size;
         res = K_NUMPY::getFromNumpyArray(t, field, size, nfld);
         bcfields[bc][n] = field;
-        /*
-        if (rank == 0) 
-        { 
-          printf("bcfields= ");
-          for (E_Int i = 0; i < size; i++) printf("%g ", bcfields[bc][0][i]);
-          printf("\n");
-        } */
         if (res != 1) { RAISE("Input error."); return NULL; };
       }
     }
@@ -1413,7 +1406,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
       auto& pivot = pivots[bc];
       for (auto bface : bfaces)
       {
-        E_Int src = get_proc(bface, &pivot[0], nproc);
+        E_Int src = getProc(bface, &pivot[0], nproc);
         scount[src]++;
       }
       
@@ -1430,7 +1423,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
       std::vector<int> idx(sdist);
       for (auto bface : bfaces)
       {
-        E_Int src = get_proc(bface, &pivot[0], nproc);
+        E_Int src = getProc(bface, &pivot[0], nproc);
         sdata[idx[src]++] = bface;
       }
 

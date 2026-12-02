@@ -29,7 +29,7 @@
   } while (0);
 
 static
-E_Int get_proc(E_Int element, const std::vector<E_Int> &distribution,
+E_Int getProc(E_Int element, const std::vector<E_Int> &distribution,
   E_Int nproc)
 {
   for (E_Int j = 0; j < nproc; j++) 
@@ -861,7 +861,7 @@ PyObject *K_XCORE::chunk2partElt(PyObject *self, PyObject *args)
   {
     E_Int gf = face.first;
     assert(gf > 0);
-    E_Int target = get_proc(gf-1, fdist, nproc);
+    E_Int target = getProc(gf-1, fdist, nproc);
     f_scount[target] += 1 + 1 + face.second.size(); // id + size + own/nei
   }
 
@@ -882,7 +882,7 @@ PyObject *K_XCORE::chunk2partElt(PyObject *self, PyObject *args)
 
   for (const auto& face : PE) 
   {
-    E_Int target = get_proc(face.first-1, fdist, nproc);
+    E_Int target = getProc(face.first-1, fdist, nproc);
     f_sdata[idx[target]++] = face.first;
     f_sdata[idx[target]++] = face.second.size();
     for (const auto& elem : face.second)
@@ -901,7 +901,7 @@ PyObject *K_XCORE::chunk2partElt(PyObject *self, PyObject *args)
     E_Int *ptr = &f_rdata[f_rdist[i]];
     for (E_Int j = 0; j < f_rcount[i]; ) 
     {
-      assert(rank == get_proc(ptr[j]-1, fdist, nproc));
+      assert(rank == getProc(ptr[j]-1, fdist, nproc));
       E_Int face = ptr[j++] - 1 - fdist[rank];
       E_Int size = ptr[j++];
       for (E_Int k = 0; k < size; k++) 
@@ -932,7 +932,7 @@ PyObject *K_XCORE::chunk2partElt(PyObject *self, PyObject *args)
   
   for (const auto &cell : CADJ) 
   {
-    E_Int target = get_proc(cell.first, cdist, nproc);
+    E_Int target = getProc(cell.first, cdist, nproc);
     scount[target] += 1 + 1 + cell.second.size(); // id + size + neis
   }
 
@@ -954,7 +954,7 @@ PyObject *K_XCORE::chunk2partElt(PyObject *self, PyObject *args)
 
   for (const auto& cell : CADJ) 
   {
-    E_Int target = get_proc(cell.first, cdist, nproc);
+    E_Int target = getProc(cell.first, cdist, nproc);
     sdata[idx[target]++] = cell.first;
     sdata[idx[target]++] = cell.second.size();
     for (const auto& elem : cell.second)
@@ -973,7 +973,7 @@ PyObject *K_XCORE::chunk2partElt(PyObject *self, PyObject *args)
     E_Int *ptr = &rdata[rdist[i]];
     for (E_Int j = 0; j < rcount[i];) 
     {
-      assert(get_proc(ptr[j], cdist, nproc) == rank);
+      assert(getProc(ptr[j], cdist, nproc) == rank);
       E_Int cell = ptr[j++] - firstCell;
       E_Int size = ptr[j++];
       nedges += size;
@@ -1191,7 +1191,7 @@ PyObject *K_XCORE::chunk2partElt(PyObject *self, PyObject *args)
         if (PT.find(point) == PT.end()) 
         {
           PT[point] = nnpoints++;
-          E_Int src = get_proc(point-1, pdist, nproc);
+          E_Int src = getProc(point-1, pdist, nproc);
           p_rcount[src]++;
         }
       }
@@ -1231,7 +1231,7 @@ PyObject *K_XCORE::chunk2partElt(PyObject *self, PyObject *args)
         if (!vpoints[PT[point]]) 
         {
           vpoints[PT[point]]++;
-          E_Int src = get_proc(point-1, pdist, nproc);
+          E_Int src = getProc(point-1, pdist, nproc);
           rpoints[idx[src]++] = point;
         }
       }
