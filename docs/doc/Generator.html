@@ -294,13 +294,13 @@ containing grid information (coordinates must be defined).</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#Generator.getSmoothNormalMap" title="Generator.getSmoothNormalMap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Generator.getSmoothNormalMap</span></code></a></p></td>
 <td><p>Return the map of smoothed surface normals in an array.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#Generator.getOrthogonalityMap" title="Generator.getOrthogonalityMap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Generator.getOrthogonalityMap</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#Generator.getCellSkewnessMap" title="Generator.getCellSkewnessMap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Generator.getCellSkewnessMap</span></code></a></p></td>
 <td><p>Return the cell skewness map in an array.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#Generator.getRegularityMap" title="Generator.getRegularityMap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Generator.getRegularityMap</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#Generator.getVolumeRatioMap" title="Generator.getVolumeRatioMap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Generator.getVolumeRatioMap</span></code></a></p></td>
 <td><p>Return the volume ratio map in an array.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#Generator.getAngleRegularityMap" title="Generator.getAngleRegularityMap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Generator.getAngleRegularityMap</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#Generator.getGridSkewnessMap" title="Generator.getGridSkewnessMap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Generator.getGridSkewnessMap</span></code></a></p></td>
 <td><p>Return the grid skewness map in an array.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#Generator.getTriQualityMap" title="Generator.getTriQualityMap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Generator.getTriQualityMap</span></code></a></p></td>
@@ -4306,10 +4306,12 @@ through given hardPoints (NODES). If refine=0, no inside points are added.</p>
 
 <hr class="docutils" />
 <dl class="py function">
-<dt class="sig sig-object py" id="Generator.getOrthogonalityMap">
-<span class="sig-prename descclassname"><span class="pre">Generator.</span></span><span class="sig-name descname"><span class="pre">getOrthogonalityMap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span></dt>
-<dd><p>Return the orthogonality map of an array. The orthogonality map corresponds to the maximum deviation of all dihedral angles of an element. The orthogonality map is expressed in degree and located at centers.</p>
-<p>Exists also as in place version (_getOrthogonalityMap) that modifies a and returns None.</p>
+<dt class="sig sig-object py" id="Generator.getCellSkewnessMap">
+<span class="sig-prename descclassname"><span class="pre">Generator.</span></span><span class="sig-name descname"><span class="pre">getCellSkewnessMap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p>Return the skewness map of an array. The skewness map
+corresponds to the maximum deviation of all dihedral angles
+of an element. It is expressed in degree and located at centers.</p>
+<p>Exists also as in place version (_getCellSkewnessMap) that modifies a and returns None.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>a</strong> (<em>array</em><em> or </em><em>pyTree</em>) &#8211; input mesh</p>
@@ -4323,7 +4325,7 @@ through given hardPoints (NODES). If refine=0, no inside points are added.</p>
 </dl>
 <p><em>Example of use:</em></p>
 <ul class="simple">
-<li><p><a class="reference external" href="Examples/Generator/getOrthogonalityMap.py">Computation of cells orthogonality (array)</a>:</p></li>
+<li><p><a class="reference external" href="Examples/Generator/getCellSkewnessMap.py">Computation of cells skewness (array)</a>:</p></li>
 </ul>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># - getCellSkewnessMap (array) -</span>
 <span class="kn">import</span> <span class="nn">Generator</span> <span class="k">as</span> <span class="nn">G</span>
@@ -4337,7 +4339,7 @@ through given hardPoints (NODES). If refine=0, no inside points are added.</p>
 </pre></div>
 </div>
 <ul class="simple">
-<li><p><a class="reference external" href="Examples/Generator/getOrthogonalityMapPT.py">Computation of cells orthogonality (pyTree)</a>:</p></li>
+<li><p><a class="reference external" href="Examples/Generator/getCellSkewnessMapPT.py">Computation of cells skewness (pyTree)</a>:</p></li>
 </ul>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># - getCellSkewnessMap (pyTree) -</span>
 <span class="kn">import</span> <span class="nn">Generator.PyTree</span> <span class="k">as</span> <span class="nn">G</span>
@@ -4352,13 +4354,13 @@ through given hardPoints (NODES). If refine=0, no inside points are added.</p>
 
 <hr class="docutils" />
 <dl class="py function">
-<dt class="sig sig-object py" id="Generator.getRegularityMap">
-<span class="sig-prename descclassname"><span class="pre">Generator.</span></span><span class="sig-name descname"><span class="pre">getRegularityMap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span></dt>
+<dt class="sig sig-object py" id="Generator.getVolumeRatioMap">
+<span class="sig-prename descclassname"><span class="pre">Generator.</span></span><span class="sig-name descname"><span class="pre">getVolumeRatioMap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span></dt>
 <dd><p>Return the regularity map of an array. The regularity map corresponds to the maximum deviation of
 the volume ratio of an element and all its neigbouring cells. The regularity map is located
 at centers in a field &#8220;regularity&#8221;.</p>
-<p>Exists also as in place version (_getRegularityMap) that modifies a and returns None.
-Exists also as parallel distributed version (G.Mpi.getRegularityMap).</p>
+<p>Exists also as in place version (_getVolumeRatioMap) that modifies a and returns None.
+Exists also as parallel distributed version (G.Mpi.getVolumeRatioMap).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>a</strong> (<em>array</em><em> or </em><em>pyTree</em>) &#8211; input mesh</p>
@@ -4372,7 +4374,7 @@ Exists also as parallel distributed version (G.Mpi.getRegularityMap).</p>
 </dl>
 <p><em>Example of use:</em></p>
 <ul class="simple">
-<li><p><a class="reference external" href="Examples/Generator/getRegularityMap.py">Computation of cells regularity with respect to volumes (array)</a>:</p></li>
+<li><p><a class="reference external" href="Examples/Generator/getVolumeRatioMap.py">Computation of cells regularity with respect to volumes (array)</a>:</p></li>
 </ul>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># - getVolumeRatioMap (array) -</span>
 <span class="kn">import</span> <span class="nn">Generator</span> <span class="k">as</span> <span class="nn">G</span>
@@ -4387,7 +4389,7 @@ Exists also as parallel distributed version (G.Mpi.getRegularityMap).</p>
 </pre></div>
 </div>
 <ul class="simple">
-<li><p><a class="reference external" href="Examples/Generator/getRegularityMapPT.py">Computation of cells regularity with respect to volumes (pyTree)</a>:</p></li>
+<li><p><a class="reference external" href="Examples/Generator/getVolumeRatioMapPT.py">Computation of cells regularity with respect to volumes (pyTree)</a>:</p></li>
 </ul>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># - getVolumeRatioMap (pyTree) -</span>
 <span class="kn">import</span> <span class="nn">Generator.PyTree</span> <span class="k">as</span> <span class="nn">G</span>
@@ -4403,14 +4405,14 @@ Exists also as parallel distributed version (G.Mpi.getRegularityMap).</p>
 
 <hr class="docutils" />
 <dl class="py function">
-<dt class="sig sig-object py" id="Generator.getAngleRegularityMap">
-<span class="sig-prename descclassname"><span class="pre">Generator.</span></span><span class="sig-name descname"><span class="pre">getAngleRegularityMap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span></dt>
+<dt class="sig sig-object py" id="Generator.getGridSkewnessMap">
+<span class="sig-prename descclassname"><span class="pre">Generator.</span></span><span class="sig-name descname"><span class="pre">getGridSkewnessMap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span></dt>
 <dd><p>Return the angle regularity map of an array.
 The angle regularity map corresponds to the maximum angle difference between an element and its
 neigbouring cells. The angle regularity map is expressed in degree and located at centers in
 a field &#8220;regularityAngle&#8221;.</p>
-<p>Exists also as in place version (_getAngleRegularityMap) that modifies a and returns None.
-Exists also as parallel distributed version (G.Mpi.getAngleRegularityMap).</p>
+<p>Exists also as in place version (_getGridSkewnessMap) that modifies a and returns None.
+Exists also as parallel distributed version (G.Mpi.getGridSkewnessMap).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>a</strong> (<em>array</em><em> or </em><em>pyTree</em>) &#8211; input mesh</p>
@@ -4424,7 +4426,7 @@ Exists also as parallel distributed version (G.Mpi.getAngleRegularityMap).</p>
 </dl>
 <p><em>Example of use:</em></p>
 <ul class="simple">
-<li><p><a class="reference external" href="Examples/Generator/getAngleRegularityMap.py">Computation of cells regularity with respect to angles (array)</a>:</p></li>
+<li><p><a class="reference external" href="Examples/Generator/getGridSkewnessMap.py">Computation of cells regularity with respect to angles (array)</a>:</p></li>
 </ul>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># - getGridSkewnessMap (array) -</span>
 <span class="kn">import</span> <span class="nn">Generator</span> <span class="k">as</span> <span class="nn">G</span>
@@ -4440,7 +4442,7 @@ Exists also as parallel distributed version (G.Mpi.getAngleRegularityMap).</p>
 </pre></div>
 </div>
 <ul class="simple">
-<li><p><a class="reference external" href="Examples/Generator/getAngleRegularityMapPT.py">Computation of cells regularity with respect to angles (pyTree)</a>:</p></li>
+<li><p><a class="reference external" href="Examples/Generator/getGridSkewnessMapPT.py">Computation of cells regularity with respect to angles (pyTree)</a>:</p></li>
 </ul>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># - getGridSkewnessMap (pyTree) -</span>
 <span class="kn">import</span> <span class="nn">Generator.PyTree</span> <span class="k">as</span> <span class="nn">G</span>
@@ -4755,13 +4757,13 @@ Exists also as parallel distributed version (G.Mpi.getAngleRegularityMap).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="Generator.checkMesh">
 <span class="sig-prename descclassname"><span class="pre">Generator.</span></span><span class="sig-name descname"><span class="pre">checkMesh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">critVol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">critOrtho</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">15.</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">critReg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">critAngReg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">15.</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">addGC</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span></dt>
-<dd><p>Return global information about a given mesh based on four unit tests. Two local tests are used (getVolumeMap and getOrthogonalityMap), as well as two global tests (getRegularityMap and getAngleRegularityMap) to assess the mesh quality.</p>
+<dd><p>Return global information about a given mesh based on four unit tests. Two local tests are used (getVolumeMap and getCellSkewnessMap), as well as two global tests (getVolumeRatioMap and getGridSkewnessMap) to assess the mesh quality.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>m</strong> (<em>array</em><em> or </em><em>pyTree</em>) &#8211; input mesh</p></li>
 <li><p><strong>critVol</strong><strong>,</strong><strong>...</strong> (<em>floats</em>) &#8211; critical values for each unit test. All critical values are used to check if a value is above a given threshold, except for the first unit test (getVolumeMap) for which we usually check for negative volume cells in the mesh</p></li>
-<li><p><strong>addGC</strong> (<em>Boolean</em>) &#8211; if True, add one layer of ghost cells to the pyTree. Useful for global tests (getAngleRegularityMap and getRegularityMap) in the case of multiple zones</p></li>
+<li><p><strong>addGC</strong> (<em>Boolean</em>) &#8211; if True, add one layer of ghost cells to the pyTree. Useful for global tests (getGridSkewnessMap and getVolumeRatioMap) in the case of multiple zones</p></li>
 <li><p><strong>verbose</strong> (<em>int</em>) &#8211; if 2, print mesh info per sub-zone (local min, max, mean values and percentage of critical cells per test). If 1, only print mesh info when critical cells are encountered. If 0, do not print anything</p></li>
 </ul>
 </dd>

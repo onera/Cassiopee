@@ -1270,10 +1270,6 @@ numpy array. It differs from node[1], which is always a numpy array.</p>
 <span class="c1">#&gt;&gt; [b&#39;S&#39; b&#39;t&#39; b&#39;r&#39; b&#39;u&#39; b&#39;c&#39; b&#39;t&#39; b&#39;u&#39; b&#39;r&#39; b&#39;e&#39; b&#39;d&#39;]</span>
 </pre></div>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>new in version 3.2.</p>
-</div>
 </dd></dl>
 
 <hr class="docutils" />
@@ -1472,10 +1468,6 @@ If not found, return None.</p>
 <span class="c1">#&gt;&gt; [&#39;ZoneType&#39;, array([b&#39;S&#39;, b&#39;t&#39;, b&#39;r&#39;, b&#39;u&#39;, b&#39;c&#39;, b&#39;t&#39;, b&#39;u&#39;, b&#39;r&#39;, ...]</span>
 </pre></div>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>new in version 3.2.</p>
-</div>
 </dd></dl>
 
 <hr class="docutils" />
@@ -1635,10 +1627,6 @@ If not found, return None.</p>
 <span class="c1">#&gt;&gt; [&#39;ZoneType&#39;, array([b&#39;S&#39;, b&#39;t&#39;, b&#39;r&#39;, b&#39;u&#39;, b&#39;c&#39;, b&#39;t&#39;, b&#39;u&#39;, b&#39;r&#39;, ...]</span>
 </pre></div>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>new in version 3.2.</p>
-</div>
 </dd></dl>
 
 <hr class="docutils" />
@@ -1669,10 +1657,6 @@ If not found, return [].</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">Internal</span><span class="o">.</span><span class="n">getChildrenFromType</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="s1">&#39;ZoneType_t&#39;</span><span class="p">))</span>
 <span class="c1">#&gt;&gt; [[&#39;ZoneType&#39;, array([b&#39;S&#39;, b&#39;t&#39;, b&#39;r&#39;, b&#39;u&#39;, b&#39;c&#39;, b&#39;t&#39;, b&#39;u&#39;, b&#39;r&#39;, b&#39;e&#39;, b&#39;d&#39;]...&#39;]]</span>
 </pre></div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>new in version 3.3.</p>
 </div>
 </dd></dl>
 
@@ -1718,10 +1702,6 @@ Wildcards are accepted for name and type.</p>
 <span class="c1">#&gt;&gt; [[&#39;CoordinateX&#39;, array([..]), [], &#39;DataArray_t&#39;], [&#39;CoordinateY&#39;, array([]), &#39;DataArray_t&#39;], [&#39;CoordinateX&#39;, array([..]), [], &#39;DataArray_t&#39;]]</span>
 </pre></div>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>new in version 2.7.</p>
-</div>
 </dd></dl>
 
 <hr class="docutils" />
@@ -1762,10 +1742,6 @@ If not found, it returns None.</p>
 <span class="n">node</span> <span class="o">=</span> <span class="n">Internal</span><span class="o">.</span><span class="n">getNodeFromNameAndType</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="s1">&#39;cart&#39;</span><span class="p">,</span> <span class="s1">&#39;Zone_t&#39;</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
 <span class="c1">#&gt;&gt; [&#39;cart&#39;, array([..]), [..], &#39;Zone_t&#39;]</span>
 </pre></div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>new in version 2.7.</p>
 </div>
 </dd></dl>
 
@@ -1893,10 +1869,6 @@ It returns the first parent node matching that type.</p>
 <span class="c1">#&gt;&gt; level1</span>
 </pre></div>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>new in version 2.7.</p>
-</div>
 </dd></dl>
 
 <hr class="docutils" />
@@ -1937,10 +1909,6 @@ t must be a higher node in the tree.</p>
 <span class="c1">#&gt;&gt; level1</span>
 </pre></div>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>new in version 2.7.</p>
-</div>
 </dd></dl>
 
 <hr class="docutils" />
@@ -1978,10 +1946,6 @@ If node is not found, return -1.</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">Internal</span><span class="o">.</span><span class="n">getNodePosition</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">g</span><span class="p">))</span>
 <span class="c1">#&gt;&gt; 2</span>
 </pre></div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>new in version 2.9.</p>
 </div>
 </dd></dl>
 
@@ -2185,10 +2149,6 @@ paths are built from node. If value is a string, wildcards are accepted.</p>
 <span class="c1">#&gt;&gt; Zone</span>
 </pre></div>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>New in version 2.5</p>
-</div>
 </dd></dl>
 
 <hr class="docutils" />
@@ -2220,10 +2180,6 @@ paths are built from node. If value is a string, wildcards are accepted.</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">Internal</span><span class="o">.</span><span class="n">getPathAncestor</span><span class="p">(</span><span class="s1">&#39;CGNSTree/Base/Zone&#39;</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
 <span class="c1">#&gt;&gt; CGNSTree/Base</span>
 </pre></div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>New in version 2.5</p>
 </div>
 </dd></dl>
 
@@ -2263,10 +2219,6 @@ to node t.</p>
 <span class="n">zonePaths</span> <span class="o">=</span> <span class="n">Internal</span><span class="o">.</span><span class="n">getZonePaths</span><span class="p">(</span><span class="n">t</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">zonePaths</span><span class="p">)</span>
 <span class="c1">#&gt;&gt; [&#39;CGNSTree/Base/cart&#39;]</span>
 </pre></div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>New in version 2.5</p>
 </div>
 </dd></dl>
 
@@ -2805,7 +2757,7 @@ Works also on numpy, list of numpys, dict of numpys.</p>
 <hr class="docutils" />
 <dl class="py function">
 <dt class="sig sig-object py" id="Converter.Internal.checkPyTree">
-<span class="sig-prename descclassname"><span class="pre">Converter.Internal.</span></span><span class="sig-name descname"><span class="pre">checkPyTree</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-20</span></span></em><span class="sig-paren">)</span></dt>
+<span class="sig-prename descclassname"><span class="pre">Converter.Internal.</span></span><span class="sig-name descname"><span class="pre">checkPyTree</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span></dt>
 <dd><p>Check pyTree t following level (0: valid version node,
 1: node conformity, 2: unique base name,
 3: unique zone name, 4: unique BC name, 5: valid BC range, 6: valid
@@ -2814,19 +2766,20 @@ familyBCs must be defined in bases, 8: valid CGNS types, 9: valid connectivity,
 10: valid CGNS flowfield name and dimension, 11: check if NAN or INFINITE in fields,
 12: node name length &lt; 32 chars, 13: all zones of same cellDim in bases).
 If level=-20, all previous checks are performed.</p>
-<p>Return a list of pairs of invalid nodes and error message.</p>
+<p>Return a list of tuple of invalid nodes, position in parent child list and error message.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>t</strong> (<em>pyTree node</em><em> or </em><em>list</em><em> of </em><em>pyTree nodes</em>) &#8211; input pyTree</p></li>
-<li><p><strong>level</strong> (<em>int</em>) &#8211; level of check</p></li>
+<li><p><strong>level</strong> (<em>boolean</em>) &#8211; level of check</p></li>
+<li><p><strong>verbose</strong> &#8211; print message to screen if true</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>[(node, &#8216;errror message&#8217;)]</p>
+<dd class="field-even"><p>[(node, pos, &#8216;error message&#8217;)]</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>list of tuple (node, &#8216;error&#8217;)</p>
+<dd class="field-odd"><p>list of tuple (node, pos, &#8216;error&#8217;)</p>
 </dd>
 </dl>
 <p><em>Example of use:</em></p>
@@ -2868,8 +2821,8 @@ If level=-20, all previous checks are performed.</p>
 <span class="c1"># Introduce errors (on purpose!)</span>
 <span class="n">n</span> <span class="o">=</span> <span class="n">Internal</span><span class="o">.</span><span class="n">getNodeFromType2</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="s1">&#39;Zone_t&#39;</span><span class="p">)</span>
 <span class="n">Internal</span><span class="o">.</span><span class="n">setType</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="s1">&#39;Zon_t&#39;</span><span class="p">)</span>
-<span class="n">errors</span> <span class="o">=</span> <span class="n">Internal</span><span class="o">.</span><span class="n">checkPyTree</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">8</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span>
-<span class="c1">#&gt;&gt; [[&#39;cart&#39;, array(..), [..], &#39;Zon_t&#39;], &#39;Unknown CGNS type Zon_t for node cart.\n&#39;]</span>
+<span class="n">errors</span> <span class="o">=</span> <span class="n">Internal</span><span class="o">.</span><span class="n">checkPyTree</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="c1">#&gt;&gt; Unknown CGNS type Zon_t for node cart.]</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -3606,8 +3559,8 @@ string can also be added.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="Converter.Internal.groupBCByBCType">
 <span class="sig-prename descclassname"><span class="pre">Converter.Internal.</span></span><span class="sig-name descname"><span class="pre">groupBCByBCType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">btype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'BCWall'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'FamWall'</span></span></em><span class="sig-paren">)</span></dt>
-<dd><p>For each base, gather all BCs of same BCType in a family named FamilyName.
-The family node is created and the BC is tagged with BC family.</p>
+<dd><p>For each base, gather all BCs of type &#8220;btype&#8221; in a family named &#8220;name&#8221;.
+The family node is created and the BC is tagged with the BC family.</p>
 <p>Exists also as in place version (_groupBCByBCType) that modifies t and returns None.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -3655,10 +3608,6 @@ The family node is created and the BC is tagged with BC family.</p>
 <span class="c1">#&gt;&gt;           |_[&#39;FamilyBC&#39;,array(&#39;BCWall&#39;,dtype=&#39;|S1&#39;),[0 son],&#39;FamilyBC_t&#39;]</span>
 <span class="n">C</span><span class="o">.</span><span class="n">convertPyTree2File</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="s1">&#39;out.cgns&#39;</span><span class="p">)</span>
 </pre></div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>New in version 2.4</p>
 </div>
 </dd></dl>
 

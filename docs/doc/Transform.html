@@ -126,10 +126,13 @@ possible. In particular, splitting a mesh does not maintain the grid connectivit
 <tr class="row-even"><td><p><a class="reference internal" href="#Transform.smoothField" title="Transform.smoothField"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Transform.smoothField</span></code></a></p></td>
 <td><p>Smooth given fields.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#Transform.dual" title="Transform.dual"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Transform.dual</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#Transform.consSmooth" title="Transform.consSmooth"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Transform.consSmooth</span></code></a></p></td>
+<td><p>Conservative smoothing.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#Transform.dual" title="Transform.dual"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Transform.dual</span></code></a></p></td>
 <td><p>Returns the dual mesh of a conformal mesh.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#Transform.breakElements" title="Transform.breakElements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Transform.breakElements</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#Transform.breakElements" title="Transform.breakElements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Transform.breakElements</span></code></a></p></td>
 <td><p>Break an array (in general NGON) in a set of arrays  of BAR, TRI, .</p></td>
 </tr>
 </tbody>
@@ -1251,6 +1254,87 @@ Constraints can be defined in order to avoid smoothing of some points (for insta
 <span class="n">T</span><span class="o">.</span><span class="n">_smoothField</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">niter</span><span class="p">,</span> <span class="nb">type</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;Density&#39;</span><span class="p">])</span>
 
 <span class="n">C</span><span class="o">.</span><span class="n">convertPyTree2File</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;out.cgns&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<hr class="docutils" />
+<dl class="py function">
+<dt class="sig sig-object py" id="Transform.consSmooth">
+<span class="sig-prename descclassname"><span class="pre">Transform.</span></span><span class="sig-name descname"><span class="pre">consSmooth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sweeps</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">twoWays</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.2</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p>Perform conservative smoothing of a TRI surface (3D) or a BAR curve (2D).
+For a closed surface, the inner volume is conserved.</p>
+<p>Exists also as an in-place version (_consSmooth) which modifies a and returns None.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>a</strong> (<em>array</em><em> or </em><em>zone</em>) &#8211; input mesh</p></li>
+<li><p><strong>sweeps</strong> (<em>int</em>) &#8211; number of smoothing iteration</p></li>
+<li><p><strong>twoWays</strong> (<em>boolean</em>) &#8211; smooth in one way and then in the other (only for 2D)</p></li>
+<li><p><strong>omega</strong> (<em>float</em>) &#8211; power of smoothing (only for 3D)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>mesh after smoothing</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>array or zone</p>
+</dd>
+</dl>
+<p><em>Example of use:</em></p>
+<ul class="simple">
+<li><p><a class="reference external" href="Examples/Transform/consSmooth.py">Conservative smoothing of a mesh (array)</a>:</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># - consSmooth (array) -</span>
+<span class="kn">import</span> <span class="nn">Transform</span> <span class="k">as</span> <span class="nn">T</span>
+<span class="kn">import</span> <span class="nn">Converter</span> <span class="k">as</span> <span class="nn">C</span>
+<span class="kn">import</span> <span class="nn">Generator</span> <span class="k">as</span> <span class="nn">G</span>
+<span class="kn">import</span> <span class="nn">Geom</span> <span class="k">as</span> <span class="nn">D</span>
+
+<span class="c1"># 2D : square</span>
+<span class="n">l1</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">line</span><span class="p">((</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="n">N</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">l2</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">line</span><span class="p">((</span><span class="mf">0.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="n">N</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">l3</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">line</span><span class="p">((</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="n">N</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">l4</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">line</span><span class="p">((</span><span class="mf">1.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="n">N</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">l1</span><span class="p">,</span><span class="n">l2</span><span class="p">,</span><span class="n">l3</span><span class="p">,</span><span class="n">l4</span><span class="p">])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">consSmooth</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">sweeps</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">C</span><span class="o">.</span><span class="n">convertArrays2File</span><span class="p">([</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">],</span> <span class="s2">&quot;out1.plt&quot;</span><span class="p">)</span>
+
+<span class="c1"># 3D : cube</span>
+<span class="n">e</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">box</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">10</span><span class="p">),</span> <span class="n">N</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">ntype</span><span class="o">=</span><span class="s1">&#39;QUAD&#39;</span><span class="p">)</span>
+<span class="n">e</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">convertArray2Tetra</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="s1">&#39;withBarycenters&#39;</span><span class="p">)</span>
+<span class="n">e</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+<span class="n">e</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">consSmooth</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">sweeps</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">omega</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="n">C</span><span class="o">.</span><span class="n">convertArrays2File</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="s2">&quot;out2.plt&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><a class="reference external" href="Examples/Transform/consSmoothPT.py">Conservative smoothing of a mesh (pyTree)</a>:</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># - consSmooth (pyTree) -</span>
+<span class="kn">import</span> <span class="nn">Transform.PyTree</span> <span class="k">as</span> <span class="nn">T</span>
+<span class="kn">import</span> <span class="nn">Converter.PyTree</span> <span class="k">as</span> <span class="nn">C</span>
+<span class="kn">import</span> <span class="nn">Geom.PyTree</span> <span class="k">as</span> <span class="nn">D</span>
+<span class="kn">import</span> <span class="nn">Generator.PyTree</span> <span class="k">as</span> <span class="nn">G</span>
+<span class="kn">import</span> <span class="nn">Converter.Internal</span> <span class="k">as</span> <span class="nn">I</span>
+
+<span class="c1"># 2D : square</span>
+<span class="n">l1</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">line</span><span class="p">((</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="n">N</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">l2</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">line</span><span class="p">((</span><span class="mf">0.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="n">N</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">l3</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">line</span><span class="p">((</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="n">N</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">l4</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">line</span><span class="p">((</span><span class="mf">1.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">),</span> <span class="n">N</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">l1</span><span class="p">,</span><span class="n">l2</span><span class="p">,</span><span class="n">l3</span><span class="p">,</span><span class="n">l4</span><span class="p">]);</span> <span class="n">I</span><span class="o">.</span><span class="n">setName</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;carreOriginal&#39;</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">consSmooth</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">sweeps</span><span class="o">=</span><span class="mi">5</span><span class="p">);</span> <span class="n">I</span><span class="o">.</span><span class="n">setName</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="s1">&#39;carreLisse&#39;</span><span class="p">)</span>
+<span class="n">C</span><span class="o">.</span><span class="n">convertPyTree2File</span><span class="p">([</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">],</span> <span class="s2">&quot;out1.cgns&quot;</span><span class="p">)</span>
+
+<span class="c1"># 3D : cube</span>
+<span class="n">e</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">box</span><span class="p">((</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="n">N</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">ntype</span><span class="o">=</span><span class="s1">&#39;QUAD&#39;</span><span class="p">)</span>
+<span class="n">e</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">convertArray2Tetra</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="s1">&#39;withBarycenters&#39;</span><span class="p">)</span>
+<span class="n">e</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+<span class="n">e</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">consSmooth</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">sweeps</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">omega</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="n">C</span><span class="o">.</span><span class="n">convertPyTree2File</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="s2">&quot;out2.cgns&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>

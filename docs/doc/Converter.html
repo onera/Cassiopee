@@ -422,6 +422,12 @@ recognised. Naming convention is described in the following table.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#.Converter.getMeanValue" title=".Converter.getMeanValue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Converter.getMeanValue</span></code></a></p></td>
 <td><p>Get the mean value of the variable defined by varName in an array.</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#.Converter.getStandardDeviation" title=".Converter.getStandardDeviation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Converter.getStandardDeviation</span></code></a></p></td>
+<td><p>Get the standard deviation of the variable defined by varName in an array.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#.Converter.getStats" title=".Converter.getStats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Converter.getStats</span></code></a></p></td>
+<td><p>Return the stats of a var.</p></td>
+</tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#.Converter.getMeanRangeValue" title=".Converter.getMeanRangeValue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Converter.getMeanRangeValue</span></code></a></p></td>
 <td><p>Get the mean value of the variable defined by varName for a sorted range in an array.</p></td>
 </tr>
@@ -1539,14 +1545,14 @@ returns None.</p>
 <span class="kn">import</span> <span class="nn">Converter.PyTree</span> <span class="k">as</span> <span class="nn">C</span>
 <span class="kn">import</span> <span class="nn">Generator.PyTree</span> <span class="k">as</span> <span class="nn">G</span>
 
-<span class="n">a</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">cart</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">10</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">10</span><span class="p">))</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">cart</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">10</span><span class="p">))</span>
 <span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">addBC2Zone</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;wall1&#39;</span><span class="p">,</span> <span class="s1">&#39;BCWall&#39;</span><span class="p">,</span> <span class="s1">&#39;jmin&#39;</span><span class="p">)</span>
 <span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">addBC2Zone</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;wall2&#39;</span><span class="p">,</span> <span class="s1">&#39;BCWall&#39;</span><span class="p">,</span> <span class="s1">&#39;jmax&#39;</span><span class="p">)</span>
-<span class="n">C</span><span class="o">.</span><span class="n">_initBCDataSet</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="s1">&#39;</span><span class="si">{var1}</span><span class="s1">=1.&#39;</span><span class="p">)</span>
-<span class="n">C</span><span class="o">.</span><span class="n">_initBCDataSet</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="s1">&#39;</span><span class="si">{var2}</span><span class="s1">=2.&#39;</span><span class="p">)</span>
-<span class="n">C</span><span class="o">.</span><span class="n">_initBCDataSet</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="s1">&#39;</span><span class="si">{var3}</span><span class="s1">=3.&#39;</span><span class="p">)</span>
-<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">rmBCDataVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="s1">&#39;var1&#39;</span><span class="p">)</span>
-<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">rmBCDataVars</span><span class="p">(</span><span class="n">a</span><span class="p">,[</span><span class="s1">&#39;var2&#39;</span><span class="p">,</span><span class="s1">&#39;var3&#39;</span><span class="p">])</span>
+<span class="n">C</span><span class="o">.</span><span class="n">_initBCDataSet</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;</span><span class="si">{var1}</span><span class="s1">=1.&#39;</span><span class="p">)</span>
+<span class="n">C</span><span class="o">.</span><span class="n">_initBCDataSet</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;</span><span class="si">{var2}</span><span class="s1">=2.&#39;</span><span class="p">)</span>
+<span class="n">C</span><span class="o">.</span><span class="n">_initBCDataSet</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;</span><span class="si">{var3}</span><span class="s1">=3.&#39;</span><span class="p">)</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">rmBCDataVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;var1&#39;</span><span class="p">)</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">rmBCDataVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;var2&#39;</span><span class="p">,</span><span class="s1">&#39;var3&#39;</span><span class="p">])</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -2614,8 +2620,15 @@ or a list of strings.</p>
 <span class="kn">import</span> <span class="nn">Generator.PyTree</span> <span class="k">as</span> <span class="nn">G</span>
 
 <span class="n">a</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">cart</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">10</span><span class="p">))</span>
-<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">initVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;F&#39;</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)</span>
-<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">initVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;centers:G&#39;</span><span class="p">,</span> <span class="mf">1.</span><span class="p">)</span>
+<span class="c1"># Init to constant values</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">initVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;F1&#39;</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">initVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;centers:G1&#39;</span><span class="p">,</span> <span class="mf">1.</span><span class="p">)</span>
+<span class="c1"># Init with string formulas</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">initVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;</span><span class="si">{F2}</span><span class="s1"> = </span><span class="si">{CoordinateX}</span><span class="s1">+</span><span class="si">{CoordinateY}</span><span class="s1">&#39;</span><span class="p">)</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">initVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;{centers:G2} = {centers:CoordinateX}&#39;</span><span class="p">)</span>
+<span class="c1"># Init with a vectorized function</span>
+<span class="k">def</span> <span class="nf">G</span><span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">):</span> <span class="k">return</span> <span class="mf">3.</span><span class="o">*</span><span class="n">x1</span><span class="o">+</span><span class="mf">2.</span><span class="o">*</span><span class="n">x2</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">initVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;centers:G3&#39;</span><span class="p">,</span> <span class="n">G</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;centers:CoordinateX&#39;</span><span class="p">,</span><span class="s1">&#39;centers:CoordinateY&#39;</span><span class="p">],</span> <span class="n">isVectorized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">C</span><span class="o">.</span><span class="n">convertPyTree2File</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;out.cgns&#39;</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -2630,8 +2643,8 @@ or a list of strings.</p>
 
 <span class="c1"># Init from a function</span>
 <span class="k">def</span> <span class="nf">F</span><span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">):</span> <span class="k">return</span> <span class="mf">3.</span><span class="o">*</span><span class="n">x1</span><span class="o">+</span><span class="mf">2.</span><span class="o">*</span><span class="n">x2</span>
-<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">initVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;Density&#39;</span><span class="p">,</span> <span class="n">F</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;CoordinateX&#39;</span><span class="p">,</span><span class="s1">&#39;CoordinateY&#39;</span><span class="p">])</span>
-<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">initVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;centers:F&#39;</span><span class="p">,</span> <span class="n">F</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;centers:CoordinateX&#39;</span><span class="p">,</span><span class="s1">&#39;centers:CoordinateY&#39;</span><span class="p">])</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">initVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;Density&#39;</span><span class="p">,</span> <span class="n">F</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;CoordinateX&#39;</span><span class="p">,</span><span class="s1">&#39;CoordinateY&#39;</span><span class="p">],</span> <span class="n">isVectorized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">initVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;centers:F&#39;</span><span class="p">,</span> <span class="n">F</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;centers:CoordinateX&#39;</span><span class="p">,</span><span class="s1">&#39;centers:CoordinateY&#39;</span><span class="p">],</span> <span class="n">isVectorized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">C</span><span class="o">.</span><span class="n">convertPyTree2File</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;out.cgns&#39;</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -3781,6 +3794,97 @@ return the differences.</p>
 <span class="n">a</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">cart</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">),</span> <span class="p">(</span><span class="mi">11</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
 <span class="n">meanval</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">getMeanValue</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;CoordinateX&#39;</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">meanval</span><span class="p">)</span>
 <span class="c1">#&gt;&gt; 5.0</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<hr class="docutils" />
+<dl class="py function">
+<dt class="sig sig-object py" id=".Converter.getStandardDeviation">
+<span class="sig-prename descclassname"><span class="pre">Converter.</span></span><span class="sig-name descname"><span class="pre">getStandardDeviation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">var</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p>Return the standard deviation of field &#8216;var&#8217; on input.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>a</strong> (<em>[</em><em>array</em><em>, </em><em>list</em><em> of </em><em>arrays</em><em>] or </em><em>[</em><em>pyTree</em><em>, </em><em>base</em><em>, </em><em>zone</em><em>, </em><em>list</em><em> of </em><em>zones</em><em>]</em>) &#8211; input data</p></li>
+<li><p><strong>var</strong> (<em>string</em>) &#8211; variable name</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>standard deviation</p>
+</dd>
+</dl>
+<p><em>Example of use:</em></p>
+<ul class="simple">
+<li><p><a class="reference external" href="Examples/Converter/getStandardDeviation.py">Get the standard deviation of F (array)</a>:</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># - getStandardDeviation (array) -</span>
+<span class="kn">import</span> <span class="nn">Converter</span> <span class="k">as</span> <span class="nn">C</span>
+<span class="kn">import</span> <span class="nn">Generator</span> <span class="k">as</span> <span class="nn">G</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">cart</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">),</span> <span class="p">(</span><span class="mi">11</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">stdval</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">getStandardDeviation</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;x&#39;</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">stdval</span><span class="p">)</span>
+<span class="c1">#&gt;&gt; 3.1622776601683795</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><a class="reference external" href="Examples/Converter/getStandardDeviationPT.py">Get the standard deviation of F (pyTree)</a>:</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># - getStandardDeviation (pyTree) -</span>
+<span class="kn">import</span> <span class="nn">Converter.PyTree</span> <span class="k">as</span> <span class="nn">C</span>
+<span class="kn">import</span> <span class="nn">Generator.PyTree</span> <span class="k">as</span> <span class="nn">G</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">cart</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">),</span> <span class="p">(</span><span class="mi">11</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">stdval</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">getStandardDeviation</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;CoordinateX&#39;</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">stdval</span><span class="p">)</span>
+<span class="c1">#&gt;&gt; 3.1622776601683795</span>
+<span class="n">C</span><span class="o">.</span><span class="n">_initVars</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;</span><span class="si">{centers:F}</span><span class="s1">={centers:CoordinateX}&#39;</span><span class="p">)</span>
+<span class="n">stdval</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">getStandardDeviation</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;centers:F&#39;</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">stdval</span><span class="p">)</span>
+<span class="c1">#&gt;&gt; 2.8722813232690143</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<hr class="docutils" />
+<dl class="py function">
+<dt class="sig sig-object py" id=".Converter.getStats">
+<span class="sig-prename descclassname"><span class="pre">Converter.</span></span><span class="sig-name descname"><span class="pre">getStats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">var</span></span></em><span class="sig-paren">)</span></dt>
+<dd><p>Return a dictionary of statistics of field &#8216;var&#8217; on input.
+The returned dictionary contains the keys &#8216;min&#8217;, &#8216;max&#8217;, &#8216;mean&#8217; and &#8216;stdv&#8217;
+(standard deviation).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>a</strong> (<em>[</em><em>array</em><em>, </em><em>list</em><em> of </em><em>arrays</em><em>] or </em><em>[</em><em>pyTree</em><em>, </em><em>base</em><em>, </em><em>zone</em><em>, </em><em>list</em><em> of </em><em>zones</em><em>]</em>) &#8211; input data</p></li>
+<li><p><strong>var</strong> (<em>string</em>) &#8211; variable name</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dictionary of statistics (&#8216;min&#8217;, &#8216;max&#8217;, &#8216;mean&#8217;, &#8216;stdv&#8217;)</p>
+</dd>
+</dl>
+<p><em>Example of use:</em></p>
+<ul class="simple">
+<li><p><a class="reference external" href="Examples/Converter/getStats.py">Get the stats of F (array)</a>:</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># - getStats (array) -</span>
+<span class="kn">import</span> <span class="nn">Converter</span> <span class="k">as</span> <span class="nn">C</span>
+<span class="kn">import</span> <span class="nn">Generator</span> <span class="k">as</span> <span class="nn">G</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">cart</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">),</span> <span class="p">(</span><span class="mi">11</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">stats</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">getStats</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;x&#39;</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="p">)</span>
+<span class="c1">#&gt;&gt; {&#39;min&#39;: 0.0, &#39;max&#39;: 10.0, &#39;mean&#39;: 5.0, &#39;stdv&#39;: 3.1622776601683795}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><a class="reference external" href="Examples/Converter/getStatsPT.py">Get the stats of F (pyTree)</a>:</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># - getStats (pyTree) -</span>
+<span class="kn">import</span> <span class="nn">Converter.PyTree</span> <span class="k">as</span> <span class="nn">C</span>
+<span class="kn">import</span> <span class="nn">Generator.PyTree</span> <span class="k">as</span> <span class="nn">G</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">cart</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">),</span> <span class="p">(</span><span class="mi">11</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">stats</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">getStats</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s1">&#39;CoordinateX&#39;</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="p">)</span>
+<span class="c1">#&gt;&gt; {&#39;min&#39;: 0.0, &#39;max&#39;: 10.0, &#39;mean&#39;: 5.0, &#39;stdv&#39;: 3.1622776601683795}</span>
 </pre></div>
 </div>
 </dd></dl>

@@ -45,9 +45,9 @@ test.testA(A, 3)
 #test.testA(A, 4)
 
 # bin_plot3d
-#C.convertArrays2File([cart1], LOCAL+'/out.dat', 'bin_plot3d')
-#A = C.convertFile2Arrays(LOCAL+'/out.dat', 'bin_plot3d')
-#test.testA(A, 5)
+C.convertArrays2File([cart1], LOCAL+'/out.dat', 'bin_plot3d')
+A = C.convertFile2Arrays(LOCAL+'/out.dat.gbin', 'bin_plot3d')
+test.testA(A, 5)
 
 # fmt_pov
 C.convertArrays2File([cart3], LOCAL+'/out.pov', 'fmt_pov')
