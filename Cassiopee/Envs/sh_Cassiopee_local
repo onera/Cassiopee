@@ -557,19 +557,10 @@ elif [ "$MAC" = "juno_sonics" ]; then
     module purge
     source /tmp_user/juno/sonics/usr/sonics/0.7.5/gcc/source.sh
     module load emacs/27.2-gnu831
-    alias inspxe-cl="/opt/tools/intel/oneapi/inspector/2021.2.0/bin64/inspxe-cl -r result -collect mi3 -- python3 "
-    alias inspxe-cl2="/opt/tools/intel/oneapi/inspector/2021.2.0/bin64/inspxe-cl -r result -collect ti3 -- python3 "
-    alias inspxe-gui="/opt/tools/intel/oneapi/inspector/2021.2.0/bin64/inspxe-gui result"
-    alias vtune="vtune -collect hotspots -result-dir result -quiet"
     export PYTHONEXE=python3
     export PRODMODE=3
     export PIP_DISABLE_PIP_VERSION_CHECK=1
     export XMODIFIERS="@im=none"
-    unset I_MPI_FABRICS_LIST
-    unset I_MPI_FABRICS
-    unset I_MPI_TCP_NETMASK
-    unset I_MPI_PMI_LIBRARY
-    unset I_MPI_HYDRA_BOOTSTRAP_EXEC_EXTRA_ARGS I_MPI_HYDRA_BOOTSTRAP HYDRA_BOOTSTRAP
     unset $(env | grep SLURM | cut -d'=' -f 1)
     export SLURM_CONF_SERVER=10.33.131.11:6817
     unset OMP_PLACES
@@ -660,10 +651,6 @@ elif [ "$MAC" = "sator_sonics" ]; then
     module purge
     source /tmp_user/sator/sonics/usr/sonics/0.7.5/gcc/source.sh
     module load emacs/27.2-gnu831
-    unset I_MPI_FABRICS_LIST
-    unset I_MPI_FABRICS
-    unset I_MPI_PMI_LIBRARY
-    unset I_MPI_TCP_NETMASK
     export OMP_PLACES=cores
     export PYTHONEXE=python3
     export PRODMODE=3

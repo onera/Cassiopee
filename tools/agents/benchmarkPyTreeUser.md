@@ -63,3 +63,11 @@ LLM tested:
 - Mistral Large 4: SUCCESS
 - inkling-2-mini-26b: FAIL (not enough memory)
 - gemma4-26b: FAIL
+
+## 2.2 Convert two grids to a single NGON grid
+
+Read @tools/agents/AGENTS_user.md for generic instructions.
+Write a python script that reads example @tools/sandbox/match/twogrids.cgns.
+Convert the grids to NGON and join them to get a single grid. Check that
+boundaries and fields are still here.
+Write all scripts and artifacts to directory @tools/sandbox/ngon.

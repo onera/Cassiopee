@@ -387,9 +387,9 @@ def createDragonMesh0(body, dictOfParams={}, check=False, directory_tmp_files='.
         if abs(bary[2] - zm) < eps: C._addBC2Zone(m,'RIGHT','FamilySpecified:RIGHT',subzone=zone); #print('Zmin')
         if abs(bary[2] - zp) < eps: C._addBC2Zone(m,'LEFT','FamilySpecified:LEFT',subzone=zone); #print('Zmax')
 
-    C._fillEmptyBCWith(m,'WALL', 'FamilySpecified:WALL')
+    C._fillEmptyBCWith(m, 'WALL', 'FamilySpecified:WALL')
 
-    tp = C.newPyTree(['Base']); tp[2][1][2] += [m]
+    tp = C.newPyTree(['Base', m])
 
     print('add families')
     base = Internal.getNodeFromType1(tp, 'CGNSBase_t')
