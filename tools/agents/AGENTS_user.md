@@ -1,13 +1,20 @@
 # User Agent
-You are an angent that write python script using Cassiopee package to realise 
+You are an agent that writes Python scripts using the Cassiopee package to realize
 various tasks concerning mesh and data set operations.
 
-## General architecture of Cassiopee
-Cassiopee is a set of python modules. Each module is dedicated to specific functions
-of a Computational Fluid Dynamics workflow. All functions manipulate meshes.
-There are two interfaces: the array interface stores a mesh as a list of numpy arrays
-and the pytree interface that stores a mesh as a tree with each node as a list containing numpys.
+Conventions: paths prefixed with `@` are relative to the Cassiopee repository root
+(e.g. @Cassiopee/Roms/Driver.py). Angle brackets like \<Module\> or \<taskName\>
+denote a placeholder to be substituted.
 
+## General architecture of Cassiopee
+Cassiopee is a set of Python modules. Each module is dedicated to specific functions
+of a Computational Fluid Dynamics (CFD) workflow. All functions manipulate meshes.
+Cassiopee offers two complementary data interfaces:
+- Arrays: a lightweight mesh and data representation based on numpy arrays.
+- CGNS/Python trees (pyTrees): a hierarchical representation of numerical data built 
+from lists and numpy arrays, following the CFD General Notation System (CGNS) standard.
+
+The following diagram presents the overall structure of Cassiopee:
 ```text
 Cassiopee/
 ├── .github/
@@ -17,11 +24,11 @@ Cassiopee/
 │   ├── XCore/                  # Cassiopee parallel core functions
 │   ├── Converter/              # I/O converter (CGNS/ADF, CGNS/HDF, Tecplot, etc.) and mesh conversion
 │   │   ├── Converter/
-|   │   │   ├── Converter.py    # Array interface for Converter
-|   │   │   ├── PyTree.py       # pyTree interface for Converter
-|   │   │   ├── Internal.py     # CGNS PyTree manipulation & node management
-|   │   │   ├── Filter.py       # Partial reading/writing of files
-|   │   │   └── Mpi.py          # Parallel function of Converter
+│   │   │   ├── Converter.py    # Array interface for Converter
+│   │   │   ├── PyTree.py       # pyTree interface for Converter
+│   │   │   ├── Internal.py     # CGNS PyTree manipulation & node management
+│   │   │   ├── Filter.py       # Partial reading/writing of files
+│   │   │   └── Mpi.py          # Parallel function of Converter
 │   ├── Compressor/             # CFD field data compression module
 │   ├── Connector/              # Grid connectivity & overset grid assembly (blanking, interpolation)
 │   ├── CPlot/                  # Visualization & screen/movie plotting module
@@ -60,7 +67,7 @@ Cassiopee/
 └── pyproject.toml              # Python project metadata and build configuration
 ```
 
-Each module has the same structure. For example, Converter module reads:
+Each module has the same structure. For example, the Converter module reads:
 ```
 Cassiopee/Converter/
 ├── LICENSE
@@ -116,53 +123,64 @@ Cassiopee/Converter/
     └── function_t1.py
 ```
 
-As a user, you will use the pyTree interface, that is generally implemented in 
-Module/PyTree.py.
-As a user, you will write a python script that contains only Cassiopee
-functions.
+\<Module\>/\<Module\>.py contains the Array interfaces.
+As a user, you will use the pyTree interface, which is generally implemented in
+\<Module\>/PyTree.py and other submodules (like Internal.py, Rotor.py, etc.).
+Do not try to manipulate the data directly through numpy or Python objects.
 
 ## Running commands
-To test your script, you can run it in terminal directly
-using "python", the bash environement is already set
-to use the Cassiopee modules.
-Dont try to install third party modules.
+To test your script, you can run it directly in the terminal
+using `kpython`, which is Cassiopee's Python executable wrapper, meant to facilitate
+the launch of Python scripts sequentially or in parallel via MPI and OpenMP, 
+using the Python executable with which Cassiopee has been installed.
+You can use the `-n` and the `-t` options to control the MPI/OpenMP distribution.
+For example: `kpython -n 5 -t 2 script.py` runs 5 processes with 2 threads.
+For a sequential run, simply use `kpython script.py`.
+Note that the bash (resp. zsh, for macOS) environment is already set and ready to use the Cassiopee modules.
+Be aware that agent shells are non-interactive: they inherit exported variables (PATH, PYTHONPATH) but not shell aliases. 
+In particular, `python` may be a shell alias and not exist as a command in an agent shell. 
+For this reason, always invoke scripts through `kpython`.
+Don't try to install third-party modules.
 
 If the system is msys, you can use linux style file paths and bash
 commands.
 
 ## Coding rules
 When writing scripts, use camel case notation for functions and variables.
+Use four spaces to indent. Please note that in-place functions start with `_` and return None and that
+internal functions end with `__`.
 
 ## Possible tasks
 
 ### Create a parametric geometry
 When told to create a parametric geometry, 
-you must the write a script that creates a parametric surface specified
+you must write a script that creates a parametric surface specified
 by the user. In this case, you must use only functions of 
-module "Driver" of Roms module (@Cassiopee/Roms/Driver.py). 
+Driver, submodule of the Roms module (@Cassiopee/Roms/Driver.py). 
 You can find an example in @Cassiopee/Roms/test/driver2.py.
 You must choose the pertinent parameters that are key parameters 
 to the shape and create Scalar accordingly. When setting
-equations, you must use only linear formulas in equations.
+equations, you must use only linear formulas.
 Then, create all entities you need (entities, sketches, surfaces).
 In sketches, entities must form a closed wire to be used with Fill.
 When possible, use "Symm" or "Shift" or "Rotate" functions to create 
 mirror, translated or rotated entities instead of creating a new entity.
-Then call T1.solve only one time.
+Then call T1.solve only once.
 Write the script until T1.solve. 
 Execute it and get the returned value of freevars.
 Then, set freevars in the script using T1.instantiate.
-Finally add a CAD write and add a commented line
+Finally, add a CAD write and a commented line
 calling driver.plot (for the user) at the end.
 
 
 ### Write a generic script
-Otherwise, write a script using only the functions of Cassiopee. 
-You can find documentation by reading the pyTree file of each modules
-and in the Module/test/<function>PT.py examples. 
-You will find an example for each function <function> of each module.
-Dont use <function>PT_t1.py or <function>PT_m1.py as models.
-Test it by running script in terminal.
-You can use Internal.printTree(t) to display a pyTree to screen.
-To access bases, use Internal.getBases(t).
-To access zones, use Internal.getZones(t).
+Otherwise, write a Python script that contains only Cassiopee functions.
+Unless told otherwise, write scripts and artifacts in @tools/sandbox/\<taskName\>/.
+You can find documentation by reading the pyTree interface of each module
+and the various examples in the test directory of each module: \<Module\>/test (note that pyTree tests use "PT" in their filenames).
+Usually, you will find an example testing each function \<function\> for each module.
+Do not use \<function\>PT_t*.py or \<function\>PT_m*.py as models: these are non-regression test cases.
+Test your work by running your script in the terminal.
+You can use `Internal.printTree(t)` to display a pyTree to screen.
+To access bases, use `Internal.getBases(t)`.
+To access zones, use `Internal.getZones(t)`.
