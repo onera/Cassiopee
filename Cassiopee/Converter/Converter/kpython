@@ -183,7 +183,7 @@ else # parallel run forced
             mpirun $ARGS -x OMP_NUM_THREADS=$NTHREADS -np $NPROCS $PYTHONEXE $SCRIPT
             [ $? -ne 0 ] && exit 1;
             ;;
-        sator_cas|sator_cas_*|sator_sky|sator_sky_*|sator_sph|sator_sph_*) # sator intel
+        sator_cas|sator_cas_*|sator_sky|sator_sky_*|sator_sph|sator_sph_*|sator_sonics|sator_sonics_*) # sator intel
             # intelMpi
             mpirun $ARGS -n $NPROCS -l -ordered-output $PYTHONEXE $SCRIPT
             [ $? -ne 0 ] && exit 1;
@@ -233,7 +233,7 @@ else # parallel run forced
             fi
             [ $? -ne 0 ] && exit 1;  
             ;;
-        juno|juno_*) # juno
+        juno|juno_*|juno_sonics|juno_sonics_*) # juno and juno_sonics
             # intelMpi
             mpirun $ARGS -n $NPROCS -genv OMP_NUM_THREADS=$NTHREADS -l -ordered-output $PYTHONEXE $SCRIPT
             [ $? -ne 0 ] && exit 1;
