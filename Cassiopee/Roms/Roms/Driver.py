@@ -1188,10 +1188,14 @@ class Sketch():
         """Scale sketch."""
         self.transforms.append(Transform(self.name, self.part, scaleCenter=center, scaleFactor=factor))
 
+    def reverse(self):
+        """Reverse sketch."""
+        self.transforms.append(Transform(self.name, self.part, reverse=True))
+                               
     def set(self, position=None,
             rotCenter=None, rotAxis=None, rotAngle=None,
             scaleCenter=None, scaleFactor=None, reverse=False):
-        """Rigid transform sketch."""
+        """Generic rigid transform sketch."""
         self.transforms.append(Transform(self.name, self.part, position=position,
                                          rotCenter=rotCenter, rotAxis=rotAxis, rotAngle=rotAngle,
                                          scaleCenter=scaleCenter, scaleFactor=scaleFactor,
@@ -1350,7 +1354,10 @@ class Surface():
     # IN: data: dictionary of additional parameters (e.g., center, axis, angle, continuity, close)
     # IN: h: meshing parameters tuple (hmin, hmax, hausd) (optional)
     # IN: type: surface type ('loft', 'loftSet', 'revolve', 'merge', 'fill', 'mergeEdges', 'union', 'inter', 'sub', 'sphere')
-    def __init__(self, name=None, listSketches=[], listSketches2=[], listSurfaces=[], listSurfaces2=[], data={}, h=None, type="loft", part=None):
+    def __init__(self, name=None, 
+                 listSketches=[], listSketches2=[], 
+                 listSurfaces=[], listSurfaces2=[], 
+                 data={}, h=None, type="loft", part=None):
         # name
         if name is not None: self.name = name
         else: self.name = getName("surface")
@@ -1422,7 +1429,7 @@ class Surface():
         self.sketches.append(sketch)
 
     def Copy(self, name=None):
-        """Copy a sketch, return a new sketch."""
+        """Copy a surface, return a new surface."""
         if name is None: name = getName(self.name+'C')
         listSketches = []
         for s in self.sketches:
@@ -1442,21 +1449,25 @@ class Surface():
         return S
 
     def shift(self, vector=(0.,0.,0.)):
-        """Shift sketch of vector."""
+        """Shift surface of vector."""
         self.transforms.append(Transform(self.name, self.part, position=vector))
 
     def rotate(self, center=(0,0,0), alpha=90.):
-        """Rotate sketch."""
+        """Rotate surface."""
         self.transforms.append(Transform(self.name, self.part, rotCenter=center, rotAxis=(0,0,1), rotAngle=alpha))
 
     def scale(self, center=(0,0,0), factor=1.):
-        """Scale sketch."""
+        """Scale surface."""
         self.transforms.append(Transform(self.name, self.part, scaleCenter=center, scaleFactor=factor))
+
+    def reverse(self):
+        """Reverse surface."""
+        self.transforms.append(Transform(self.name, self.part, reverse=True))
 
     def set(self, position=None,
             rotCenter=None, rotAxis=None, rotAngle=None,
             scaleCenter=None, scaleFactor=None, reverse=False):
-        """Rigid transform sketch."""
+        """Generic rigid transform surface."""
         self.transforms.append(Transform(self.name, self.part, position=position,
                                          rotCenter=rotCenter, rotAxis=rotAxis, rotAngle=rotAngle,
                                          scaleCenter=scaleCenter, scaleFactor=scaleFactor,
