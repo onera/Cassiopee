@@ -1191,7 +1191,7 @@ class Sketch():
     def reverse(self):
         """Reverse sketch."""
         self.transforms.append(Transform(self.name, self.part, reverse=True))
-                               
+
     def set(self, position=None,
             rotCenter=None, rotAxis=None, rotAngle=None,
             scaleCenter=None, scaleFactor=None, reverse=False):
@@ -1354,9 +1354,9 @@ class Surface():
     # IN: data: dictionary of additional parameters (e.g., center, axis, angle, continuity, close)
     # IN: h: meshing parameters tuple (hmin, hmax, hausd) (optional)
     # IN: type: surface type ('loft', 'loftSet', 'revolve', 'merge', 'fill', 'mergeEdges', 'union', 'inter', 'sub', 'sphere')
-    def __init__(self, name=None, 
-                 listSketches=[], listSketches2=[], 
-                 listSurfaces=[], listSurfaces2=[], 
+    def __init__(self, name=None,
+                 listSketches=[], listSketches2=[],
+                 listSurfaces=[], listSurfaces2=[],
                  data={}, h=None, type="loft", part=None):
         # name
         if name is not None: self.name = name
