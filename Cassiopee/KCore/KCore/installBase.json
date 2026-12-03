@@ -812,6 +812,31 @@
         "NvccAdditionalOptions": []
     },
 
+    "sator_sonics": {
+        "description": "Cluster de calcul Sator Saphire (ONERA) (env. sonics)",
+        "f77compiler": "gfortran",
+        "f90compiler": "gfortran",
+        "Cppcompiler": "clang++",
+        "CppAdditionalOptions": [
+            "-DCACHELINE=64",
+            "-DNB_SOCKET=2",
+            "-DCORE_PER_SOCK=48",
+            "-DSIMD=AVX2P512"
+        ],
+        "f77AdditionalOptions": [],
+        "useOMP": true,
+        "static": false,
+        "additionalIncludePaths": [
+            "/tmp_user/sator/opt/tools-rocky87/intel/oneapi/compiler/2025.1/opt/compiler/include/"
+        ],
+        "additionalLibs": [],
+        "additionalLibPaths": [
+            "/tmp_user/sator/opt/tools-rocky87/intel/oneapi/compiler/2025.1/opt/compiler/lib/"
+        ],
+        "useCuda": false,
+        "NvccAdditionalOptions": []
+    },
+
     "sator_gcc": {
         "description": "Cluster de calcul Sator Saphire (ONERA)",
         "f77compiler": "gfortran",
@@ -887,6 +912,31 @@
         "additionalIncludePaths": [],
         "additionalLibs": [],
         "additionalLibPaths": [],
+        "useCuda": false,
+        "NvccAdditionalOptions": []
+    },
+    
+    "juno_sonics": {
+        "description": "Machine dev Juno rocky8 (ONERA) (env. sonics)",
+        "f77compiler": "gfortran",
+        "f90compiler": "gfortran",
+        "Cppcompiler": "clang++",
+        "CppAdditionalOptions": [
+            "-DCACHELINE=64",
+            "-DNB_SOCKET=2",
+            "-DCORE_PER_SOCK=48",
+            "-DSIMD=AVX512"
+        ],
+        "f77AdditionalOptions": [],
+        "useOMP": true,
+        "static": false,
+        "additionalIncludePaths": [
+            "/tmp_user/juno/opt/tools-rocky87/intel/oneapi/compiler/2025.1/opt/compiler/include/"
+        ],
+        "additionalLibs": [],
+        "additionalLibPaths": [
+            "/tmp_user/juno/opt/tools-rocky87/intel/oneapi/compiler/2025.1/opt/compiler/lib/"
+        ],
         "useCuda": false,
         "NvccAdditionalOptions": []
     },
