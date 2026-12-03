@@ -19,7 +19,7 @@ m = T.reorder(m, (-1,))
 #C.convertPyTree2File(m, 'm.plt')
 # Mesh to blank
 a = G.cart((-5.,-5.,-5.), (0.5,0.5,0.5), (100,100,100))
-t = C.newPyTree(['Cart']); t[2][1][2].append(a)
+t = C.newPyTree(['Cart', a])
 # celln init
 t = C.initVars(t, 'nodes:cellN', 1.)
 #C.convertPyTree2File(t, 'b.plt')
@@ -38,7 +38,7 @@ m = T.reorder(m, (-1,))
 # Mesh to blank
 a = G.cart((-5.,-5.,-5.), (0.5,0.5,0.5), (100,100,100))
 #C.convertPyTree2File(a, 'bgm.plt')
-t = C.newPyTree(['Cart']); t[2][1][2].append(a)
+t = C.newPyTree(['Cart', a])
 # celln init
 t = C.initVars(t, 'centers:cellN', 1.)
 # Blanking
@@ -54,7 +54,7 @@ m = C.convertArray2Tetra(m)
 m = T.reorder(m, (-1,))
 # Mesh to blank
 a = G.cart((-5.,-5.,-5.), (0.5,0.5,0.5), (100,100,100))
-t = C.newPyTree(['Cart']); t[2][1][2].append(a)
+t = C.newPyTree(['Cart', a])
 # celln init
 t = C.initVars(t, 'centers:cellN', 1.)
 #C.convertPyTree2File(t, 'b.plt')
@@ -73,7 +73,7 @@ m= G.close(m) ## IMPORTANT : sinon des triangles degeneres sont engendres aux po
 #C.convertPyTree2File(m, 'm.plt')
 # Mesh to blank
 a = G.cart((-5.,-5.,-5.), (0.5,0.5,0.5), (100,100,100))
-t = C.newPyTree(['Cart']); t[2][1][2].append(a)
+t = C.newPyTree(['Cart', a])
 # celln init
 t = C.initVars(t, 'nodes:cellN', 1.)
 #C.convertPyTree2File(t, 'b.plt')
@@ -90,7 +90,7 @@ m= G.close(m) ## IMPORTANT : sinon des triangles degeneres sont engendres aux po
 #C.convertPyTree2File(m, 'sph.plt')
 # Mesh to blank
 a = G.cart((-5.,-5.,-5.), (0.5,0.5,0.5), (100,100,100))
-t = C.newPyTree(['Cart']); t[2][1][2].append(a)
+t = C.newPyTree(['Cart', a])
 # celln init
 t = C.initVars(t, 'centers:cellN', 1.)
 # Blanking
@@ -101,7 +101,7 @@ test.testT(t,5)
 # Test 6
 # Mesh to blank
 a = G.cart((-5.,-5.,-5.), (0.5,0.5,0.5), (100,100,100))
-t = C.newPyTree(['Cart']); t[2][1][2].append(a)
+t = C.newPyTree(['Cart', a])
 #C.convertPyTree2File(t, 'bgm.plt')
 # celln init
 t = C.initVars(t, 'centers:cellN', 1.)

@@ -18,20 +18,20 @@ xm = 0.5*N/(N-1)
 s = D.sphere((xm,xm,xm),0.1,N=20)
 s = C.convertArray2Tetra(s); s = G.close(s)
 s = T.splitNParts(s,4)
-tb = C.newPyTree(['SPHERE']); tb[2][1][2]=s
+tb = C.newPyTree(['SPHERE', s])
 C._addState(tb, 'EquationDimension',3)
 C._addState(tb, 'GoverningEquations', 'NSTurbulent')
 
-famNames=[]
+famNames = []
 for base in Internal.getBases(tb):
     baseName = Internal.getName(base)
-    i=1
+    i = 1
     for s in Internal.getZones(base):
         famName=baseName+'_'+str(i)
         famNames.append(famName)
         Internal._createChild(base,famName, 'Family_t',None)
         C._tagWithFamily(s,famName)
-        i+=1
+        i += 1
 
 t = C.newPyTree(['Base', a])
 

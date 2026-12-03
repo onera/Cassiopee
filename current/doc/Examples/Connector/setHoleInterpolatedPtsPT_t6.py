@@ -13,7 +13,7 @@ def sphere(x,y,z):
 # Champ cellN en noeud
 a = G.cart((-2.,-1.,-1.),(0.1,0.1,0.1), (21,21,21))
 b = T.translate(a,(2,0,0)); b[0] = 'cart2'
-t = C.newPyTree(['Cart']); t[2][1][2]+=[a,b]
+t = C.newPyTree(['Cart', a, b])
 t = X.connectMatch(t)
 t = C.fillEmptyBCWith(t, 'nref', 'BCFarfield')
 t = C.initVars(t,'Density', 1.)
@@ -36,7 +36,7 @@ test.testT(t2,3)
 #
 a = G.cart((-2.,-1.,-1.),(0.1,0.1,0.1), (21,21,21))
 b = T.translate(a,(2,0,0)); b[0] = 'cart2'
-t = C.newPyTree(['Cart']); t[2][1][2]+=[a,b]
+t = C.newPyTree(['Cart', a, b])
 t = X.connectMatch(t)
 t = C.fillEmptyBCWith(t,'nref','BCFarfield')
 t = C.initVars(t,'Density', 1.)
