@@ -1182,7 +1182,7 @@ E_Int K_IO::GenIO::hdffsdmwrite(char* file, PyObject* tree)
     E_Int nvars = sols.size();
     //printf("detected nvars=%d\n", nvars);
   
-    gid = H5Gcreate(ds, "CellAvgState", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    gid = H5Gcreate(ds, "CellAverageState", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
     
     // number of vars
     dims[0] = 1;
@@ -1204,7 +1204,7 @@ E_Int K_IO::GenIO::hdffsdmwrite(char* file, PyObject* tree)
     {
       E_Int* cv = K_PYTREE::getValueAI(connects[i], hook);
       E_Int eltType = cv[0];    
-      if (eltType == 17 || eltType == 10 || eltType == 14 || eltType == 12)
+      if (eltType == 17 || eltType == 10 || eltType == 14 || eltType == 12 || eltType == 22)
       { ncellTypes += 1; }
     }
     dims[0] = 1;
@@ -1228,10 +1228,11 @@ E_Int K_IO::GenIO::hdffsdmwrite(char* file, PyObject* tree)
       E_Int eltType = cv[0];
 
       pass = 0;
-      if (eltType == 17) strcpy(name, "HEXA8");
-      else if (eltType == 10) strcpy(name, "TETRA4");
-      else if (eltType == 14) strcpy(name, "PENTA6");
-      else if (eltType == 12) strcpy(name, "PYRA5");
+      if (eltType == 17) strcpy(name, "Hexa8");
+      else if (eltType == 10) strcpy(name, "Tetra4");
+      else if (eltType == 14) strcpy(name, "Prism6");
+      else if (eltType == 12) strcpy(name, "Pyra5");
+      else if (eltType == 22) strcpy(name, "Poly3D");
       else pass = 1;
 
       if (pass == 0)
