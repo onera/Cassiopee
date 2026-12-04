@@ -1221,7 +1221,7 @@ E_Int K_IO::GenIO::hdffsdmwrite(char* file, PyObject* tree)
     H5Aclose(aid); H5Sclose(did);
 
     // Ecriture cellType
-    char name[35]; E_Int count = 0; E_Int pass;
+    char name[35]; char gname[35]; E_Int count = 0; E_Int pass;
     for (size_t i = 0; i < connects.size(); i++)
     {
       E_Int* cv = K_PYTREE::getValueAI(connects[i], hook);
@@ -1236,13 +1236,13 @@ E_Int K_IO::GenIO::hdffsdmwrite(char* file, PyObject* tree)
 
       if (pass == 0)
       {
-        gid2 = H5Gcreate(gid, "CellType0", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-        sprintf(name, "CellType" SF_D_, count);
+        sprintf(gname, "CellType" SF_D_, count);
+        gid2 = H5Gcreate(gid, gname, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
         did = H5Screate(H5S_SCALAR);
-        tid = H5Tcopy(H5T_C_S1); H5Tset_size(tid, strlen("HEXA8")+1);
+        tid = H5Tcopy(H5T_C_S1); H5Tset_size(tid, strlen(name)+1);
         aid = H5Acreate(gid2, "Name", tid, did, H5P_DEFAULT, H5P_DEFAULT);
-        H5Awrite(aid, tid, "HEXA8");
-        H5Sclose(did); H5Aclose(aid);
+        H5Awrite(aid, tid, name);
+        H5Sclose(did); H5Aclose(aid); H5Tclose(tid);
         count += 1;
         H5Gclose(gid2);
       }
