@@ -814,9 +814,9 @@
 
     "sator_sonics": {
         "description": "Cluster de calcul Sator Saphire (ONERA) (env. sonics)",
-        "f77compiler": "gfortran",
-        "f90compiler": "gfortran",
-        "Cppcompiler": "clang++",
+        "f77compiler": "ifx",
+        "f90compiler": "ifx",
+        "Cppcompiler": "icx",
         "CppAdditionalOptions": [
             "-DCACHELINE=64",
             "-DNB_SOCKET=2",
@@ -918,9 +918,9 @@
     
     "juno_sonics": {
         "description": "Machine dev Juno rocky8 (ONERA) (env. sonics)",
-        "f77compiler": "gfortran",
-        "f90compiler": "gfortran",
-        "Cppcompiler": "clang++",
+        "f77compiler": "ifx",
+        "f90compiler": "ifx",
+        "Cppcompiler": "icx",
         "CppAdditionalOptions": [
             "-DCACHELINE=64",
             "-DNB_SOCKET=2",

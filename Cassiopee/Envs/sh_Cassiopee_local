@@ -561,6 +561,11 @@ elif [ "$MAC" = "juno_sonics" ]; then
     export PRODMODE=3
     export PIP_DISABLE_PIP_VERSION_CHECK=1
     export XMODIFIERS="@im=none"
+    unset I_MPI_FABRICS_LIST
+    unset I_MPI_FABRICS
+    unset I_MPI_TCP_NETMASK
+    unset I_MPI_PMI_LIBRARY
+    unset I_MPI_HYDRA_BOOTSTRAP_EXEC_EXTRA_ARGS I_MPI_HYDRA_BOOTSTRAP HYDRA_BOOTSTRAP
     unset $(env | grep SLURM | cut -d'=' -f 1)
     export SLURM_CONF_SERVER=10.33.131.11:6817
     unset OMP_PLACES
@@ -656,6 +661,11 @@ elif [ "$MAC" = "sator_sonics" ]; then
     export PRODMODE=3
     export PIP_DISABLE_PIP_VERSION_CHECK=1
     export XMODIFIERS="@im=none"
+    unset I_MPI_FABRICS_LIST
+    unset I_MPI_FABRICS
+    unset I_MPI_TCP_NETMASK
+    unset I_MPI_PMI_LIBRARY
+    unset I_MPI_HYDRA_BOOTSTRAP_EXEC_EXTRA_ARGS I_MPI_HYDRA_BOOTSTRAP HYDRA_BOOTSTRAP
 
 elif [ "$MAC" = "sator_gcc" ]; then
 #----------------------------- sator gcc --------------------------------------
