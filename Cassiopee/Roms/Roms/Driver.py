@@ -2961,7 +2961,7 @@ class Part:
         for ns in self.sketches:
             s = self.sketches[ns]
             if s.hook is None:
-                raise ValueError('writePoint: CAD is not instantiated.')    
+                raise ValueError('writePoint: CAD is not instantiated.')
             nb = OCC.getNbEdges(s.hook)
             data[s.name] = [i+n for i in range(1, nb+1)]
             n += nb
@@ -2969,7 +2969,7 @@ class Part:
         for ns in self.surfaces:
             s = self.surfaces[ns]
             if s.hook is None:
-                raise ValueError('writePoint: CAD is not instantiated.')    
+                raise ValueError('writePoint: CAD is not instantiated.')
             nb = OCC.getNbFaces(s.hook)
             data[s.name] = [i+n for i in range(1, nb+1)]
             n += nb
