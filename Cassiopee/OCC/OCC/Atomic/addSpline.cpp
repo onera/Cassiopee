@@ -73,7 +73,6 @@ PyObject* K_OCC::addSpline(PyObject* self, PyObject* args)
   if (method == 0) // chord length parametrization
   {
     // compute total length of control points
-    std::vector<gp_Pnt>::const_iterator iter;
     gp_Pnt lastP(x[0], y[0], z[0]);
     E_Float totalLen = 0.;
     TColgp_Array1OfPnt cp(1, ncp);

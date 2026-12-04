@@ -2953,6 +2953,29 @@ class Part:
         OCC.writeCAD(hook, fileName, format)
         OCC.freeHook(hook)
 
+    # write point and part information in runData.json
+    def writePoint(self, point):
+        import json
+        data = {"parameters": point}
+        n = 0
+        for ns in self.sketches:
+            s = self.sketches[ns]
+            if s.hook is None:
+                raise ValueError('writePoint: CAD is not instantiated.')    
+            nb = OCC.getNbEdges(s.hook)
+            data[s.name] = [i+n for i in range(1, nb+1)]
+            n += nb
+        n = 0
+        for ns in self.surfaces:
+            s = self.surfaces[ns]
+            if s.hook is None:
+                raise ValueError('writePoint: CAD is not instantiated.')    
+            nb = OCC.getNbFaces(s.hook)
+            data[s.name] = [i+n for i in range(1, nb+1)]
+            n += nb
+        with open("runData.json", "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=4)
+
     # Finite difference of free parameters on discrete mesh
     # Compute derivatives dX/dmu on entity
     # IN: entity: Entity/Sketch/Surface object to compute derivatives on
