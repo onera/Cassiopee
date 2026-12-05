@@ -5892,7 +5892,8 @@ def autoSetContainers(t):
   # prefered names
   if 'FlowSolution' in FN: __FlowSolutionNodes__ = 'FlowSolution'
   elif len(FN): __FlowSolutionNodes__ = next(iter(FN))
-  if 'FSC#CellAvgState' in FC: __FlowSolutionCenters__ = 'FSC#CellAvgState'
+  if 'FSC#CellAverageState' in FC: __FlowSolutionCenters__ = 'FSC#CellAverageState'
+  elif 'FSC#CellAvgState' in FC: __FlowSolutionCenters__ = 'FSC#CellAvgState'
   elif 'FlowSolution#Centers' in FC: __FlowSolutionCenters__ = 'FlowSolution#Centers'
   elif len(FC): __FlowSolutionCenters__ = next(iter(FC))
 

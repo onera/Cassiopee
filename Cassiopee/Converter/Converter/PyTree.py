@@ -7914,7 +7914,7 @@ def _mergeConnectivity(z1, z2=None, boundary=0, shared=False):
 
         # Reidentifies z1 connectivities
         hook = createHook(zn, 'nodes')
-        ids = identifyNodes(hook, z1)
+        ids = identifyNodes(hook, zn1)
         nodes = Internal.getNodesFromType1(z1, 'Elements_t')
         for n in nodes:
             node = Internal.getNodeFromName1(n, 'ElementConnectivity')
@@ -8012,32 +8012,36 @@ def _mergeConnectivity(z1, z2=None, boundary=0, shared=False):
         Internal.createUniqueChild(node, 'ElementConnectivity', 'DataArray_t', value=newc)
     return None
 
-def _mergeConnectivities(z, boundary=0, shared=False):
-    if len(z) == 1: return z
+def _mergeConnectivities(zones, boundary=0, shared=False):
+    """Merge connectivities for a list of zones. Merge all in zones[0]."""
+    if len(zones) == 1: return zones
     nebs = []; eltTypes = []
-    for zone in z:
+    for zone in zones:
         dims = Internal.getZoneDim(zone)
+        if dims[0] == 'Structured': raise ValueError("_mergeConnectivities: only for unstructured grids.")
         nebs.append(dims[2]) # number of zone elements
         eltType, _ = Internal.eltNames2EltNos(dims[3]) # element types
         eltTypes.extend(eltType)
     maxElts = numpy.cumsum(nebs)
     nnewElts = maxElts[-1] - maxElts[0] # number of elements added to z[0]
+    z0 = zones[0]
 
     # added connectivity=volumetric non-shared
     if boundary == 0 and not shared:
         # we merge coordinates
         import Transform.PyTree as T
-        zn = convertArray2Node(z)
+        z0s = convertArray2Node(z0) # keep a saved z0 
+        zn = convertArray2Node(zones)
         zn = T.join(zn)
-        # reset Coordinates in z[0] with merged zn coordinates
-        cont1 = Internal.getNodeFromName1(z[0], Internal.__GridCoordinates__)
+        # reset Coordinates in zones[0] with merged zn coordinates
+        cont1 = Internal.getNodeFromName1(z0, Internal.__GridCoordinates__)
         contn = Internal.getNodeFromName1(zn, Internal.__GridCoordinates__)
         for name in ['CoordinateX', 'CoordinateY', 'CoordinateZ']:
             p1 = Internal.getNodeFromName1(cont1, name)
             pn = Internal.getNodeFromName1(contn, name)
             p1[1] = pn[1]
         # Retrieves the node container
-        cont1 = Internal.getNodeFromName1(z[0], Internal.__FlowSolutionNodes__)
+        cont1 = Internal.getNodeFromName1(z0, Internal.__FlowSolutionNodes__)
         contn = Internal.getNodeFromName1(zn, Internal.__FlowSolutionNodes__)
         if contn is not None:
             for n in contn[2]:
@@ -8045,15 +8049,15 @@ def _mergeConnectivities(z, boundary=0, shared=False):
                     p1 = Internal.getNodeFromName1(cont1, n[0])
                     if p1 is not None: p1[1] = n[1]
 
-        # New number of points in z[0]
+        # New number of points in zones[0]
         np = Internal.getZoneDim(zn)[1]
-        z[0][1] = numpy.copy(z[0][1])
-        z[0][1][0,0] = np
-
-        # Reidentifies z[0] connectivities
+        z0[1] = numpy.copy(z0[1])
+        z0[1][0,0] = np
+        
+        # Reidentifies zones[0] connectivities
         hook = createHook(zn, 'nodes')
-        ids = identifyNodes(hook, z[0])
-        nodes = Internal.getNodesFromType1(z[0], 'Elements_t')
+        ids = identifyNodes(hook, z0s)
+        nodes = Internal.getNodesFromType1(z0, 'Elements_t')
         for n in nodes:
             node = Internal.getNodeFromName1(n, 'ElementConnectivity')
             oldc = node[1]
@@ -8062,26 +8066,26 @@ def _mergeConnectivities(z, boundary=0, shared=False):
             node[1] = newc
 
         # Adds FlowSolutions at centers
-        cont1 = Internal.getNodeFromName1(z[0], Internal.__FlowSolutionCenters__)
+        cont1 = Internal.getNodeFromName1(z0, Internal.__FlowSolutionCenters__)
         if cont1 is not None:
-            for i in range(1, len(z)):
-                cont2 = Internal.getNodeFromName1(z[i], Internal.__FlowSolutionCenters__)
+            for i in range(1, len(zones)):
+                cont2 = Internal.getNodeFromName1(zones[i], Internal.__FlowSolutionCenters__)
                 for n in cont2[2]:
                     if n[3] == 'DataArray_t':
                         p1 = Internal.getNodeFromName1(cont1, n[0])
                         if p1 is not None: p1[1] = numpy.concatenate((p1[1],n[1]))
 
-        # Adds connectivities from z[1] to z[-1]
-        z[0][1][0,1] += nnewElts # nouveau nbre de cellules
+        # Adds connectivities from zones[1] to zones[-1]
+        z0[1][0,1] += nnewElts # nouveau nbre de cellules
 
-        # we identify connectivity nodes from z[1] to z[-1] in zn
-        zbc1 = Internal.getNodeFromType1(z[0], 'ZoneBC_t')
-        for i in range(1, len(z)):
-            ids = identifyNodes(hook, z[i])
-            # We add z[i] connectivities
-            nodes = Internal.getNodesFromType1(z[i], 'Elements_t')
+        # we identify connectivity nodes from zones[1] to zones[-1] in zn
+        zbc1 = Internal.getNodeFromType1(z0, 'ZoneBC_t')
+        for i in range(1, len(zones)):
+            ids = identifyNodes(hook, zones[i])
+            # We add zones[i] connectivities
+            nodes = Internal.getNodesFromType1(zones[i], 'Elements_t')
             for n in nodes:
-                node = Internal.createUniqueChild(z[0], n[0]+'-'+str(i+1), 'Elements_t',
+                node = Internal.createUniqueChild(z0, n[0]+'-'+str(i+1), 'Elements_t',
                                                   value=n[1])
                 rn = Internal.getNodeFromType1(n, 'IndexRange_t')
                 r = Internal.getValue(rn)
@@ -8090,13 +8094,13 @@ def _mergeConnectivities(z, boundary=0, shared=False):
 
                 oldc = Internal.getNodeFromName1(n, 'ElementConnectivity')[1]
                 newc = numpy.copy(oldc)
-                newc[:] = ids[oldc[:]-1]
+                newc[:] = ids[oldc[:]-1] # start 1
                 Internal.createUniqueChild(node, 'ElementConnectivity', 'DataArray_t',
                                            value=newc)
 
-            # shifts z[i] zoneBC ranges
-            zbc2 = Internal.getNodesFromType2(z[i], 'BC_t')
-            if zbc1 is None and zbc2 != []: zbc1 = Internal.newZoneBC(parent=z[0])
+            # shifts zones[i] zoneBC ranges
+            zbc2 = Internal.getNodesFromType2(zones[i], 'BC_t')
+            if zbc1 is None and zbc2 != []: zbc1 = Internal.newZoneBC(parent=z0)
             for bc in zbc2:
                 rn = Internal.getNodeFromType1(bc, 'IndexRange_t')
                 r = Internal.getValue(rn)
@@ -8105,19 +8109,19 @@ def _mergeConnectivities(z, boundary=0, shared=False):
                 Internal.createUniqueChild(n, rn[0], rn[3], value=[[r0,r1]])
 
         # Sort connectivities
-        Internal._sortNodesInZone(z[0])
+        Internal._sortNodesInZone(z0)
 
     elif boundary == 0 and shared: # added connectivity=volumetric shared
-        # we create new connectivity nodes in z[0]
-        z[0][1][0,1] += nnewElts # update z[0] element count
+        # we create new connectivity nodes in zones[0]
+        z0[1][0,1] += nnewElts # update z[0] element count
         nebb = maxElts[0]
-        for i in range(1, len(z)):
-            elts = Internal.getNodesFromType2(z[i], 'Elements_t')
+        for i in range(1, len(zones)):
+            elts = Internal.getNodesFromType2(zones[i], 'Elements_t')
             for e in elts:
                 if e[1][1] == 0: # volumique uniquement
                     r = Internal.getNodeFromName1(e, 'ElementRange')[1]
                     nbe2 = r[1]-r[0]+1
-                    e2 = Internal.createUniqueChild(z[0], e[0], 'Elements_t',
+                    e2 = Internal.createUniqueChild(z0, e[0], 'Elements_t',
                                                     value=[eltTypes[i],0])
                     Internal.createUniqueChild(e2, 'ElementRange', 'IndexRange_t',
                                                value=[nebb+1,nebb+nbe2])
@@ -8127,31 +8131,31 @@ def _mergeConnectivities(z, boundary=0, shared=False):
                     nebb += nbe2
 
         # Adds FlowSolutions at centers
-        cont1 = Internal.getNodeFromName1(z[0], Internal.__FlowSolutionCenters__)
+        cont1 = Internal.getNodeFromName1(z0, Internal.__FlowSolutionCenters__)
         if cont1 is not None:
-            for i in range(1, len(z)):
-                cont2 = Internal.getNodeFromName1(z[i], Internal.__FlowSolutionCenters__)
+            for i in range(1, len(zones)):
+                cont2 = Internal.getNodeFromName1(zones[i], Internal.__FlowSolutionCenters__)
                 for n in cont2[2]:
                     if n[3] == 'DataArray_t':
                         p1 = Internal.getNodeFromName1(cont1, n[0])
                         if p1 is not None: p1[1] = numpy.concatenate((p1[1],n[1]))
 
         # Sort connectivities
-        Internal._sortNodesInZone(z[0])
+        Internal._sortNodesInZone(z0)
 
     else: # added connectivity=boundary (subzone)
-        z[0][1] = numpy.copy(z[0][1])
-        z[0][1][0,2] += nnewElts
-        # we identify z[i] nodes in z[0]
-        hook = createHook(z[0], 'nodes')
-        for i in range(1, len(z)):
-            ids = identifyNodes(hook, z[i])
-            # we create a new connectivity node in z[0] (with z[i] zone name)
-            node = Internal.createUniqueChild(z[0], z[i][0], 'Elements_t',
+        z0[1] = numpy.copy(z0[1])
+        z0[1][0,2] += nnewElts
+        # we identify zones[i] nodes in zones[0]
+        hook = createHook(z0, 'nodes')
+        for i in range(1, len(zones)):
+            ids = identifyNodes(hook, zones[i])
+            # we create a new connectivity node in zones[0] (with zones[i] zone name)
+            node = Internal.createUniqueChild(z0, zones[i][0], 'Elements_t',
                                               value=[eltTypes[i],nebs[i]])
             Internal.createUniqueChild(node, 'ElementRange', 'IndexRange_t',
                                        value=[maxElts[i-1]+1,maxElts[i]])
-            oldc = Internal.getNodeFromName2(z[i], 'ElementConnectivity')[1]
+            oldc = Internal.getNodeFromName2(zones[i], 'ElementConnectivity')[1]
             newc = numpy.copy(oldc)
             newc[:] = ids[oldc[:]-1]
             Internal.createUniqueChild(node, 'ElementConnectivity', 'DataArray_t',
