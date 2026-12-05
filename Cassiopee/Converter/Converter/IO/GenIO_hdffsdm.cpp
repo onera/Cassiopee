@@ -1182,7 +1182,7 @@ E_Int K_IO::GenIO::hdffsdmwrite(char* file, PyObject* tree)
     E_Int nvars = sols.size();
     //printf("detected nvars=%d\n", nvars);
   
-    gid = H5Gcreate(ds, "CellAvgState", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    gid = H5Gcreate(ds, "CellAverageState", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
     
     // number of vars
     dims[0] = 1;
@@ -1204,7 +1204,7 @@ E_Int K_IO::GenIO::hdffsdmwrite(char* file, PyObject* tree)
     {
       E_Int* cv = K_PYTREE::getValueAI(connects[i], hook);
       E_Int eltType = cv[0];    
-      if (eltType == 17 || eltType == 10 || eltType == 14 || eltType == 12)
+      if (eltType == 17 || eltType == 10 || eltType == 14 || eltType == 12 || eltType == 22)
       { ncellTypes += 1; }
     }
     dims[0] = 1;
@@ -1221,28 +1221,29 @@ E_Int K_IO::GenIO::hdffsdmwrite(char* file, PyObject* tree)
     H5Aclose(aid); H5Sclose(did);
 
     // Ecriture cellType
-    char name[35]; E_Int count = 0; E_Int pass;
+    char name[35]; char gname[35]; E_Int count = 0; E_Int pass;
     for (size_t i = 0; i < connects.size(); i++)
     {
       E_Int* cv = K_PYTREE::getValueAI(connects[i], hook);
       E_Int eltType = cv[0];
 
       pass = 0;
-      if (eltType == 17) strcpy(name, "HEXA8");
-      else if (eltType == 10) strcpy(name, "TETRA4");
-      else if (eltType == 14) strcpy(name, "PENTA6");
-      else if (eltType == 12) strcpy(name, "PYRA5");
+      if (eltType == 17) strcpy(name, "Hexa8");
+      else if (eltType == 10) strcpy(name, "Tetra4");
+      else if (eltType == 14) strcpy(name, "Prism6");
+      else if (eltType == 12) strcpy(name, "Pyra5");
+      else if (eltType == 22) strcpy(name, "Poly3D");
       else pass = 1;
 
       if (pass == 0)
       {
-        gid2 = H5Gcreate(gid, "CellType0", H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
-        sprintf(name, "CellType" SF_D_, count);
+        sprintf(gname, "CellType" SF_D_, count);
+        gid2 = H5Gcreate(gid, gname, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
         did = H5Screate(H5S_SCALAR);
-        tid = H5Tcopy(H5T_C_S1); H5Tset_size(tid, strlen("HEXA8")+1);
+        tid = H5Tcopy(H5T_C_S1); H5Tset_size(tid, strlen(name)+1);
         aid = H5Acreate(gid2, "Name", tid, did, H5P_DEFAULT, H5P_DEFAULT);
-        H5Awrite(aid, tid, "HEXA8");
-        H5Sclose(did); H5Aclose(aid);
+        H5Awrite(aid, tid, name);
+        H5Sclose(did); H5Aclose(aid); H5Tclose(tid);
         count += 1;
         H5Gclose(gid2);
       }
