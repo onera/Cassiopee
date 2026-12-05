@@ -11,19 +11,19 @@ import Dist2Walls.PyTree as DTW
 # IN: a: maillage du corps
 # IN: loc='centers', 'nodes': localisation du champ de distance
 #==============================================================================
-def _compDistance__(b, a, loc):
+def _compDistance__(b, a, loc, dim=3):
     try:
-        DTW._distance2Walls(b, a, type='ortho', loc=loc, signed=1)
+        DTW._distance2Walls(b, a, type='ortho', loc=loc, signed=1, dim=dim)
         fail = False
     except: fail = True
     if fail:
         try:
-            DTW._distance2Walls(b, a, type='ortho', loc=loc, signed=0)
+            DTW._distance2Walls(b, a, type='ortho', loc=loc, signed=0, dim=dim)
             fail = False
         except: fail = True
     if fail:
         try:
-            DTW._distance2Walls(b, a, type='mininterf', loc=loc, signed=0)
+            DTW._distance2Walls(b, a, type='mininterf', loc=loc, signed=0, dim=dim)
             fail = False
         except: raise
     return None
@@ -97,7 +97,7 @@ def withCart__(a, offset, pointsPerUnitLength, dim=3):
         b = G.cart( (xc-Lx, yc-Ly, zc-Lz), (h, h, h), (ni,nj,nk) )
 
     # Calcul la distance a la paroi
-    _compDistance__(b, a, loc='nodes')
+    _compDistance__(b, a, loc='nodes', dim=dim)
 
     # Extraction isoSurf
     iso = P.isoSurfMC([b], 'TurbulentDistance', value=offset)
