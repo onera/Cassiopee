@@ -402,8 +402,10 @@ def writeEnvs(installPath, libPath):
     env = os.environ
     cassiopee = env.get('CASSIOPEE', '')
     elsaprod = env.get('ELSAPROD', '')
-    envPath = libPath+'/../'
-    cmdPath = libPath+'/..'
+    envPath = os.path.dirname(libPath)
+    cmdPath = envPath
+    if "/local/lib" in libPath:  # Ubuntu
+        envPath = os.path.dirname(envPath)
     installLD = os.getenv('LD_LIBRARY_PATH')
 
     # max cores
