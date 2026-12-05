@@ -56,6 +56,14 @@ def setConfigDict(installDict=None):
             pass
         installDict = {**installDict, **installDictUser}
 
+        # Expand environment variables in the include and library paths
+        for config in installDict.values():
+            for key in ("additionalIncludePaths", "additionalLibPaths"):
+                if key in config:
+                    config[key] = [
+                        os.path.expandvars(path) for path in config[key]
+                    ]
+
     cassProd = None
     # prod est tout d'abord cherche dans le dictionnaire
     if prod is not None:
@@ -1294,7 +1302,7 @@ def checkModuleCassiopee(modname):
         modLibDir = getLibPath()
         version = getattr(module, "__version__", None)
         return version, modIncDir, modLibDir
-    except ImportError as e:
+    except (ImportError, ModuleNotFoundError) as e:
         raise ImportError(
             f"Error: {modname.lower()} library is required for the compilation "
             "of this module."
@@ -1311,7 +1319,7 @@ def checkModuleFast(modname):
         modLibDir = getLibPath()
         version = getattr(module, "__version__", None)
         return version, modIncDir, modLibDir
-    except ImportError as e:
+    except (ImportError, ModuleNotFoundError) as e:
         raise ImportError(
             f"Error: {modname.lower()} library is required for the compilation "
             "of this module."
