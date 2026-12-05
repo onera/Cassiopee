@@ -161,7 +161,7 @@ def getSystem():
 def getDataFolderName(name='Data'):
     elsaprod = os.getenv("ELSAPROD")
     if elsaprod is not None: name += '_' + elsaprod
-    else: name += '_xx'
+    else: name += '_Cassiopee'
     if sys.version_info[0] == 2: name += '2'
     return name
 
@@ -417,7 +417,8 @@ def writeEnvs(installPath, libPath):
     # sh ou bash
     # usage: source $CASSIOPEE/Dist/bin/$ELSAPROD/env_Cassiopee.sh
     os.makedirs(envPath, exist_ok=True)
-    with open(envPath+"env_Cassiopee.sh", 'w') as p:
+    filename = os.path.join(envPath, "env_Cassiopee.sh")
+    with open(filename, 'w') as p:
         p.write("ulimit -s unlimited\n")
         if cassiopee != '': p.write("export CASSIOPEE=%s\n"%cassiopee)
         if elsaprod != '': p.write("export ELSAPROD=%s\n"%elsaprod)
@@ -443,7 +444,8 @@ def writeEnvs(installPath, libPath):
 
     # csh ou tcsh
     # usage: source $CASSIOPEE/Dist/bin/ELSAPROD/env_Cassiopee.csh
-    with open(envPath+"env_Cassiopee.csh", 'w') as p:
+    filename = os.path.join(envPath, "env_Cassiopee.csh")
+    with open(filename, 'w') as p:
         p.write("limit stacksize unlimited\n")
         if cassiopee != '': p.write("setenv CASSIOPEE %s\n"%cassiopee)
         if elsaprod != '': p.write("setenv ELSAPROD %s\n"%elsaprod)
@@ -468,7 +470,8 @@ def writeEnvs(installPath, libPath):
             p.write("endif\n")
 
     # bat
-    with open(envPath+"env_Cassiopee.bat", 'w') as p:
+    filename = os.path.join(envPath, "env_Cassiopee.bat")
+    with open(filename, 'w') as p:
         p.write("path = "+libPath+";"+cmdPath+"%PATH%\n")
         p.write("set PYTHONPATH="+installPath+";%PYTHONPATH%\n")
         p.write("set OMP_NUM_THREADS=%NUMBER_OF_PROCESSORS%\n")
@@ -476,7 +479,8 @@ def writeEnvs(installPath, libPath):
     # module
     # usage: module use $CASSIOPEE/Dist
     # module load cassiopee
-    with open(envPath+"mod_cassiopee", 'w') as p:
+    filename = os.path.join(envPath, "mod_cassiopee")
+    with open(filename, 'w') as p:
         p.write("#%Module1.0#####################################################################\n")
         p.write("##\n")
         p.write("## CASSIOPEE\n")
