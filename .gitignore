@@ -66,3 +66,4 @@ chm000*
 *.db
 tools/MigrationSVN
 /.env
+.venv
