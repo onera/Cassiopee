@@ -9,8 +9,7 @@ if [ -z "$CASSIOPEE" ]; then
     exit
 fi
 
-PREFIX="${CASSIOPEE_INSTALL_PREFIX:-$CASSIOPEE}"
-INSTALLPATH="$PREFIX/Dist/bin"
+INSTALLPATH="${CASSIOPEE_INSTALL_PREFIX:-$CASSIOPEE/Dist/bin}"
 
 # Environment
 [ "$(ulimit -Hs)" = "unlimited" ] && ulimit -s unlimited
@@ -878,7 +877,9 @@ else
     fi
 fi
 
-INSTALLPATH="$INSTALLPATH/$ELSAPROD"
+if [ -z $CASSIOPEE_INSTALL_PREFIX ]; then
+    INSTALLPATH="$INSTALLPATH/$ELSAPROD"
+fi
 export PATHL="$INSTALLPATH/$pybin":$PROD_PATH
 export LD_LIBRARY_PATHL="$INSTALLPATH/$pylib":$PROD_LD_LIBRARY_PATH
 export PYTHONPATHL="$INSTALLPATH/$pysite":$PROD_PYTHONPATH

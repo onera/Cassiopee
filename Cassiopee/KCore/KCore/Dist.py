@@ -156,14 +156,6 @@ def getSystem():
     return [name[0], bits]
 
 #==============================================================================
-# Get name in environ
-# Return '' if name is not in environ
-#==============================================================================
-def getenv(name):
-    if name in os.environ: return os.environ[name]
-    else: return ''
-
-#==============================================================================
 # Get name of the Data folder
 #==============================================================================
 def getDataFolderName(name='Data'):
@@ -410,8 +402,10 @@ def writeEnvs(installPath, libPath):
     env = os.environ
     cassiopee = env.get('CASSIOPEE', '')
     elsaprod = env.get('ELSAPROD', '')
-    envPath = libPath+'/../'
-    cmdPath = libPath+'/..'
+    envPath = os.path.dirname(libPath)
+    cmdPath = envPath
+    if "/local/lib" in libPath:  # Ubuntu
+        envPath = os.path.dirname(envPath)
     installLD = os.getenv('LD_LIBRARY_PATH')
 
     # max cores
@@ -2683,12 +2677,12 @@ def createExtensions(module, srcs, includeDirs, libraryDirs, libraries,
 def getEnvForScons():
     #return dict(os.environ) # for adastra
     return {
-        'PATH': getenv('PATH'),
-        'LD_LIBRARY_PATH': getenv('LD_LIBRARY_PATH'),
-        'LM_LICENSE_FILE': getenv('LM_LICENSE_FILE'),
-        'INTEL_LICENSE_FILE': getenv('INTEL_LICENSE_FILE'),
-        'TMP':getenv('TMP'),
-        'TEMP':getenv('TEMP')
+        'PATH': os.getenv('PATH', ''),
+        'LD_LIBRARY_PATH': os.getenv('LD_LIBRARY_PATH', ''),
+        'LM_LICENSE_FILE': os.getenv('LM_LICENSE_FILE', ''),
+        'INTEL_LICENSE_FILE': os.getenv('INTEL_LICENSE_FILE', ''),
+        'TMP': os.getenv('TMP', ''),
+        'TEMP': os.getenv('TEMP', '')
     }
 
 #==============================================================================
