@@ -1,5 +1,11 @@
-PREFIX="${CASSIOPEE_INSTALL_PREFIX:-$CASSIOPEE}"
+#!/bin/sh
+if [ -z "$CASSIOPEE" ]; then
+    echo "Environment variable CASSIOPEE must be set."
+    echo "CASSIOPEE identifies the root directory of the Cassiopee repository."
+    exit 1
+fi
+
+DEST="${CASSIOPEE_INSTALL_PREFIX:-$CASSIOPEE/Dist}"
 rm -f sh_Cassiopee_user
 cp $CASSIOPEE/etc/sh_Cassiopee_user . 2>/dev/null
-cp *_Cassiopee_* $PREFIX/Dist
-cp *_Cassiopee_* $PREFIX/Dist/bin
+cp *_Cassiopee_* "$DEST"
