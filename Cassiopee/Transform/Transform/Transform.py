@@ -925,12 +925,16 @@ def reorder(a, order=None):
         return b
     else:
         if a[3] == 'BAR':
-            b = Converter.convertBAR2Struct(a)
-            if len(order) > 0:
-                n = (order[0]>0)-(order[0]<0)
-                b = transform.reorder(b, (n,2,3))
-            else: b = transform.reorder(b, (-1,2,3))
-            return Converter.convertArray2Hexa(b)
+            splits = splitConnexity(a)
+            out = []
+            for s in splits:
+                b = Converter.convertBAR2Struct(s)
+                if len(order) > 0:
+                    n = (order[0]>0)-(order[0]<0)
+                    b = transform.reorder(b, (n,2,3))
+                else: b = transform.reorder(b, (-1,2,3))
+                out.append(Converter.convertArray2Hexa(b))
+            return join(out)
         else: return transform.reorder(a, order)
 
 def reorderAll(arrays, dir=1):
