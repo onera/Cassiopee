@@ -12,6 +12,7 @@ semia-large: SUCCESS
 glm4.7-flash-30b: SUCCESS (4 min)
 gemma4-9b:  SUCCESS
 ripple-preview-65b: 
+qwen4-35b: SUCCESS
 
 ## 1.2 parametric 2D rocket
 
@@ -20,10 +21,11 @@ Write a python script that creates a 2D parametric sketch of a rocket.
 Choose the parameters to have about 5 parameters and that are key parameters to the shape.
 Write all scripts and artifacts to directory @/tools/sandbox/rocket.
 
-semia-small: 
+semia-small: FAIL 
 semia-large: SUCESS
 glm4.7-flash: FAIL
 gemma4-26b: FAIL
+qwen4-35b: SUCCESS
 
 ## 1.3 parametric 2D Letter C
 

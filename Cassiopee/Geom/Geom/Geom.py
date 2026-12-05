@@ -482,6 +482,16 @@ def getCurvatureHeight(a):
     else:
         return geom.getCurvatureHeight(a)
 
+def getCurvatureTri(a):
+    """Return the curvature k1,k2 for each node in a TRI mesh.
+    Usage: getCurvatureTri(a)"""
+    if isinstance(a[0], list):
+        b = []
+        for i in a: b.append(geom.getCurvatureTri(i))
+        return b
+    else:
+        return geom.getCurvatureTri(a)
+
 def getSharpestAngle(a):
     """Return the sharpest angle for each point of a surface based on the sharpest angle
     between adjacent element to which the point belongs to.

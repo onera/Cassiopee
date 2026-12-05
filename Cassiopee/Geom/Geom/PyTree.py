@@ -256,6 +256,15 @@ def _getCurvatureAngle(t):
     """Return the curvature angle for each point."""
     return C._TZGC3(t, 'nodes', False, Geom.getCurvatureAngle)
 
+def getCurvatureTri(t):
+    """Return the curvature k2,k2 for each point.
+    Usage: getCurvatureTri(t)"""
+    return C.TZGC3(t, 'nodes', True, Geom.getCurvatureTri)
+
+def _getCurvatureTri(t):
+    """Return the curvature k1,k2 for each point."""
+    return C._TZGC3(t, 'nodes', False, Geom.getCurvatureTri)
+
 def getSharpestAngle(t):
     """Return the sharpest angle for each point of a surface based on the sharpest angle
     between adjacent element to which the point belongs to.
