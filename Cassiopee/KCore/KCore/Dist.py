@@ -161,7 +161,7 @@ def getSystem():
 def getDataFolderName(name='Data'):
     elsaprod = os.getenv("ELSAPROD")
     if elsaprod is not None: name += '_' + elsaprod
-    else: name += '_CASSIOPEE'
+    else: name += '_Cassiopee'
     if sys.version_info[0] == 2: name += '2'
     return name
 
