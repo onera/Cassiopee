@@ -8030,7 +8030,7 @@ def _mergeConnectivities(zones, boundary=0, shared=False):
     if boundary == 0 and not shared:
         # we merge coordinates
         import Transform.PyTree as T
-        z0s = convertArray2Node(z0) # keep a saved z0 
+        z0s = convertArray2Node(z0) # keep a saved z0
         zn = convertArray2Node(zones)
         zn = T.join(zn)
         # reset Coordinates in zones[0] with merged zn coordinates
@@ -8053,7 +8053,7 @@ def _mergeConnectivities(zones, boundary=0, shared=False):
         np = Internal.getZoneDim(zn)[1]
         z0[1] = numpy.copy(z0[1])
         z0[1][0,0] = np
-        
+
         # Reidentifies zones[0] connectivities
         hook = createHook(zn, 'nodes')
         ids = identifyNodes(hook, z0s)
