@@ -43,6 +43,15 @@ fi
 rm -f build/lib.*/Converter/converter.*
 rm -f build/lib.*/Converter/converter-*.*
 rm -f build/lib.*/Converter/expression.*
+
+# Generate kpython executable
+cd Converter/
+python kpythonGenerator.py kpython.in \
+    -p kpythonConfig.json \
+    -u $CASSIOPEE/etc/kpythonUserConfig.json \
+    -o kpython
+cd ..
+
 if [ $PRODMODE -eq 0 ]; then # setup
     python setup.py install --prefix="$INSTALLPATH"
     [ $? -ne 0 ] && exit 1;

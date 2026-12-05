@@ -236,7 +236,7 @@ def getInstallPaths():
     pmodulesDir = os.path.join(parentDirname, 'PModules')
     if not os.path.isdir(pmodulesDir): pmodulesDir = None
     fspluginsDirs = []
-    if '_coda' in os.getenv("ELSAPROD"):
+    if '_coda' in os.getenv("ELSAPROD", ""):
         fspluginsDir = os.path.join(parentDirname, 'FSPlugins')
         if not os.path.isdir(fspluginsDir):
             fspluginsDir = os.getenv('FSPLUGINS', None)
@@ -251,10 +251,12 @@ def getInstallPaths():
 
 def checkEnvironment():
     # Check environment
-    cassiopee = os.getenv('CASSIOPEE')
-    if cassiopee is None or cassiopee == '':
-        print('Error: CASSIOPEE must be present in your environment.')
-        sys.exit()
+    cassiopee = os.getenv('CASSIOPEE', "")
+    if not cassiopee:
+        print("Error: Environment variable CASSIOPEE must be set.\n"
+              "CASSIOPEE identifies the root directory of the Cassiopee "
+              "repository.")
+        sys.exit(1)
 
     # Cannot work because of symbolic links to prods on juno
     #if os.path.join(cassiopee, "Cassiopee") != getInstallPaths()[0]:
@@ -1780,11 +1782,12 @@ def setGUITitleBar(loc='GLOBAL'):
     if not INTERACTIVE: return
     # Machine name
     machine = socket.gethostname()
-    title = '*Cassiopee* valid {} : {} @ {}'.format(loc, os.getenv("ELSAPROD"),
-                                                    machine)
+    elsaprod = os.getenv("ELSAPROD", "")
+    if elsaprod: elsaprod = f": {elsaprod} "
+    title = f"*Cassiopee* valid {loc} {elsaprod}@ {machine}"
     gitBranch = Dist.getGitBranch()
     if gitBranch and gitBranch != "main":
-        title += " (branch {})".format(gitBranch)
+        title += f" (branch {gitBranch})"
     Master.title(title)
 
 #==============================================================================
