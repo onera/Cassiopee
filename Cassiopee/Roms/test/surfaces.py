@@ -1,7 +1,7 @@
 # test Driver surfaces
 import Roms.Driver as D
 
-TEST = 'loft1'
+TEST = 'fromcad1'
 
 T1 = D.Part('test')
 
@@ -39,6 +39,9 @@ if TEST == 'loft1':
 
     surface1 = T1.Loft('surface1', [sketch1,sketch2,sketch3,sketch4,sketch5])
 
+    surface2 = surface1.Copy('surface2')
+    surface2.set(position=(3,0,0))
+    
 elif TEST == 'loft2':
     # loft continue avec un sketch de 4 edges
     #line1 = T1.Line('line1', P1, P2)
@@ -171,8 +174,17 @@ elif TEST == 'union1':
     sketch4.set(rotCenter=(0,0,0), rotAxis=(1,0,0), rotAngle=-90., position=(0,5,2))
     surface2 = T1.Loft('surface2', [sketch3,sketch4])
 
-    surface = T1.Union('surface', [surface1],[surface2])
+    surface = T1.Union('surface', [surface1], [surface2])
 
+elif TEST == 'fromcad1':
+    # external cad
+    import OCC
+    hook = OCC.createEmptyCAD()
+    OCC._addBox(hook, (0,0,0), 1., 1., 1.)
+    surface1 = T1.FromCAD('surface1', hook=hook)
+    surface2 = surface1.Copy('surface2')
+    surface2.set(rotCenter=(0,0,0), rotAxis=(1,0,0), rotAngle=-45., position=(0,5,2))
+    
 T1.solve()
 T1.instantiate({'v1': 1.})
 T1.writeCAD(TEST+'.step')

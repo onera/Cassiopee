@@ -130,7 +130,7 @@ Do not try to manipulate the data directly through numpy or Python objects.
 
 ## Structured of a pyTree
 A pytree is a succession of nodes ['name', numpyArray, [node children list], 'NodeType_t']. 
-An example of structure of a pyTree reads:
+An example of structured zone in a pyTree reads:
 
 t (CGNSTree_t)
 |
