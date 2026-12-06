@@ -91,7 +91,7 @@ def createExtension__(tb):
     #    │││                    │││
     #     ↑                      ↑
     # Domain boundary        Domain boundary
-    
+
     if Cmpi.master: print('getIBMInfo: creating automatic extension at symmetry plane', flush=True)
 
     tbExtSym = Internal.copyTree(tb)
@@ -697,12 +697,12 @@ def checkVmins__(tb, vmins, levelMax):
     nbases = len(Internal.getBases(tb))
 
     if isinstance(vmins,list):
-        if not vmins: 
+        if not vmins:
             raise ValueError('getIBMInfo: vmins list is empty. Exiting...')
             Cmpi.abort(1)
 
         vminList = copy.deepcopy(vmins)
-        if not isinstance(vminList[0], list): 
+        if not isinstance(vminList[0], list):
             # flat list -> one list, replicated to all bases
             vminList = [vminList]
     else:
@@ -736,10 +736,10 @@ def checkSnears__(tb, snears):
     else:
         snearsOut = copy.deepcopy(snears)
         bodies = Internal.getZones(tb)
-        if len(bodies) != len(snearsOut): 
+        if len(bodies) != len(snearsOut):
             raise ValueError('getIBMInfo: number of bodies is not equal to the size of snears. Exiting...')
             Cmpi.abort(errorcode=1)
-    
+
     return snearsOut
 
 def checkBases__(tbNoSym, tbox):
@@ -794,7 +794,7 @@ def checkRefinementBoxes__(tb, tbNoSym, tbox, vmins, snears, vminsTbox, levelMax
     snearsOut = copy.deepcopy(snears)
     tbWithBox = Internal.copyTree(tb)
     tbWithBoxNoSym = Internal.copyTree(tbNoSym)
-    
+
     if tbox:
         snearsTbox = checkSnears__(tbox, 1)
         vminsTbox = checkVmins__(tbox, vminsTbox, levelMax)
@@ -842,7 +842,7 @@ def getIBMInfo(tb, tbox, tbExtSym, snears, vmins, vminsTbox, levelMax, dim=3, ve
     # STEP 1.2: Check bases
     #============================
     nbases, nboxes = checkBases__(tbNoSym, tbox)
-    
+
     #============================
     # STEP 1.3: Check snears
     #============================
@@ -855,7 +855,7 @@ def getIBMInfo(tb, tbox, tbExtSym, snears, vmins, vminsTbox, levelMax, dim=3, ve
     # STEP 1.4: Check vmins
     #============================
     vmins = checkVmins__(tbNoSym, vmins, levelMax)
-    
+
     if Cmpi.master and verbose > 1:
         print('getIBMInfo: Debug - after check snears/vmins - snears =', snears, flush=True)
         print('getIBMInfo: Debug - after check snears/vmins - vmins =', vmins, flush=True)
@@ -877,8 +877,8 @@ def getIBMInfo(tb, tbox, tbExtSym, snears, vmins, vminsTbox, levelMax, dim=3, ve
     # 1) snear zone has a specific vmin in #Solver.define--> use that vmin
     # 2) snear zone doesnt have a specific vmin in #Solver.define --> use the default vmin of 5
     tbWithBox, tbWithBoxNoSym, vmins, snears, nbases, nboxes = checkRefinementZones__(tbNoSym, tbWithBox, tbWithBoxNoSym,
-                                                                                        vmins, snears, nbases, nboxes,
-                                                                                        dim, levelMax)
+                                                                                      vmins, snears, nbases, nboxes,
+                                                                                      dim, levelMax)
     if Cmpi.master and verbose > 1:
         print('getIBMInfo: Debug - after check multi snears - snears =', snears, flush=True)
         print('getIBMInfo: Debug - after check multi snears - vmins =', vmins, flush=True)
@@ -1669,7 +1669,7 @@ def adaptMeshIBM(fileNameSkeleton, hmin, tb, toffset=None, dim=3, loadBalancing=
 def generateAMRMesh(tb, toffset=None, levelMax=0, vmins=11, snears=0.01, dfars=10, dim=3, check=False,
                     opt=False, loadBalancing=False, octreeMode=0, localDir='./', tbox=None, vminsTbox=3,
                     blankCellsAlgo='xray', tIn=None, elementType='HEXA', verbose=1, **kwargs):
-    
+
     # debug parameters
     tbExtSym = kwargs.get('tbExtSym', None)
     numMinDxLarge = kwargs.get('numMinDxLarge', 1)
@@ -1693,7 +1693,7 @@ def generateAMRMesh(tb, toffset=None, levelMax=0, vmins=11, snears=0.01, dfars=1
             (with optimal number of Offsets for least number of cells.)', flush=True)
 
     # numMinDxLarge (default = 1)
-    # min. number of cells at the largest Deltax between the first refinement 
+    # min. number of cells at the largest Deltax between the first refinement
     # & the domain boundary conditions
     # e.g. numMinDxLarge = 1
     #      |   |   |
@@ -1734,7 +1734,7 @@ def generateAMRMesh(tb, toffset=None, levelMax=0, vmins=11, snears=0.01, dfars=1
     # STEP 4: Mesh adaptation
     #============================
     o = adaptMeshIBM(fileNameSkeleton, hmin, tbNoSym, toffset=toffset, dim=dim, loadBalancing=loadBalancing, opt=opt, nboxes=nboxes, blankCellsAlgo=blankCellsAlgo, elementType=elementType)
-    
+
     Cmpi.trace('AMR Mesh Generation...end', master=True)
     return o # requirement for X_AMR (one zone per base, one base per proc)
 
