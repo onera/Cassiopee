@@ -240,8 +240,8 @@ class Transform:
     def Copy(self, name, part):
         """Copy transform."""
         return Transform(name, part, self.position,
-                 self.rotCenter, self.rotAxis, self.rotAngle,
-                 self.scaleCenter, self.scaleFactor, self.reverse)
+                         self.rotCenter, self.rotAxis, self.rotAngle,
+                         self.scaleCenter, self.scaleFactor, self.reverse)
 
 #============================================================
 class Scalar( sympy.core.symbol.Symbol ):
@@ -1144,7 +1144,7 @@ class Sketch():
     # IN: name: sketch name (optional, auto-generated if None)
     # IN: listEntities: list of Entity objects to include in the sketch
     # IN: h: meshing parameters tuple (hmin, hmax, hausd) (optional)
-    def __init__(self, name=None, listEntities=[], 
+    def __init__(self, name=None, listEntities=[],
                  data={}, h=None, part=None):
         # name
         if name is not None: self.name = name

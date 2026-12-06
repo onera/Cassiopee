@@ -38,7 +38,7 @@ elif TEST == 'fromcad1':
     hook = OCC.createEmptyCAD()
     OCC._addLine(hook, (0,0,0), (1,1,0))
     sketch1 = T1.Sketch('sketch1', data={'hook':hook}, h=0.01)
-    
+
 sketch1.set(position=(0,0,0), rotCenter=(0,0,0), rotAxis=(0,0,1), rotAngle=10.)
 
 sketch2 = sketch1.Copy('sketch2')

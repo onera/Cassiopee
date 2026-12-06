@@ -41,7 +41,7 @@ if TEST == 'loft1':
 
     surface2 = surface1.Copy('surface2')
     surface2.set(position=(3,0,0))
-    
+
 elif TEST == 'loft2':
     # loft continue avec un sketch de 4 edges
     #line1 = T1.Line('line1', P1, P2)
@@ -184,7 +184,7 @@ elif TEST == 'fromcad1':
     surface1 = T1.FromCAD('surface1', hook=hook)
     surface2 = surface1.Copy('surface2')
     surface2.set(rotCenter=(0,0,0), rotAxis=(1,0,0), rotAngle=-45., position=(0,5,2))
-    
+
 T1.solve()
 T1.instantiate({'v1': 1.})
 T1.writeCAD(TEST+'.step')
