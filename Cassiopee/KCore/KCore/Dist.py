@@ -1586,6 +1586,7 @@ def getOCCModules(OCCIncDir=None):
                     version = (int(version[0]), int(version[1]))
 
     #print("version", version)
+    allMods = []
     if version[0] <= 6:
         allMods = [
             "FWOSPlugin", "TKPLCAF", "PTKernel", "TKPrim",
@@ -1602,69 +1603,73 @@ def getOCCModules(OCCIncDir=None):
             "TKMath", "TKXMesh", "TKMesh", "TKXmlL",
             "TKMeshVS", "TKXml", "TKNIS", "TKXmlTObj",
             "TKOffset", "TKXmlXCAF", "TKOpenGl", "TKXSBase",
-            "TKPCAF"]
-    elif version[0] == 7 and version[1] <= 5:
-        allMods = [
-            "TKBinL", "TKBin", "TKBinTObj",
-            "TKBinXCAF", "TKBool", "TKBO", "TKBRep",
-            "TKCAF", "TKCDF", "TKDCAF", "TKDraw", "TKernel",
-            "TKFeat", "TKFillet", "TKG2d", "TKG3d", "TKGeomAlgo",
-            "TKGeomBase", "TKHLR", "TKIGES", "TKLCAF", "TKMath",
-            "TKMesh", "TKMeshVS", "TKOffset", "TKOpenGl", "TKPrim",
-            "TKQADraw", "TKRWMesh", "TKService", "TKShHealing", "TKStdL",
-            "TKStd", "TKSTEP209", "TKSTEPAttr", "TKSTEPBase", "TKSTEP",
-            "TKSTL", "TKTObjDRAW", "TKTObj", "TKTopAlgo", "TKTopTest",
-            "TKV3d", "TKVCAF", "TKViewerTest", "TKVRML", "TKXCAF", "TKXDEDRAW",
-            "TKXDEIGES", "TKXDESTEP", "TKXMesh", "TKXmlL", "TKXml", "TKXmlTObj",
-            "TKXmlXCAF", "TKXSBase", "TKXSDRAW"]
-    elif version[0] == 7 and version[1] == 6:
-        #allMods = [
-        #    "TKBin", "TKBinL", "TKBinTObj", "TKBinXCAF", "TKBO",
-        #    "TKBool", "TKBRep", "TKCAF", "TKCDF", "TKernel",
-        #    "TKFeat", "TKFillet", "TKG2d", "TKG3d", "TKGeomAlgo",
-        #    "TKGeomBase", "TKHLR", "TKIGES", "TKLCAF", "TKMath",
-        #    "TKMesh", "TKMeshVS", "TKOffset", "TKOpenGl",
-        #    "TKPrim", "TKService",
-        #    "TKShHealing", "TKStdLSchema",
-        #    "TKStdSchema", "TKSTEP", "TKSTEP209", "TKSTEPAttr",
-        #    "TKSTEPBase", "TKSTL", "TKTObj", "TKTopAlgo",
-        #    "TKV3d", "TKVoxel", "TKVRML", "TKXCAF", "TKXCAFSchema",
-        #    "TKXDEIGES", "TKXDESTEP", "TKXMesh", "TKXml",
-        #    "TKXmlL", "TKXmlTObj", "TKXmlXCAF", "TKXSBase",
-        #    "TKPCAF", "TKPLCAF", "TKNIS", "TKPShape", "TKShapeSchema"]
-        allMods = [
-            "TKBinL", "TKBin", "TKBinTObj", "TKBinXCAF", "TKBool",
-            "TKBO", "TKBRep", "TKCAF", "TKCDF", "TKDCAF", "TKDraw",
-            "TKernel", "TKFeat", "TKFillet", "TKG2d", "TKG3d",
-            "TKGeomAlgo", "TKGeomBase", "TKHLR", "TKIGES",
-            "TKLCAF", "TKMath", "TKMesh", "TKMeshVS", "TKOffset",
-            "TKPrim", "TKQADraw", "TKRWMesh", "TKService",
-            "TKShHealing", "TKStdL", "TKStd", "TKSTEP209",
-            "TKSTEPAttr", "TKSTEPBase", "TKSTEP", "TKSTL",
-            "TKTObj", "TKTopAlgo", "TKV3d", "TKVCAF",
-            "TKVRML", "TKXCAF", "TKXDEIGES", "TKXDESTEP", "TKXMesh",
-            "TKXmlL", "TKXml", "TKXmlTObj", "TKXmlXCAF", "TKXSBase"
+            "TKPCAF"
         ]
-    else:
-        allMods = [
-            "TKBO", "TKBRep", "TKBin", "TKBinL", "TKBinTObj",
-            "TKBinXCAF", "TKBool", "TKCAF", "TKCDF",
-            "TKDCAF", "TKDE", "TKDECascade", "TKDEGLTF",
-            "TKDEIGES", "TKDEOBJ", "TKDEPLY", "TKDESTEP", "TKDESTL",
-            "TKDEVRML", "TKDraw", "TKExpress", "TKFeat", "TKFillet",
-            "TKG2d", "TKG3d", "TKGeomAlgo", "TKGeomBase",
-            "TKHLR", "TKLCAF",
-            "TKMath", "TKMesh", "TKMeshVS", "TKOffset",
-            "TKOpenGl", "TKOpenGlTest", "TKPrim", "TKQADraw",
-            "TKRWMesh", "TKService", "TKShHealing", "TKStd",
-            "TKStdL", "TKTObj", "TKTObjDRAW", "TKTopAlgo",
-            "TKTopTest", "TKV3d", "TKVCAF",
-            "TKViewerTest", "TKXCAF", "TKXDEDRAW",
-            "TKXMesh", "TKXSBase", "TKXSDRAW",
-            "TKXSDRAWDE", "TKXSDRAWGLTF", "TKXSDRAWIGES",
-            "TKXSDRAWOBJ", "TKXSDRAWPLY", "TKXSDRAWSTEP",
-            "TKXSDRAWSTL", "TKXSDRAWVRML", "TKXml",
-            "TKXmlL", "TKXmlTObj", "TKXmlXCAF", "TKernel"]
+    elif version[0] == 7:
+        if version[1] <= 5:
+            allMods = [
+                "TKBinL", "TKBin", "TKBinTObj",
+                "TKBinXCAF", "TKBool", "TKBO", "TKBRep",
+                "TKCAF", "TKCDF", "TKDCAF", "TKDraw", "TKernel",
+                "TKFeat", "TKFillet", "TKG2d", "TKG3d", "TKGeomAlgo",
+                "TKGeomBase", "TKHLR", "TKIGES", "TKLCAF", "TKMath",
+                "TKMesh", "TKMeshVS", "TKOffset", "TKOpenGl", "TKPrim",
+                "TKQADraw", "TKRWMesh", "TKService", "TKShHealing", "TKStdL",
+                "TKStd", "TKSTEP209", "TKSTEPAttr", "TKSTEPBase", "TKSTEP",
+                "TKSTL", "TKTObjDRAW", "TKTObj", "TKTopAlgo", "TKTopTest",
+                "TKV3d", "TKVCAF", "TKViewerTest", "TKVRML", "TKXCAF", "TKXDEDRAW",
+                "TKXDEIGES", "TKXDESTEP", "TKXMesh", "TKXmlL", "TKXml", "TKXmlTObj",
+                "TKXmlXCAF", "TKXSBase", "TKXSDRAW"
+            ]
+        elif version[1] == 6:
+            #allMods = [
+            #    "TKBin", "TKBinL", "TKBinTObj", "TKBinXCAF", "TKBO",
+            #    "TKBool", "TKBRep", "TKCAF", "TKCDF", "TKernel",
+            #    "TKFeat", "TKFillet", "TKG2d", "TKG3d", "TKGeomAlgo",
+            #    "TKGeomBase", "TKHLR", "TKIGES", "TKLCAF", "TKMath",
+            #    "TKMesh", "TKMeshVS", "TKOffset", "TKOpenGl",
+            #    "TKPrim", "TKService",
+            #    "TKShHealing", "TKStdLSchema",
+            #    "TKStdSchema", "TKSTEP", "TKSTEP209", "TKSTEPAttr",
+            #    "TKSTEPBase", "TKSTL", "TKTObj", "TKTopAlgo",
+            #    "TKV3d", "TKVoxel", "TKVRML", "TKXCAF", "TKXCAFSchema",
+            #    "TKXDEIGES", "TKXDESTEP", "TKXMesh", "TKXml",
+            #    "TKXmlL", "TKXmlTObj", "TKXmlXCAF", "TKXSBase",
+            #    "TKPCAF", "TKPLCAF", "TKNIS", "TKPShape", "TKShapeSchema"]
+            allMods = [
+                "TKBinL", "TKBin", "TKBinTObj", "TKBinXCAF", "TKBool",
+                "TKBO", "TKBRep", "TKCAF", "TKCDF", "TKDCAF", "TKDraw",
+                "TKernel", "TKFeat", "TKFillet", "TKG2d", "TKG3d",
+                "TKGeomAlgo", "TKGeomBase", "TKHLR", "TKIGES",
+                "TKLCAF", "TKMath", "TKMesh", "TKMeshVS", "TKOffset",
+                "TKPrim", "TKQADraw", "TKRWMesh", "TKService",
+                "TKShHealing", "TKStdL", "TKStd", "TKSTEP209",
+                "TKSTEPAttr", "TKSTEPBase", "TKSTEP", "TKSTL",
+                "TKTObj", "TKTopAlgo", "TKV3d", "TKVCAF",
+                "TKVRML", "TKXCAF", "TKXDEIGES", "TKXDESTEP", "TKXMesh",
+                "TKXmlL", "TKXml", "TKXmlTObj", "TKXmlXCAF", "TKXSBase"
+            ]
+        else:
+            allMods = [
+                "TKBO", "TKBRep", "TKBin", "TKBinL", "TKBinTObj",
+                "TKBinXCAF", "TKBool", "TKCAF", "TKCDF",
+                "TKDCAF", "TKDE", "TKDECascade", "TKDEGLTF",
+                "TKDEIGES", "TKDEOBJ", "TKDEPLY", "TKDESTEP", "TKDESTL",
+                "TKDEVRML", "TKDraw", "TKExpress", "TKFeat", "TKFillet",
+                "TKG2d", "TKG3d", "TKGeomAlgo", "TKGeomBase",
+                "TKHLR", "TKLCAF",
+                "TKMath", "TKMesh", "TKMeshVS", "TKOffset",
+                "TKOpenGl", "TKOpenGlTest", "TKPrim", "TKQADraw",
+                "TKRWMesh", "TKService", "TKShHealing", "TKStd",
+                "TKStdL", "TKTObj", "TKTObjDRAW", "TKTopAlgo",
+                "TKTopTest", "TKV3d", "TKVCAF",
+                "TKViewerTest", "TKXCAF", "TKXDEDRAW",
+                "TKXMesh", "TKXSBase", "TKXSDRAW",
+                "TKXSDRAWDE", "TKXSDRAWGLTF", "TKXSDRAWIGES",
+                "TKXSDRAWOBJ", "TKXSDRAWPLY", "TKXSDRAWSTEP",
+                "TKXSDRAWSTL", "TKXSDRAWVRML", "TKXml",
+                "TKXmlL", "TKXmlTObj", "TKXmlXCAF", "TKernel"
+            ]
     return allMods
 
 #=============================================================================

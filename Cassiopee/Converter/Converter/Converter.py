@@ -5,8 +5,12 @@ __version__ = "2026.11"
 # Python Interface for conversion between array / file / CGNS
 import numpy
 import os.path
-try: from . import converter
-except: import converter
+try:
+    from . import converter
+except ModuleNotFoundError as e:
+    if e.name != f"{__package__}.converter":
+        raise
+    import converter
 import KCore
 
 # INT size for numpys connectivities
