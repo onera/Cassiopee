@@ -4,14 +4,13 @@ import Converter.Mpi as Cmpi
 import Converter.Internal as Internal
 import Transform.PyTree as T
 import Generator.AMR as G_AMR
-import Generator.PyTree as G
 import Geom.PyTree as D
 import Geom.IBM as D_IBM
 import KCore.test as test
 
 LOCAL = test.getLocal()
 
-# 2D
+# 2D test case (two NACA0012 profiles)
 a = D.naca(12.)
 dimPb = 2
 D_IBM._setSnear(a, 0.001)
@@ -24,7 +23,7 @@ D_IBM._setSnear(b, 0.004)
 
 tb = C.newPyTree(["Base1", a, "Base2", b])
 
-#Ref 1 & 2
+# Create tbox (two squares)
 a1 = D.line((1.5,-0.2,0), (2.5,-0.2,0))
 a2 = D.line((2.5,-0.2,0), (2.5, 0.8,0))
 a3 = D.line((2.5, 0.8,0), (1.5, 0.8,0))
@@ -40,41 +39,40 @@ D_IBM._setSnear(b, 0.008)
 
 tbox = C.newPyTree(["tbox1", a, "tbox2", b])
 
-##
+# Input parameters
 dim = dimPb
 check = False
 levelMax = 0
-NumMinDxLarge = 2
+numMinDxLarge = 1
 octreeMode = 1
 vmins = [[25,24,24,20,21,5,4]]
 snears = 1e-03
 vminsTbox = 3
 dfars = 10
 
-#Note: the 3 next checks are inside G_AMR.checkInputIBM__
-tb_noSym, tbExtSym, dir_sym = G_AMR.checkBaseSym__(tb, None, dim, check, LOCAL)
+# Step 1 - get IBM Info
+tbNoSym, tbWithBox, tbWithBoxNoSym, tbExtSym, snears, snearsTb, vmins, nbases, nboxes = G_AMR.getIBMInfo(
+    tb, tbox, None, snears, vmins, vminsTbox, levelMax, dim, verbose=0)
 if Cmpi.master:
-    test.testT(tb_noSym,1)
-snears, snearsTb, vmins, nbases  = G_AMR.checkSnearsVmins__(tb_noSym, tbox, snears, vmins, levelMax)
-if Cmpi.master:
-    test.testO(snears, 2)
-    test.testO(snearsTb, 3)
-    test.testO(vmins, 4)
-tb_tbox, tb_tbox_noSym, vmins, snears, nbases, nboxes = G_AMR.checkTbox__ (tb, tb_noSym, tbox, vmins, snears, nbases, vminsTbox, levelMax)
-if Cmpi.master:
-    test.testT(tb_tbox, 5)
-    test.testT(tb_tbox_noSym, 6)
+    test.testT(tbNoSym,1)
+    test.testT(tbWithBox, 5)
+    test.testT(tbWithBoxNoSym, 6)
     test.testO(snears, 7)
     test.testO(snearsTb, 8)
     test.testO(vmins, 9)
-o, tCartIn, levelMax, snears, dfars, vmins = G_AMR.generateCoarseGrid__(tb, tb_tbox_noSym, None, snears, snearsTb, nbases, vmins, dfars,
-                                                                        dim, dir_sym, levelMax, octreeMode, NumMinDxLarge)
+
+# Step 2 - generate skeleton mesh
+o, tCartIn, hmin, snears, dfars, vmins = G_AMR.generateIBMCoarseMesh(
+    tb, tbWithBoxNoSym, None, snears, snearsTb, nbases, vmins, dfars,
+    dim, levelMax, octreeMode, numMinDxLarge)
 if Cmpi.master:
     test.testT(o, 10)
     test.testO(vmins, 11)
     test.testO(snears, 12)
     test.testO(dfars, 13)
 
-toffset = G_AMR.generateOffset__(tb_tbox, nbases, dfars, vmins, snears, dim, False, nboxes, tbExtSym, 'xray', tCartIn)
+# Step 3 - generate offsets
+toffset = G_AMR.generateOffsetIBM(
+    tbWithBox, nbases, dfars, vmins, snears, dim, False, nboxes, tbExtSym, 'xray', tCartIn, verbose=0)
 if Cmpi.master:
     test.testT(toffset, 14)
