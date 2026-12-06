@@ -14,6 +14,7 @@ LLM tested:
 - semia-small: SUCCESS
 - gemma4-26b: SUCCESS
 - qwen4-35b: SUCCESS
+- nemotron-3.5-super-vl: SUCCESS (113k tokens)
 
 ## 1.2 Change a file format
 
@@ -26,6 +27,7 @@ LLM tested:
 - Mistral Large 4: SUCCESS
 - gemma4-26b: SUCCESS but wrong file extension (tp)
 - qwen4-35b: SUCCESS
+- nemotron-3.5-super-vl: BUG? (49.8k tokens), 'G' is a nodal field
 
 ## 1.3 Change a zone type
 
@@ -38,6 +40,7 @@ LLM tested:
 - Mistral Large 4: SUCCESS
 - gemma4-26b: SUCCESS
 - qwen4-35b: SUCCESS
+- nemotron-3.5-super-vl: FAIL, stuck in a loop reading convertFile2PyTree and convertPyTree2File
 
 ## 1.4 Generate an iso-surface from a field
 
@@ -52,6 +55,7 @@ LLM tested:
 - Mistral Large 4: SUCCESS
 - gemma4-26b: SUCCESS but struggle with initVars
 - qwen4-35b: SUCCESS
+- nemotron-3.5-super-vl: SUCCESS (85.4k tokens)
 
 ## 2.1 Create a two-grid test file
 
@@ -69,6 +73,7 @@ LLM tested:
 - inkling-2-mini-26b: FAIL (not enough memory)
 - gemma4-26b: FAIL
 - qwen4-35b: SUCCESS
+- nemotron-3.5-super-vl: SUCCESS (133.3k tokens)
 
 ## 2.2 Convert two grids to a single NGON grid
 
@@ -80,3 +85,4 @@ Write all scripts and artifacts to directory @tools/sandbox/ngon.
 
 LLM tested:
 - qwen4-35b: SUCCESS
+- nemotron-3.5-super-vl: SUCCESS (108.1k tokens)
