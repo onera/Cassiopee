@@ -12,11 +12,18 @@ import os, numpy, math, time, copy
 __TOL__ = 1.0e-9
 
 #==================================================================
-# Helper functions for input geometry tree (tb)
+# Create a small extension at the symmetry/boundary planes marked in tb.
+# Used for offset generation only. This is not an extrusion for the simulation.
+#
+# IN: 
+#   tb (tree): geometry tree with planar zones marked by _addExtensionInfo
+# OUT: 
+#   tbExtSym (tree): geometry tree with the extended zones
 #==================================================================
 def createExtension(tb):
-    # Function objection: add a small extension to the previously marked symmetry/boundary planes. │
-    # Note: it is not an extrusion for simulation purposes. It is a very limited extension for offset generation purposes.
+    """Create a small extension of the geometry tree at the symmetry plane."""
+    
+    # illustration:
     #    │││                    │││
     #    │││───────┐         ┌──│││───────┐
     #    │││ GEOM  │    -->  │  │││ GEOM  │
@@ -105,9 +112,18 @@ def createExtension(tb):
 
     return tbExtSym
 
+#==================================================================
+# Return the direction of the symmetry plane from tb.
+#
+# IN: 
+#   tb (tree): geometry tree (symmetrized or not)
+#   dim (2 or 3): problem dimension
+# OUT: 
+#   dir_sym (int): 0 if no symmetry plane, else 1 (xmin), 2 (ymin), 3 (zmin)
+#==================================================================
 def getSymmetryPlaneInfo(tb, dim=3):
-    # determine where the symmetry plane is by dir
-    # 1 : xmin, 2 : ymin, 3 = zmin
+    """Get the symmetry direction (if any)."""
+
     baseSYM = Internal.getNodesFromName1(tb, "SYM")
     dir_sym = 0
     if baseSYM:
@@ -123,12 +139,26 @@ def getSymmetryPlaneInfo(tb, dim=3):
             dir_sym=3;
     return dir_sym
 
+#==================================================================
+# Mark the zones of tb to be automatically extended by createExtension.
+# Adds the isAddKplane (and optional tolerancePlane) nodes in the zones.
+#
+# IN: 
+#   tb (tree): geometry tree (modified in place)
+#   dictExtension (dict): zone name -> extension direction (-1 or 1)
+#   dictTolerance (dict, optional): zone name -> plane tolerance
+# OUT: 
+#   None
+#==================================================================
 def _addExtensionInfo(tb, dictExtension, dictTolerance=None):
+    """Add extension info in the geometry tree at the symmetry plane based on dictExtension."""
+
     # example of the dictExtension - the value provided (-1, 1) correspond to
     # whether the extrusion is towards - or + direction
     # dictExtension = {
     #    "midplane": -1
     # }
+
     for i, zoneNameTmp in enumerate(dictExtension):
         node = Internal.getNodeFromNameAndType(tb, zoneNameTmp, 'Zone_t')
         Internal._createUniqueChild(node, '.Solver#define', 'UserDefinedData_t')
@@ -138,11 +168,25 @@ def _addExtensionInfo(tb, dictExtension, dictTolerance=None):
     return None
 
 #==================================================================
-# Automatic offset generation
-# Generation of the list of offset surfaces starting from tb
-# IN: offsetValues : list of float values defining the offset distance to tb
-# if opt: mmgs is used to coarsen the tb surface to optimize distance field
-# returns a tree toffset
+# Automatic offset generation for AMR mesh.
+# Generate the offset surfaces around the bodies of tbWithBox (IBM & tbox).
+# Computes the offset distances from vmins/snears/dfars.
+#
+# IN: 
+#   tbWithBox (tree): geometry tree with refinement zones and boxes
+#   nbases (int): number of bases (geometry + refinement boxes)
+#   nboxes (int): number of refinement boxes (tbox bases)
+#   dfars (list of float): farfield distance from the bodies (per base)
+#   vmins (list of list of int): vmin (number of cells per direction) per level per base
+#   snears (list of list of float): snear (minimum cell spacing) per zone per base
+#   dim (2 or 3): problem dimension
+#   opt (boolean): if True, coarsen the tb surface with mmgs to optimize distance field computation
+#   tbExtSym (tree or None): geometry with local extension at the symmetry plane (created with createExtension())
+#   blankCellsAlgo (str): blanking algorithm ('xray' or 'tri')
+#   tCartIn (boolean): True if the background grid is an input Cartesian grid
+#   verbose (int): verbosity level (0: no print, 1: print intermediate step info, 2: print debug info)
+# OUT: 
+#   toffset (tree): offset surfaces
 #==================================================================
 def _cleanOffset__(offset, verbose=0):
     # Get estimates of the edges of the surface mesh
@@ -312,8 +356,10 @@ def generateOffsetList__(tb, snears, offsetValues=[], dim=3, opt=False, nboxes=0
 
     return toffset
 
-def generateOffsetIBM(tbWithBox, nbases, dfars, vmins, snears, dim, opt, nboxes, tbExtSym, blankCellsAlgo, tCartIn, verbose=0):
-    # modify the offsetvalues - this will determine how many offsets will finally be generated
+def generateOffsetIBM(tbWithBox, nbases, nboxes, dfars, vmins, snears, dim=3, opt=False, tbExtSym=None, blankCellsAlgo='xray', tCartIn=False, verbose=0):
+    """Automatic offset generation for AMR mesh."""
+    
+    # offsetvalues: determine how many offsets will finally be generated
     # avoids intersection of offset & BCs
     offsetValues = []
     for nob in range(nbases):
@@ -349,20 +395,38 @@ def generateOffsetIBM(tbWithBox, nbases, dfars, vmins, snears, dim, opt, nboxes,
     return toffset
 
 #==================================================================
-# Automatic skeleton mesh generation
-# Generates an isotropic skeleton mesh to be adapted then by AMR
-# Input: tb, no tbox; snears of tb only in flat (list of zone snears), dfars - integer value is ok
+# Generate the coarse background grid for automatic AMR mesh generation
+# Use the input background grid tIn if provided.
+# Otherwise, generate an octree skeleton with mono-resolution.
+#
+# IN: 
+#   tb (tree): geometry tree
+#   tbWithBoxNoSym (tree): geometry tree with refinement zones and boxes - without symmetry zones
+#   nbases (int): number of geometry bases and refinement zones
+#   dfars (list of float): farfield distance from the bodies (per base)
+#   vmins (list of list of int): vmin (number of cells per direction) per level per base
+#   snears (list of list of float): snear (minimum cell spacing) per zone per base
+#   snearsTb (list of list of float): snears for original geometry tree only
+#   dim (2 or 3): problem dimension
+#   levelMax (int): maximum number of refinement levels (0 = automatic)
+#   octreeMode (0 or 1): octree generation mode (0: dfar is exact and snear varies, 1: the opposite)
+#   numMinDxLarge (int): minimum number of cells at the largest Dx
+#   tIn (tree, str or None): input background grid
+#   fileNameSkeleton (str, optional): if provided, write the background skeleton mesh with file name fileNameSkeleton
+# OUT: 
+#   o (tree): coarse background mesh (NGON format)
+#   dfars, vmins, snears: updated values
+#   hmin (float): minimum spacing of the coarse mesh
+#   tCartIn (boolean): True if tIn was used
 #==================================================================
-def _addPhysicalBCs__(z_ngon, tb, dim=3):
+def _addPhysicalBCs__(o, dir_sym, dim=3):
     # Addition of Physical BCs on the skeleton NGON Mesh
-    bbo = G.bbox(z_ngon)
-
-    dir_sym = getSymmetryPlaneInfo(tb,dim=dim)
+    bbo = G.bbox(o)
 
     xmin = bbo[0]; ymin = bbo[1]; zmin = bbo[2]
     xmax = bbo[3]; ymax = bbo[4]; zmax = bbo[5]
 
-    extFaces = P.exteriorFaces(z_ngon)
+    extFaces = P.exteriorFaces(o)
     extFaces = T.splitSharpEdges(extFaces, 80.)
 
     zbc_xmin = []; zbc_xmax = [];
@@ -388,40 +452,40 @@ def _addPhysicalBCs__(z_ngon, tb, dim=3):
     zbc_zmax = T.join(zbc_zmax); zbc_zmax[0] = 'zmax'
     if dir_sym == 1:
         zbc_xmin[0] = C.getZoneName("BCSymmetryPlane")
-        C._addBC2Zone(z_ngon, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_xmin)
-        C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_xmax)
+        C._addBC2Zone(o, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_xmin)
+        C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_xmax)
     else:
         zbc_xmin[0] = C.getZoneName("BCFarfield")
-        C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_xmin)
-        C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_xmax)
+        C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_xmin)
+        C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_xmax)
 
     if dir_sym == 2:
         zbc_ymin[0] = C.getZoneName("BCSymmetryPlane")
-        C._addBC2Zone(z_ngon, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_ymin)
-        C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_ymax)
+        C._addBC2Zone(o, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_ymin)
+        C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_ymax)
     else:
         zbc_ymin[0] = C.getZoneName("BCFarfield")
-        C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_ymin)
-        C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_ymax)
+        C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_ymin)
+        C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_ymax)
 
     if dim == 2:
         zbc_zmin[0] = C.getZoneName("BCSymmetryPlane")
         zbc_zmax[0] = C.getZoneName("BCSymmetryPlane")
-        C._addBC2Zone(z_ngon, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_zmin)
-        C._addBC2Zone(z_ngon, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_zmax)
+        C._addBC2Zone(o, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_zmin)
+        C._addBC2Zone(o, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_zmax)
     else:
         if dir_sym == 3:
             zbc_zmin[0] = C.getZoneName("BCSymmetryPlane")
-            C._addBC2Zone(z_ngon, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_zmin)
-            C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_zmax)
+            C._addBC2Zone(o, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_zmin)
+            C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_zmax)
         else:
             zbc_zmin[0] = C.getZoneName("BCFarfield")
-            C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_zmin)
-            C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_zmax)
+            C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_zmin)
+            C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_zmax)
 
     return None
 
-def updateSnears__(o, snears, dim, levelMax, nbases):
+def updateSnears__(o, nbases, snears, dim=3, levelMax=0):
     snearsOut = copy.deepcopy(snears)
     snearMin = min(item for sub in snearsOut for item in sub)
     hmin_skel = (C.getMinValue(o, "centers:vol"))**(1/dim)
@@ -435,7 +499,7 @@ def updateSnears__(o, snears, dim, levelMax, nbases):
             snearsOut[nob] = [snearMult*hmin]
     return snearsOut, hmin
 
-def updateDfars__(o, tbWithBoxNoSym, dim, dir_sym, tCartIn, extrude, numMinDxLarge):
+def updateDfars__(o, tbWithBoxNoSym, dir_sym, dim=3, tCartIn=False, extrude=False, numMinDxLarge=1):
     dfars = []
     hmin_skel = (C.getMinValue(o,"centers:vol"))**(1/dim)
     bbo = G.bbox(o)
@@ -462,7 +526,7 @@ def updateDfars__(o, tbWithBoxNoSym, dim, dir_sym, tCartIn, extrude, numMinDxLar
 
     return dfars
 
-def generateSkeletonMesh__(tb, snears, dfars, dim, levelSkel, octreeMode):
+def generateSkeletonMesh__(tb, dfars, snears, dim=3, levelSkel=0, octreeMode=0):
     surfaces=[]; dfarList=[]; snearsList=[]; levelSkelList=[]
     # This clips the upper limit on the number of offset level to the input value.
     # This is needed to bypass G.adaptOctree that can be very expensive when we need a fine background (outside the offset levels) grid.
@@ -576,11 +640,13 @@ def generateSkeletonMesh__(tb, snears, dfars, dim, levelSkel, octreeMode):
 
     if dim == 2: T._addkplane(o)
     o = C.convertArray2NGon(o)
-    _addPhysicalBCs__(o, tb, dim=dim)
+    _addPhysicalBCs__(o, dir_sym, dim=dim)
     Internal._adaptNGon32NGon4(o)
     return o, levelSkel
 
-def generateIBMCoarseMesh(tb, tbWithBoxNoSym, tIn, snears, snearsTb, nbases, vmins, dfars, dim, levelMax, octreeMode, numMinDxLarge, fileNameSkeleton=None):
+def generateIBMCoarseMesh(tb, tbWithBoxNoSym, nbases, dfars, vmins, snears, snearsTb, dim=3, levelMax=0, octreeMode=0, numMinDxLarge=1, tIn=None, fileNameSkeleton=None):
+    """Generate the coarse background grid for automatic AMR mesh generation."""
+    
     # use tIn (background grid) or automatically generate octree skeleton
     tCartIn = False
     extrude = False
@@ -588,7 +654,7 @@ def generateIBMCoarseMesh(tb, tbWithBoxNoSym, tIn, snears, snearsTb, nbases, vmi
     if tIn is None:
         if Cmpi.master: print('generateIBMCoarseMesh: automatic background grid generation', flush=True)
         # levelSkel: initial refinement level of the skeleton octree
-        o, newLevelMax = generateSkeletonMesh__(tb, snears=snearsTb, dfars=dfars, dim=dim, levelSkel=levelMax, octreeMode=octreeMode)
+        o, newLevelMax = generateSkeletonMesh__(tb, dfars, snearsTb, dim=dim, levelSkel=levelMax, octreeMode=octreeMode)
 
         # correct vmins to match newLevelMax if necessary
         if newLevelMax != levelMax:
@@ -616,7 +682,7 @@ def generateIBMCoarseMesh(tb, tbWithBoxNoSym, tIn, snears, snearsTb, nbases, vmi
     # Needed to guarantee a smooth transition of the flow field
     # If octree=0, this guarantees that the min snear previous obtained is propagated to the other snears
     o = G.getVolumeMap(o)
-    snears, hmin = updateSnears__(o, snears, dim, levelMax, nbases)
+    snears, hmin = updateSnears__(o, nbases, snears, dim=dim, levelMax=levelMax)
 
     #============================
     # STEP 2.3: Update dfars
@@ -625,18 +691,32 @@ def generateIBMCoarseMesh(tb, tbWithBoxNoSym, tIn, snears, snearsTb, nbases, vmi
     # The min of this becomes the dfar max. Need to consider the tbox also as cannot have hanging nodes @ BC
     # is per base so there are no cross-contamination constraints (e.g. tbox containing tb)
     dir_sym = getSymmetryPlaneInfo(tb, dim=dim)
-    dfars = updateDfars__(o, tbWithBoxNoSym, dim, dir_sym, tCartIn, extrude, numMinDxLarge)
+    dfars = updateDfars__(o, tbWithBoxNoSym, dir_sym, dim=dim, tCartIn=tCartIn, extrude=extrude, numMinDxLarge=numMinDxLarge)
 
     # mandatory save file for loadAndSplit for adaptation
     if Cmpi.master and fileNameSkeleton is not None: C.convertPyTree2File(o, fileNameSkeleton)
     Cmpi.barrier()
 
-    return o, tCartIn, hmin, snears, dfars, vmins
+    return o, dfars, vmins, snears, hmin, tCartIn
 
 #==================================================================
-# Intermediate Functions for each Mesh Gen. Step
-# Makes the MAIN FUNCTION more legible & easier for non-regression tests
-# Input Checks & Modifs if needed
+# Check and prepare the input parameters of generateAMRMesh
+# Handles the symmetry base, base names, snears/vmins, tbox and the variable-snear zones.
+#
+# IN: 
+#   tb (tree): geometry tree (IBM bodies)
+#   tbox (tree or None): refinement boxes
+#   tbExtSym (str or None): expert/debug symmetry extension file
+#   vmins (int or list): vmin (number of cells per direction) per level per base
+#   vminsTbox (int or list): vmins for refinement boxes
+#   snears (float or list): snear (minimum cell spacing) per zone per base
+#   levelMax (int): maximum number of refinement levels (0 = automatic)
+#   dim (2 or 3): problem dimension
+#   verbose (int): verbosity level (0: no print, 1: print intermediate step info, 2: print debug info)
+# OUT: 
+#   tbNoSym, tbWithBox, tbWithBoxNoSym, tbExtSym (trees)
+#   nbases, nboxes (int)
+#   snears, snearsTb, vmins (lists)
 #==================================================================
 def checkVmins__(tb, vmins, levelMax):
     if levelMax < 1: levelMax = 50 # max value
@@ -734,7 +814,7 @@ def checkSymmetryBase__(tb, tbExtSym):
 
     return tbNoSym, tbExtSym
 
-def checkRefinementBoxes__(tb, tbNoSym, tbox, vmins, snears, vminsTbox, levelMax):
+def checkRefinementBoxes__(tb, tbNoSym, tbox, vmins, snears, vminsTbox, levelMax=0):
     # create tb & tbNoSym that include the tbox
     # update vmins and snears
     vminsOut = copy.deepcopy(vmins)
@@ -754,7 +834,7 @@ def checkRefinementBoxes__(tb, tbNoSym, tbox, vmins, snears, vminsTbox, levelMax
 
     return tbWithBox, tbWithBoxNoSym, vminsOut, snearsOut
 
-def checkRefinementZones__(tbNoSym, tbWithBox, tbWithBoxNoSym, vmins, snears, nbases, nboxes, dim, levelMax):
+def checkRefinementZones__(tbNoSym, tbWithBox, tbWithBoxNoSym, nbases, nboxes, vmins, snears, dim=3, levelMax=0):
     # modify tbWithBox & tbWithBoxNoSym for the variable snear locations
     # modify the vmins, snears, nbases, & nboxes
     vminsOut = copy.deepcopy(vmins)
@@ -845,7 +925,8 @@ def getRefinementZones__(tb, vmins, snears, dim=3):
 
     return snears, tboxSnear, snearsTboxSnear, vminsTboxSnear
 
-def getIBMInfo(tb, tbox, tbExtSym, snears, vmins, vminsTbox, levelMax, dim=3, verbose=0):
+def getIBMInfo(tb, tbox, tbExtSym, vmins, vminsTbox, snears, dim=3, levelMax=0, verbose=0):
+    """Get IBM information for automatic AMR mesh generation."""
 
     #============================
     # STEP 1.1: Check symmetry base
@@ -879,7 +960,7 @@ def getIBMInfo(tb, tbox, tbExtSym, snears, vmins, vminsTbox, levelMax, dim=3, ve
     #============================
     # STEP 1.5: Check tbox
     #============================
-    tbWithBox, tbWithBoxNoSym, vmins, snears = checkRefinementBoxes__(tb, tbNoSym, tbox, vmins, snears, vminsTbox, levelMax)
+    tbWithBox, tbWithBoxNoSym, vmins, snears = checkRefinementBoxes__(tb, tbNoSym, tbox, vmins, snears, vminsTbox, levelMax=levelMax)
     if Cmpi.master and verbose > 1:
         print('getIBMInfo: Debug - after check tbox - snears =', snears, flush=True)
         print('getIBMInfo: Debug - after check tbox - vmins =', vmins, flush=True, end="\n\n")
@@ -891,27 +972,39 @@ def getIBMInfo(tb, tbox, tbExtSym, snears, vmins, vminsTbox, levelMax, dim=3, ve
     # 1) snear zone has a specific vmin in #Solver.define--> use that vmin
     # 2) snear zone doesnt have a specific vmin in #Solver.define --> use the default vmin of 5
     tbWithBox, tbWithBoxNoSym, vmins, snears, nbases, nboxes = checkRefinementZones__(tbNoSym, tbWithBox, tbWithBoxNoSym,
-                                                                                      vmins, snears, nbases, nboxes,
-                                                                                      dim, levelMax)
+                                                                                      nbases, nboxes, vmins, snears,
+                                                                                      dim=dim, levelMax=levelMax)
     if Cmpi.master and verbose > 1:
         print('getIBMInfo: Debug - after check multi snears - snears =', snears, flush=True)
         print('getIBMInfo: Debug - after check multi snears - vmins =', vmins, flush=True)
         print('getIBMInfo: Debug - after check multi snears - nbases =', nbases, flush=True)
         print('getIBMInfo: Debug - after check multi snears - nboxes =', nboxes, flush=True, end="\n\n")
 
-    return tbNoSym, tbWithBox, tbWithBoxNoSym, tbExtSym, snears, snearsTb, vmins, nbases, nboxes
+    return tbNoSym, tbWithBox, tbWithBoxNoSym, tbExtSym, nbases, nboxes, vmins, snears, snearsTb
 
 #==================================================================
-# Automatic AMR mesh adaptation
-# Uses XCore algorithm by Imad Hammani
-# adaptation of the mesh wrt to the bodies (finest level) and offsets
-# only a part is returned per processor
-# only tb -> for blanking & tagging inside the geometry
+# Automatic AMR mesh adaptation.
+# Adapt the skeleton mesh with the XCore AdaptMesh algorithm (by I. Hammani).
+# Refinement wrt the bodies (finest level) and the offset surfaces.
+#
+# IN: 
+#   fileNameSkeleton (str): file name of the skeleton mesh (NGON, from generateIBMCoarseMesh)
+#   hmin (float): minimum spacing of the coarse mesh
+#   tb (tree): geometry tree used for blanking/tagging
+#   toffset (tree): offset surfaces (from generateOffsetIBM)
+#   dim (2 or 3): problem dimension
+#   loadBalancing (boolean): if True, load-balance operation after each adaptation
+#   opt (boolean): if True, shift the offset closest to the body
+#   nboxes (int): number of refinement zones and boxes
+#   blankCellsAlgo (str): blanking algorithm ('xray' or 'tri')
+#   elementType (str): output mesh element type ('HEXA' or 'NGON')
+# OUT: 
+#   t (tree): adapted AMR mesh with one zone per processor
 #==================================================================
 def holeInterpolatedWrapper__(to, opt, noffsets, cellNNameLocal='cellN', dirLocal=0, functionName='Tagging'):
     # artificial shift the location of the boundary by depthLocal cells inwards (inside the body)
     # needed for the offset closest to the body as opt=True might coarsen certain critical regions (observed with CRM case 1 of the HLPW5)
-    depthLocal = -1 # This should be number of cells. --> x2 to go from nodes to cells
+    depthLocal = -1 # This should be number of cells. -> x2 to go from nodes to cells
     if opt:
         if noffsets == 0:   depthLocal = -3
         elif noffsets == 1: depthLocal = -2
@@ -1520,7 +1613,9 @@ def checkBodyIntersection__(tb):
             if G.bboxIntersection(zi, zj) > 0: return True
     return False
 
-def adaptMeshIBM(fileNameSkeleton, hmin, tb, toffset=None, dim=3, loadBalancing=False, opt=False, nboxes=0, blankCellsAlgo='xray', elementType='HEXA'):
+def adaptMeshIBM(fileNameSkeleton, hmin, tb, toffset, dim=3, loadBalancing=False, opt=False, nboxes=0, blankCellsAlgo='xray', elementType='HEXA'):
+    """Automatic AMR mesh adaptation."""
+
     from mpi4py import MPI # for MPI_Init
     import Generator.Mpi as Gmpi
 
@@ -1660,7 +1755,7 @@ def adaptMeshIBM(fileNameSkeleton, hmin, tb, toffset=None, dim=3, loadBalancing=
     halo_levels = XC.AdaptMesh_ExtractHaloCellLevels(hookAM)
     neighbours = XC.AdaptMesh_ExtractNeighbours(hookAM)
     cranges = XC.AdaptMesh_ExtractCellRanges(hookAM)
-    cart_hexa = XC.AdaptMesh_ExtractMesh(hookAM, conformize=0)
+    t = XC.AdaptMesh_ExtractMesh(hookAM, conformize=0)
     XC.AdaptMesh_Exit(hookAM)
 
     # BCs
@@ -1668,21 +1763,50 @@ def adaptMeshIBM(fileNameSkeleton, hmin, tb, toffset=None, dim=3, loadBalancing=
         zone_nonconformal_inter = createPseudoBCQuadNQuadInter__(o, owners, levels, halo_levels, neighbours, cranges, dimPb=dim)
         zone_nonconformal_intra = createPseudoBCQuadNQuadIntra__(o, owners, levels, halo_levels, neighbours, cranges, dimPb=dim)
         zone_nonconformal = T.join(zone_nonconformal_inter, zone_nonconformal_intra)
-        _createBCNearMatch__(cart_hexa, zone_nonconformal)
-    _createBCStandard__(cart_hexa, o)
+        _createBCNearMatch__(t, zone_nonconformal)
+    _createBCStandard__(t, o)
     del o
 
-    Cmpi._setProc(cart_hexa, Cmpi.rank)
-    return cart_hexa
+    Cmpi._setProc(t, Cmpi.rank)
+    return t
 
 #==================================================================
-# MAIN FUNCTION
-# Generation of the AMR mesh for IBMs
-# opt = True: for offset surface generation if it takes too long (depending on the resolution of tb)
+# Main function for Generator.AMR - Generate the AMR mesh for IBMs.
+# Steps:    1) check input parameters (getIBMInfo), 
+#           2) generate coarse background grid (generateIBMCoarseMesh)
+#           3) generate offset surfaces (generateOffsetIBM),
+#           4) mesh adaptation (adaptMeshIBM).
+#
+# IN: 
+#   tb (tree): geometry tree (IBM bodies)
+#   toffset (tree, optional): precomputed offset surfaces
+#   levelMax (int): maximum number of refinement levels (0 = automatic)
+#   vmins (int or list): vmin (number of cells per direction) per level per base (default 11)
+#   snears (float or list): snear (minimum cell spacing) per zone per base (default 0.01)
+#   dfars (float or list): farfield distance from the bodies (default 10)
+#   dim (2 or 3): problem dimension
+#   check (boolean): if True, write intermediate files for checking
+#   opt (boolean): if True, coarsen the tb surface with mmgs to speed up offset generation
+#   loadBalancing (boolean): if True, load-balance operation after each adaptation
+#   octreeMode (0 or 1): octree generation mode (0: dfar is exact and snear varies, 1: the opposite)
+#   localDir (str): working directory for reading/writing files (default './')
+#   tbox (tree, optional): refinement boxes
+#   vminsTbox (int or list): vmin for the refinement boxes (default 3)
+#   blankCellsAlgo (str): blanking algorithm ('xray' or 'tri')
+#   tIn (tree, str or None): input background grid (tree or file name)
+#   elementType (str): output mesh element type ('HEXA' or 'NGON')
+#   verbose (int): verbosity level (0: no print, 1: print intermediate step info, 2: print debug info)
+#   **kwargs: 
+#       tbExtSym (str, optional): expert/debug symmetry extension file
+#       numMinDxLarge (int, optional): minimum number of cells at the largest Dx (default 1)
+#       fileNameSkeleton (str, optional): file name of the skeleton mesh (default 'skeleton.cgns')
+# OUT: 
+#   t (tree): AMR mesh - one zone per base, one base per processor
 #==================================================================
 def generateAMRMesh(tb, toffset=None, levelMax=0, vmins=11, snears=0.01, dfars=10, dim=3, check=False,
                     opt=False, loadBalancing=False, octreeMode=0, localDir='./', tbox=None, vminsTbox=3,
                     blankCellsAlgo='xray', tIn=None, elementType='HEXA', verbose=1, **kwargs):
+    """Generate AMR mesh for IBMs."""
 
     # debug parameters
     tbExtSym = kwargs.get('tbExtSym', None)
@@ -1727,33 +1851,49 @@ def generateAMRMesh(tb, toffset=None, levelMax=0, vmins=11, snears=0.01, dfars=1
     #============================================
     # STEP 1: Check input & make modifs if needed
     #============================================
-    tbNoSym, tbWithBox, tbWithBoxNoSym, tbExtSym, snears, snearsTb, vmins, nbases, nboxes = getIBMInfo(
-        tb, tbox, tbExtSym, snears, vmins, vminsTbox, levelMax, dim, verbose=verbose)
+    tbNoSym, tbWithBox, tbWithBoxNoSym, tbExtSym, nbases, nboxes, vmins, snears, snearsTb = getIBMInfo(
+        tb, tbox, tbExtSym, vmins, vminsTbox, snears,
+        dim=dim, levelMax=levelMax, verbose=verbose)
 
     #============================
     # STEP 2: Generate back. grid
     #============================
-    o, tCartIn, hmin, snears, dfars, vmins = generateIBMCoarseMesh(
-        tb, tbWithBoxNoSym, tIn, snears, snearsTb, nbases, vmins, dfars,
-        dim, levelMax, octreeMode, numMinDxLarge, fileNameSkeleton=fileNameSkeleton)
+    o, dfars, vmins, snears, hmin, tCartIn = generateIBMCoarseMesh(
+        tb, tbWithBoxNoSym, nbases, dfars, vmins, snears, snearsTb,
+        dim=dim, levelMax=levelMax, octreeMode=octreeMode, numMinDxLarge=numMinDxLarge, tIn=tIn, fileNameSkeleton=fileNameSkeleton)
 
     #============================
     # STEP 3: Generate offsets
     #============================
     if toffset is None:
-        toffset = generateOffsetIBM(tbWithBox, nbases, dfars, vmins, snears, dim, opt, nboxes, tbExtSym, blankCellsAlgo, tCartIn, verbose=verbose)
+        toffset = generateOffsetIBM(
+            tbWithBox, nbases, nboxes, dfars, vmins, snears, 
+            dim=dim, opt=opt, tbExtSym=tbExtSym, blankCellsAlgo=blankCellsAlgo, tCartIn=tCartIn, verbose=verbose)
         if check and Cmpi.master: C.convertPyTree2File(toffset, os.path.join(localDir, 'offset.cgns'))
 
     #============================
     # STEP 4: Mesh adaptation
     #============================
-    o = adaptMeshIBM(fileNameSkeleton, hmin, tbNoSym, toffset=toffset, dim=dim, loadBalancing=loadBalancing, opt=opt, nboxes=nboxes, blankCellsAlgo=blankCellsAlgo, elementType=elementType)
+    t = adaptMeshIBM(
+        fileNameSkeleton, hmin, tbNoSym, toffset, 
+        dim=dim, loadBalancing=loadBalancing, opt=opt, nboxes=nboxes, blankCellsAlgo=blankCellsAlgo, elementType=elementType)
 
     Cmpi.trace('AMR Mesh Generation...end', master=True)
-    return o # requirement for X_AMR (one zone per base, one base per proc)
+    return t # requirement for X_AMR (one zone per base, one base per proc)
 
 #==================================================================
-# Generate Cartesian background grid for tIn input in generateAMRMesh
+# Background grid generation for the tIn input of generateAMRMesh
+#
+# IN: 
+#   tb (tree): geometry tree (IBM bodies)
+#   levelMax (int): maximum number of refinement levels (0 = automatic)
+#   snears (float or list): snear (minimum cell spacing) of the bodies
+#   dim (2 or 3): problem dimension
+#   dictGridCart (dict, optional): Cartesian grid dict parameters ('gridType', 'cartbgExtent', 'cartbgBC', 'matchExtent', 'extrude')
+#   verbose (int): verbosity level (0: no print, 1: print intermediate step info, 2: print debug info)
+# OUT: 
+#   o (tree): background grid (NGON format)
+#   newLevelMax (int): updated number of refinement levels
 #==================================================================
 def generateSkeletonMeshCart__(tb, dictGridCart, snearsFlat, dim, levelSkel):
     # This clips the upper limit on the number of offset level to the input value.
@@ -1859,6 +1999,8 @@ def generateSkeletonMeshCart__(tb, dictGridCart, snearsFlat, dim, levelSkel):
     return o, levelSkel
 
 def generateCartBackgroundGrid(tb, levelMax=0, snears=0.01, dim=3, dictGridCart=None, verbose=1, **kwargs):
+    """Generate Cartesian background grid as an input for automatic AMR mesh generation."""
+
     # levelMax is not required.
     #  a) If levelMax=0 the max # of levels will be automatically determined for a best fit.
     #  b) If levelMax/=0 :

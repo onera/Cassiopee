@@ -50,8 +50,8 @@ vminsTbox = 3
 dfars = 10
 
 # Step 1 - get IBM Info
-tbNoSym, tbWithBox, tbWithBoxNoSym, tbExtSym, snears, snearsTb, vmins, nbases, nboxes = G_AMR.getIBMInfo(
-    tb, tbox, None, snears, vmins, vminsTbox, levelMax, dim, verbose=0)
+tbNoSym, tbWithBox, tbWithBoxNoSym, tbExtSym, nbases, nboxes, vmins, snears, snearsTb = G_AMR.getIBMInfo(
+    tb, tbox, None, vmins, vminsTbox, snears, dim=dim, levelMax=levelMax, verbose=0)
 test.testT(tbNoSym,1)
 test.testT(tbWithBox, 5)
 test.testT(tbWithBoxNoSym, 6)
@@ -60,9 +60,9 @@ test.testO(snearsTb, 8)
 test.testO(vmins, 9)
 
 # Step 2 - generate skeleton mesh
-o, tCartIn, hmin, snears, dfars, vmins = G_AMR.generateIBMCoarseMesh(
-    tb, tbWithBoxNoSym, None, snears, snearsTb, nbases, vmins, dfars,
-    dim, levelMax, octreeMode, numMinDxLarge)
+o, dfars, vmins, snears, hmin, tCartIn = G_AMR.generateIBMCoarseMesh(
+    tb, tbWithBoxNoSym, nbases, dfars, vmins, snears, snearsTb,
+    dim=dim, levelMax=levelMax, octreeMode=octreeMode, numMinDxLarge=numMinDxLarge, tIn=None)
 test.testT(o, 10)
 test.testO(vmins, 11)
 test.testO(snears, 12)
@@ -70,5 +70,5 @@ test.testO(dfars, 13)
 
 # Step 3 - generate offsets
 toffset = G_AMR.generateOffsetIBM(
-    tbWithBox, nbases, dfars, vmins, snears, dim, False, nboxes, tbExtSym, 'xray', tCartIn, verbose=0)
+    tbWithBox, nbases, nboxes, dfars, vmins, snears, dim=dim, opt=False, tbExtSym=tbExtSym, blankCellsAlgo='xray', tCartIn=tCartIn, verbose=0)
 test.testT(toffset, 14)

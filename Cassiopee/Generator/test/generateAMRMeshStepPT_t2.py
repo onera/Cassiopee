@@ -40,8 +40,8 @@ D_IBM._symmetrizePb(tb, ['Base', 'Base2'], snears, 2)
 D_IBM._setSnear(tbox, 8*snears)
 
 # Step 1 - get IBM Info
-tbNoSym, tbWithBox, tbWithBoxNoSym, tbExtSym, snears, snearsTb, vmins, nbases, nboxes = G_AMR.getIBMInfo(
-    tb, tbox, None, snears, vmins, vminsTbox, levelMax, dim, verbose=0)
+tbNoSym, tbWithBox, tbWithBoxNoSym, tbExtSym, nbases, nboxes, vmins, snears, snearsTb = G_AMR.getIBMInfo(
+    tb, tbox, None, vmins, vminsTbox, snears, dim=dim, levelMax=levelMax, verbose=0)
 test.testT(tbNoSym,1)
 test.testT(tbWithBox, 5)
 test.testT(tbWithBoxNoSym, 6)
@@ -50,9 +50,9 @@ test.testO(snearsTb, 8)
 test.testO(vmins, 9)
 
 # Step 2 - generate skeleton mesh
-o, tCartIn, hmin, snears, dfars, vmins = G_AMR.generateIBMCoarseMesh(
-    tb, tbWithBoxNoSym, None, snears, snearsTb, nbases, vmins, dfars,
-    dim, levelMax, octreeMode, numMinDxLarge)
+o, dfars, vmins, snears, hmin, tCartIn = G_AMR.generateIBMCoarseMesh(
+    tb, tbWithBoxNoSym, nbases, dfars, vmins, snears, snearsTb,
+    dim=dim, levelMax=levelMax, octreeMode=octreeMode, numMinDxLarge=numMinDxLarge, tIn=None)
 test.testT(o, 10)
 test.testO(vmins, 11)
 test.testO(snears, 12)
