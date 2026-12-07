@@ -14,74 +14,7 @@ __TOL__ = 1.0e-9
 #==================================================================
 # Helper functions for input geometry tree (tb)
 #==================================================================
-def createTboxSnear__(tb, vmins, snears, dim=3):
-    import Geom.PyTree as D
-    import Geom.IBM as D_IBM
-
-    tboxSnear = []
-    snearsTboxSnear = []
-    vminsTboxSnear = []
-
-    # per base - snear in zones are all equal?
-    for nob, baseLocal in enumerate(Internal.getBases(tb)):
-        snearsLocal = snears[nob]
-        vminsLocal = vmins[nob]
-        snearsLocal = list(set(snearsLocal))
-        maxSnearLocal = max(snearsLocal)
-
-        if len(snearsLocal) > 1: # different snear values in base
-            # update snears based in maxSnearLocal
-            snears[nob] = [maxSnearLocal]*len(snears[nob])
-
-            # find zones with local snear < maxSnearLocal
-            # Set vmin per zone - if not specifically set in tb the default 5 is used
-            for z in Internal.getZones(baseLocal):
-                vminLocal = Internal.getNodeFromName2(z, 'vmin')
-                if vminLocal is not None:
-                    vminLocal = Internal.getValue(vminLocal)
-                    if isinstance(vminLocal, numpy.ndarray): vminLocal = vminLocal.tolist()
-                    else: vminLocal = [vminLocal]
-                    vminLocal.append(5)
-                else:
-                    vminLocal = [5]*len(vminsLocal)
-
-
-                snearLocal = Internal.getNodeFromName2(z, 'snear')
-                if snearLocal is not None: snearLocal = Internal.getValue(snearLocal)
-                else: continue
-
-                if snearLocal < maxSnearLocal*0.9:
-                    zoneLocal = Internal.copyTree(z)
-                    zoneLocal = Internal.rmNodesByName(zoneLocal, '.Solver#define')
-
-                    # Close the open zone/base from tb
-                    if dim == 2:
-                        zoneLocal = D_IBM.closeContour(zoneLocal)
-                        zoneLocal = T.reorder(zoneLocal, (1,2,3))
-                        zoneLocal = D.uniformize(zoneLocal, N=1000)
-                    else:
-                        zoneLocal = D_IBM.closeSurface(zoneLocal, isSmooth=True)
-                        zoneLocal = Internal.getZones(zoneLocal)
-                        zoneLocal = Internal.rmNodesByName(zoneLocal, 'FlowSolution#Centers')
-                        zoneLocal = T.join(zoneLocal)
-
-                    # Add closed zone to tboxSnear
-                    tboxSnear.extend(['Base%d_%s'%(nob, z[0]), zoneLocal])
-
-                    # update snearsTboxSnear
-                    snearsTboxSnear.append([snearLocal])
-
-                    # update vminsTboxSnear
-                    vminsTboxSnear.append(vminLocal)
-
-    if tboxSnear:
-        tboxSnear = C.newPyTree(tboxSnear)
-    else:
-        tboxSnear = None
-
-    return snears, tboxSnear, snearsTboxSnear, vminsTboxSnear
-
-def createExtension__(tb):
+def createExtension(tb):
     # Function objection: add a small extension to the previously marked symmetry/boundary planes. │
     # Note: it is not an extrusion for simulation purposes. It is a very limited extension for offset generation purposes.
     #    │││                    │││
@@ -172,7 +105,7 @@ def createExtension__(tb):
 
     return tbExtSym
 
-def getSymmetryPlaneInfo__(tb, dim=3):
+def getSymmetryPlaneInfo(tb, dim=3):
     # determine where the symmetry plane is by dir
     # 1 : xmin, 2 : ymin, 3 = zmin
     baseSYM = Internal.getNodesFromName1(tb, "SYM")
@@ -190,6 +123,20 @@ def getSymmetryPlaneInfo__(tb, dim=3):
             dir_sym=3;
     return dir_sym
 
+def _addExtensionInfo(tb, dictExtension, dictTolerance=None):
+    # example of the dictExtension - the value provided (-1, 1) correspond to
+    # whether the extrusion is towards - or + direction
+    # dictExtension = {
+    #    "midplane": -1
+    # }
+    for i, zoneNameTmp in enumerate(dictExtension):
+        node = Internal.getNodeFromNameAndType(tb, zoneNameTmp, 'Zone_t')
+        Internal._createUniqueChild(node, '.Solver#define', 'UserDefinedData_t')
+        n = Internal.getNodeFromName1(node, '.Solver#define')
+        Internal._createUniqueChild(n, 'isAddKplane', 'DataArray_t', dictExtension[zoneNameTmp])
+        if dictTolerance: Internal._createUniqueChild(n, 'tolerancePlane', 'DataArray_t', list(dictTolerance.values())[i])
+    return None
+
 #==================================================================
 # Automatic offset generation
 # Generation of the list of offset surfaces starting from tb
@@ -197,7 +144,7 @@ def getSymmetryPlaneInfo__(tb, dim=3):
 # if opt: mmgs is used to coarsen the tb surface to optimize distance field
 # returns a tree toffset
 #==================================================================
-def cleanOffset__(offset, verbose=0):
+def _cleanOffset__(offset, verbose=0):
     # Get estimates of the edges of the surface mesh
     a = G.bboxOfCells(offset)
     values2print = []
@@ -212,10 +159,10 @@ def cleanOffset__(offset, verbose=0):
     meanVal = numpy.array(values2print[:3])[:,0]
     closeVal = max(0.975 * minVal.mean() + 0.025 * meanVal.mean(), 1.e-6) # 0.975 & 0.025 are partially 'arbitrary' - TODO: better choice of weights
     if Cmpi.master and verbose > 1: print('generateOffsetIBM: close offset with tolerance = %g'%closeVal, flush=True)
-    offset = Internal.rmNodesFromType(offset, "FlowSolution_t")
-    offset = Internal.rmNodesFromType(offset, "UserDefinedData_t")
-    offset = G.close(offset, tol=closeVal)
-    return offset
+    Internal._rmNodesFromType(offset, "FlowSolution_t")
+    Internal._rmNodesFromType(offset, "UserDefinedData_t")
+    G._close(offset, tol=closeVal)
+    return None
 
 def _autoRemeshGeom__(tb, verbose=0):
     for baseLocal in Internal.getBases(tb):
@@ -244,7 +191,7 @@ def generateOffsetList__(tb, snears, offsetValues=[], dim=3, opt=False, nboxes=0
 
     minSnear = min([snearLocal[0] for snearLocal in snears])
 
-    dir_sym = getSymmetryPlaneInfo__(tb, dim=dim)
+    dir_sym = getSymmetryPlaneInfo(tb, dim=dim)
     baseSYM = Internal.getNodesFromName1(tb, "SYM")
     listShiftBase = []
     if baseSYM is not None:
@@ -354,7 +301,7 @@ def generateOffsetList__(tb, snears, offsetValues=[], dim=3, opt=False, nboxes=0
             iso = C.convertArray2Tetra(iso)
             iso = T.join(iso)
             if debugCheck and Cmpi.master:C.convertPyTree2File(iso, 'offset_Before%d_%d.cgns'%(nob, no_offset)) #leave here for now - related to cleanOffset
-            iso = cleanOffset__(offset=iso, verbose=verbose)
+            _cleanOffset__(offset=iso, verbose=verbose)
             if debugCheck and Cmpi.master:C.convertPyTree2File(iso, 'offset_After%d_%d.cgns'%(nob, no_offset)) #leave here for now - related to cleanOffset
             iso = T.smooth(iso)
             iso[0] = '%s%d_%d'%(preffixLocal, nob, no_offset)
@@ -410,7 +357,7 @@ def _addPhysicalBCs__(z_ngon, tb, dim=3):
     # Addition of Physical BCs on the skeleton NGON Mesh
     bbo = G.bbox(z_ngon)
 
-    dir_sym = getSymmetryPlaneInfo__(tb,dim=dim)
+    dir_sym = getSymmetryPlaneInfo(tb,dim=dim)
 
     xmin = bbo[0]; ymin = bbo[1]; zmin = bbo[2]
     xmax = bbo[3]; ymax = bbo[4]; zmax = bbo[5]
@@ -574,7 +521,7 @@ def generateSkeletonMesh__(tb, snears, dfars, dim, levelSkel, octreeMode):
 
     # SYMMETRY - select only cells from one side
     # determine where the symmetry plane is
-    dir_sym = getSymmetryPlaneInfo__(tb, dim=dim)
+    dir_sym = getSymmetryPlaneInfo(tb, dim=dim)
     [xmin, ymin, zmin, xmax, ymax, zmax] = G.bbox(o)
     if dir_sym == 1:
         coordsym = 'CoordinateX'
@@ -677,7 +624,7 @@ def generateIBMCoarseMesh(tb, tbWithBoxNoSym, tIn, snears, snearsTb, nbases, vmi
     # New calc. of dfar max. This is done based on the distance between the IBM & the domain edges.
     # The min of this becomes the dfar max. Need to consider the tbox also as cannot have hanging nodes @ BC
     # is per base so there are no cross-contamination constraints (e.g. tbox containing tb)
-    dir_sym = getSymmetryPlaneInfo__(tb, dim=dim)
+    dir_sym = getSymmetryPlaneInfo(tb, dim=dim)
     dfars = updateDfars__(o, tbWithBoxNoSym, dim, dir_sym, tCartIn, extrude, numMinDxLarge)
 
     # mandatory save file for loadAndSplit for adaptation
@@ -782,7 +729,7 @@ def checkSymmetryBase__(tb, tbExtSym):
             tbExtSym = C.convertFile2PyTree(tbExtSym)
         else:
             # Default operating mode
-            tbExtSym = createExtension__(tbNoSym)
+            tbExtSym = createExtension(tbNoSym)
             if len(Internal.getZones(tbExtSym)) == len(Internal.getZones(tbNoSym)): tbExtSym = None
 
     return tbNoSym, tbExtSym
@@ -815,7 +762,7 @@ def checkRefinementZones__(tbNoSym, tbWithBox, tbWithBoxNoSym, vmins, snears, nb
     tbWithBoxOut = Internal.copyRef(tbWithBox)
     tbWithBoxNoSymOut = Internal.copyRef(tbWithBoxNoSym)
 
-    snearsOut, tboxSnear, snearsTboxSnear, vminsTboxSnear = createTboxSnear__(tbNoSym, vminsOut, snearsOut, dim=dim)
+    snearsOut, tboxSnear, snearsTboxSnear, vminsTboxSnear = getRefinementZones__(tbNoSym, vminsOut, snearsOut, dim=dim)
     if tboxSnear:
         nboxesSnear = len(Internal.getBases(tboxSnear))
         vminsTboxSnear = checkVmins__(tboxSnear, vminsTboxSnear, levelMax)
@@ -830,6 +777,73 @@ def checkRefinementZones__(tbNoSym, tbWithBox, tbWithBoxNoSym, vmins, snears, nb
         nboxes += nboxesSnear
 
     return tbWithBoxOut, tbWithBoxNoSymOut, vminsOut, snearsOut, nbases, nboxes
+
+def getRefinementZones__(tb, vmins, snears, dim=3):
+    import Geom.PyTree as D
+    import Geom.IBM as D_IBM
+
+    tboxSnear = []
+    snearsTboxSnear = []
+    vminsTboxSnear = []
+
+    # per base - snear in zones are all equal?
+    for nob, baseLocal in enumerate(Internal.getBases(tb)):
+        snearsLocal = snears[nob]
+        vminsLocal = vmins[nob]
+        snearsLocal = list(set(snearsLocal))
+        maxSnearLocal = max(snearsLocal)
+
+        if len(snearsLocal) > 1: # different snear values in base
+            # update snears based in maxSnearLocal
+            snears[nob] = [maxSnearLocal]*len(snears[nob])
+
+            # find zones with local snear < maxSnearLocal
+            # Set vmin per zone - if not specifically set in tb the default 5 is used
+            for z in Internal.getZones(baseLocal):
+                vminLocal = Internal.getNodeFromName2(z, 'vmin')
+                if vminLocal is not None:
+                    vminLocal = Internal.getValue(vminLocal)
+                    if isinstance(vminLocal, numpy.ndarray): vminLocal = vminLocal.tolist()
+                    else: vminLocal = [vminLocal]
+                    vminLocal.append(5)
+                else:
+                    vminLocal = [5]*len(vminsLocal)
+
+
+                snearLocal = Internal.getNodeFromName2(z, 'snear')
+                if snearLocal is not None: snearLocal = Internal.getValue(snearLocal)
+                else: continue
+
+                if snearLocal < maxSnearLocal*0.9:
+                    zoneLocal = Internal.copyTree(z)
+                    zoneLocal = Internal.rmNodesByName(zoneLocal, '.Solver#define')
+
+                    # Close the open zone/base from tb
+                    if dim == 2:
+                        zoneLocal = D_IBM.closeContour(zoneLocal)
+                        zoneLocal = T.reorder(zoneLocal, (1,2,3))
+                        zoneLocal = D.uniformize(zoneLocal, N=1000)
+                    else:
+                        zoneLocal = D_IBM.closeSurface(zoneLocal, isSmooth=True)
+                        zoneLocal = Internal.getZones(zoneLocal)
+                        zoneLocal = Internal.rmNodesByName(zoneLocal, 'FlowSolution#Centers')
+                        zoneLocal = T.join(zoneLocal)
+
+                    # Add closed zone to tboxSnear
+                    tboxSnear.extend(['Base%d_%s'%(nob, z[0]), zoneLocal])
+
+                    # update snearsTboxSnear
+                    snearsTboxSnear.append([snearLocal])
+
+                    # update vminsTboxSnear
+                    vminsTboxSnear.append(vminLocal)
+
+    if tboxSnear:
+        tboxSnear = C.newPyTree(tboxSnear)
+    else:
+        tboxSnear = None
+
+    return snears, tboxSnear, snearsTboxSnear, vminsTboxSnear
 
 def getIBMInfo(tb, tbox, tbExtSym, snears, vmins, vminsTbox, levelMax, dim=3, verbose=0):
 
@@ -1899,20 +1913,3 @@ def generateCartBackgroundGrid(tb, levelMax=0, snears=0.01, dim=3, dictGridCart=
     if Cmpi.master: print(" Minimum spacing = ", hmin, hmin_skel, flush=True)
 
     return o, newLevelMax
-
-#==================================================================
-#
-#==================================================================
-def _addExtensionInfo(tb, dictExtension, dictTolerance=None):
-    # example of the dictExtension - the value provided (-1, 1) correspond to
-    # whether the extrusion is towards - or + direction
-    # dictExtension = {
-    #    "midplane": -1
-    # }
-    for i, zoneNameTmp in enumerate(dictExtension):
-        node = Internal.getNodeFromNameAndType(tb, zoneNameTmp, 'Zone_t')
-        Internal._createUniqueChild(node, '.Solver#define', 'UserDefinedData_t')
-        n = Internal.getNodeFromName1(node, '.Solver#define')
-        Internal._createUniqueChild(n, 'isAddKplane', 'DataArray_t', dictExtension[zoneNameTmp])
-        if dictTolerance: Internal._createUniqueChild(n, 'tolerancePlane', 'DataArray_t', list(dictTolerance.values())[i])
-    return None

@@ -37,5 +37,5 @@ G_AMR._addExtensionInfo(tb, dictExtension, dictTolerance=dictTolerance)
 test.testT(tb,1)
 
 # Create extented tb
-tbExtSym = G_AMR.createExtension__(tb)
+tbExtSym = G_AMR.createExtension(tb)
 test.testT(tbExtSym,2)
