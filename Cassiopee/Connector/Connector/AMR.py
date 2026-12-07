@@ -411,7 +411,7 @@ def recoverBCs(t, frontIP, BCInfo):
 
     return tp, zibc
 
-# Not currently used. To be deleted in the near future
+# Not currently used. To be deleted in the near future.
 def _recoverBCs__(t, t_exteriorFaces, zbcs, bctypes, bcnames):
     if Cmpi.master: print("Recovering BCs - Domain BCs & QuadNQuad (this step may be long)", flush=True)
     meshgen = "AMR"
