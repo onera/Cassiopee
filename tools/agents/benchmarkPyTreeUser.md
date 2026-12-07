@@ -9,8 +9,8 @@ Save the final structured pyTree in the file 'cart.cgns'.
 Write all scripts and artifacts to directory @tools/sandbox/example.
 
 LLM tested:
-- GLM 5.3 (Mistral Hosted): SUCCESS
-- Mistral Large 4: SUCCESS
+- GLM 5.3 (Mistral Hosted): SUCCESS (15.9k tokens)
+- Mistral Large 4: SUCCESS (29.4k tokens)
 - semia-small: SUCCESS
 - gemma4-26b: SUCCESS
 - qwen4-35b: SUCCESS
@@ -23,8 +23,8 @@ Write a Python script that converts file @tools/sandbox/example/cart.cgns to bin
 Write all scripts and artifacts to directory @tools/sandbox/conversion.
 
 LLM tested:
-- GLM 5.3 (Mistral Hosted): SUCCESS
-- Mistral Large 4: SUCCESS
+- GLM 5.3 (Mistral Hosted): SUCCESS (24.5k tokens)
+- Mistral Large 4: SUCCESS (54.1k tokens)
 - gemma4-26b: SUCCESS but wrong file extension (tp)
 - qwen4-35b: SUCCESS
 - nemotron-3.5-super-vl: BUG? (49.8k tokens), 'G' is a nodal field
@@ -36,8 +36,8 @@ Write a Python script that reads file @tools/sandbox/example/cart.cgns and conve
 Write all scripts and artifacts to directory @tools/sandbox/tetra.
 
 LLM tested:
-- GLM 5.3 (Mistral Hosted): SUCCESS
-- Mistral Large 4: SUCCESS
+- GLM 5.3 (Mistral Hosted): SUCCESS (20.5k tokens)
+- Mistral Large 4: SUCCESS (51.2k tokens)
 - gemma4-26b: SUCCESS
 - qwen4-35b: SUCCESS
 - nemotron-3.5-super-vl: FAIL, stuck in a loop reading convertFile2PyTree and convertPyTree2File
@@ -51,8 +51,8 @@ Then, extract an iso-surface from 'H' and save the result.
 Write all scripts and artifacts to directory @tools/sandbox/isosurf.
 
 LLM tested:
-- GLM 5.3 (Mistral Hosted): SUCCESS
-- Mistral Large 4: SUCCESS
+- GLM 5.3 (Mistral Hosted): SUCCESS (18.3k tokens)
+- Mistral Large 4: SUCCESS (50.9k tokens)
 - gemma4-26b: SUCCESS but struggle with initVars
 - qwen4-35b: SUCCESS
 - nemotron-3.5-super-vl: SUCCESS (85.4k tokens)
@@ -68,8 +68,8 @@ Save the final pyTree in the file 'twogrids.cgns'.
 Write all scripts and artifacts to directory @tools/sandbox/match.
 
 LLM tested:
-- GLM 5.3 (Mistral Hosted): SUCCESS
-- Mistral Large 4: SUCCESS
+- GLM 5.3 (Mistral Hosted): SUCCESS (18k tokens)
+- Mistral Large 4: SUCCESS (34.9k tokens)
 - inkling-2-mini-26b: FAIL (not enough memory)
 - gemma4-26b: FAIL
 - qwen4-35b: SUCCESS
@@ -84,5 +84,7 @@ boundaries and fields are still here.
 Write all scripts and artifacts to directory @tools/sandbox/ngon.
 
 LLM tested:
+- GLM 5.3 (Mistral Hosted): FAIL (No BCs in final tree - used C.addBC2Zone instead if C._addBC2Zone)
+- Mistral Large 4: SUCCESS (54.9k tokens - used XOR.concatenate(t) instead of T.join(t). Had to retrieve the node flow solution with a hack)
 - qwen4-35b: SUCCESS
 - nemotron-3.5-super-vl: SUCCESS (108.1k tokens)
