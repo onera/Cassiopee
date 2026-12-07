@@ -1,0 +1,160 @@
+# ---------------------------------------------------------------------------- #
+# XXX
+# ---------------------------------------------------------------------------- #
+BR1LiftingReconParaDict:
+  type: BR1
+
+BR2LiftingReconParaDict_constantEtaBR2: &BRScheme
+  type: BR2
+  etaBR2 specification:
+    type: constant
+    etaBR2 value: 4.0
+
+BR2LiftingReconParaDict_variableEtaBR2:
+  type: BR2
+  etaBR2 specification:
+    type: number of faces of neighbour elements
+    use maximum per face: false
+    face scaling factor: 1.01
+
+BRScheme: *BRScheme
+
+
+# ---------------------------------------------------------------------------- #
+# XXX
+# ---------------------------------------------------------------------------- #
+discSelectionParaDict:
+  PDE: RANSSAnegAV
+  spatial scheme: DG
+  convection scheme: Roe upwinding
+  order: null
+
+discParaDict:
+  positivity preserving limiter: true
+
+  dimensional scaling operator:
+    dimensional specification:
+      type: non-dimensional  # default: non-dimensional
+      #Sutherland temperature reference: 272.1 [K] # 540 R # default: 300 [K]
+
+  reference state:
+    flow direction specification:
+      angle of attack: AoA
+    flow speed specification:
+      Mach: MachInf
+
+  # reconstruction:
+  #   type: limited linear
+  #   face gradient augmentation: edge # face?
+  #   face gradient augmentation for the Jacobian matrix: face
+  #   Jacobian: simplified everywhere # most accurate = ST + 2nd order bc
+  #   gradient limiter:
+  #       type: no limiting # spline quintic avec k=10
+  #   gradient computation:
+  #     type: Green-Gauss
+  #     face state reconstruction:
+  #       type: extended
+  #       least-squares gradient computation:
+  #         weighting exponent: 0.5 # plutot 0.5
+  #       gradient limiter:
+  #         type: spline quintic
+  #         K: 1.0
+  #   # gradient computation:
+  #   #   type: least-squares
+  #   #   enable cell-to-face variant: false
+  #   positivity preservation method: nonlinear positivity
+
+  convection scheme:
+    Roe upwinding:
+      entropy-fix fraction: 0.1 # baisser en fin de stage à 0.01 (voire 1e-3 ou 0.)
+      enable Kermani and Plett lower bound in entropy-fix: false
+      entropy-fix fraction for the Jacobian matrix: 0.2  # 0.01
+  
+#  boundary treatments:
+#    - treatment type: null
+#      boundary markers: wallBoundaryMarkers
+#    - treatment type: BCFarfield
+#      boundary markers: farBoundaryMarkers
+
+  boundary integral quantities:
+    Coef_Area: 1.0
+    Coef_Length: 1.0
+
+  closures:
+    # CaloricallyPerfectGas:
+    #   SpecificHeatRatio: 1.4
+    SutherlandLaw:
+      Prandtl: 0.72  # Default: 0.72
+      SutherlandLawConstant: "110.4 [K]"
+    EddyViscosity:
+      PrandtlTurbulent: 0.9  # Default: 0.9
+    artificial viscosity:
+      artificial viscosity computation:
+        type: Persson-Peraire
+        sensitiveness: 1.0
+        ramp: 1.5
+
+
+# ---------------------------------------------------------------------------- #
+# LINEAR SOLVER
+# ---------------------------------------------------------------------------- #
+linearSolverParaDict: &linearSolver
+  type: Spliss
+  required tolerance: 0.99 #0.99
+  solver stack:
+    - type: rGMRES
+      monitor:
+        print to output: false   # Default: false
+        save in data log: true   # Default: false
+      Krylov subspace size: 20   # 20
+      maximum iterations: 20     # 20
+      requested tolerance: 0.1   # plutot 1e-1 en SA
+      use flexible variant: true
+      Jacobian:
+        type: matrix-free FD     # matrix-free FD # matrix-free AD
+        # step size epsilon: 1e-6
+
+    # second level: Jacobi iteration, tolerance is zero to enforce the maximum number of iterations
+    - type: Jacobi
+      monitor:
+        print to output: false   # Default: false
+        save in data log: true   # Default: false
+      requested tolerance: 0.001 # 0.001 #baisser à 1e-2 plutot
+      maximum iterations: 80
+      relaxation: 0.8
+
+    - type: Lines Inversion      # element-local LU
+
+
+# ---------------------------------------------------------------------------- #
+# TIME INTEGRATION
+# ---------------------------------------------------------------------------- #
+timeIntegrationParaDict:
+  linear solver: *linearSolver
+  time integration method: linearized implicit Euler
+
+  # linear system scaling:
+  #   equations scaling method: residuals norms
+  #   variables scaling method: none
+  #   scaled variables:
+  #     - TurbulentSANuTildeDensity
+  #     - Density
+  #     - EnergyStagnationDensity
+
+  time step:
+    type: local
+    CFL:
+      type: SER ramp  # max refmax
+      initial CFL number: 5.0
+      SER exponent: 0.4  # use ramp up of CFL number
+      maximum CFL number: 1000
+    # use global minimum: false
+
+  nonlinear damping:
+    global damping: [0.8]  # 1.0 increases performance of the solver
+    # dynamic damping:
+    # type: local
+    # method: linear positivity  # TODO: check
+
+  state backup controller:
+    type: solver recovery
