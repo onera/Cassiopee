@@ -7,8 +7,6 @@ import subprocess
 from . import utils
 from .submit import submit
 
-__version__ = "2026.11"
-
 __all__ = [
     "main"
 ]

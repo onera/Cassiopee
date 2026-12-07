@@ -7,7 +7,6 @@ import glob
 import json
 import yaml
 from pathlib import Path
-from importlib.resources import files
 
 __all__ = [
     "readConfigDict",
