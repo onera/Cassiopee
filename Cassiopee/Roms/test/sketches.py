@@ -1,7 +1,7 @@
 # test Driver sketches
 import Roms.Driver as D
 
-TEST = 'line'
+TEST = 'fromcad1'
 
 T1 = D.Part('test')
 
@@ -32,6 +32,12 @@ elif TEST == 'spline1':
 elif TEST == 'airfoil':
     airfoil1 = T1.Airfoil('airfoil1', 'ONERA/ONERAOA213AIRFOIL')
     sketch1 = T1.Sketch('sketch1', [airfoil1], h=0.01)
+
+elif TEST == 'fromcad1':
+    import OCC
+    hook = OCC.createEmptyCAD()
+    OCC._addLine(hook, (0,0,0), (1,1,0))
+    sketch1 = T1.Sketch('sketch1', data={'hook':hook}, h=0.01)
 
 sketch1.set(position=(0,0,0), rotCenter=(0,0,0), rotAxis=(0,0,1), rotAngle=10.)
 

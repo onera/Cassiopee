@@ -44,6 +44,7 @@ static PyMethodDef Pygeom [] =
   {"getCurvatureAngle", K_GEOM::getCurvatureAngle, METH_VARARGS},
   {"getCurvatureRadius", K_GEOM::getCurvatureRadius, METH_VARARGS},
   {"getCurvatureHeight", K_GEOM::getCurvatureHeight, METH_VARARGS},
+  {"getCurvatureTri", K_GEOM::getCurvatureTri, METH_VARARGS},
   {"getCurvilinearAbscissa", K_GEOM::getCurvilinearAbscissa, METH_VARARGS},
   {"polyline", K_GEOM::polyline, METH_VARARGS},
   {"spline", K_GEOM::spline, METH_VARARGS},

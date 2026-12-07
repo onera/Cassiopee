@@ -42,6 +42,7 @@ namespace K_GEOM
   PyObject* getDistantIndex(PyObject* self, PyObject* args);
   PyObject* getCurvatureAngle(PyObject* self, PyObject* args);
   PyObject* getCurvatureRadius(PyObject* self, PyObject* args);
+  PyObject* getCurvatureTri(PyObject* self, PyObject* args);
   PyObject* getCurvatureHeight(PyObject* self, PyObject* args);
   PyObject* getCurvilinearAbscissa(PyObject* self, PyObject* args);
   PyObject* polyline(PyObject* self, PyObject* args);

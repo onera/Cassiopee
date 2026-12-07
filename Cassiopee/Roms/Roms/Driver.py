@@ -226,6 +226,7 @@ class Transform:
                 raise ValueError('set: not a valid scaleFactor.')
 
     def update(self, hook):
+        """Update hook with transform."""
         if self.scaleCenter is not None:
             OCC._scale(hook, self.scaleFactor.v, self.scaleCenter.v())
         if self.rotCenter is not None:
@@ -235,6 +236,12 @@ class Transform:
         if self.reverse:
             ne = OCC.getNbEdges(hook)
             OCC._reverse(hook, [], [i+1 for i in range(ne)], method=0)
+
+    def Copy(self, name, part):
+        """Copy transform."""
+        return Transform(name, part, self.position,
+                         self.rotCenter, self.rotAxis, self.rotAngle,
+                         self.scaleCenter, self.scaleFactor, self.reverse)
 
 #============================================================
 class Scalar( sympy.core.symbol.Symbol ):
@@ -1137,7 +1144,8 @@ class Sketch():
     # IN: name: sketch name (optional, auto-generated if None)
     # IN: listEntities: list of Entity objects to include in the sketch
     # IN: h: meshing parameters tuple (hmin, hmax, hausd) (optional)
-    def __init__(self, name=None, listEntities=[], h=None, part=None):
+    def __init__(self, name=None, listEntities=[],
+                 data={}, h=None, part=None):
         # name
         if name is not None: self.name = name
         else: self.name = getName("sketch")
@@ -1145,6 +1153,8 @@ class Sketch():
         self.entities = listEntities
         # type
         self.type = "sketch"
+        # optional data (not interpreted for now)
+        self.data = data
         # hook
         self.hook = None
         # global positioning
@@ -1167,13 +1177,16 @@ class Sketch():
         """Add an entity to sketch."""
         self.entities.append(entity)
 
-    def Copy(self, name=None):
+    def Copy(self, name=None, withTransforms=False):
         """Copy a sketch, return a new sketch."""
         if name is None: name = getName(self.name+'C')
         entities = []
         for e in self.entities:
             entities.append(e.Copy())
-        S = Sketch(name, entities, h=self.h, part=self.part)
+        S = Sketch(name, entities, data=self.data, h=self.h, part=self.part)
+        if withTransforms:
+            for t in self.transforms:
+                S.transforms.append(t.Copy(name, self.part))
         return S
 
     def shift(self, vector=(0.,0.,0.)):
@@ -1205,13 +1218,16 @@ class Sketch():
     def update(self):
         """Update CAD hook."""
         if self.hook is not None: OCC.occ.freeHook(self.hook)
-        self.hook = OCC.createEmptyCAD('sketch.step')
-        hooks = []
-        for e in self.entities:
-            if e.hook is None:
-                print("sketch.update: %s has null hook."%e.name)
-            else: hooks.append(e.hook)
-        self.hook = OCC.mergeCAD(hooks)
+        if 'hook' in self.data and self.data['hook'] is not None: # external hook
+            self.hook = OCC.mergeCAD([self.data['hook']]) # used to copy hook
+        else: # from entities
+            self.hook = OCC.createEmptyCAD('sketch.step')
+            hooks = []
+            for e in self.entities:
+                if e.hook is None:
+                    print("sketch.update: %s has null hook."%e.name)
+                else: hooks.append(e.hook)
+            self.hook = OCC.mergeCAD(hooks)
         # global positionning
         for t in self.transforms: t.update(self.hook)
 
@@ -1433,10 +1449,10 @@ class Surface():
         if name is None: name = getName(self.name+'C')
         listSketches = []
         for s in self.sketches:
-            listSketches.append(s.Copy())
+            listSketches.append(s.Copy(withTransform=True))
         listSketches2 = []
         for s in self.sketches2:
-            listSketches2.append(s.Copy())
+            listSketches2.append(s.Copy(withTransform=True))
         listSurfaces = []
         for s in self.surfaces:
             listSurfaces.append(s.Copy())
@@ -1725,6 +1741,9 @@ class Surface():
                 #OCC._fillHole(self.hook, edgeList1, [], 0)
                 #self.hook = OCC.mergeCAD([h0,self.hook])
                 OCC._sewing(self.hook)
+
+        elif self.type == "fromcad": # from an external hook
+            self.hook = OCC.mergeCAD([self.data['hook']]) # used to copy hook
 
         # global positionning
         for t in self.transforms: t.update(self.hook)
@@ -2076,13 +2095,18 @@ def Sphere(name="sphere", C=(0.,0.,0.), R=1., h=None, part=None):
 
 def AddFillet(name="fillet", radius=1., h=None, part=None):
     """Add a fillet to all edges of surface."""
-    surface1 = Surface(name=name, data={'radius':1.}, type='addFillet', h=h, part=part)
+    surface1 = Surface(name=name, data={'radius':radius}, type='addFillet', h=h, part=part)
     return surface1
 
 def Sweep(name="sweep", sketch=None, path=None, close=True, h=None, part=None):
     """Create a swept surface from sketch and path."""
     surface1 = Surface(name=name, type='sweep', listSketches=[sketch],
                        listSketches2=[path], data={'close':close}, h=h, part=part)
+    return surface1
+
+def FromCAD(name="extern", hook=None, h=None, part=None):
+    """Create a surface from an external hook."""
+    surface1 = Surface(name=name, type="fromcad", data={'hook':hook}, h=h, part=part)
     return surface1
 
 #============================================================
@@ -2431,90 +2455,111 @@ class Part:
         DRIVER.registerPart(self)
 
     def Scalar(self, name=None, value=0.):
+        """Create a parametric scalar."""
         s = Scalar(name, value, self)
         return s
 
     def Vec2(self, name=None, value=(0.0,0.0)):
+        """Create a vector of two coordinates."""
         s = Vec2(name, value)
         return s
 
     def Point(self, name=None, value=(0.0,0.0,0.0)):
+        """Create a point."""
         s = Point(name, value, self)
         return s
 
     def Grid(self, name=None, Xo=(0.0,0.0,0.0), Xf=(0.0,0.0,0.0), N=(2,2,2)):
+        """Create a grid."""
         s = Grid(name, Xo, Xf, N, self)
         return s
 
     def Entity(self, name=None, listP=[], type=None, mesh=None):
+        """Create an entity."""
         s = Entity(name, listP, type, mesh, self)
         return s
 
     def Line(self, name=None, P1=(0.,0.,0.), P2=(0.,0.,0.)):
+        """Define a parametric line."""
         s = Entity(name, [P1, P2], type="line", part=self)
         return s
 
     def Polyline(self, name=None, Points=[]):
+        """Define a parametric polyline."""
         s = Entity(name, Points, type="polyline", part=self)
         return s
 
     def Spline1(self, name=None, CPs=[]):
+        """Define a parametric spline from control points."""
         s = Entity(name, CPs, type="spline1", part=self)
         return s
 
     def Spline2(self, name=None, Ps=[]):
+        """Define parametric spline from approcmiated points."""
         s = Entity(name, Ps, type="spline2", part=self)
         return s
 
     def Spline3(self, name=None, PGrid=None, mesh=None):
+        """Define parametric spline from grid."""
         s = Entity(name, [PGrid], mesh=mesh, type="spline3", part=self)
         return s
 
     def Circle(self, name=None, C=(0.,0.,0.), R=1.):
+        """Define parametric circle."""
         s = Entity(name, [C, R], type="circle", part=self)
         return s
 
     def Ellipse(self, name=None, C=(0.,0.,0.), R1=1., R2=1.):
+        """Define parametric ellipse."""
         s = Entity(name, [C, R1, R2], type="ellipse", part=self)
         return s
 
     def SuperEllipse(self, name=None, C=(0.,0.,0.), R1=1., R2=1., N=4, samples=36):
+        """Define parametric super ellipse."""
         s = Entity(name, [C, R1, R2, N, samples], type="superellipse", part=self)
         return s
 
     def Arc(self, name=None, P1=(0.,0.,0.), P2=(0.,0.,0.), P3=(0.,0.,0.)):
+        """"Define parametric arc."""
         s = Entity(name, [P1, P2, P3], type="arc", part=self)
         return s
 
     def Naca(self, name=None, M=0., P=0., e=12.):
+        """Define parametric NACA profile."""
         s = Entity(name, [M, P, e], type="naca4", part=self)
         return s
 
     def Airfoil(self, name=None, type="ONERA/ONERAOA213AIRFOIL"):
+        """Define non parametric airfoil."""
         s = Entity(name, [type], type="airfoil", part=self)
         return s
 
-    def Sketch(self, name=None, listEntities=[], h=None):
-        s = Sketch(name, listEntities, h, part=self)
+    def Sketch(self, name=None, listEntities=[], data={}, h=None):
+        """Create a sketch for list of entities."""
+        s = Sketch(name, listEntities, data, h, part=self)
         return s
 
     def Surface(self, name=None, listSketches=[], listSketches2=[], listSurfaces=[], listSurfaces2=[], data={}, h=None, type="loft"):
+        """Create a surface."""
         s = Surface(name, listSketches, listSketches2, listSurfaces, listSurfaces2, data, h, type, part=self)
         return s
 
     def Loft(self, name="loft", listSketches=[], listGuides=[], close=True,
              degree=3, sewingTol=1.e-3, h=None):
+        """Create a loft surface from sketches."""
         s = Surface(name=name, listSketches=listSketches, listSketches2=listGuides,
                     type="loft", data={'close':close,'degree':degree,'sewingTol':sewingTol}, h=h, part=self)
         return s
 
     def LoftSet(self, name="loftset", listSketches=[], listGuides=[], close=True,
                 sewingTol=1.e-6, h=None):
+        """Create a set of loft surfaces from sketches."""
         s = Surface(name=name, listSketches=listSketches, listSketches2=listGuides,
                     type="loftSet", data={'close':close,'sewingTol':sewingTol}, h=h, part=self)
         return s
 
     def Extrude(self, name="extrude", sketch=None, vector=(0,0,0), close=True, h=None, part=None):
+        """Create a extruded surface from a sketch."""
         sketch1 = sketch.Copy()
         sketch1.shift(vector)
         s = Surface(name=name, listSketches=[sketch,sketch1], listSketches2=[],
@@ -2522,56 +2567,71 @@ class Part:
         return s
 
     def Revolve(self, name='revolve', sketch=None, center=(0,0,0), axis=(0,0,1), angle=360., h=None):
+        """Create a revolution surface from a sketch."""
         s = Surface(name=name, listSketches=[sketch],
                     data={'center':center, 'axis':axis, 'angle':angle},
                     type="revolve", h=h, part=self)
         return s
 
     def Merge(self, name="compound", listSurfaces=[], sewingTol=-1., h=None):
+        """Create a compound surface from a list of surfaces."""
         s = Surface(name=name, listSurfaces=listSurfaces,
                     data={'sewingTol':sewingTol},
                     type="merge", h=h, part=self)
         return s
 
     def MergeEdges(self, name="mergeEdges", listSketches=[], h=None):
+        """Merge edges. Not a surface."""
         s = Surface(name=name, listSketches=listSketches, type="mergeEdges", h=h, part=self)
         return s
 
     def Fill(self, name="fill", sketch=None, continuity=0, reverse=0, h=None):
+        """Create a surface that fill a sketch."""
         s = Surface(name=name, listSketches=[sketch],
                     data={'continuity':continuity, 'reverse':reverse},
                     type="fill", h=h, part=self)
         return s
 
     def Union(self, name="union", listSurfaces1=[], listSurfaces2=[], h=None):
+        """Boolean union."""
         s = Surface(name=name, listSurfaces=listSurfaces1,
                     listSurfaces2=listSurfaces2,
                     type="union", h=h, part=self)
         return s
 
     def Sub(self, name="sub", listSurfaces1=[], listSurfaces2=[], h=None):
+        """Boolean difference."""
         s = Surface(name=name, listSurfaces=listSurfaces1,
                     listSurfaces2=listSurfaces2,
                     type="sub", h=h, part=self)
         return s
 
     def Inter(self, name="inter", listSurfaces1=[], listSurfaces2=[], h=None):
+        """Boolean intersection."""
         s = Surface(name=name, listSurfaces=listSurfaces1,
                     listSurfaces2=listSurfaces2,
                     type="inter", h=h, part=self)
         return s
 
     def FillLinear(self, name="linearFill", listPoints=[], continuity=0, h=None):
+        """Fill a surface by lines between points."""
         s = FillLinear(name, listPoints, continuity, h, part=self)
         return s
 
     def Sphere(self, name="sphere", C=(0.,0.,0.), R=1., h=None):
+        """Create a sphere of center C and radius R."""
         s = Surface(name=name, data={'center': C, 'radius': R}, type="sphere", h=h, part=self)
         return s
 
     def Sweep(self, name="sweep", sketch=None, path=None, close=True, h=None):
+        """Create a swept surface from sketch and path."""
         s = Surface(name=name, type='sweep', listSketches=[sketch],
                     listSketches2=[path], data={'close':close}, h=h, part=self)
+        return s
+
+    def FromCAD(self, name="fromcad", hook=None, h=None):
+        """Create a surface from an external hook."""
+        s = Surface(name=name, type="fromcad", data={'hook':hook}, h=h, part=self)
         return s
 
     def Eq(self, expr1, expr2=None):
