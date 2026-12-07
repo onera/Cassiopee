@@ -550,7 +550,7 @@ def getFrontIP(t, IBM_parameters, localDir, check=False, VPM=False):
     turbDistanceTmp = Internal.getNodeFromName(frontIP, 'TurbulentDistance')[1]
     if len(turbDistanceTmp)>0: maxDistIP = C.getMaxValue(frontIP, 'TurbulentDistance')
     maxDistIP = Cmpi.allreduce(maxDistIP, op=Cmpi.MAX)
-    if Cmpi.master: print('extractFrontIP__ Info: maxDistanceFrontIP=%g'%maxDistIP, flush=True)
+    if Cmpi.master: print('getFrontIP: maxDistanceFrontIP=%g'%maxDistIP, flush=True)
 
     frontIP = gatherFrontIP__(frontIP, localDir, check)
 
@@ -598,12 +598,10 @@ def getFrontDP(t, tb, frontIP, dim, dir_sym, check, distIP, localDir='./', isFas
 
 def extractFrontDP__(t, tb, frontIP_gath, dim, dir_sym, distIP, isFastApproach=True):
     import Geom.IBM as D_IBM
-    if dim == 2 and not isFastApproach:
-        isFastApproach = True
-        if Cmpi.master: print("extractFrontDP__: for 2D test cases... Robust approach == Fast approach.", flush=True)
+    if dim == 2 and not isFastApproach: isFastApproach = True
     if isFastApproach:
         startTimeExtract = time.perf_counter()
-        if Cmpi.master: print("extractFrontDP__ - using Fast approach based on the integration points. This approach may yield unsatisfactory results for small resolutions", flush=True)
+        if Cmpi.master: print("getFrontDP; extracting donor/image point front with Fast approach based on the integration points. This approach may yield unsatisfactory results for small resolutions.", flush=True)
         ##Orig Approach - Based on Integration points front (frontIP_gath)
         ##                fast approach but can lead to errors in the IBM points - encountered when running CODA
         ##                Recall: mushroom clouds on CRM
@@ -636,7 +634,7 @@ def extractFrontDP__(t, tb, frontIP_gath, dim, dir_sym, distIP, isFastApproach=T
     else:
         startTimeExtract = time.perf_counter()
         if Cmpi.master:
-            print("extractFrontDP__ - using Robust approach based on the offsets & dist2wall. This approach can take some time.", flush=True)
+            if Cmpi.master: print("getFrontDP; extracting donor/image point front with Robust approach based on the offsets & dist2wall. This approach can take some time.", flush=True)
             if dir_sym > 0: print("Symmetry of frontIP: Sym. Plane: %d"%dir_sym, flush=True)
         ## Robust - based on tb (input geomtery), offset, selectcells, & dist2wall approach
         ##          more expensive but proven to be more robust
@@ -645,7 +643,7 @@ def extractFrontDP__(t, tb, frontIP_gath, dim, dir_sym, distIP, isFastApproach=T
         G._getVolumeMap(t)
         minSnear = (C.getMinValue(t,"centers:vol"))**(1/dim)
         minSnear = Cmpi.allreduce(minSnear, op=Cmpi.MIN)
-        if Cmpi.master: print('extractFrontDP__ Info: Smallest cell size (snear): %g'%minSnear, flush=True)
+        if Cmpi.master: print('getFrontDP: Smallest cell size (snear): %g'%minSnear, flush=True)
         # Generate Offset - scaled tb
         frontIP_gathScale = localOffset__(tb, dim=dim, dir_sym=dir_sym, minSnear=minSnear, distIP=distIP)
         #Cmpi.convertPyTree2File(frontIP_gathScale, 'check_frontIP_gathScale.cgns') # Keep for now - debugging
