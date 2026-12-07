@@ -7,7 +7,7 @@
 #   kpython -s / -g                 : sanitizer / gdb
 #
 # NOTE: the installed kpython is GENERATED from kpython.in and the prods JSON
-# dicts by kpythonGenerator.py. Edit those, not the installed file.
+# dicts by kpythonGen.py. Edit those, not the installed file.
 
 if [ $# -eq 0 ]; then
     echo 'kpython -n 5 -t 2 script.py'
