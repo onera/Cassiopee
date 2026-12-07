@@ -413,13 +413,13 @@ def recoverBCs(t, frontIP, BCInfo):
 
 # Not currently used. To be deleted in the near future
 def _recoverBCs__(t, t_exteriorFaces, zbcs, bctypes, bcnames):
+    if Cmpi.master: print("Recovering BCs - Domain BCs & QuadNQuad (this step may be long)", flush=True)
     meshgen = "AMR"
     f = None
     for z in Internal.getZones(t):
         if z is not None:
             nobc = len(zbcs)
             f = Internal.getZones(t_exteriorFaces)[0]
-            if Cmpi.master: print("Performing the 'identifyElements' function (it can be long.)", flush=True)
             for nobc, zbc in enumerate(zbcs):
                 hook = C.createHook(f, "elementCenters")
                 # Indices of the elements of f corresponding to the elements of zbc
@@ -469,7 +469,7 @@ def recoverIBCs__(t_exteriorFaces, frontIP):
     # Here:
     # t_exteriorFaces - is ONLY the exteriorFaces of the integration front on which CODA applies the IBCs
     Cmpi.trace(" Adding the IBC BC tag (per processor) for CFD solver [start]", master=True, cpu=False)
-    if Cmpi.master: print("Performing the 'identifyElements' function (it can be long.)", flush=True)
+    if Cmpi.master: print("Recovering IBCs - immersed BCs (this step may be long)", flush=True)
     startTime = time.perf_counter()
     t_exteriorFaces = Internal.getZones(t_exteriorFaces)
     if t_exteriorFaces != []:
