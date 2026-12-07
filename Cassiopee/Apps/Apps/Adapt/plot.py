@@ -30,7 +30,7 @@ def plotSurfaceQuantities():
         configDict=configDict
     )
     print("point = ", runData["parameters"], flush=True)
-        
+
     a = C.convertFile2PyTree(fileName)
     zones = Internal.getZones(a)
     #C.convertPyTree2File(zones, "out.cgns")
@@ -108,7 +108,7 @@ def plotIntegralQuantities():
     stage = "CODA"
     complexity, subcycle = utils.getComplexityList(configDict=configDict)
     print("point = ", runData["parameters"], flush=True)
-        
+
     # look for files and concatenate
     out = []
     for i, c in enumerate(complexity):
@@ -127,7 +127,7 @@ def plotIntegralQuantities():
         else: fp = numpy.concatenate([fp, fp1])
     if fp is None:
         return None
-        
+
     # Plot drag convergence
     fig, ax = plt.subplots()
     ni = fp.size
@@ -189,8 +189,8 @@ def plotResiduals():
     runData = utils.readConfigDict("runData.json")
     stage = "CODA"
     complexity, subcycle = utils.getComplexityList(configDict=configDict)
-    print("point = ", runData["parameters"], flush=True)   
-        
+    print("point = ", runData["parameters"], flush=True)
+
     # look for files and concatenate in the right order
     out = []
     for i, c in enumerate(complexity):
@@ -210,7 +210,7 @@ def plotResiduals():
         else: fp = numpy.concatenate([fp, fp1])
     if fp is None:
         return None
-        
+
     # Plot residuals
     fig, ax = plt.subplots()
     ni = fp.size
@@ -229,7 +229,7 @@ def plotConvergence():
     stage = "CODA"
     complexity, subcycle = utils.getComplexityList(configDict=configDict)
     print("point = ", runData["parameters"], flush=True)
-        
+
     # look for files and concatenate
     out = []
     for i, c in enumerate(complexity):
@@ -249,7 +249,7 @@ def plotConvergence():
         else: fp = numpy.concatenate([fp, fp1])
     if fp is None:
         return None
-        
+
     # Plot lift convergence
     fig, ax = plt.subplots()
     ni = fp.size

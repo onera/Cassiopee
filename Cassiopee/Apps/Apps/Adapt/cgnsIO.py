@@ -25,7 +25,7 @@ def loadCGNS(fname, cls=None, xy=True, cellDim=2, physDim=3):
     Bases/zones are merged together, with a single element tag
     """
     tree = C.convertFile2PyTree(fname)
-    
+
     res = None
     names = {}
     nextTag = 1
@@ -61,7 +61,7 @@ def loadCGNS(fname, cls=None, xy=True, cellDim=2, physDim=3):
             zbc = Internal.getNodeFromName1(zone, "ZoneBC")
             bcs = []
             for bc in Internal.getNodesFromType1(zbc, "BC_t"):
-                
+
                 if Internal.getNodeFromName1(bc, "PointList") is not None:
                     ids = (
                         Internal.getNodeFromName1(bc, "PointList")[1].squeeze() - 1

@@ -67,7 +67,7 @@ def _buildComponent(configDict):
     walls = [k for k in data if k.startswith("wall")]
     farfields = [k for k in data if k.startswith("farfield")]
     syms = [k for k in data if k.startswith("sym")]
-    
+
     c = 0
     for w in walls:
         faces = data[w]
@@ -83,7 +83,7 @@ def _buildComponent(configDict):
         faces = data[w]
         for f in faces:
             mp[f-1][0] = f"sym{c}"; c += 1
-    
+
     # get borders
     borders = z
     C._rmVars(borders, "FlowSolution")
@@ -163,7 +163,7 @@ def _buildComponent(configDict):
     walls = [k for k in data if k.startswith("wall")]
     farfields = [k for k in data if k.startswith("farfield")]
     syms = [k for k in data if k.startswith("sym")]
-    
+
     c = 0
     for w in walls:
         faces = data[w]
@@ -185,7 +185,7 @@ def _buildComponent(configDict):
     elts = Internal.getElementNodes(z)
     for c, e in enumerate(elts): # change connect names
         e[0] = mp[c][0]
-    
+
     zbc = Internal.newZoneBC(parent=z)
 
     start = 0
@@ -216,7 +216,7 @@ def _buildComponent(configDict):
     for w in walls: wallfaces += data[w]
     farfaces = []
     for w in farfields: farfaces += data[w]
-                
+
     boundaryMarkers = {
         "wall": wallfaces,
         "far": farfaces,
@@ -266,7 +266,7 @@ def _buildComponent1(configDict):
     zones = Internal.getZones(FACES)
     for c, z in enumerate(zones):
         C._initVars(z, f"{{centers:__tag__}} = {c:d}")
-        
+
     if len(zones) == 0:  # 2D
         EDGES = Internal.getNodeFromName1(t, "EDGES")
         zones = Internal.getZones(EDGES)
@@ -306,7 +306,7 @@ def _buildComponent1(configDict):
     T._reorder(z, (-1,))
     C.convertPyTree2File(z, "back1.cgns")
     return None
-    
+
 def _buildComponent2(configDict):
     """Build component2 (outer) back and start."""
     DFAR = configDict["initialMesh"]["dfar"]
@@ -443,7 +443,7 @@ def _buildComponent3(configDict):
         temp = zp[1]
         zp[1] = yp[1]
         yp[1] = -temp
-        
+
     C.convertPyTree2File(p, "start.cgns")
     C.convertPyTree2File(p, "start.h5")
 
@@ -476,7 +476,7 @@ def _buildComponent3(configDict):
 
     if pn1p != n1p or pn2p != n2p:
         print("Error: the number of bcs is different between start and back.")
-        
+
     m1ps = Internal.copyTree(m1p[0]) # save
     z = m1p[0]
     C._mergeConnectivities(m1p+m2p)
@@ -494,7 +494,7 @@ def _buildComponent3(configDict):
         bc = Internal.newBC(f"wall{c}", parent=zbc, btype="BCWall")
         Internal.newPointRange(value=(start+1,start+dim1[2]), parent=bc)
         start += dim1[2]
-        
+
     for c, m in enumerate(m2p):
         dim2 = Internal.getZoneDim(m)
         bc = Internal.newBC(f"far{c}", parent=zbc, btype="BCWall")
@@ -508,7 +508,7 @@ def _buildComponent3(configDict):
         temp = zp[1]
         zp[1] = yp[1]
         yp[1] = -temp
-            
+
     C.convertPyTree2File(z, "back.cgns")
 
     # Add marker data to runData.json

@@ -234,7 +234,7 @@ def checkConfig(filename, userConfigDict):
         filename,
         ugas.get("gamma", 1.4),
         "gas.gamma"
-    ) 
+    )
 
     # Miscellaneous settings (optional)
     umisc = userConfigDict.setdefault("misc", {})
@@ -322,7 +322,7 @@ def getMaxComplexity(stage="CODA", configDict=None):
     maxComp = max(complexities)
     print(f"Info: found max complexity = {maxComp}")
     return maxComp
-    
+
 def getMaxSubcycle(complexity, stage="CODA", configDict=None):
     """Return the maximum subcycle for a given complexity as obtained from .plt
     files present in the working directory."""

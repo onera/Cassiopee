@@ -24,7 +24,7 @@ def main():
     l4 = T1.Line('l4', P4, P1)
     farfield1 = T1.Sketch('farfield1', [l1,l2,l3,l4])
     farfield1.reverse()
-    
+
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')
     Reynolds = T1.Scalar('Reynolds')

@@ -11,7 +11,7 @@ HAVE_METIS=False; HAVE_SCOTCH=False
 from pytucanos.mesh import Mesh33, Mesh32, Mesh21
 from pytucanos.geometry import LinearGeometry3d, LinearGeometry2d
 from pytucanos.remesh import (
-    Remesher3dAniso, 
+    Remesher3dAniso,
     Remesher2dAniso,
     ParallelRemesher3dAniso,
     ParallelRemesher2dAniso,
@@ -152,7 +152,7 @@ if __name__ == "__main__":
         hxz = additional_data["XZ"]
         H = numpy.array([hxx, hyy, hzz, hxy, hyz, hxz])
         r_H = H.T.copy()
-        
+
     else: # 2D
         hxx = additional_data["XX"]
         hzz = additional_data["ZZ"]
@@ -164,7 +164,7 @@ if __name__ == "__main__":
         #    for j in range(H.shape[1]):
         #        r_H[j][i] = H[i][j]
         r_H = H.T.copy()
-                
+
     newm_v = Remesher.elem_data_to_vertex_data_metric(msh, r_H)
 
     p = 4
@@ -202,7 +202,7 @@ if __name__ == "__main__":
         # Compute the size in the wall normal direction
         walls = None
         h_n = None
-            
+
         # Compute the curvature metric
         m_curv = msh.curvature_metric(
             geom,
@@ -318,7 +318,7 @@ if __name__ == "__main__":
         new_msh, m, _ = remesher.remesh(
             geom,
             m,
-            max_angle=maxAngle, 
+            max_angle=maxAngle,
             n_levels=2,
             collapse_min_q_abs=0.3,
             split_min_q_abs=0.3,

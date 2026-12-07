@@ -29,7 +29,7 @@ def parseArgs():
         aliases=["i"],
         help="Initialize the working folder using a template."
     )
-    
+
     def checkPlotQuantity__(value):
         choices = {
             "surface", "s", "integral", "i", "mesh", "m",
@@ -163,13 +163,13 @@ def adapt(args):
     else:
         if cIni*1.e3 not in complexities:
             print(f"FAILED Restart: last computed complexity {cIni}k "
-                "not found in config.", flush=True)
+                  "not found in config.", flush=True)
             submit("FAIL")
         c0 = complexities.index(cIni*1.e3)
         sc0 = utils.getMaxSubcycle(cIni, configDict=configDict)
         if sc0 > nsubcycles[c0]-1:
             print(f"FAILED Restart: last computed subcycle, {sc0}, for "
-                f"complexity {cIni} not found in config.", flush=True)
+                  f"complexity {cIni} not found in config.", flush=True)
             submit("FAIL")
         if sc0 == nsubcycles[c0]-1:
             if c0 == len(complexities)-1:
