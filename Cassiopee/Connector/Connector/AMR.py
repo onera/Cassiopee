@@ -631,7 +631,7 @@ def extractFrontDP__(t, tb, frontIP_gath, dim, dir_sym, distIP, isFastApproach=T
         X_IBM._blankByIBCBodies(t, frontIP_gath, 'nodes', 3, cellNName="cellNFront")
         del frontIP_gath
         frontDP = P.frontFaces(t, 'cellNFront')
-        del t
+        C._rmVars(t,['cellNFront'])
         outputTime(startTimeExtract,functionName='extractFrontDP__ - Fast Approach')
     else:
         startTimeExtract = time.perf_counter()
@@ -643,11 +643,11 @@ def extractFrontDP__(t, tb, frontIP_gath, dim, dir_sym, distIP, isFastApproach=T
 
         # Get snear
         G._getVolumeMap(t)
-        hminTmp = (C.getMinValue(t,"centers:vol"))**(1/dim)
-        hminTmp = Cmpi.allreduce(hminTmp, op=Cmpi.MIN)
-        if Cmpi.master: print('extractFrontDP__ Info: Smallest cell size (snear): %g'%hminTmp, flush=True)
+        minSnear = (C.getMinValue(t,"centers:vol"))**(1/dim)
+        minSnear = Cmpi.allreduce(minSnear, op=Cmpi.MIN)
+        if Cmpi.master: print('extractFrontDP__ Info: Smallest cell size (snear): %g'%minSnear, flush=True)
         # Generate Offset - scaled tb
-        frontIP_gathScale = localOffset__(tb, dim=dim, dir_sym=dir_sym, minSnear=hminTmp, distIP=distIP)
+        frontIP_gathScale = localOffset__(tb, dim=dim, dir_sym=dir_sym, minSnear=minSnear, distIP=distIP)
         #Cmpi.convertPyTree2File(frontIP_gathScale, 'check_frontIP_gathScale.cgns') # Keep for now - debugging
 
         # blankcells - what is inside the offset
@@ -668,7 +668,7 @@ def extractFrontDP__(t, tb, frontIP_gath, dim, dir_sym, distIP, isFastApproach=T
         if len(Internal.getZones(tTmp))>0:
             DTW._distance2Walls(tTmp, frontIP_gath, type='ortho', signed=0, dim=dim, loc='nodes')
             # new cellNFront
-            C._initVars(tTmp, '{cellNFront}=({TurbulentDistance}>0.9*%g)'%hminTmp)
+            C._initVars(tTmp, '{cellNFront}=({TurbulentDistance}>0.9*%g)'%minSnear)
             #C.convertPyTree2File(tTmp, 'check_tTmp_final_proc%d.cgns'%Cmpi.rank)
             del frontIP_gath
             del t
