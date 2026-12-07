@@ -1,0 +1,39 @@
+SmallScaleEnergyDensityIndicator:
+  type: SmallScaleEnergy
+  normalize by volume: true
+  reference: https://doi.org/10.1016/j.jcp.2018.09.045
+
+SpectralDecayIndicator:
+  type: SmallScaleEnergy
+  normalize by total energy: true
+  reference: https://doi.org/10.1016/j.jcp.2012.06.006
+
+SmallScaleLiftedIndicator:
+  type: SmallScaleLifted
+  normalize by volume: true
+  reference: https://theses.hal.science/tel-02380883 (equation 86)
+
+PerssonPeraireSmoothnessIndicator:
+  type: SmallScaleEnergy
+  normalize by total energy: true
+  apply square root: false
+  variables:
+    - Density
+  reference: https://doi.org/10.2514/6.2006-112
+
+ExponentialDecayCoefficientIndicatorDG:
+  type: ExponentialDecayCoefficient
+  reference: https://doi.org/10.1142/9789814313193_0003
+
+ResidualBasedIndicator:
+  type: ResidualBased
+  reference:
+    - http://dx.doi.org/10.1016/j.jcp.2010.06.019
+    - M. Wegener and R. Hartmann, A least-squares reconstruction based competitive refinement technique for a p-anisotropic adaptive modal discontinuous Galerkin method, J. Comput. Phys., submitted, 2024.
+
+HessianBasedAnisotropicIndicatorMachWeakForm:
+  type: HessianBasedAnisotropic
+  method:
+    type: weak form
+  sensor: Mach
+  reference: https://doi.org/10.1016/j.jcp.2021.110340

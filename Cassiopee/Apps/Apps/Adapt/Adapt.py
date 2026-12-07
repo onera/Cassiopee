@@ -1,0 +1,322 @@
+"""Main module for mesh adaptation."""
+import os
+import sys
+import time
+import subprocess
+
+from . import utils
+from .submit import submit
+
+__all__ = [
+    "main"
+]
+
+# parse command line arguments
+def parseArgs():
+    """Parse command-line arguments"""
+    import argparse
+    parser = argparse.ArgumentParser(prog="kadapt", add_help=False)
+    subparsers = parser.add_subparsers(dest="command")
+    subparsers.add_parser(
+        "clean",
+        aliases=["c"],
+        help="Clean working folder."
+    )
+    subparsers.add_parser(
+        "init",
+        aliases=["i"],
+        help="Initialize the working folder using a template."
+    )
+
+    def checkPlotQuantity__(value):
+        choices = {
+            "surface", "s", "integral", "i", "mesh", "m",
+            "residuals", "r", "convergence", "c",
+        }
+        if value not in choices:
+            raise argparse.ArgumentTypeError(
+                f"invalid plot quantity: {value}"
+            )
+        return value
+
+    plotParser = subparsers.add_parser(
+        "plot",
+        aliases=["p"],
+        help="Monitor results."
+    )
+    plotParser.add_argument(
+        "quantities",
+        nargs="*",
+        type=checkPlotQuantity__,
+        default=["mesh"],
+    )
+
+    parser.add_argument(
+        "-s",
+        "--stop-after-component",
+        type=int,
+        choices=(0, 1, 2, 3),
+        metavar="{0,1,2,3}",
+        help="Stop after building the specified component.",
+    )
+    helpParser = subparsers.add_parser(
+        "help",
+        aliases=["h"],
+        help="Show help."
+    )
+    helpParser.add_argument("topic", nargs="?")
+    args = parser.parse_args()
+    return args, parser, subparsers
+
+def runStage(name, command, logFile, description):
+    """Run a stage of the adaptation process: solve, remesh, or interpolate."""
+    print(f"# --- {name}", flush=True)
+    env = os.environ.copy()
+    env["PYTHONEXE"] = sys.executable
+    startTime = time.perf_counter()
+    with open(logFile, "w") as log:
+        result = subprocess.run(
+            command,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            cwd=os.getcwd(),
+            env=env,
+            check=False
+        )
+    endTime = time.perf_counter()
+    if result.returncode != 0:
+        print(f"FAILED {description} after {endTime - startTime:.3f} sec",
+              flush=True)
+        submit("FAIL")
+    print(f"Done {description} in {endTime - startTime:.3f} sec", flush=True)
+    return None
+
+def solve(args, logfile, hpcDict):
+    """Run the solver."""
+    runStage(
+        "SOLVER",
+        [
+            "kpython",
+            "-n", str(hpcDict["nprocs"]),
+            "-t", str(hpcDict["nthreads"]),
+            "-m", "Adapt.run",
+            *args
+        ],
+        logfile,
+        "computing"
+    )
+    return None
+
+def remesh(args, logfile):
+    """Run the remesher."""
+    runStage(
+        "REMESH",
+        [
+            "kpython",
+            "-m", "Adapt.remesh",
+            *args
+        ],
+        logfile,
+        "remeshing"
+    )
+    return None
+
+def interpolate(args, logfile):
+    """Interpolate field data onto the newly adapted mesh."""
+    runStage(
+        "INTERPOLATE",
+        [
+            "kpython",
+            "-m", "Adapt.interp",
+            *args
+        ],
+        logfile,
+        "interpolating"
+    )
+    return None
+
+# Main function lauched by kadapt
+def adapt(args):
+    """Main routine for mesh adaptation."""
+    # Load configuration
+    configDict = utils.loadConfig()
+    cycleParams = configDict["cycles"]
+    remeshingParameters = configDict["remeshingParameters"]
+    verbose = configDict["misc"]["verbose"]
+
+    # Print configuration
+    utils.printConfig(configDict)
+
+    # Shorthands and restart mechanism
+    outputFolder = configDict["files"]["outputFolder"]
+    os.makedirs(outputFolder, exist_ok=True)
+    outfile = configDict["files"]["out"]
+    suffix = configDict["files"]["remesh"]
+    complexities = cycleParams["complexity"]
+    nsubcycles = cycleParams["nsubcycles"]
+    cIni = utils.getMaxComplexity(configDict=configDict)
+    if cIni is None:
+        # No solution files found, clean start
+        c0 = 0; sc0 = 0
+    else:
+        if cIni*1.e3 not in complexities:
+            print(f"FAILED Restart: last computed complexity {cIni}k "
+                  "not found in config.", flush=True)
+            submit("FAIL")
+        c0 = complexities.index(cIni*1.e3)
+        sc0 = utils.getMaxSubcycle(cIni, configDict=configDict)
+        if sc0 > nsubcycles[c0]-1:
+            print(f"FAILED Restart: last computed subcycle, {sc0}, for "
+                  f"complexity {cIni} not found in config.", flush=True)
+            submit("FAIL")
+        if sc0 == nsubcycles[c0]-1:
+            if c0 == len(complexities)-1:
+                print(f"Restart: all complexities were already computed.", flush=True)
+                sys.exit(0)
+            c0 += 1; sc0 = 0
+        else:
+            sc0 += 1
+
+    # Setup case
+    if c0 == 0 and sc0 == 0:
+        env = os.environ.copy()
+        result = subprocess.run(
+            ["bash", "kpython", configDict["files"]["scenario"]],
+            cwd=os.getcwd(),
+            capture_output=True,
+            text=True,
+            env=env,
+            check=True
+        )
+        if verbose:
+            print(result.stdout, flush=True)
+        if result.returncode != 0:
+            print(result.stderr, flush=True)
+            sys.exit(result.returncode)
+        if args.stop_after_component == 0: sys.exit(0)
+
+        try:
+            from . import components
+            #components._buildComponent(configDict)
+            #if args.stop_after_component == 1: sys.exit(0)
+            components._buildComponent1(configDict)
+            if args.stop_after_component == 1: sys.exit(0)
+            components._buildComponent2(configDict)
+            if args.stop_after_component == 2: sys.exit(0)
+            components._buildComponent3(configDict)
+            if args.stop_after_component == 3: sys.exit(0)
+        except Exception as e:
+            print(configDict)
+            print(f"Error: {e}.")
+            print("FAILED building components.", flush=True)
+            submit("FAIL")
+
+    # Adaptation loop
+    startTime = time.perf_counter()
+    for i, complexity in enumerate(complexities[c0:]):
+        ic = c0 + i
+        prefix = f"{complexity//1000}K_{outfile}"
+
+        if ic == 0 and sc0 == 0:
+            # First run
+            artificialViscosity = 1
+        else:
+            artificialViscosity = cycleParams["artificialViscosity"][ic]
+
+        for jsc in range(sc0, nsubcycles[ic]):
+            print(
+                f"> COMPLEXITY = {complexity//1000}k : SUBCYCLE = {jsc}",
+                flush=True
+            )
+
+            if jsc == 0:
+                if ic == 0:
+                    # Original mesh
+                    inputFilename = configDict["files"]["mesh"]
+                else:
+                    # Final remeshed output of previous complexity
+                    inputFilename = (
+                        f"{complexities[ic-1]//1000}K_{outfile}_"
+                        f"{nsubcycles[ic-1]-1}{suffix}.h5"
+                    )
+                    inputFilename = os.path.join(outputFolder, inputFilename)
+            else:
+                # Previous remeshed output of current complexity
+                inputFilename = f"{prefix}_{jsc-1}{suffix}.h5"
+                inputFilename = os.path.join(outputFolder, inputFilename)
+
+            # Build argument lists
+            solverLogfile = os.path.join(outputFolder, f"{prefix}_{jsc}.txt")
+            solverArgs = [
+                "-i", inputFilename,
+                "-o", os.path.join(outputFolder, f"{prefix}_{jsc}.h5"),
+                "-l", os.path.join(outputFolder, f"{prefix}_{jsc}.dat"),
+                "-p", "1",
+                "--AV", str(artificialViscosity),
+            ]
+            if ic > 0 or jsc > 0:
+                solverArgs.append("-r")
+
+            remeshLogfile = os.path.join(
+                outputFolder,
+                f"{prefix}_{jsc}{suffix}.txt"
+            )
+            remeshArgs = [
+                "-i", os.path.join(outputFolder, f"{prefix}_{jsc}.h5"),
+                "-o", os.path.join(outputFolder, f"{prefix}_{jsc}{suffix}.h5"),
+                "-n", str(complexity),
+            ]
+            if remeshingParameters["l2proj"]:
+                remeshArgs.append("--l2proj")
+
+            interpLogfile = os.path.join(
+                outputFolder,
+                f"{prefix}_{jsc}_interp.txt"
+            )
+            interpArgs = [
+                "-i", os.path.join(outputFolder, f"{prefix}_{jsc}.h5"),
+                "-t", os.path.join(outputFolder, f"{prefix}_{jsc}{suffix}.h5"),
+                "-o", os.path.join(outputFolder, f"{prefix}_{jsc}{suffix}.h5"),
+                "--p_in", "1",
+                "--p_out", "1",
+            ]
+
+            # Run all 3 stages
+            solve(solverArgs, solverLogfile, configDict["hpc"])
+            remesh(remeshArgs, remeshLogfile)
+            interpolate(interpArgs, interpLogfile)
+
+        # Reset subcycle offset
+        sc0 = 0
+
+    endTime = time.perf_counter()
+    print(f"Mesh adaptation ended in {endTime - startTime:.3f} sec", flush=True)
+    submit("SUCCESS")
+
+def main():
+    def confirm__(msg):
+        answer = input(f"{msg} [y/N] ").strip().lower()
+        if answer not in ("yes", "y"):
+            print("Aborted.")
+            sys.exit(0)
+    args, parser, subparsers = parseArgs()
+    if args.command in ("help", "h"):
+        if args.topic:
+            subparsers.choices[args.topic].print_help()
+        else:
+            parser.print_help()
+        return
+    elif args.command in ("clean", "c"):
+        confirm__("Clean output files?")
+        utils.cleanWorkingFolder()
+    elif args.command in ("init", "i"):
+        confirm__("Initilize working folder?")
+    elif args.command in ("plot", "p"):
+        from . import plot
+        plot.plot(args.quantities)
+    else:
+        adapt(args)
+
+
+if __name__ == "__main__":
+    main()

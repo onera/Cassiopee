@@ -1,0 +1,54 @@
+{
+  "hpc": {
+    "nprocs": null,
+    "nthreads": null
+  },
+  "files": {
+    "scenario": null,
+    "mesh": "start.h5",
+    "geom": "back.cgns",
+    "outputFolder": "output",
+    "out": "CODA_DG_p1_BR2",
+    "remesh": "_remesh"
+  },
+  "initialMesh": {
+    "splitAngle": 30.0,
+    "hmin": null,
+    "hminFactor": null,
+    "hmax": null,
+    "hmaxFactor": null,
+    "hausd": null,
+    "hausdFactor": null,
+    "dfar": 5.0
+  },
+  "backMesh": {
+    "splitAngle": 30.0,
+    "hausd": null,
+    "hausdFactor": null
+  },
+  "cycles": {
+    "complexity": [1e5, 2e5, 4e5, 8e5, 1.6e6],
+    "nsubcycles": [3, 3, 3, 3, 3],
+    "artificialViscosity": [1, 1, 1, 1, 1]
+  },
+  "solver": {
+    "residualReduction": 1e-05,
+    "maxIterations": 400
+  },
+  "remeshingParameters": {
+    "hmin": 1e-7,
+    "hmax": 1e5,
+    "beta": 2.0,
+    "rh": 5.0,
+    "step": 0,
+    "maxAngle": 25.0,
+    "l2proj": true
+  },
+  "gas": {
+    "gamma": 1.4
+  },
+  "misc": {
+    "verbose": true
+  }
+}
+

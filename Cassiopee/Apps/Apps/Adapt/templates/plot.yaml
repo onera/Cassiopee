@@ -1,0 +1,6 @@
+surfaceQuantities:
+  posCam: [-1.630632655079467, 2.873435187416074, 0.6286976236973817]
+  posEye: [0.0, 0.0, 0.0]
+  dirCam: [0.12207915635586775, -0.1455346212885424, 0.9817924187881275]
+  scalarField: centers:BoundaryValues.CoefPressure
+

@@ -1,0 +1,49 @@
+hpc:
+  nprocs: 48
+  nthreads: 1
+
+files:
+  scenario: ./case.py
+  # Input meshes
+  mesh: start.h5
+  geom: back.cgns
+  # Output names
+  outputFolder: output
+  out: CODA_DG_p1_BR2
+  remesh: _remesh
+
+initialMesh:
+  splitAngle: 30.0
+  hminFactor: 0.1
+  hmaxFactor: 1.0
+  hausdFactor: 0.005
+  dfar: 5.0
+
+backMesh:
+  splitAngle: 30.0
+  hausdFactor: 0.1
+
+cycles:
+  complexity: [2e3, 4e3, 8e3, 16e3, 32e3]
+  nsubcycles: [3, 3, 3, 3, 3]
+  artificialViscosity: [1, 1, 1, 1, 1]
+
+solver:
+  residualReduction: 1e-5
+  maxIterations: 400
+
+# TUCANOS
+remeshingParameters:
+  hmin: 1e-7      # min edge length 
+  hmax: 1.e5      # max edge length
+  beta: 2.0       # gradation parameter 
+  rh: 5.0         # curvature radius to edge size ratio 
+  step: 0         # size step from the current mesh to the adapted mesh 
+  maxAngle: 25.0  # max angle between a face normal and the CAD 
+  l2proj: true    # use L2 projection to compute the Hessian
+  
+gas:
+  gamma: 1.4
+
+misc:
+  verbose: true
