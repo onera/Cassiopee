@@ -411,15 +411,15 @@ def recoverBCs(t, frontIP, BCInfo):
 
     return tp, zibc
 
-# Not currently used. To be deleted in the near future
+# Not currently used. To be deleted in the near future.
 def _recoverBCs__(t, t_exteriorFaces, zbcs, bctypes, bcnames):
+    if Cmpi.master: print("Recovering BCs - Domain BCs & QuadNQuad (this step may be long)", flush=True)
     meshgen = "AMR"
     f = None
     for z in Internal.getZones(t):
         if z is not None:
             nobc = len(zbcs)
             f = Internal.getZones(t_exteriorFaces)[0]
-            if Cmpi.master: print("Performing the 'identifyElements' function (it can be long.)", flush=True)
             for nobc, zbc in enumerate(zbcs):
                 hook = C.createHook(f, "elementCenters")
                 # Indices of the elements of f corresponding to the elements of zbc
@@ -469,7 +469,7 @@ def recoverIBCs__(t_exteriorFaces, frontIP):
     # Here:
     # t_exteriorFaces - is ONLY the exteriorFaces of the integration front on which CODA applies the IBCs
     Cmpi.trace(" Adding the IBC BC tag (per processor) for CFD solver [start]", master=True, cpu=False)
-    if Cmpi.master: print("Performing the 'identifyElements' function (it can be long.)", flush=True)
+    if Cmpi.master: print("Recovering IBCs - immersed BCs (this step may be long)", flush=True)
     startTime = time.perf_counter()
     t_exteriorFaces = Internal.getZones(t_exteriorFaces)
     if t_exteriorFaces != []:
@@ -550,7 +550,7 @@ def getFrontIP(t, IBM_parameters, localDir, check=False, VPM=False):
     turbDistanceTmp = Internal.getNodeFromName(frontIP, 'TurbulentDistance')[1]
     if len(turbDistanceTmp)>0: maxDistIP = C.getMaxValue(frontIP, 'TurbulentDistance')
     maxDistIP = Cmpi.allreduce(maxDistIP, op=Cmpi.MAX)
-    if Cmpi.master: print('extractFrontIP__ Info: maxDistanceFrontIP=%g'%maxDistIP, flush=True)
+    if Cmpi.master: print('getFrontIP: maxDistanceFrontIP=%g'%maxDistIP, flush=True)
 
     frontIP = gatherFrontIP__(frontIP, localDir, check)
 
@@ -598,12 +598,10 @@ def getFrontDP(t, tb, frontIP, dim, dir_sym, check, distIP, localDir='./', isFas
 
 def extractFrontDP__(t, tb, frontIP_gath, dim, dir_sym, distIP, isFastApproach=True):
     import Geom.IBM as D_IBM
-    if dim == 2 and not isFastApproach:
-        isFastApproach = True
-        if Cmpi.master: print("extractFrontDP__: for 2D test cases... Robust approach == Fast approach.", flush=True)
+    if dim == 2 and not isFastApproach: isFastApproach = True
     if isFastApproach:
         startTimeExtract = time.perf_counter()
-        if Cmpi.master: print("extractFrontDP__ - using Fast approach based on the integration points. This approach may yield unsatisfactory results for small resolutions", flush=True)
+        if Cmpi.master: print("getFrontDP; extracting donor/image point front with Fast approach based on the integration points. This approach may yield unsatisfactory results for small resolutions.", flush=True)
         ##Orig Approach - Based on Integration points front (frontIP_gath)
         ##                fast approach but can lead to errors in the IBM points - encountered when running CODA
         ##                Recall: mushroom clouds on CRM
@@ -631,23 +629,23 @@ def extractFrontDP__(t, tb, frontIP_gath, dim, dir_sym, distIP, isFastApproach=T
         X_IBM._blankByIBCBodies(t, frontIP_gath, 'nodes', 3, cellNName="cellNFront")
         del frontIP_gath
         frontDP = P.frontFaces(t, 'cellNFront')
-        del t
+        C._rmVars(t,['cellNFront'])
         outputTime(startTimeExtract,functionName='extractFrontDP__ - Fast Approach')
     else:
         startTimeExtract = time.perf_counter()
         if Cmpi.master:
-            print("extractFrontDP__ - using Robust approach based on the offsets & dist2wall. This approach can take some time.", flush=True)
+            if Cmpi.master: print("getFrontDP; extracting donor/image point front with Robust approach based on the offsets & dist2wall. This approach can take some time.", flush=True)
             if dir_sym > 0: print("Symmetry of frontIP: Sym. Plane: %d"%dir_sym, flush=True)
         ## Robust - based on tb (input geomtery), offset, selectcells, & dist2wall approach
         ##          more expensive but proven to be more robust
 
         # Get snear
         G._getVolumeMap(t)
-        hminTmp = (C.getMinValue(t,"centers:vol"))**(1/dim)
-        hminTmp = Cmpi.allreduce(hminTmp, op=Cmpi.MIN)
-        if Cmpi.master: print('extractFrontDP__ Info: Smallest cell size (snear): %g'%hminTmp, flush=True)
+        minSnear = (C.getMinValue(t,"centers:vol"))**(1/dim)
+        minSnear = Cmpi.allreduce(minSnear, op=Cmpi.MIN)
+        if Cmpi.master: print('getFrontDP: Smallest cell size (snear): %g'%minSnear, flush=True)
         # Generate Offset - scaled tb
-        frontIP_gathScale = localOffset__(tb, dim=dim, dir_sym=dir_sym, minSnear=hminTmp, distIP=distIP)
+        frontIP_gathScale = localOffset__(tb, dim=dim, dir_sym=dir_sym, minSnear=minSnear, distIP=distIP)
         #Cmpi.convertPyTree2File(frontIP_gathScale, 'check_frontIP_gathScale.cgns') # Keep for now - debugging
 
         # blankcells - what is inside the offset
@@ -668,7 +666,7 @@ def extractFrontDP__(t, tb, frontIP_gath, dim, dir_sym, distIP, isFastApproach=T
         if len(Internal.getZones(tTmp))>0:
             DTW._distance2Walls(tTmp, frontIP_gath, type='ortho', signed=0, dim=dim, loc='nodes')
             # new cellNFront
-            C._initVars(tTmp, '{cellNFront}=({TurbulentDistance}>0.9*%g)'%hminTmp)
+            C._initVars(tTmp, '{cellNFront}=({TurbulentDistance}>0.9*%g)'%minSnear)
             #C.convertPyTree2File(tTmp, 'check_tTmp_final_proc%d.cgns'%Cmpi.rank)
             del frontIP_gath
             del t
