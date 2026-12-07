@@ -130,11 +130,12 @@ Do not try to manipulate the data directly through numpy or Python objects.
 
 ## Structured of a pyTree
 A pytree is a succession of nodes ['name', numpyArray, [node children list], 'NodeType_t']. 
+
 An example of structured zone in a pyTree reads:
 
 t (CGNSTree_t)
 |
-CGNSLibraryVersion (CGNSLibraryVersion_t) = 4.3
+CGNSLibraryVersion (CGNSLibraryVersion_t) = 4.0
 │
 └── Base (CGNSBase_t) = [CellDimension=3, PhysicalDimension=3]
     │
@@ -171,6 +172,55 @@ CGNSLibraryVersion (CGNSLibraryVersion_t) = 4.3
     │       ├── VelocityZ (DataArray_t) = float64[65, 33, 17]
     │       ├── Pressure (DataArray_t) = float64[65, 33, 17]
     │       └── TurbulentSANuTilde (DataArray_t) = float64[65, 33, 17]
+    │
+    ├── Wing_Wall (Family_t)
+        └── FamilyBC (FamilyBC_t) = "BCWall"
+
+An example of unstructured zone in a pyTree reads:
+
+t (CGNSTree_t)
+|
+CGNSLibraryVersion (CGNSLibraryVersion_t) = 4.0
+│
+└── Base (CGNSBase_t) = [CellDimension=3, PhysicalDimension=3]
+    │
+    ├── WingZone (Zone_t) = [VertexSize=[120], CellSize=[100], VertexSizeBoundary=[0]]
+    │   ├── ZoneType (ZoneType_t) = "Unstructured"
+    │   │
+    │   ├── GridCoordinates (GridCoordinates_t)
+    │   │   ├── CoordinateX (DataArray_t) = float64[120]
+    │   │   ├── CoordinateY (DataArray_t) = float64[120]
+    │   │   └── CoordinateZ (DataArray_t) = float64[120]
+    │   │
+    │   ├── Elements (Elements_t) = [3, 0]
+    |   |   ├── ElementRange (IndexRange_t) = [1, 100]
+    │   │   └── ElementConnectivity (DataArray_t) = int32[120*sizeofelts]
+    │   │    
+    │   ├── ZoneBC (ZoneBC_t)
+    │   │   ├── WingSurface (BC_t) = "BCWallViscous"
+    │   │   │   ├── PointList (PointRange_t) = [1,2,3,...] # referencing elements
+    │   │   │   └── FamilyName (FamilyName_t) = "Wing_Wall"
+    │   │   │
+    │   │   ├── Farfield (BC_t) = "BCFarfield"
+    │   │   │   └── PointRange (IndexRange_t) = [10, 40] # referencing elements
+    │   │   │
+    │   │   └── SymmetryPlane (BC_t) = "BCSymmetryPlane"
+    │   │       └── PointRange (IndexRange_t) = [40, 50]
+    │   │
+    │   ├── ZoneGridConnectivity (ZoneGridConnectivity_t)
+    │   │   └── WakeCut (GridConnectivity1to1_t) = "WingZone"
+    │   │       ├── PointRange (IndexRange_t) = [[1, 65], [33, 33], [1, 17]]
+    │   │       ├── PointRangeDonor (IndexRange_t) = [[1, 65], [33, 33], [1, 17]]
+    │   │       └── Transform (int[3]) = [1, -2, 3]
+    │   │
+    │   └── FlowSolution (FlowSolution_t)
+    │       ├── GridLocation (GridLocation_t) = "Vertex"
+    │       ├── Density (DataArray_t) = float64[120]
+    │       ├── VelocityX (DataArray_t) = float64[120]
+    │       ├── VelocityY (DataArray_t) = float64[120]
+    │       ├── VelocityZ (DataArray_t) = float64[120]
+    │       ├── Pressure (DataArray_t) = float64[120]
+    │       └── TurbulentSANuTilde (DataArray_t) = float64[120]
     │
     ├── Wing_Wall (Family_t)
         └── FamilyBC (FamilyBC_t) = "BCWall"
@@ -213,13 +263,16 @@ In sketches, entities must form a closed wire to be used with Fill.
 When possible, use "Symm" or "Shift" or "Rotate" functions to create 
 mirror, translated or rotated entities instead of creating a new entity.
 Then call T1.solve only once.
-Write the script until T1.solve. 
+Write the script until T1.solve.
 Execute it and get the returned value of freevars.
 Then, set freevars in the script using T1.instantiate.
 Finally, add a CAD write and a commented line
 calling driver.plot (for the user) at the end.
+When generating entities (lines, circles, ...), they are generally in xy plane.
+For building 3D shapes, you must use global positioning on sketches and surfaces using
+the "set" function.
 You can check what you are doing by calling writeImages. It writes 3 pngs
-with the 3 views (xy, yz, xz).
+with the 3 views ("xy.png", "yz.png", "xz.png").
 
 
 ### Write a generic script

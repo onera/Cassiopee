@@ -7,6 +7,7 @@ Write a python script that creates a 2D parametric geometry of two circles.
 Choose the parameters to have about 3 parameters and that are key parameters to the shape.
 Write all scripts and artifacts to directory @/tools/sandbox/circles.
 
+LLM tested:
 semia-small: FAIL
 semia-large: SUCCESS
 glm4.7-flash-30b: SUCCESS (4 min)
@@ -21,6 +22,7 @@ Write a python script that creates a 2D parametric sketch of a rocket.
 Choose the parameters to have about 5 parameters and that are key parameters to the shape.
 Write all scripts and artifacts to directory @/tools/sandbox/rocket.
 
+LLM tested:
 semia-small: FAIL 
 semia-large: SUCESS
 glm4.7-flash: FAIL
@@ -36,6 +38,7 @@ Choose the parameters to have 3 parameters and that are key parameters to the sh
 The shape must be made of a single connected and closed sketch.
 Write all scripts and artifacts to directory @/tools/sandbox/letterC.
 
+LLM tested:
 semia-small: overflow context, infinite loop, FAIL
 semia-large: SUCCESS (5 minutes)
 qwen3.5: FAIL
@@ -49,6 +52,7 @@ a 2D parametric sketch of a pacman shape.
 Choose the parameters to have 4 parameters that are key parameters to the shape.
 Write all scripts and artifacts to directory @/tools/sandbox/pacman.
 
+LLM tested:
 semia-small: 
 semia-large: SUCCESS (4 minutes)
 gemma4-26b: FAIL
@@ -63,6 +67,7 @@ for the eyes and one spline for the mouth and one big circle around all.
 Choose the parameters to have 4 parameters that are key parameters to the shape.
 Write all script and artifacts to @/tools/sandbox/smiley.
 
+LLM tested:
 semia-small: 
 semia-large: SUCCESS (4 minutes)
 gemma-26b: SUCCESS
@@ -76,6 +81,7 @@ a 2D parametric sketch of a
 Choose the parameters to have 3 parameters that are key parameters to the shape.
 Write all script and artifacts to @/tools/sandbox/star.
 
+LLM tested:
 semia-small: 
 semia-large: FAIL (the trigo trick)
 gemma4-26b: FAIL
@@ -88,6 +94,7 @@ a 3D parametric surface made of the union of two cubes.
 Choose the parameters to have 4 parameters that are key parameters to the shape.
 Write all scripts and artifacts to directory @/tools/sandbox/cubes.
 
+LLM tested:
 semia-small: 
 semia-large: SUCCESS (6 minutes)
 gemma4-26b: FAIL
@@ -101,4 +108,5 @@ The surface will be made by lofting a set of superellipses.
 Choose the parameters to have 3 parameters that are key parameters to the shape.
 Write all scripts and artifacts to directory @/tools/sandbox/fuselage.
 
+LLM tested:
 gemma4-26b: FAIL (bad geometry)
