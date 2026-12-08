@@ -211,7 +211,6 @@ void TGA::writeRGBA( FILE *s, const unsigned char *externalImage, int size )
 {
     // Read in RGBA data for a 32bit image. 
     unsigned char *rgba;
-    int bread;
     int i;
 
     rgba = (unsigned char *)malloc( size * 4 );
@@ -225,7 +224,7 @@ void TGA::writeRGBA( FILE *s, const unsigned char *externalImage, int size )
         rgba[i + 3] = externalImage[i + 3];
     }
 
-    bread = (int)fwrite( rgba, sizeof (unsigned char), size * 4, s ); 
+    fwrite( rgba, sizeof (unsigned char), size * 4, s ); 
     free( rgba );
 }
 
@@ -233,7 +232,6 @@ void TGA::writeRGB( FILE *s, const unsigned char *externalImage, int size )
 {
     // Read in RGBA data for a 32bit image. 
     unsigned char *rgb;
-    int bread;
     int i;
 
     rgb = (unsigned char *)malloc( size * 3 );
@@ -246,7 +244,7 @@ void TGA::writeRGB( FILE *s, const unsigned char *externalImage, int size )
         rgb[i + 2] = externalImage[i + 0];
     }
 
-    bread = (int)fwrite( rgb, sizeof (unsigned char), size * 3, s ); 
+    fwrite( rgb, sizeof (unsigned char), size * 3, s ); 
     free( rgb );
 }
 
@@ -254,7 +252,6 @@ void TGA::writeGrayAsRGB( FILE *s, const unsigned char *externalImage, int size 
 {
     // Read in RGBA data for a 32bit image. 
     unsigned char *rgb;
-    int bread;
     int i;
 
     rgb = (unsigned char *)malloc( size * 3 );
@@ -268,16 +265,14 @@ void TGA::writeGrayAsRGB( FILE *s, const unsigned char *externalImage, int size 
         rgb[i + 2] = externalImage[j];
     }
 
-    bread = (int)fwrite( rgb, sizeof (unsigned char), size * 3, s ); 
+    fwrite( rgb, sizeof (unsigned char), size * 3, s ); 
     free( rgb );
 }
 
 void TGA::writeGray( FILE *s, const unsigned char *externalImage, int size )
 {
     // Gets the grayscale image data.  Used as an alpha channel.
-    int bread;
-
-    bread = (int)fwrite( externalImage, sizeof (unsigned char), size, s );
+    fwrite( externalImage, sizeof (unsigned char), size, s );
 }
 
 TGA::TGAError TGA::saveFromExternalData( const char *name, int w, int h, TGA::TGAFormat fmt, const unsigned char *externalImage )
