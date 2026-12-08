@@ -650,6 +650,7 @@ def getFortranModDirPrefix():
     f90compiler = getFromConfigDict("f90compiler", "gfortran")
     if f90compiler == 'ifort': return '-module'
     elif f90compiler == 'ifort.exe': return '-module'
+    elif f90compiler == 'ifort': return '-module'  
     elif f90compiler == 'gfortran': return '-J'
     elif f90compiler == 'g95': return '-fmod'
     else: return ''
@@ -2721,7 +2722,7 @@ def createFortranBuilder(env, dirs=[], additionalPPArgs='', additionalFortranArg
     env.Replace(FORTRANMODDIR='MODS') # doesnt work
     args = getForArgs()
     args += additionalFortranArgs
-    if pref != '': args += [pref,'build'] # trick
+    if pref != '': args += [pref, 'build'] # trick
     env.Replace(FORTRANFLAGS=args)
     return env
 
