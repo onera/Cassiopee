@@ -15,7 +15,7 @@ def main():
     Pts = []
     for i in range(x.size): Pts.append( (x[i], y[i], 0.) )
     bump1 = T1.Spline2('bump1', Pts)
-    
+
     # exterior
     dfar = 25
     P1 = T1.Point('P1', (-dfar,0.,0.))
@@ -31,9 +31,9 @@ def main():
     l5 = T1.Line('l5', P6, P4)
 
     wall1 = T1.Sketch('wall1', [l1, bump1,l5])
-    
+
     farfield1 = T1.Sketch('farfield1', [l4,l3,l2])
-    
+
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')
     Reynolds = T1.Scalar('Reynolds')

@@ -4,7 +4,7 @@ import Roms.Driver as D
 def main():
     # Define geometry
     T1 = D.Part('Case')
-    
+
     L1 = T1.Scalar('L1', -0.3)
     L1.range = [-0.5, 0., 0.1]
 
@@ -19,7 +19,7 @@ def main():
     P3 = T1.Point('P3', (L2,0,0))
     P4 = T1.Point('P4', (L1,H,0))
     P5 = T1.Point('P5', (L2,H,0))
-    
+
     line1 = T1.Line('line1', P2, P1)
     line2 = T1.Line('line2', P1, P3)
     line3 = T1.Line('line3', P3, P5)
