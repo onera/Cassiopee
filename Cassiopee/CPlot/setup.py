@@ -7,7 +7,7 @@
 # optional: MPEG, OSMesa
 #=============================================================================
 import os
-from setuptools import setup, Extension
+from setuptools import setup
 from importlib.util import spec_from_file_location, module_from_spec
 import KCore.Dist as Dist
 
@@ -19,38 +19,38 @@ def loadModuleFromPath(modname):
     spec.loader.exec_module(mod)
     return mod
 
-additionalLibPaths = Dist.getAdditionalLibPaths()
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-additionalLibs = Dist.getAdditionalLibs()
-
 # Write setup.cfg file
 Dist.writeSetupCfg()
 
 # Write build info to file
 Dist.writeBuildInfo("CPlot/CPlot.py")
 
-# Test if numpy exists =======================================================
-(numpyVersion, numpyIncDir, numpyLibDir) = Dist.checkNumpy()
+# Test if numpy exists
+numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 
-# Test if kcore exists =======================================================
-(kcoreVersion, kcoreIncDir, kcoreLibDir) = Dist.checkModuleCassiopee("KCore")
+# Test if kcore exists
+kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
 prod = os.getenv("ELSAPROD")
 if prod is None:
     raise ValueError("Environment variable ELSAPROD must be set.")
-libraryDirs = ["build/"+prod]
-includeDirs = [numpyIncDir, kcoreIncDir, kcoreLibDir+'/../include']
+
+# Setting library paths
+libraryDirs = ["build/" + prod]
+includeDirs = [numpyIncDir, kcoreIncDir, kcoreLibDir + '/../include']
 
 libraries = []
-(ok, libs, paths) = Dist.checkCppLibs()
-libraryDirs += paths; libraries += libs
-(ok, libs, paths) = Dist.checkFortranLibs()
-libraryDirs += paths; libraries += libs
+ok, libs, paths = Dist.checkCppLibs()
+libraryDirs += paths
+libraries += libs
+ok, libs, paths = Dist.checkFortranLibs()
+libraryDirs += paths
+libraries += libs
 
-# Test if MPEG exists =========================================================
+# Test if MPEG exists
 srcs = loadModuleFromPath('srcs')
 if srcs.MPEG:
-    (mpeg, mpegIncDir, mpegLib) = Dist.checkMpeg()
+    mpeg, mpegIncDir, mpegLib = Dist.checkMpeg()
     if mpeg:
         libraries += ["avcodec", "avutil"]
         libraryDirs += [mpegLib]
@@ -59,11 +59,10 @@ if srcs.MPEG:
 libraryDirs += [kcoreLibDir]
 libraries += ["kcore"]
 
-# Test if libmpi exists ======================================================
-(mpi, mpiIncDir, mpiLibDir, mpiLibs) = Dist.checkMpi()
+# Test if libmpi exists
+mpi, mpiIncDir, mpiLibDir, mpiLibs = Dist.checkMpi()
 
-
-# Test if GL exists ==========================================================
+# Test if GL exists
 #(isGL, GLIncDir, GLLibDir) = Dist.checkGL()
 isGL = True; GLIncDir = []; GLLibDir = []
 
@@ -81,44 +80,38 @@ else:
     libraries += ["Xi", "Xmu", "rt"]
     libGL = ['GL', 'GLU']
 
-# Test if OSMesa exists =======================================================
-(OSMesa, OSMesaIncDir, OSMesaLibDir, OSMesaLibname) = Dist.checkOSMesa()
+# Test if OSMesa exists
+OSMesa, OSMesaIncDir, OSMesaLibDir, OSMesaLibname = Dist.checkOSMesa()
 
-# Extensions =================================================================
-EXTRA = ['-D__SHADERS__']
+# Extensions
+ADDITIONALCPPFLAGS = ['-D__SHADERS__']
 if mpi:
     libraryDirs.append(mpiLibDir)
     includeDirs.append(mpiIncDir)
     libraries += mpiLibs
-    EXTRA += ['-D_MPI']
-EXTRA += Dist.getCppArgs()
+    ADDITIONALCPPFLAGS += ['-D_MPI']
 
-extensions = []
+extensionsList = []
 if isGL:
-    extensions += [
-        Extension('CPlot.cplot',
-                  sources=['CPlot/cplot.cpp'],
-                  include_dirs=["CPlot", "CPlot/Shaders"]+additionalIncludePaths+includeDirs,
-                  library_dirs=additionalLibPaths+libraryDirs,
-                  libraries=['cplot', 'cplot1', 'cplot', 'cplot1']+libGL+libraries+additionalLibs,
-                  extra_compile_args=EXTRA,
-                  extra_link_args=Dist.getLinkArgs())
-    ]
+    extensionsList += Dist.createExtension(
+        name="CPlot.cplot",
+        includeDirs=["CPlot/Shaders"] + includeDirs,
+        libraryDirs=libraryDirs,
+        libraries=["cplot", "cplot1", "cplot", "cplot1"] + libGL + libraries,
+        extraCompileArgs=ADDITIONALCPPFLAGS
+    )
 
 if OSMesa:
-    extensions += [
-        Extension('CPlot.cplotOSMesa',
-                  sources=['CPlot/cplotOSMesa.cpp'],
-                  include_dirs=["CPlot", "CPlot/Shaders150"]+additionalIncludePaths+includeDirs+[OSMesaIncDir],
-                  library_dirs=additionalLibPaths+libraryDirs+[OSMesaLibDir],
-                  libraries=['cplot', 'cplot2', 'cplot', 'cplot2', OSMesaLibname]+libraries+additionalLibs+libGL,
-                  extra_compile_args=EXTRA+['-D__MESA__'],
-                  extra_link_args=Dist.getLinkArgs())
-    ]
+    extensionsList += Dist.createExtension(
+        name="CPlot.cplotOSMesa",
+        includeDirs=["CPlot/Shaders150"] + includeDirs + [OSMesaIncDir],
+        libraryDirs=libraryDirs + [OSMesaLibDir],
+        libraries=["cplot", "cplot2", "cplot", "cplot2", OSMesaLibname] + libGL + libraries,
+        extraCompileArgs=ADDITIONALCPPFLAGS + ["-D__MESA__"]
+    )
 
-
-# Setup ======================================================================
+# Setup
 setup(
-    ext_modules=extensions,
+    ext_modules=extensionsList,
     **Dist.getPyprojectLicenseOptions()
 )

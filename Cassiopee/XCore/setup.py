@@ -6,7 +6,7 @@
 # KCore library
 #=============================================================================
 import os
-from setuptools import setup, Extension
+from setuptools import setup
 from importlib.util import spec_from_file_location, module_from_spec
 import KCore.Dist as Dist
 
@@ -18,45 +18,41 @@ def loadModuleFromPath(modname):
     spec.loader.exec_module(mod)
     return mod
 
-additionalLibPaths = Dist.getAdditionalLibPaths()
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-additionalLibs = Dist.getAdditionalLibs()
-
 # Write setup.cfg file
 Dist.writeSetupCfg()
 
 # Write build info to file
 Dist.writeBuildInfo("XCore/XCore.py")
 
-# Get compilers from Distutils ================================================
-(cc, cxx, opt, basecflags, ccshared, ldshared, so_ext) = Dist.getDistUtilsCompilers()
+# Get compilers from Distutils
+cc, cxx, opt, basecflags, ccshared, ldshared, so_ext = Dist.getDistUtilsCompilers()
 
-# Python ======================================================================
-(pythonVersion, pythonIncDir, pythonLibDir, pythonLibs) = Dist.checkPython()
+# Python
+pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
-# Test if numpy exists =======================================================
-(numpyVersion, numpyIncDir, numpyLibDir) = Dist.checkNumpy()
+# Test if numpy exists
+numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 
-# Test if kcore exists =======================================================
-(kcoreVersion, kcoreIncDir, kcoreLibDir) = Dist.checkModuleCassiopee("KCore")
+# Test if kcore exists
+kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
 # Test if fortran exists
-(ok, fortranLibs, fortranLibDir) = Dist.checkFortranLibs()
+ok, fortranLibs, fortranLibDir = Dist.checkFortranLibs()
 
-# Test if libmpi exists ======================================================
-(mpi, mpiIncDir, mpiLibDir, mpiLibs) = Dist.checkMpi()
-(mpi4py, mpi4pyIncDir, mpi4pyLibDir) = Dist.checkMpi4py()
+# Test if libmpi exists
+mpi, mpiIncDir, mpiLibDir, mpiLibs = Dist.checkMpi()
+mpi4py, mpi4pyIncDir, mpi4pyLibDir = Dist.checkMpi4py()
 
 prod = os.getenv("ELSAPROD")
 if prod is None:
     raise ValueError("Environment variable ELSAPROD must be set.")
 
-# Setting libraryDirs, include dirs and libraries =============================
-libraryDirs = ["build/"+prod, kcoreLibDir]+fortranLibDir
+# Setting library paths
+libraryDirs = ["build/" + prod, kcoreLibDir] + fortranLibDir
 includeDirs = [numpyIncDir, kcoreIncDir]
+libraries = ["xcore"]
 
 srcs = loadModuleFromPath('srcs')
-libraries = ["xcore"]
 if srcs.ZOLTAN and mpi: libraries += ["zoltan"]
 if srcs.SCOTCH: libraries += ["scotch1", "scotch2"]
 if srcs.PARADIGMA != 0: libraries += ["pdm"]
@@ -71,7 +67,8 @@ if cc == 'icc':
     ADDITIONALCPPFLAGS = ['-fpermissive']
 elif cc == 'gcc':
     ADDITIONALCPPFLAGS = ['-fpermissive']
-else: ADDITIONALCPPFLAGS = []
+else:
+    ADDITIONALCPPFLAGS = []
 
 if mpi:
     libraryDirs.append(mpiLibDir)
@@ -82,25 +79,23 @@ if mpi4py:
     includeDirs.append(mpi4pyIncDir)
 if mpi: libraries += mpiLibs
 
-(ok, libs, paths) = Dist.checkCppLibs()
-libraryDirs += paths; libraries += libs
+ok, libs, paths = Dist.checkCppLibs()
+libraryDirs += paths
+libraries += libs
 
-# Extensions ==================================================================
-listExtensions = []
-listExtensions.append(
-    Extension(
-        'XCore.xcore',
-        sources=['XCore/xcore.cpp'],
-        include_dirs=["XCore"]+additionalIncludePaths+includeDirs,
-        library_dirs=additionalLibPaths+libraryDirs,
-        libraries=libraries+additionalLibs,
-        extra_compile_args=Dist.getCppArgs() + ADDITIONALCPPFLAGS,
-        extra_link_args=Dist.getLinkArgs()
-    )
+# Extensions
+extensionsList = Dist.createExtension(
+    name="XCore.xcore",
+    includeDirs=includeDirs,
+    libraryDirs=libraryDirs,
+    libraries=libraries,
+    extraCompileArgs=ADDITIONALCPPFLAGS
 )
 
-listExtensionsPyx = []
 cython = Dist.checkCython()
+extensionsListPyx = []
+paradigmaDir = ""
+def cythonize(srcs, include_path): return []
 
 if cython and mpi and mpi4py:
     if srcs.PARADIGMA == 2:
@@ -110,33 +105,34 @@ if cython and mpi and mpi4py:
         srcs_paradigma = loadModuleFromPath('srcs_paradigma')
         paradigmaDir = "XCore/paradigma23"
     if srcs.PARADIGMA != 0:
-        PPATH = srcs_paradigma.PPATH
         from Cython.Build import cythonize
+        PPATH = srcs_paradigma.PPATH
+        includeDirs = [
+            PPATH,
+            f"{PPATH}/ppart",
+            f"{PPATH}/struct",
+            f"{PPATH}/pario",
+            f"{PPATH}/mesh",
+            f"{PPATH}/meshgen",
+            f"{PPATH}/mpi_wrapper",
+            f"{PPATH}/util"
+        ] + includeDirs + [pythonIncDir]
         for c in srcs_paradigma.pyx_srcs:
             name = c.replace('.pyx', '')
             names = name.split('/')
-            name = names[0]+'.'+names[-1]
-            listExtensionsPyx.append(
-                Extension(
-                    name,
-                    sources=[c],
-                    include_dirs=["XCore","%s"%PPATH,"%s/ppart"%PPATH,"%s/struct"%PPATH,"%s/pario"%PPATH,"%s/mesh"%PPATH,"%s/meshgen"%PPATH,"%s/mpi_wrapper"%PPATH, "%s/util"%PPATH]+additionalIncludePaths+[numpyIncDir, kcoreIncDir, mpiIncDir, mpi4pyIncDir, pythonIncDir],
-                    library_dirs=additionalLibPaths+libraryDirs,
-                    libraries=libraries+additionalLibs,
-                    extra_compile_args=Dist.getCppArgs()+ADDITIONALCPPFLAGS,
-                    extra_link_args=[],
-                    language='c++'
-                )
+            name = names[0] + '.' + names[-1]
+            extensionsListPyx += Dist.createExtension(
+                name=name,
+                sources=[c],
+                includeDirs=includeDirs,
+                libraryDirs=libraryDirs,
+                libraries=libraries,
+                extraCompileArgs=ADDITIONALCPPFLAGS,
+                language="c++"
             )
-    else:
-        def cythonize(srcs, include_path): return []
-        paradigmaDir = ''
-else:
-    def cythonize(srcs, include_path): return []
-    paradigmaDir = ''
 
-# setup ======================================================================
+# Setup
 setup(
-    ext_modules=listExtensions+cythonize(listExtensionsPyx, include_path=[paradigmaDir]),
+    ext_modules=extensionsList + cythonize(extensionsListPyx, include_path=[paradigmaDir]),
     **Dist.getPyprojectLicenseOptions()
 )
