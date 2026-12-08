@@ -99,7 +99,7 @@ def solve(args, logfile, hpcDict):
             "kpython",
             "-n", str(hpcDict["nprocs"]),
             "-t", str(hpcDict["nthreads"]),
-            "-m", "Adapt.run",
+            "-m", "Apps.Adapt.run",
             *args
         ],
         logfile,
@@ -113,7 +113,7 @@ def remesh(args, logfile):
         "REMESH",
         [
             "kpython",
-            "-m", "Adapt.remesh",
+            "-m", "Apps.Adapt.remesh",
             *args
         ],
         logfile,
@@ -127,7 +127,7 @@ def interpolate(args, logfile):
         "INTERPOLATE",
         [
             "kpython",
-            "-m", "Adapt.interp",
+            "-m", "Apps.Adapt.interp",
             *args
         ],
         logfile,

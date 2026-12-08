@@ -180,12 +180,14 @@ def _buildComponent(configDict):
         for f in faces:
             mp[f-1][0] = f"sym{c}"; c += 1
 
+    zsav = Internal.copyTree(mp[0])
     z = mp[0]
     C._mergeConnectivities(mp) # merge points
     elts = Internal.getElementNodes(z)
     for c, e in enumerate(elts): # change connect names
         e[0] = mp[c][0]
-
+    mp[0] = zsav
+    
     zbc = Internal.newZoneBC(parent=z)
 
     start = 0
