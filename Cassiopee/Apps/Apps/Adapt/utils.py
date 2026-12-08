@@ -410,7 +410,7 @@ def cleanWorkingFolder(configDict=None):
     filenames = (
         ".configFull.yaml",
         "runData.json",
-        "surface.step",
+        "case.step",
         "borders.cgns",
         inputFilename + "1.cgns",
         inputFilename + "2.cgns",

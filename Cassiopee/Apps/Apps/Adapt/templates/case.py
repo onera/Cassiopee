@@ -22,7 +22,7 @@ def main():
     T1.instantiate(point)
 
     # Write CAD
-    sketch1.writeCAD('surface.step')
+    sketch1.writeCAD('case.step')
 
     #D.DRIVER.plot()
 

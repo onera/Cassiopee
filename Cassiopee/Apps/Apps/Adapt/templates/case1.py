@@ -1,5 +1,4 @@
 # Case definition
-import Adapt
 import Roms.Driver as D
 
 def main():
@@ -36,7 +35,7 @@ def main():
     T1.instantiate(point)
 
     # Write CAD
-    T1.writeCAD('surface.step')
+    T1.writeCAD('case.step')
 
     #D.DRIVER.plot()
 

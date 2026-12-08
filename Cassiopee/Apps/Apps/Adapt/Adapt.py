@@ -197,14 +197,14 @@ def adapt(args):
 
         try:
             from . import components
-            #components._buildComponent(configDict)
-            #if args.stop_after_component == 1: sys.exit(0)
-            components._buildComponent1(configDict)
+            components._buildComponent(configDict)
             if args.stop_after_component == 1: sys.exit(0)
-            components._buildComponent2(configDict)
-            if args.stop_after_component == 2: sys.exit(0)
-            components._buildComponent3(configDict)
-            if args.stop_after_component == 3: sys.exit(0)
+            #components._buildComponent1(configDict)
+            #if args.stop_after_component == 1: sys.exit(0)
+            #components._buildComponent2(configDict)
+            #if args.stop_after_component == 2: sys.exit(0)
+            #components._buildComponent3(configDict)
+            #if args.stop_after_component == 3: sys.exit(0)
         except Exception as e:
             print(configDict)
             print(f"Error: {e}.")

@@ -9,7 +9,7 @@ import json
 # build component in one go when everything is in CAD
 def _buildComponent(configDict):
     """Build component (surface) start and back."""
-    hook = OCC.readCAD("surface.step")
+    hook = OCC.readCAD("case.step")
 
     #======
     # start
@@ -237,10 +237,9 @@ def _buildComponent(configDict):
 
     return None
 
-
 def _buildComponent1(configDict):
     """Build component1 (surface) start and back."""
-    hook = OCC.readCAD("surface.step")
+    hook = OCC.readCAD("case.step")
 
     #======
     # start
@@ -310,7 +309,7 @@ def _buildComponent1(configDict):
 def _buildComponent2(configDict):
     """Build component2 (outer) back and start."""
     DFAR = configDict["initialMesh"]["dfar"]
-    hook = OCC.readCAD("surface.step")
+    hook = OCC.readCAD("case.step")
     bbox = OCC.getBoundingBox(hook)
     OCC.freeHook(hook)
 
