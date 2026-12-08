@@ -14,7 +14,7 @@ __TOL__ = 1.0e-9
 #==================================================================
 # Helper functions for input geometry tree (tb)
 #==================================================================
-def createTboxSnear__(tb, vmins, snears, dim=3):
+def getRefinementZones__(tb, vmins, snears, dim=3):
     import Geom.PyTree as D
     import Geom.IBM as D_IBM
 
@@ -81,26 +81,28 @@ def createTboxSnear__(tb, vmins, snears, dim=3):
 
     return snears, tboxSnear, snearsTboxSnear, vminsTboxSnear
 
-def createExtension__(tbIn):
-    ## Function objection: add a small extension to the previously marked symmetry/boundary planes. │
-    ## Note: it is not an extrusion for simulation purposes. It is a very limited extension for offset generation purposes.
-    ##    │││                    │││
-    ##    │││───────┐         ┌──│││───────┐
-    ##    │││ GEOM  │    -->  │  │││ GEOM  │
-    ##    │││───────┘         └──│││───────┘
-    ##    │││                    │││
-    ##     ↑                      ↑
-    ## Domain boundary        Domain boundary
-    if Cmpi.master: print('Creating automatic extension at symmetry plane...start', flush=True)
+def createExtension(tb):
+    """Create a small extension of the geometry tree at the symmetry plane."""
 
-    tb = Internal.copyTree(tbIn)
-    bases = Internal.getBases(tb)
+    # illustration:
+    #    │││                    │││
+    #    │││───────┐         ┌──│││───────┐
+    #    │││ GEOM  │    -->  │  │││ GEOM  │
+    #    │││───────┘         └──│││───────┘
+    #    │││                    │││
+    #     ↑                      ↑
+    # Domain boundary        Domain boundary
+
+    if Cmpi.master: print('getIBMInfo: creating automatic extension at symmetry plane', flush=True)
+
+    tbExtSym = Internal.copyTree(tb)
+    bases = Internal.getBases(tbExtSym)
     # do each base separately
     for bTmp in bases:
         saveZones2 = [] # new zones post extrusion to keep
         zoneNameRmv = [] # zones to Rmv
         zones = Internal.getZones(bTmp)
-        for z  in zones:
+        for z in zones:
             n = Internal.getNodeFromName(z, 'isAddKplane')
             if n:
                 tolLocalPlane = 100*__TOL__
@@ -118,10 +120,10 @@ def createExtension__(tbIn):
                 varName  = 'sx'
                 varName2 = 'CoordinateX'
                 if abs(maxval[1]-minval[1]) < tolLocalPlane:
-                    varName  = 'sy'
+                    varName = 'sy'
                     varName2 = 'CoordinateY'
                 elif abs(maxval[2]-minval[2]) < tolLocalPlane:
-                    varName  = 'sz'
+                    varName = 'sz'
                     varName2 = 'CoordinateZ'
 
                 minval = C.getMinValue(z, 'centers:%s'%varName)
@@ -163,89 +165,93 @@ def createExtension__(tbIn):
 
         # remove old zones - planar zones only
         for zoneNameTmp in zoneNameRmv:
-            node = Internal.getNodeFromNameAndType(tb, zoneNameTmp, 'Zone_t')
-            Internal._rmNode(tb, node)
-    Internal._rmNodesFromType(tb, "FlowSolution_t")
-    Internal._rmNodesFromType(tb, "UserDefinedData_t")
-    if Cmpi.master: print('Creating automatic extension at symmetry plane...end', flush=True)
+            node = Internal.getNodeFromNameAndType(tbExtSym, zoneNameTmp, 'Zone_t')
+            Internal._rmNode(tbExtSym, node)
 
-    return tb
+    Internal._rmNodesFromType(tbExtSym, "FlowSolution_t")
+    Internal._rmNodesFromType(tbExtSym, "UserDefinedData_t")
 
-def vminsInputCheck__(vminsIN, nbasesTMP, levelMaxTMP):
-    if levelMaxTMP < 1: levelMaxTMP = 50 # max value
+    return tbExtSym
 
-    vminsTMP = copy.deepcopy(vminsIN)
-    # list of vminsTMP
-    if isinstance(vminsTMP,list):
-        # vmin = [] & vmin =[[],[]] for 3 bases
-        if not isinstance(vminsTMP[0],list): vminsTMP = [vminsTMP] # vmin = [] --> vmin = [[]]
+def checkVmins__(tb, vmins, levelMax):
+    if levelMax < 1: levelMax = 50 # max value
 
-        # vmin = [[],[]] --> vmin = [[],[],[]] for 3 bases
-        while len(vminsTMP) < nbasesTMP: vminsTMP.append(vminsTMP[-1])
+    nbases = len(Internal.getBases(tb))
+
+    if isinstance(vmins,list):
+        if not vmins:
+            raise ValueError('getIBMInfo: vmins list is empty. Exiting...')
+            Cmpi.abort(1)
+
+        vminList = copy.deepcopy(vmins)
+        if not isinstance(vminList[0], list):
+            # flat list -> one list, replicated to all bases
+            vminList = [vminList]
     else:
-        # vmin = 10
-        vminsTMP = numpy.ones((nbasesTMP,levelMaxTMP))*vminsTMP
-        vminsTMP = vminsTMP.tolist() # needed
+        # scalar -> one list, replicated to all bases
+        vminList = [[vmins]]
 
-    vminsLocal = numpy.ones((nbasesTMP, levelMaxTMP))
-    for nob in range(nbasesTMP):
-        if not isinstance(vminsTMP[nob],list):
-            vminsLocal[nob][:] = vminsTMP[nob][:]
-        elif len(vminsTMP[nob]) < levelMaxTMP:
-            vminsLocal[nob][:len(vminsTMP[nob])] = vminsTMP[nob][:]
-            vminsLocal[nob][len(vminsTMP[nob]):] = vminsTMP[nob][-1]
-        elif len(vminsTMP[nob]) > levelMaxTMP:
-            vminsLocal[nob][:] = vminsTMP[nob][:levelMaxTMP]
-        else:
-            vminsLocal[nob][:] = vminsTMP[nob][:]
+    if len(vminList) > nbases: vminList = vminList[:nbases]
+    while len(vminList) < nbases: vminList.append(vminList[-1])
 
-    vminsTMP = []
-    for nob in range(nbasesTMP):
-        vminsTMP.append(list(vminsLocal[nob]))
-        vminsTMP[nob] = [max(5,v) for v in vminsTMP[nob]] # vmin values should not be inferior to a given threshold
-    return vminsTMP
+    vminsOut = []
+    for nob in range(nbases):
+        vb = vminList[nob]
+        if not isinstance(vb, list): vb = [vb]
+        vb = (vb + [vb[-1]]*levelMax)[:levelMax] # pad by repeating the last value, then truncate to levelMax
+        vb = [max(5,v) for v in vb] # vmin values should not be inferior to a given threshold (5)
+        vminsOut.append(vb)
 
-def getListSnear__(tb, snears):
-    # List of snears
+    return vminsOut
+
+def checkSnears__(tb, snears):
     if not isinstance(snears, list):
-        snearsList = []
-        for baseTmp in Internal.getBases(tb):
-            bodies    = Internal.getZones(baseTmp)
-            snearsTmp = [snears*1.]*len(bodies)
+        snearList = []
+        for b in Internal.getBases(tb):
+            bodies = Internal.getZones(b)
+            snearLocal = [snears*1.]*len(bodies)
             for c, z in enumerate(bodies):
                 n = Internal.getNodeFromName2(z, 'snear')
-                if n is not None: snearsTmp[c] = Internal.getValue(n)*1.
-            snearsList.append(snearsTmp)
+                if n is not None: snearLocal[c] = Internal.getValue(n)*1.
+            snearList.append(snearLocal)
+        snearsOut = snearList
     else:
+        snearsOut = copy.deepcopy(snears)
         bodies = Internal.getZones(tb)
-        if len(bodies) != len(snears): raise ValueError('generateAMRMesh (generateSkeletonMesh__): Number of bodies is not equal to the size of snears.')
-    snears = snearsList
-    nbases = len(Internal.getBases(tb))
-    return snears, nbases
+        if len(bodies) != len(snearsOut):
+            raise ValueError('getIBMInfo: number of bodies is not equal to the size of snears. Exiting...')
+            Cmpi.abort(errorcode=1)
 
-def checkBaseNames__(tb, tbox):
+    return snearsOut
+
+def checkBases__(tbNoSym, tbox):
     # check consistency of base names in tb and tbox
     # check that tb does not have base names that repeat
     # check that the tb and tbox do not have the same names
     baseNameListLocal = []
-    for b in Internal.getBases(tb):
+    nbases = 0
+    nboxes = 0
+    for b in Internal.getBases(tbNoSym):
         if b[0] in baseNameListLocal:
-            raise ValueError('Tb must have bases with distinct names. Exiting...')
+            raise ValueError('getIBMInfo: geom tree (tb) must have bases with distinct names. Exiting...')
             Cmpi.abort(errorcode=1)
         else:
+            nbases += 1
             baseNameListLocal.append(b[0])
     if tbox is not None:
         for b in Internal.getBases(tbox):
             if b[0] in baseNameListLocal:
-                raise ValueError('Tb and Tbox have a base with the same name. Tbox must have base names that are distinct to those found in tb. Exiting...')
+                raise ValueError('getIBMInfo: geom and refinement trees (tb & tbox) share at least one base name. \
+                    Tbox must have base names that are distinct to those found in tb. Exiting...')
                 Cmpi.abort(errorcode=1)
             else:
+                nboxes += 1
                 baseNameListLocal.append(b[0])
-    return None
+    return nbases+nboxes, nboxes
 
-def getSymmetryPlaneInfo__(tb, dim=3):
-    # determine where the symmetry plane is by dir
-    # 1 : xmin, 2 : ymin, 3 = zmin
+def getSymmetryPlaneInfo(tb, dim=3):
+    """Get the symmetry direction (if any)."""
+
     baseSYM = Internal.getNodesFromName1(tb, "SYM")
     dir_sym = 0
     if baseSYM:
@@ -268,9 +274,9 @@ def getSymmetryPlaneInfo__(tb, dim=3):
 # if opt: mmgs is used to coarsen the tb surface to optimize distance field
 # returns a tree toffset
 #==================================================================
-def cleanOffset__(offsetTmp):
-    ## Get estimates of the edges of the surface mesh
-    a = G.bboxOfCells(offsetTmp)
+def _cleanOffset__(offset, verbose=0):
+    # Get estimates of the edges of the surface mesh
+    a = G.bboxOfCells(offset)
     values2print = []
     for var in ['x', 'y', 'z']:
         C._initVars(a, '{centers:edge_%s}=abs({centers:%smax}-{centers:%smin})'%(var, var, var))
@@ -282,13 +288,13 @@ def cleanOffset__(offsetTmp):
     minVal = numpy.array(values2print[:3])[:,1]
     meanVal = numpy.array(values2print[:3])[:,0]
     closeVal = max(0.975 * minVal.mean() + 0.025 * meanVal.mean(), 1.e-6) # 0.975 & 0.025 are partially 'arbitrary' - TODO: better choice of weights
-    if Cmpi.master: print('Offset: Close value:: %g'%closeVal, flush=True)
-    Internal._rmNodesFromType(offsetTmp, "FlowSolution_t")
-    Internal._rmNodesFromType(offsetTmp, "UserDefinedData_t")
-    offsetTmp = G.close(offsetTmp, tol=closeVal)
-    return offsetTmp
+    if Cmpi.master and verbose > 1: print('generateOffsetIBM: close offset with tolerance = %g'%closeVal, flush=True)
+    Internal._rmNodesFromType(offset, "FlowSolution_t")
+    Internal._rmNodesFromType(offset, "UserDefinedData_t")
+    G._close(offset, tol=closeVal)
+    return None
 
-def _autoRemeshGeom__(tb):
+def _autoRemeshGeom__(tb, verbose=0):
     for baseLocal in Internal.getBases(tb):
         zones = Internal.getZones(baseLocal)
         zones = C.convertArray2Tetra(zones)
@@ -298,26 +304,24 @@ def _autoRemeshGeom__(tb):
         # hausd is a length and must be adapted to the dimensions of each case
         hausd = max(bbz[3]-bbz[0], bbz[4]-bbz[1], bbz[5]-bbz[2])/10000.
         hmax = hausd*1000
-        if Cmpi.master:
-            print('Remeshing (tb) surface mesh --> Maximum chordal deviation between final and initial mesh::%g || Maximum mesh step in final mesh::%g'%(hausd, hmax), flush=True)
-        # exteriorFaces currently crashes if the surface is closed
+        if Cmpi.master and verbose > 1:
+            print('generateOffsetIBM: remeshing surface mesh - maximum chordal deviation between final and initial \
+                mesh:%g || maximum mesh step in final mesh:%g'%(hausd, hmax), flush=True)
         fixedConstraints = P.exteriorFaces(z)
         fixedConstraints = T.splitConnexity(fixedConstraints)
         z = G.mmgs(z, hausd=hausd, hmax=hmax, fixedConstraints=fixedConstraints)
         baseLocal[2] = [z]
     return None
 
-def generateListOfOffsets__(tb, snears, offsetValues=[], dim=3, opt=False, nboxes=0, tbExtSym=None, blankCellsAlgo='xray'):
+def generateOffsetList__(tb, snears, offsetValues=[], dim=3, opt=False, nboxes=0, tbExtSym=None, blankCellsAlgo='xray', verbose=0):
     import Geom.IBM as D_IBM
     debugCheck = False
 
     if offsetValues == []: return []
 
-    if Cmpi.master: print('Generating list of offsets...start', flush=True)
-
     minSnear = min([snearLocal[0] for snearLocal in snears])
 
-    dir_sym = getSymmetryPlaneInfo__(tb, dim=dim)
+    dir_sym = getSymmetryPlaneInfo(tb, dim=dim)
     baseSYM = Internal.getNodesFromName1(tb, "SYM")
     listShiftBase = []
     if baseSYM is not None:
@@ -331,12 +335,12 @@ def generateListOfOffsets__(tb, snears, offsetValues=[], dim=3, opt=False, nboxe
 
     nbases = len(Internal.getBases(tb))
     if opt and dim == 3:
-        _autoRemeshGeom__(tb)
+        _autoRemeshGeom__(tb, verbose=verbose)
 
         # tbExtSym: tb version 2 - it is tb with an small extrusion outward of the calc. domain to guarantee a correct offset for the near body offsets.
         # This is a (very) temporary fix & is intended to be replaced with a more suitable approach after extensive testing.
         # Current use: 3D symmetric cases & needed for the CRM case 1 of the HLPW5.
-        if tbExtSym is not None:_autoRemeshGeom__(tbExtSym)
+        if tbExtSym is not None: _autoRemeshGeom__(tbExtSym, verbose=verbose)
 
     toffset = C.newPyTree()
     no_offsetGlobal = 0
@@ -404,7 +408,7 @@ def generateListOfOffsets__(tb, snears, offsetValues=[], dim=3, opt=False, nboxe
         DTW._distance2Walls(b, tbLocal, type='ortho', loc='nodes', signed=0)
         tElapse = time.perf_counter()-t0
         tElapse = Cmpi.allreduce(tElapse, op=Cmpi.MAX)
-        if Cmpi.master: print("Generate list of offsets: Base %s Num. %d:dist2wall: %.2fs"%(bname, nob, tElapse), flush=True)
+        if Cmpi.master and verbose > 0: print("generateOffsetIBM: generate list of offsets for base %d [DTW : %gs]"%(nob, tElapse), flush=True)
 
         # blanking (xray or tri)
         BM = numpy.ones((1, 1), dtype=numpy.int32)
@@ -412,7 +416,7 @@ def generateListOfOffsets__(tb, snears, offsetValues=[], dim=3, opt=False, nboxe
         # using the input bodies provided (tb & tbox) - safe to use blankCellsTri
         if dim == 2 or blankCellsAlgo == 'xray': X._blankCells(t, [tbLocal], BM, blankingType='node_in', dim=dim, XRaydim1=XRAYDIM1, XRaydim2=XRAYDIM2)
         else: X._blankCellsTri(t, [tbLocal], BM, blankingType='node_in')
-        C._initVars(t, '{TurbulentDistance}={TurbulentDistance}*({cellN}>0.)-{TurbulentDistance}*({cellN}<1.)') # signed distance
+        C._initVars(t, '{TurbulentDistance} = {TurbulentDistance}*({cellN}>0.)-{TurbulentDistance}*({cellN}<1.)') # signed distance
         if debugCheck: Cmpi.convertPyTree2File(b, 'meshForOffsetBase%d.cgns'%nob)
 
         # generate offsets through isosurfaces
@@ -421,16 +425,16 @@ def generateListOfOffsets__(tb, snears, offsetValues=[], dim=3, opt=False, nboxe
         # all body offsets are prefaced by 'z_offsetBase' - only the zone name
         # all tbox offsets are prefaced by 'Tbox_offsetBase' - only the zone name
         for no_offset, offsetval in enumerate(offsetValues[nob]):
-            if Cmpi.master: print("Offset %d - value: %g - snear: %g"%(no_offset, offsetval, snears[nob][0]*2**no_offset), flush=True)
+            if Cmpi.master and verbose > 1: print("generateOffsetIBM: Base %d - offset %d for value %g (snear %g)"%(nob, no_offset, offsetval, snears[nob][0]*2**no_offset), flush=True)
             iso = P.isoSurfMC(t, 'TurbulentDistance', offsetval)
             iso = Cmpi.allgatherZones(iso)
             iso = C.convertArray2Tetra(iso)
             iso = T.join(iso)
-            if debugCheck and Cmpi.master:C.convertPyTree2File(iso,'offset_Before%d_%d.cgns'%(nob, no_offset)) #leave here for now - related to cleanOffset
-            iso = cleanOffset__(offsetTmp=iso)
-            if debugCheck and Cmpi.master:C.convertPyTree2File(iso,'offset_After%d_%d.cgns'%(nob, no_offset)) #leave here for now - related to cleanOffset
+            if debugCheck and Cmpi.master:C.convertPyTree2File(iso, 'offset_Before%d_%d.cgns'%(nob, no_offset)) #leave here for now - related to cleanOffset
+            _cleanOffset__(offset=iso, verbose=verbose)
+            if debugCheck and Cmpi.master:C.convertPyTree2File(iso, 'offset_After%d_%d.cgns'%(nob, no_offset)) #leave here for now - related to cleanOffset
             iso = T.smooth(iso)
-            iso[0]='%s%d_%d'%(preffixLocal, nob, no_offset)
+            iso[0] = '%s%d_%d'%(preffixLocal, nob, no_offset)
             D_IBM._setSnear(iso, snears[nob][0]*2**no_offset)
             C._addBase2PyTree(toffset, 'OFFSETBase%d_%d'%(nob, no_offset))
             toffset[2][no_offsetGlobal+1][2] = [iso]
@@ -442,16 +446,14 @@ def generateListOfOffsets__(tb, snears, offsetValues=[], dim=3, opt=False, nboxe
 # Automatic skeleton mesh generation
 # Generates an isotropic skeleton mesh to be adapted then by AMR
 #==================================================================
-def _addPhysicalBCs__(z_ngon, tb, dim=3):
+def _addPhysicalBCs__(o, dir_sym, dim=3):
     # Addition of Physical BCs on the skeleton NGON Mesh
-    bbo = G.bbox(z_ngon)
-
-    dir_sym = getSymmetryPlaneInfo__(tb,dim=dim)
+    bbo = G.bbox(o)
 
     xmin = bbo[0]; ymin = bbo[1]; zmin = bbo[2]
     xmax = bbo[3]; ymax = bbo[4]; zmax = bbo[5]
 
-    extFaces = P.exteriorFaces(z_ngon)
+    extFaces = P.exteriorFaces(o)
     extFaces = T.splitSharpEdges(extFaces, 80.)
 
     zbc_xmin = []; zbc_xmax = [];
@@ -477,42 +479,40 @@ def _addPhysicalBCs__(z_ngon, tb, dim=3):
     zbc_zmax = T.join(zbc_zmax); zbc_zmax[0] = 'zmax'
     if dir_sym == 1:
         zbc_xmin[0] = C.getZoneName("BCSymmetryPlane")
-        C._addBC2Zone(z_ngon, 'BCSymmetryPlane',"BCSymmetryPlane", subzone=zbc_xmin)
-        C._addBC2Zone(z_ngon, 'BCFarfield'     , "BCFarfield"    , subzone=zbc_xmax)
+        C._addBC2Zone(o, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_xmin)
+        C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_xmax)
     else:
         zbc_xmin[0] = C.getZoneName("BCFarfield")
-        C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_xmin)
-        C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_xmax)
+        C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_xmin)
+        C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_xmax)
 
     if dir_sym == 2:
         zbc_ymin[0] = C.getZoneName("BCSymmetryPlane")
-        C._addBC2Zone(z_ngon, 'BCSymmetryPlane',"BCSymmetryPlane", subzone=zbc_ymin)
-        C._addBC2Zone(z_ngon, 'BCFarfield'     , "BCFarfield"    , subzone=zbc_ymax)
-
+        C._addBC2Zone(o, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_ymin)
+        C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_ymax)
     else:
         zbc_ymin[0] = C.getZoneName("BCFarfield")
-        C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_ymin)
-        C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_ymax)
+        C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_ymin)
+        C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_ymax)
 
     if dim == 2:
         zbc_zmin[0] = C.getZoneName("BCSymmetryPlane")
         zbc_zmax[0] = C.getZoneName("BCSymmetryPlane")
-        C._addBC2Zone(z_ngon, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_zmin)
-        C._addBC2Zone(z_ngon, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_zmax)
+        C._addBC2Zone(o, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_zmin)
+        C._addBC2Zone(o, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_zmax)
     else:
         if dir_sym == 3:
             zbc_zmin[0] = C.getZoneName("BCSymmetryPlane")
-            C._addBC2Zone(z_ngon, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_zmin)
-            C._addBC2Zone(z_ngon, 'BCFarfield'     , "BCFarfield"     , subzone=zbc_zmax)
-
+            C._addBC2Zone(o, 'BCSymmetryPlane', "BCSymmetryPlane", subzone=zbc_zmin)
+            C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_zmax)
         else:
             zbc_zmin[0] = C.getZoneName("BCFarfield")
-            C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_zmin)
-            C._addBC2Zone(z_ngon, 'BCFarfield', "BCFarfield", subzone=zbc_zmax)
+            C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_zmin)
+            C._addBC2Zone(o, 'BCFarfield', "BCFarfield", subzone=zbc_zmax)
 
     return None
 
-def generateSkeletonMesh__(tb, snears, dfars, dim, levelSkel, octreeMode):
+def generateSkeletonMesh__(tb, dfars, snears, dim=3, levelSkel=0, octreeMode=0):
     surfaces=[]; dfarList=[]; snearsList=[]; levelSkelList=[]
     # This clips the upper limit on the number of offset level to the input value.
     # This is needed to bypass G.adaptOctree that can be very expensive when we need a fine background (outside the offset levels) grid.
@@ -533,12 +533,12 @@ def generateSkeletonMesh__(tb, snears, dfars, dim, levelSkel, octreeMode):
             dfars.append(dfarsTmp)
     else:
         if len(bodies) != len(dfars):
-            raise ValueError('generateAMRMesh (generateSkeletonMesh__): Number of bodies is not equal to the size of dfars.')
+            raise ValueError('generateIBMCoarseMesh: number of bodies is not equal to the size of dfars.')
         else:
             for nob, base in enumerate(Internal.getBases(tb)):
                 bodies = Internal.getZones(base)
                 if len(bodies) != len(dfars[nob]):
-                    raise ValueError('generateAMRMesh (generateSkeletonMesh__): Number of bodies is not equal to the size of dfars.')
+                    raise ValueError('generateIBMCoarseMesh: number of bodies is not equal to the size of dfars.')
 
     levelSkelInput = levelSkel
     for nob, base in enumerate(Internal.getBases(tb)):
@@ -556,9 +556,6 @@ def generateSkeletonMesh__(tb, snears, dfars, dim, levelSkel, octreeMode):
                 levelSkel = levelSkelInput
                 surfaces.append(z)
                 levelSkelLoc = int(math.log2(dfars[nob][noz]/snearLocTmp[noz])) # as the dfar is fixed we do not need a fraction of the dfar to get the levelSkelLoc
-                if False:
-                    levelSkelLoc = int(math.log2(0.2*dfars[c]/snears[c])) # Old levelSkelLoc. Stays here in case it is needed in the future
-                    if not forceUpperLimitOffset: levelSkel = max(levelSkel, levelSkelLoc) # security so that levelSkel is not too small ## I am leaving it commented due to the comment aboe.
                 if forceUpperLimitOffset: levelSkel = min(levelSkel, levelSkelLoc)
                 dfarloc = dfars[nob][noz]
                 snearloc = 2**levelSkel*snearLocTmp[noz]
@@ -574,7 +571,7 @@ def generateSkeletonMesh__(tb, snears, dfars, dim, levelSkel, octreeMode):
 
     # SYMMETRY - select only cells from one side
     # determine where the symmetry plane is
-    dir_sym = getSymmetryPlaneInfo__(tb, dim=dim)
+    dir_sym = getSymmetryPlaneInfo(tb, dim=dim)
     [xmin, ymin, zmin, xmax, ymax, zmax] = G.bbox(o)
     if dir_sym == 1:
         coordsym = 'CoordinateX'
@@ -617,12 +614,8 @@ def generateSkeletonMesh__(tb, snears, dfars, dim, levelSkel, octreeMode):
         # when the background grid has less # of cells than the Cmpi.size the load and split during the adaptMesh
         # yields procs with 0 cells. This is a safeguard to avoid this.
         if Cmpi.master:
-            print("=======================================================================", flush=True)
-            print("========================       WARNING!        ========================", flush=True)
-            print("======================== Background Mesh Mod.! ========================", flush=True)
-            print("======= The background has been divided due to Nmpi > Ncells!!  =======", flush=True)
-            print("=== The background has been divided due to Nmpi [%d]> Ncells [%d]!! ==="%(Cmpi.size, C.getNCells(o)), flush=True)
-            print("=======================================================================", flush=True)
+            print("generateIBMCoarseMesh: WARNING - Background Mesh Modification !", flush=True)
+            print("generateIBMCoarseMesh: The background has been divided due to Nmpi (%d) > Ncells (%s)"%(Cmpi.size, C.getNCells(o)), flush=True)
 
         G._getVolumeMap(o)
         volminAll = C.getMinValue(o, "centers:vol")/2.
@@ -633,9 +626,8 @@ def generateSkeletonMesh__(tb, snears, dfars, dim, levelSkel, octreeMode):
 
     if dim == 2: T._addkplane(o)
     o = C.convertArray2NGon(o)
-    _addPhysicalBCs__(o, tb, dim=dim)
+    _addPhysicalBCs__(o, dir_sym, dim=dim)
     Internal._adaptNGon32NGon4(o)
-    if Cmpi.master: print('Generating skeleton mesh...end', flush=True)
     return o, levelSkel
 
 def generateSkeletonMeshCart__(tb, dictGridCart, snearsFlat, dim, levelSkel):
@@ -705,12 +697,8 @@ def generateSkeletonMeshCart__(tb, dictGridCart, snearsFlat, dim, levelSkel):
         # when the background grid has less # of cells than the Cmpi.size the load and split during the adaptMesh
         # yields procs with 0 cells. This is a safeguard to avoid this.
         if Cmpi.master:
-            print("=======================================================================", flush=True)
-            print("========================       WARNING!        ========================", flush=True)
-            print("======================== Background Mesh Mod.! ========================", flush=True)
-            print("======= The background has been divided due to Nmpi > Ncells!!  =======", flush=True)
-            print("=== The background has been divided due to Nmpi [%d]> Ncells [%d]!! ==="%(Cmpi.size, C.getNCells(o)), flush=True)
-            print("=======================================================================", flush=True)
+            print("generateCartBackgroundGrid: WARNING - Background Mesh Modification !", flush=True)
+            print("generateCartBackgroundGrid: The background has been divided due to Nmpi (%d) > Ncells (%s)"%(Cmpi.size, C.getNCells(o)), flush=True)
 
         nCellsCartesian[0] *= 2
         nCellsCartesian[1] *= 2
@@ -729,7 +717,7 @@ def generateSkeletonMeshCart__(tb, dictGridCart, snearsFlat, dim, levelSkel):
             else: T._translate(o, (0., 0., cartbgExtent[i+3]-maxVal))
     if dim == 2: T._addkplane(o)
 
-    ## BCs
+    # BCs
     C._addBC2Zone(o,cartbgBC[0], cartbgBC[0],'imin'); C._addBC2Zone(o,cartbgBC[3], cartbgBC[3], 'imax')
     C._addBC2Zone(o,cartbgBC[1], cartbgBC[1],'jmin'); C._addBC2Zone(o,cartbgBC[4], cartbgBC[4], 'jmax')
 
@@ -750,237 +738,207 @@ def generateSkeletonMeshCart__(tb, dictGridCart, snearsFlat, dim, levelSkel):
 # Makes the MAIN FUNCTION more legible & easier for non-regression tests
 # Input Checks & Modifs if needed
 #==================================================================
-def checkBaseSym__(tb, tbExtSym, dim, check, localDir):
+def checkSymmetryBase__(tb, tbExtSym):
     # Check if tb has a symmetry plane
-    dir_sym = getSymmetryPlaneInfo__(tb, dim=dim)
-    baseSYM = Internal.getNodesFromName1(tb, "SYM")
-    tb_noSym = Internal.copyTree(tb)
+    baseSYM = Internal.getNodesFromName1(tb, 'SYM')
+    tbNoSym = Internal.copyTree(tb)
 
     if baseSYM:
         # Remove SYM Base & Zones - keep real closed tb & tbox
-        tb_noSym = Internal.rmNodesByNameAndType(tb, 'SYM', 'CGNSBase_t')
-        tb_noSym = Internal.rmNodesByNameAndType(tb_noSym, '*_sym*', 'Zone_t')
+        tbNoSym = Internal.rmNodesByNameAndType(tb, 'SYM', 'CGNSBase_t')
+        tbNoSym = Internal.rmNodesByNameAndType(tbNoSym, '*_sym*', 'Zone_t')
 
         if tbExtSym is not None:
             # Keep this option for expert & debug purposes
             tbExtSym = C.convertFile2PyTree(tbExtSym)
         else:
             # Default operating mode
-            tbExtSym = createExtension__(tb_noSym)
-            if len(Internal.getZones(tbExtSym)) == len(Internal.getZones(tb_noSym)): tbExtSym = None
+            tbExtSym = createExtension(tbNoSym)
+            if len(Internal.getZones(tbExtSym)) == len(Internal.getZones(tbNoSym)): tbExtSym = None
 
-        if check and Cmpi.master and tbExtSym: C.convertPyTree2File(tbExtSym, os.path.join(localDir, "tb_extension.cgns"))
+    return tbNoSym, tbExtSym
 
-    return tb_noSym, tbExtSym, dir_sym
+def checkRefinementBoxes__(tb, tbNoSym, tbox, vmins, snears, vminsTbox, levelMax=0):
+    # create tb & tbNoSym that include the tbox
+    # update vmins and snears
+    vminsOut = copy.deepcopy(vmins)
+    snearsOut = copy.deepcopy(snears)
+    tbWithBox = Internal.copyTree(tb)
+    tbWithBoxNoSym = Internal.copyTree(tbNoSym)
 
-def checkSnearsVmins__(tb_noSym, tbox, snears, vmins, levelMax):
-    checkBaseNames__(tb_noSym, tbox)
-    # NumBase is only the num. of 'real' bodies
-    snears, nbases = getListSnear__(tb_noSym, snears)
-    # Checks that the vmin input is correct & if needed corrects it
-    # (if info. is missing it will apply default values & default copies)
-    vmins = vminsInputCheck__(vmins, nbases, levelMax)
-
-    # Note snearsTb --> snears of the tb (without symmetry planes/zones) with the same format as in tb
-    # i.e. snearsTb = [[0.001, 0.002, 0.004], [0.001]] --> [[SnearsTb1], [SnearsTb2], ...., [SnearsTbN]]
-    # Needed for G.octree
-    snearsTb = copy.deepcopy(snears)
-
-    return snears, snearsTb, vmins, nbases
-
-def checkTbox__ (tb, tb_noSym, tbox, vmins, snears, nbases, vminsTbox, levelMax):
-    # create tb & tb_noSym that include the tbox
-    # modify the vmins, snears, nbases, & nboxes
-    tb_tbox = Internal.copyTree(tb)
-    tb_tbox_noSym = Internal.copyTree(tb_noSym)
-
-    vminsNew = copy.deepcopy(vmins)
-    snearsNew = copy.deepcopy(snears)
-    nboxes = 0
     if tbox:
-        snearsTbox, nboxes = getListSnear__(tbox, 1)
-        vminsTbox = vminsInputCheck__(vminsTbox, nboxes, levelMax)
+        snearsTbox = checkSnears__(tbox, 1)
+        vminsTbox = checkVmins__(tbox, vminsTbox, levelMax)
 
-        tb_tbox[2] += Internal.getBases(tbox)
-        tb_tbox_noSym[2] += Internal.getBases(tbox)
+        tbWithBox[2] += Internal.getBases(tbox)
+        tbWithBoxNoSym[2] += Internal.getBases(tbox)
 
-        vminsNew.extend(vminsTbox)
-        snearsNew.extend(snearsTbox)
-        nbases += nboxes
+        vminsOut.extend(vminsTbox)
+        snearsOut.extend(snearsTbox)
 
-    return tb_tbox, tb_tbox_noSym, vminsNew, snearsNew, nbases, nboxes
+    return tbWithBox, tbWithBoxNoSym, vminsOut, snearsOut
 
-def checkMultiSnears__(tb_noSym, tb_tboxIn, tb_tbox_noSymIn, vmins, snears, nbases, nboxes, dim, levelMax, check, localDir):
-    # modify tb_tbox & tb_tbox_noSym for the variable snear locations
+def checkRefinementZones__(tbNoSym, tbWithBox, tbWithBoxNoSym, nbases, nboxes, vmins, snears, dim=3, levelMax=0):
+    # modify tbWithBox & tbWithBoxNoSym for the variable snear locations
     # modify the vmins, snears, nbases, & nboxes
-    vminsNew = copy.deepcopy(vmins)
-    snearsNew = copy.deepcopy(snears)
-    tb_tbox = Internal.copyRef(tb_tboxIn)
-    tb_tbox_noSym = Internal.copyRef(tb_tbox_noSymIn)
+    vminsOut = copy.deepcopy(vmins)
+    snearsOut = copy.deepcopy(snears)
+    tbWithBoxOut = Internal.copyRef(tbWithBox)
+    tbWithBoxNoSymOut = Internal.copyRef(tbWithBoxNoSym)
 
-    snearsNew, tboxSnear, snearsTboxSnear, vminsTboxSnear = createTboxSnear__(tb_noSym, vminsNew, snearsNew, dim=dim)
-    nboxesSnear = 0
+    snearsOut, tboxSnear, snearsTboxSnear, vminsTboxSnear = getRefinementZones__(tbNoSym, vminsOut, snearsOut, dim=dim)
     if tboxSnear:
-        if Cmpi.master and check: C.convertPyTree2File(tboxSnear, os.path.join(localDir, 'tboxSnear.cgns'))
-
         nboxesSnear = len(Internal.getBases(tboxSnear))
-        vminsTboxSnear = vminsInputCheck__(vminsTboxSnear, nboxesSnear, levelMax)
+        vminsTboxSnear = checkVmins__(tboxSnear, vminsTboxSnear, levelMax)
 
-        tb_tbox[2] = tb_tbox[2] + Internal.getBases(tboxSnear)
-        tb_tbox_noSym[2] = tb_tbox_noSym[2] + Internal.getBases(tboxSnear)
+        tbWithBoxOut[2] = tbWithBoxOut[2] + Internal.getBases(tboxSnear)
+        tbWithBoxNoSymOut[2] = tbWithBoxNoSymOut[2] + Internal.getBases(tboxSnear)
 
-        vminsNew.extend(vminsTboxSnear)
-        snearsNew.extend(snearsTboxSnear)
+        vminsOut.extend(vminsTboxSnear)
+        snearsOut.extend(snearsTboxSnear)
+
         nbases += nboxesSnear
         nboxes += nboxesSnear
 
-    return tb_tbox, tb_tbox_noSym, vminsNew, snearsNew, nbases, nboxes
+    return tbWithBoxOut, tbWithBoxNoSymOut, vminsOut, snearsOut, nbases, nboxes
 
-def checkInputIBM__(tb, tbox, tbExtSym, snears, vmins, vminsTbox, levelMax, dim, check, localDir, isDebuggingPrint):
-    #============================
-    # STEP 1.1: Check baseSYM
-    #============================
-    tb_noSym, tbExtSym, dir_sym = checkBaseSym__(tb, tbExtSym, dim, check, localDir)
+def getIBMInfo(tb, tbox, tbExtSym, vmins, vminsTbox, snears, dim=3, levelMax=0, verbose=0):
+    """Get IBM information for automatic AMR mesh generation."""
 
     #============================
-    # STEP 1.2: Check snears/vmins
+    # STEP 1.1: Check symmetry base
     #============================
-    # See comments in checkSnearsVmins__ for snears vs. snearsTb
-    snears, snearsTb, vmins, nbases  = checkSnearsVmins__(tb_noSym, tbox, snears, vmins, levelMax)
-    if Cmpi.master and isDebuggingPrint:
-        print('WARNING:: Debug - after Step 1.2 check snears/vmins - snears=', snears, flush=True)
-        print('WARNING:: Debug - after Step 1.2 check snears/vmins - snearsTb=', snearsTb, flush=True)
-        print('WARNING:: Debug - after Step 1.2 check snears/vmins - vmins=', vmins, flush=True)
-        print('WARNING:: Debug - after Step 1.2 check snears/vmins - nbases=', nbases, flush=True)
-        print('===========================================================', flush=True)
+    tbNoSym, tbExtSym = checkSymmetryBase__(tb, tbExtSym)
 
     #============================
-    # STEP 1.3: Check tbox
+    # STEP 1.2: Check bases
     #============================
-    tb_tbox, tb_tbox_noSym, vmins, snears, nbases, nboxes = checkTbox__ (tb, tb_noSym, tbox, vmins, snears, nbases, vminsTbox, levelMax)
-    if Cmpi.master and isDebuggingPrint:
-        print('WARNING:: Debug - after Step 1.3 check tbox - snears=', snears, flush=True)
-        print('WARNING:: Debug - after Step 1.3 check tbox - vmins=', vmins, flush=True)
-        print('WARNING:: Debug - after Step 1.3 check tbox - nbases=', nbases, flush=True)
-        print('WARNING:: Debug - after Step 1.3 check tbox - nboxes=', nboxes, flush=True)
-        print('===========================================================', flush=True)
+    nbases, nboxes = checkBases__(tbNoSym, tbox)
 
     #============================
-    # STEP 1.4: Check multi. snears
+    # STEP 1.3: Check snears
+    #============================
+    snears = checkSnears__(tbNoSym, snears)
+    # Note: snearsTb is the snears of the tb (without symmetry planes/zones) with the same format as in tb
+    # Needed for G.octree
+    snearsTb = copy.deepcopy(snears)
+
+    #============================
+    # STEP 1.4: Check vmins
+    #============================
+    vmins = checkVmins__(tbNoSym, vmins, levelMax)
+
+    if Cmpi.master and verbose > 1:
+        print('getIBMInfo: Debug - after check snears/vmins - snears =', snears, flush=True)
+        print('getIBMInfo: Debug - after check snears/vmins - vmins =', vmins, flush=True)
+        print('getIBMInfo: Debug - after check snears/vmins - nbases =', nbases, flush=True)
+        print('getIBMInfo: Debug - after check snears/vmins - nboxes =', nboxes, flush=True, end="\n\n")
+
+    #============================
+    # STEP 1.5: Check tbox
+    #============================
+    tbWithBox, tbWithBoxNoSym, vmins, snears = checkRefinementBoxes__(tb, tbNoSym, tbox, vmins, snears, vminsTbox, levelMax=levelMax)
+    if Cmpi.master and verbose > 1:
+        print('getIBMInfo: Debug - after check tbox - snears =', snears, flush=True)
+        print('getIBMInfo: Debug - after check tbox - vmins =', vmins, flush=True, end="\n\n")
+
+    #============================
+    # STEP 1.6: Check multi. snears
     #============================
     # Behavior for vmins to variable snear zones
     # 1) snear zone has a specific vmin in #Solver.define--> use that vmin
     # 2) snear zone doesnt have a specific vmin in #Solver.define --> use the default vmin of 5
-    tb_tbox, tb_tbox_noSym, vmins, snears, nbases, nboxes  = checkMultiSnears__(tb_noSym, tb_tbox, tb_tbox_noSym,
-                                                                                vmins, snears, nbases, nboxes,
-                                                                                dim, levelMax, check, localDir)
-    if Cmpi.master and isDebuggingPrint:
-        print('WARNING:: Debug - after Step 1.4 check multi snears - snears=', snears, flush=True)
-        print('WARNING:: Debug - after Step 1.4 check multi snears - vmins=', vmins, flush=True)
-        #print('WARNING:: Debug - after Step 1.4 check multi snears - snearsTboxSnear=', snearsTboxSnear, flush=True)
-        #print('WARNING:: Debug - after Step 1.4 check multi snears - vminsTboxSnear=', vminsTboxSnear, flush=True)
-        #print('WARNING:: Debug - after Step 1.4 check multi snears - nboxesSnear=', nboxesSnear, flush=True)
-        print('WARNING:: Debug - after Step 1.4 check multi snears - nbases=', nbases, flush=True)
-        print('WARNING:: Debug - after Step 1.4 check multi snears - nboxes=', nboxes, flush=True)
-        print('===========================================================', flush=True)
+    tbWithBox, tbWithBoxNoSym, vmins, snears, nbases, nboxes = checkRefinementZones__(tbNoSym, tbWithBox, tbWithBoxNoSym,
+                                                                                      nbases, nboxes, vmins, snears,
+                                                                                      dim=dim, levelMax=levelMax)
+    if Cmpi.master and verbose > 1:
+        print('getIBMInfo: Debug - after check multi snears - snears =', snears, flush=True)
+        print('getIBMInfo: Debug - after check multi snears - vmins =', vmins, flush=True)
+        print('getIBMInfo: Debug - after check multi snears - nbases =', nbases, flush=True)
+        print('getIBMInfo: Debug - after check multi snears - nboxes =', nboxes, flush=True, end="\n\n")
 
-    return tb_noSym, tb_tbox, tb_tbox_noSym, tbExtSym, snears, snearsTb, vmins, nbases, nboxes, dir_sym
+    return tbNoSym, tbWithBox, tbWithBoxNoSym, tbExtSym, nbases, nboxes, vmins, snears, snearsTb
+
 #==================================================================
 #
 #==================================================================
-def generateCoarseGrid__(tb, tb_tbox_noSym, tIn, snears, snearsTb, nbases, vmins, dfars, dim, dir_sym, levelMax, octreeMode, NumMinDxLarge):
+def generateIBMCoarseMesh(tb, tbWithBoxNoSym, nbases, dfars, vmins, snears, snearsTb, dim=3, levelMax=0, octreeMode=0, numMinDxLarge=1, tIn=None, fileNameSkeleton=None):
+    """Generate the coarse background grid for automatic AMR mesh generation."""
+
     # use tIn (background grid) or automatically generate octree skeleton
-    # tIn is deleted at the end of this function
     tCartIn = False
     extrude = False
 
-    # Recall: snears = [snearTbMaxSnear1, snearTbMaxSnear2, ..., snearTbMaxSnearN,
-    #                  snearTbox1, snearTbox2, ..., snearTboxN,
-    #                  snearTbVariableSnearZones1, snearTbVariableSnearZones2, ..., snearTbVariableSnearZonesN]
-    # i.e. all the Tbs, all the volume ref. Tboxes, all snear variable Tboxes
-    snearMin = min(item for sub in snears for item in sub)
-
     if tIn is None:
-        if Cmpi.master:
-            print("=======================================================================", flush=True)
-            print("================ Automatic background grid generation  ================", flush=True)
-            print("=======================================================================", flush=True)
+        if Cmpi.master: print('generateIBMCoarseMesh: automatic background grid generation', flush=True)
         # levelSkel: initial refinement level of the skeleton octree
-        # might be tuned
-        # Input: tb, no tbox; snears of tb only in flat (list of zone snears), dfars - integer value is ok
-        o, newLevelMax = generateSkeletonMesh__(tb, snears=snearsTb, dfars=dfars, dim=dim, levelSkel=levelMax, octreeMode=octreeMode)
+        o, newLevelMax = generateSkeletonMesh__(tb, dfars, snearsTb, dim=dim, levelSkel=levelMax, octreeMode=octreeMode)
 
         # correct vmins to match newLevelMax if necessary
         if newLevelMax != levelMax:
             if Cmpi.master and levelMax > 1:
-                print("=======================================================================", flush=True)
-                print("========================       WARNING!        ========================", flush=True)
-                print("================= Input Number of AMR Levels too high =================", flush=True)
-                print("=============== Using Automatic # of Refinement Levels ================", flush=True)
-                print("====== # of AMR Levels: Old levelMax = %d || New levelMax = %d ========"%(levelMax, newLevelMax), flush=True)
-                print("=======================================================================", flush=True)
+                print('generateIBMCoarseMesh: input number of AMR levels too high - using automatic number of refinement levels instead', flush=True)
+                print('generateIBMCoarseMesh: AMR levels: old levelMax = %d | new levelMax = %d'%(levelMax, newLevelMax), flush=True)
             levelMax = newLevelMax
             for nob in range(nbases):
                 while len(vmins[nob]) < newLevelMax: vmins[nob].append(vmins[nob][-1]) # if newLevelMax > levelMax
                 vmins[nob] = vmins[nob][:newLevelMax] # if newLevelMax < levelMax
     else:
-        if Cmpi.master:
-            print("=======================================================================", flush=True)
-            print("===================== Using input background grid  ====================", flush=True)
-            print("=======================================================================", flush=True)
+        if Cmpi.master: print("generateIBMCoarseMesh: using input background grid", flush=True)
         tCartIn = True
         if isinstance(tIn, str): o = Cmpi.convertFile2PyTree(tIn)
         else: o = Internal.copyTree(tIn)
-        del tIn
         deltaY = (C.getMinValue(o, 'centers:vol'))**(1/dim)
         ymin, ymax = C.getMinValue(o, 'CoordinateY'), C.getMaxValue(o, 'CoordinateY')
         if abs((ymax-ymin)-deltaY) < 1.e-08: extrude = True
-        if Cmpi.master and extrude:
-            print("=======================================================================", flush=True)
-            print("============== 2.5D Test Case: Extrusion in Y-direction  ==============", flush=True)
-            print("=======================================================================", flush=True)
+        if Cmpi.master and extrude: print("generateIBMCoarseMesh: 2.5D test case - extrusion in the Y-direction", flush=True)
 
     #============================
     # STEP 2.2: Update snears
     #============================
     # Modifies the snears such that they are always a multiple of the smallest snear
-    # Needed to quarantee a smooth transition of the flow field
+    # Needed to guarantee a smooth transition of the flow field
     # If octree=0, this guarantees that the min snear previous obtained is propagated to the other snears
     o = G.getVolumeMap(o)
-    snears = updateSnears__(o, snears, dim, levelMax, nbases)
+    snears, hmin = updateSnears__(o, nbases, snears, dim=dim, levelMax=levelMax)
 
     #============================
     # STEP 2.3: Update dfars
     #============================
     # New calc. of dfar max. This is done based on the distance between the IBM & the domain edges.
     # The min of this becomes the dfar max. Need to consider the tbox also as cannot have hanging nodes @ BC
-    # is per base so there are no cross-contamination constraints (e.g. tbox constaining tb)
-    dfars = updateDfars__(o, tb_tbox_noSym, dim, dir_sym, tCartIn, extrude, NumMinDxLarge)
+    # is per base so there are no cross-contamination constraints (e.g. tbox containing tb)
+    dir_sym = getSymmetryPlaneInfo(tb, dim=dim)
+    dfars = updateDfars__(o, tbWithBoxNoSym, dir_sym, dim=dim, tCartIn=tCartIn, extrude=extrude, numMinDxLarge=numMinDxLarge)
 
-    return o, tCartIn, levelMax, snears, dfars, vmins
+    # mandatory save file for loadAndSplit for adaptation
+    if Cmpi.master and fileNameSkeleton is not None: C.convertPyTree2File(o, fileNameSkeleton)
+    Cmpi.barrier()
 
-def updateSnears__(o, snearsIn, dim, levelMax, nbases):
-    snears = copy.deepcopy(snearsIn)
-    snearMin = min(item for sub in snears for item in sub)
-    hmin_skel = (C.getMinValue(o,"centers:vol"))**(1/dim)
+    return o, dfars, vmins, snears, hmin, tCartIn
+
+def updateSnears__(o, nbases, snears, dim=3, levelMax=0):
+    snearsOut = copy.deepcopy(snears)
+    snearMin = min(item for sub in snearsOut for item in sub)
+    hmin_skel = (C.getMinValue(o, "centers:vol"))**(1/dim)
     hmin = hmin_skel * 2 ** (-levelMax)
-    if Cmpi.master: print(" Minimum spacing = ", hmin, hmin_skel, flush=True)
+    if Cmpi.master: print("generateIBMCoarseMesh: minimum grid spacing = %1.2e"%hmin, flush=True)
     if abs(hmin-snearMin) > __TOL__:
         for nob in range(nbases):
             # we only check the first zone of each base as CODA (currently)
-            # cant handle snear changes in the same base - no change in res at the surface of the IB (immersed boundary)
-            snearMult = snears[nob][0] // snearMin
-            snears[nob] = [snearMult*hmin]
-    return snears
+            # cannot handle snear changes in the same base - no change in res at the surface of the IB (immersed boundary)
+            snearMult = snearsOut[nob][0] // snearMin
+            snearsOut[nob] = [snearMult*hmin]
+    return snearsOut, hmin
 
-def updateDfars__(o, tb_tbox_noSym, dim, dir_sym, tCartIn, extrude, NumMinDxLarge):
+def updateDfars__(o, tbWithBoxNoSym, dir_sym, dim=3, tCartIn=False, extrude=False, numMinDxLarge=1):
     dfars = []
     hmin_skel = (C.getMinValue(o,"centers:vol"))**(1/dim)
     bbo = G.bbox(o)
     minval_bbo = C.getMinValue(o, 'GridCoordinates')
     maxval_bbo = C.getMaxValue(o, 'GridCoordinates')
 
-    for b in Internal.getBases(tb_tbox_noSym):
+    for b in Internal.getBases(tbWithBoxNoSym):
         bbloc = G.bbox(b)
         minval_bbloc = C.getMinValue(b, 'GridCoordinates')
         maxval_bbloc = C.getMaxValue(b, 'GridCoordinates')
@@ -996,21 +954,17 @@ def updateDfars__(o, tb_tbox_noSym, dim, dir_sym, tCartIn, extrude, NumMinDxLarg
             elif isSkipMax: dfarmaxLocal = abs(bbloc[i]-bbo[i])
             else: dfarmaxLocal = min(abs(bbloc[i]-bbo[i]), abs(bbloc[i+3]-bbo[i+3]))
             dfarmax = min(dfarmaxLocal, dfarmax)
-        dfars.append(dfarmax-NumMinDxLarge*hmin_skel)
-
-    # Old dfar max calc. Stays here in case it is needed in the future
-    if False:
-        dfarmax = min(bbo[3]-bbo[0], bbo[4]-bbo[1])
-        if dim == 3: dfarmax = min(dfarmax, bbo[5]-bbo[2])
+        dfars.append(dfarmax-(numMinDxLarge+1)*hmin_skel) # add one to numMinDxLarge as the check on the nodes, not the cells.
 
     return dfars
 
 #==================================================================
-# Update Snear & Dfar
+#
 #==================================================================
-def generateOffset__(tb_tbox, nbases, dfars, vmins, snears, dim, opt, nboxes, tbExtSym,
-                     blankCellsAlgo, tCartIn):
-    # modify the offsetvalues - this will determine how many offsets will finally be generated
+def generateOffsetIBM(tbWithBox, nbases, nboxes, dfars, vmins, snears, dim=3, opt=False, tbExtSym=None, blankCellsAlgo='xray', tCartIn=False, verbose=0):
+    """Automatic offset generation for AMR mesh."""
+
+    # offsetvalues: determine how many offsets will finally be generated
     # avoids intersection of offset & BCs
     offsetValues = []
     for nob in range(nbases):
@@ -1032,15 +986,16 @@ def generateOffset__(tb_tbox, nbases, dfars, vmins, snears, dim, opt, nboxes, tb
             else:
                 level = 0
                 offsetLocal = offsetPrev + hminLocal*(2**level)*vmins[nob][level]
-                raise ValueError('Base #%d has no offset values. The first offset (closest to the body) is at a distance of %g which is larger than the max allowable distance of %g. Exiting...'%(nob, offsetLocal, 0.99*dfarmaxLocal))
+                raise ValueError('generateOffsetIBM: Base #%d has no offset values. The first offset (closest to the body) is at a \
+                                distance of %g which is larger than the max allowable distance of %g. Exiting...'%(nob, offsetLocal, 0.99*dfarmaxLocal))
                 Cmpi.abort(errorcode=1)
 
         offsetValues.append(offsetValuesBase)
 
     # generate list of offsets
     # tb & tbox
-    if Cmpi.master: print("Generate list of offsets for rank ", Cmpi.rank, flush=True)
-    toffset = generateListOfOffsets__(tb_tbox, snears, offsetValues=offsetValues, dim=dim, opt=opt, nboxes=nboxes, tbExtSym=tbExtSym, blankCellsAlgo=blankCellsAlgo)
+    if Cmpi.master: print("generateOffsetIBM: generate list of offsets", flush=True)
+    toffset = generateOffsetList__(tbWithBox, snears, offsetValues=offsetValues, dim=dim, opt=opt, nboxes=nboxes, tbExtSym=tbExtSym, blankCellsAlgo=blankCellsAlgo, verbose=verbose)
 
     return toffset
 
@@ -1051,7 +1006,7 @@ def generateOffset__(tb_tbox, nbases, dfars, vmins, snears, dim, opt, nboxes, tb
 def holeInterpolatedWrapper__(to, opt, noffsets, cellNNameLocal='cellN', dirLocal=0, functionName='Tagging'):
     # artificial shift the location of the boundary by depthLocal cells inwards (inside the body)
     # needed for the offset closest to the body as opt=True might coarsen certain critical regions (observed with CRM case 1 of the HLPW5)
-    depthLocal = -1 # This should be number of cells. --> x2 to go from nodes to cells
+    depthLocal = -1 # This should be number of cells. -> x2 to go from nodes to cells
     if opt:
         if noffsets == 0:   depthLocal = -3
         elif noffsets == 1: depthLocal = -2
@@ -1660,11 +1615,13 @@ def checkBodyIntersection__(tb):
             if G.bboxIntersection(zi, zj) > 0: return True
     return False
 
-def adaptMesh__(fileSkeleton, hmin, tb, toffset=None, dim=3, loadBalancing=False, opt=False, nboxes=0, blankCellsAlgo='xray', elementType='HEXA'):
+def adaptMeshIBM(fileNameSkeleton, hmin, tb, toffset, dim=3, loadBalancing=False, opt=False, nboxes=0, blankCellsAlgo='xray', elementType='HEXA'):
+    """Automatic AMR mesh adaptation."""
+
     from mpi4py import MPI # for MPI_Init
     import Generator.Mpi as Gmpi
 
-    o, res = XC.loadAndSplitNGon(fileSkeleton)
+    o, res = XC.loadAndSplitNGon(fileNameSkeleton)
     Cmpi.barrier()
 
     coarseXray = False
@@ -1800,7 +1757,7 @@ def adaptMesh__(fileSkeleton, hmin, tb, toffset=None, dim=3, loadBalancing=False
     halo_levels = XC.AdaptMesh_ExtractHaloCellLevels(hookAM)
     neighbours = XC.AdaptMesh_ExtractNeighbours(hookAM)
     cranges = XC.AdaptMesh_ExtractCellRanges(hookAM)
-    cart_hexa = XC.AdaptMesh_ExtractMesh(hookAM, conformize=0)
+    t = XC.AdaptMesh_ExtractMesh(hookAM, conformize=0)
     XC.AdaptMesh_Exit(hookAM)
 
     # BCs
@@ -1808,12 +1765,12 @@ def adaptMesh__(fileSkeleton, hmin, tb, toffset=None, dim=3, loadBalancing=False
         zone_nonconformal_inter = createPseudoBCQuadNQuadInter__(o, owners, levels, halo_levels, neighbours, cranges, dimPb=dim)
         zone_nonconformal_intra = createPseudoBCQuadNQuadIntra__(o, owners, levels, halo_levels, neighbours, cranges, dimPb=dim)
         zone_nonconformal = T.join(zone_nonconformal_inter, zone_nonconformal_intra)
-        _createBCNearMatch__(cart_hexa, zone_nonconformal)
-    _createBCStandard__(cart_hexa, o)
+        _createBCNearMatch__(t, zone_nonconformal)
+    _createBCStandard__(t, o)
     del o
 
-    Cmpi._setProc(cart_hexa, Cmpi.rank)
-    return cart_hexa
+    Cmpi._setProc(t, Cmpi.rank)
+    return t
 
 #==================================================================
 # MAIN FUNCTION
@@ -1822,122 +1779,105 @@ def adaptMesh__(fileSkeleton, hmin, tb, toffset=None, dim=3, loadBalancing=False
 #==================================================================
 def generateAMRMesh(tb, toffset=None, levelMax=0, vmins=11, snears=0.01, dfars=10, dim=3, check=False,
                     opt=False, loadBalancing=False, octreeMode=0, localDir='./', tbox=None, vminsTbox=3,
-                    blankCellsAlgo='xray', tIn=None, elementType='HEXA', **kwargs):
+                    blankCellsAlgo='xray', tIn=None, elementType='HEXA', verbose=1, **kwargs):
+    """Generate AMR mesh for IBMs."""
+
     # debug parameters
     tbExtSym = kwargs.get('tbExtSym', None)
-    NumMinDxLarge = kwargs.get('NumMinDxLarge', 1)
-    isDebuggingPrint = kwargs.get('isDebuggingPrint', False)
+    numMinDxLarge = kwargs.get('numMinDxLarge', 1)
+    fileNameSkeleton = kwargs.get('fileNameSkeleton', 'skeleton.cgns')
+
+    # fileNameSkeleton
+    fileNameSkeleton = os.path.join(localDir, fileNameSkeleton)
 
     # element type
     if elementType not in ['HEXA', 'NGON']:
-        raise ValueError('elementType only accepts values of HEXA or NGON.')
+        raise ValueError('generateAMRMesh: elementType only accepts values of HEXA or NGON.')
         Cmpi.abort(errorcode=1)
 
-    Cmpi.trace('AMR Mesh Generation...start', master=True)
-    fileSkeleton = 'skeleton.cgns'
-    pathSkeleton = os.path.join(localDir, fileSkeleton)
-
-    # levelMax is not required.
+    # levelMax (not required)
     #  a) If levelMax=0 the max # of levels will be automatically determined for a best fit.
     #  b) If levelMax/=0 :
-    #     1) if levelMax > max automatic # determined (autoMaxLevel) --> levelMax = autoMaxLevel
-    #     2) if levelMax < autoMaxLevel --> farfield grid will be finer than that with autoMaxLevel
-    if levelMax < 1:
-        if Cmpi.master:
-            print("=======================================================================", flush=True)
-            print("========================       WARNING!        ========================", flush=True)
-            print("================== Automatic # of Refinement Levels ===================", flush=True)
-            print("============ Optimal # of Offsets for least number of cells ===========", flush=True)
-            print("=======================================================================", flush=True)
+    #     1) if levelMax > max automatic # determined (autoMaxLevel) -> levelMax = autoMaxLevel
+    #     2) if levelMax < autoMaxLevel -> farfield grid will be finer than that with autoMaxLevel
+    if levelMax < 1 and Cmpi.master:
+        print('generateAMRMesh: levelMax < 1. Using automatic number of refinement levels \
+            (with optimal number of Offsets for least number of cells.)', flush=True)
 
-    # NumMinDxLarge : min. number of cells at the largest Deltax between the first refinement & the domain boundary conditions
-    # e.g. NumMinDxLarge = 1
+    # numMinDxLarge (default = 1)
+    # min. number of cells at the largest Deltax between the first refinement
+    # & the domain boundary conditions
+    # e.g. numMinDxLarge = 1
     #      |   |   |
     #      |   |---|
     #      |   |   |
-    # e.g. NumMinDxLarge = 2
+    # e.g. numMinDxLarge = 2
     #      |   |   |   |
     #      |   |   |---|
     #      |   |   |   |
-    if NumMinDxLarge < 1:
-        if Cmpi.master: print("NumMinDxLarge - the min. num. of cells in any direction for the max. Dx - cannot be less than 1. Setting NumMinDxLarge to at least 1.", flush=True)
-        NumMinDxLarge = 1
-    NumMinDxLarge += 1 # we add one as the check later on is on nodes & not cells.
+    if numMinDxLarge < 1 and Cmpi.master:
+        numMinDxLarge = 1
+        print('generateAMRMesh: the minimum number of cells in any direction for the maximum \
+            cell size (numMinDxLarge) cannot be less than 1. Setting numMinDxLarge to 1.', flush=True)
+
+    Cmpi.trace('AMR Mesh Generation...start', master=True)
+
     #============================================
     # STEP 1: Check input & make modifs if needed
     #============================================
-    tb_noSym, tb_tbox, tb_tbox_noSym, tbExtSym, snears, snearsTb, vmins, nbases, nboxes, dir_sym  = checkInputIBM__(tb, tbox, tbExtSym, snears, vmins, vminsTbox, levelMax, dim, check, localDir, isDebuggingPrint)
+    tbNoSym, tbWithBox, tbWithBoxNoSym, tbExtSym, nbases, nboxes, vmins, snears, snearsTb = getIBMInfo(
+        tb, tbox, tbExtSym, vmins, vminsTbox, snears,
+        dim=dim, levelMax=levelMax, verbose=verbose)
 
     #============================
     # STEP 2: Generate back. grid
     #============================
-    if Cmpi.master and isDebuggingPrint:
-        snearMin = min(item for sub in snears for item in sub)
-        print('WARNING:: Debug - begining of  Step 2 - snearMin=', snearMin, flush=True)
-        print('===========================================================', flush=True)
-    # tIn is deleted in generateCoarseGrid__
-    o, tCartIn, levelMax, snears, dfars, vmins = generateCoarseGrid__(tb, tb_tbox_noSym, tIn, snears, snearsTb, nbases, vmins, dfars,
-                                                                      dim, dir_sym, levelMax, octreeMode, NumMinDxLarge)
-    # mandatory save file for loadAndSplit for adaptation
-    if Cmpi.master: C.convertPyTree2File(o, pathSkeleton)
-    Cmpi.barrier()
-    if Cmpi.master and isDebuggingPrint:
-        print('WARNING:: Debug - end of  Step 2 - snears=', snears, flush=True)
-        print('===========================================================', flush=True)
-
-    # Leaving here for now just in case we decided to reactive this option in the future. The chosen option is to reduce the cell size (increase the # of cells) of the octree skeleton grid.
-    if False:
-        Ncells = C.getNCells(o)
-        if Ncells < Cmpi.size:
-            raise ValueError('There are more MPI processes (Nmpi) [%d] than number of cells in the background skeleton/octree mesh (Ncells) [%d]. Note: Nmpi ≤ Ncells. Exiting...'%(Cmpi.size, Ncells))
-            Cmpi.abort(errorcode=1)
+    o, dfars, vmins, snears, hmin, tCartIn = generateIBMCoarseMesh(
+        tb, tbWithBoxNoSym, nbases, dfars, vmins, snears, snearsTb,
+        dim=dim, levelMax=levelMax, octreeMode=octreeMode, numMinDxLarge=numMinDxLarge, tIn=tIn, fileNameSkeleton=fileNameSkeleton)
 
     #============================
     # STEP 3: Generate offsets
     #============================
-    if toffset == None:
-        toffset = generateOffset__(tb_tbox, nbases, dfars, vmins, snears, dim, opt, nboxes, tbExtSym, blankCellsAlgo, tCartIn)
-        if check and Cmpi.master: C.convertPyTree2File(toffset, os.path.join(localDir, "offset.cgns"))
+    if toffset is None:
+        toffset = generateOffsetIBM(
+            tbWithBox, nbases, nboxes, dfars, vmins, snears,
+            dim=dim, opt=opt, tbExtSym=tbExtSym, blankCellsAlgo=blankCellsAlgo, tCartIn=tCartIn, verbose=verbose)
+        if check and Cmpi.master: C.convertPyTree2File(toffset, os.path.join(localDir, 'offset.cgns'))
 
     #============================
     # STEP 4: Mesh adaptation
     #============================
-    # adaptation of the mesh wrt to the bodies (finest level) and offsets
-    # only a part is returned per processor
-    # only tb --> for blanking & tagging inside the geometry
-    Cmpi.barrier()
-    hmin_skel = (C.getMinValue(o,"centers:vol"))**(1/dim)
-    hmin = hmin_skel * 2 ** (-levelMax)
-    o = adaptMesh__(pathSkeleton, hmin, tb_noSym, toffset=toffset, dim=dim, loadBalancing=loadBalancing, opt=opt, nboxes=nboxes, blankCellsAlgo=blankCellsAlgo, elementType=elementType)
+    t = adaptMeshIBM(
+        fileNameSkeleton, hmin, tbNoSym, toffset,
+        dim=dim, loadBalancing=loadBalancing, opt=opt, nboxes=nboxes, blankCellsAlgo=blankCellsAlgo, elementType=elementType)
+
     Cmpi.trace('AMR Mesh Generation...end', master=True)
-    return o # requirement for X_AMR (one zone per base, one base per proc)
+    return t # requirement for X_AMR (one zone per base, one base per proc)
 
 #==================================================================
 # Generate Cartesian background grid for tIn input in generateAMRMesh
 #==================================================================
-def generateCartBackgroundGrid(tb, levelMax=0, snears=0.01, dim=3, dictGridCart=None, **kwargs):
-    isDebuggingPrint = kwargs.get('isDebuggingPrint', False)
+def generateCartBackgroundGrid(tb, levelMax=0, snears=0.01, dim=3, dictGridCart=None, verbose=1, **kwargs):
+    """Generate Cartesian background grid as an input for automatic AMR mesh generation."""
+
     # levelMax is not required.
     #  a) If levelMax=0 the max # of levels will be automatically determined for a best fit.
     #  b) If levelMax/=0 :
     #     1) if levelMax > max automatic # determined (autoMaxLevel) --> levelMax = autoMaxLevel
     #     2) if levelMax < autoMaxLevel --> farfield grid will be finer than that with autoMaxLevel
-    if levelMax < 1:
-        if Cmpi.master:
-            print("=======================================================================", flush=True)
-            print("========================       WARNING!        ========================", flush=True)
-            print("================== Automatic # of Refinement Levels ===================", flush=True)
-            print("============ Optimal # of Offsets for least number of cells ===========", flush=True)
-            print("=======================================================================", flush=True)
+    if levelMax < 1 and Cmpi.master:
+        print('generateCartBackgroundGrid: levelMax < 1. Using automatic number of refinement levels \
+            (with optimal number of Offsets for least number of cells.)', flush=True)
 
     # snears & nbases for the input tb only.
     # NumBase is only the num. of 'real' bodies
-    snears, _ = getListSnear__(tb, snears)
+    snears = checkSnears__(tb, snears)
     snearsFlat = [item for sub in snears for item in sub] # needed for G.octree
 
-    if Cmpi.master and isDebuggingPrint:
-        print('snears=', snears, flush=True)
-        print('snearsFlat=', snearsFlat, flush=True)
+    if Cmpi.master and verbose > 1:
+        print('snears = %1.2e'%snears, flush=True)
+        print('snearsFlat = %1.2e'%snearsFlat, flush=True)
 
     if dictGridCart is None: dictGridCart = {'gridType': 'octree'}
     if dictGridCart['gridType'] == 'cartesian':
@@ -1958,19 +1898,15 @@ def generateCartBackgroundGrid(tb, levelMax=0, snears=0.01, dim=3, dictGridCart=
     baseSYM = Internal.getNodesFromName1(tb,"SYM")
     if baseSYM:
         if Internal.getNodeFromName(baseSYM, 'snear'):
-            if Cmpi.master: print('Background Grid Type=cartesian && IBM symmetry plane are currently not compatible. Exiting...', flush=True)
-            Cmpi.barrier(); Cmpi.abort()
+            raise ValueError('generateCartBackgroundGrid: background Grid Type=cartesian && IBM symmetry plane are currently not compatible. Exiting...')
+            Cmpi.abort(errorcode=1)
 
     o, newLevelMax = generateSkeletonMeshCart__(tb, dictGridCart, snearsFlat, dim, levelMax)
 
     if newLevelMax != levelMax:
         if Cmpi.master and levelMax > 1:
-            print("=======================================================================", flush=True)
-            print("========================       WARNING!        ========================", flush=True)
-            print("================= Input Number of AMR Levels too high =================", flush=True)
-            print("=============== Using Automatic # of Refinement Levels ================", flush=True)
-            print("====== # of AMR Levels: Old levelMax = %d || New levelMax = %d ========"%(levelMax, newLevelMax), flush=True)
-            print("=======================================================================", flush=True)
+            print('generateCartBackgroundGrid: input number of AMR levels too high - using automatic number of refinement levels instead', flush=True)
+            print('generateCartBackgroundGrid: AMR levels: old levelMax = %d | new levelMax = %d'%(levelMax, newLevelMax), flush=True)
         levelMax = newLevelMax
 
     G._getVolumeMap(o)
@@ -1984,11 +1920,14 @@ def generateCartBackgroundGrid(tb, levelMax=0, snears=0.01, dim=3, dictGridCart=
 #
 #==================================================================
 def _addExtensionInfo(tb, dictExtension, dictTolerance=None):
+    """Add extension info in the geometry tree at the symmetry plane based on dictExtension."""
+
     # example of the dictExtension - the value provided (-1, 1) correspond to
     # whether the extrusion is towards - or + direction
     # dictExtension = {
     #    "midplane": -1
     # }
+
     for i, zoneNameTmp in enumerate(dictExtension):
         node = Internal.getNodeFromNameAndType(tb, zoneNameTmp, 'Zone_t')
         Internal._createUniqueChild(node, '.Solver#define', 'UserDefinedData_t')
