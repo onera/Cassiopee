@@ -6,12 +6,8 @@
 # KCore
 #=============================================================================
 import os
-from setuptools import setup, Extension
+from setuptools import setup
 import KCore.Dist as Dist
-
-additionalLibPaths = Dist.getAdditionalLibPaths()
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-additionalLibs = Dist.getAdditionalLibs()
 
 # Write setup.cfg file
 Dist.writeSetupCfg()
@@ -19,25 +15,27 @@ Dist.writeSetupCfg()
 # Write build info to file
 Dist.writeBuildInfo("Post/Post.py")
 
-# Test if numpy exists =======================================================
-(numpyVersion, numpyIncDir, numpyLibDir) = Dist.checkNumpy()
+# Test if numpy exists
+numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 
-# Test if kcore exists =======================================================
-(kcoreVersion, kcoreIncDir, kcoreLibDir) = Dist.checkModuleCassiopee("KCore")
+# Test if kcore exists
+kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
 prod = os.getenv("ELSAPROD")
 if prod is None:
     raise ValueError("Environment variable ELSAPROD must be set.")
 
-# Setting includeDirs, libraryDirs and libraries ===========================================
+# Setting library paths
 ADDITIONALCPPFLAGS = []
 includeDirs = [numpyIncDir, kcoreIncDir]
-libraryDirs = ["build/"+prod, kcoreLibDir]
+libraryDirs = ["build/" + prod, kcoreLibDir]
 libraries = ["post", "kcore"]
-(ok, libs, paths) = Dist.checkFortranLibs()
-libraryDirs += paths; libraries += libs
-(ok, libs, paths) = Dist.checkCppLibs()
-libraryDirs += paths; libraries += libs
+ok, libs, paths = Dist.checkFortranLibs()
+libraryDirs += paths
+libraries += libs
+ok, libs, paths = Dist.checkCppLibs()
+libraryDirs += paths
+libraries += libs
 
 adolc, adolcIncDir, adolcLibDir, adolcLib = Dist.checkAdolc()
 if adolc:
@@ -46,21 +44,18 @@ if adolc:
     libraryDirs += [adolcLibDir]
     libraries.append(adolcLib)
 
-# extensions =================================================================
-listExtensions = [
-    Extension(
-        'Post.post',
-        sources=["Post/post.cpp"],
-        include_dirs=["Post"]+additionalIncludePaths+includeDirs,
-        library_dirs=additionalLibPaths+libraryDirs,
-        libraries=libraries+additionalLibs,
-        extra_compile_args=Dist.getCppArgs()+ADDITIONALCPPFLAGS,
-        extra_link_args=Dist.getLinkArgs()+ADDITIONALCPPFLAGS
-    )
-]
+# Extensions
+extensionsList = Dist.createExtension(
+    name="Post.post",
+    includeDirs=includeDirs,
+    libraryDirs=libraryDirs,
+    libraries=libraries,
+    extraCompileArgs=ADDITIONALCPPFLAGS,
+    extraLinkArgs=ADDITIONALCPPFLAGS
+)
 
-# setup ======================================================================
+# Setup
 setup(
-    ext_modules=listExtensions,
+    ext_modules=extensionsList,
     **Dist.getPyprojectLicenseOptions()
 )

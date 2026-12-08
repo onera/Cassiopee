@@ -179,7 +179,7 @@ def checkAll(summary=True):
         out += ['Python: %s'%pythonVersion]
     except: out += ['Python: include is missing.']
     try:
-        (numpyVersion, numpyIncDir, numpyLibDir) = checkNumpy()
+        numpyVersion, numpyIncDir, numpyLibDir = checkNumpy()
         out += ['Numpy: %s'%numpyVersion]
     except: out += ['Numpy: is missing or numpy includes are missing.']
     (ok, CppLibs, CppLibPaths) = checkCppLibs()
@@ -2641,39 +2641,56 @@ def symLinks(prefix):
 # Cree les extensions d'un Module
 # Cree une extension C/Api : Module.module (a partir de module.cpp)
 # Des extensions Cython si necessaire: Module.f (a partir de la liste des pyx
-# IN: module: module name ('Converter')
+# IN: name: module name ('Converter')
 # IN: srcs: le module des sources
 #==============================================================================
-def createExtensions(module, srcs, includeDirs, libraryDirs, libraries,
-                     extraCompileArgs=[], extraLinkArgs=[]):
+def createExtension(name, sources=None, includeDirs=None, libraryDirs=None,
+                    libraries=None, extraCompileArgs=None, extraLinkArgs=None,
+                    **kwargs):
+    def asList__(value):
+        if value is None:
+            return []
+        return [value] if isinstance(value, str) else list(value)
+
     from setuptools import Extension
-    listExtensions = []
-    minor = module.lower()
+    if "." in name: module, minor = name.split(".", 1)
+    else: module = name; minor = name.lower()
+    sources = asList__(sources)
+    if not sources: sources = [f"{module}/{minor.replace(".", "/")}.cpp"]
+
+    includeDirs = [module] + getAdditionalIncludePaths() + asList__(includeDirs)
+    libraryDirs = getAdditionalLibPaths() + asList__(libraryDirs)
+    libraries = getAdditionalLibs() + asList__(libraries)
+    extraCompileArgs = getCppArgs() + asList__(extraCompileArgs)
+    extraLinkArgs = getLinkArgs() + asList__(extraLinkArgs)
+
     # C/Api module
-    Extension(
-        module+'.'+minor,
-        sources=[module+'/'+minor+'.cpp'],
-        include_dirs=[module]+includeDirs,
-        library_dirs=libraryDirs,
-        libraries=libraries,
-        extra_compile_args=extraCompileArgs,
-        extra_link_args=extraLinkArgs
-    )
-    # Cython extensions
-    try: pyx_srcs = srcs.pyx_srcs
-    except: pyx_srcs = []
-    for i in pyx_srcs:
-        f = i.replace('.pyx', '')
+    extensions = [
         Extension(
-            module+'.'+f,
-            sources=[module+'/'+f+'.cpp'],
-            include_dirs=[module]+includeDirs,
+            name=name,
+            sources=sources,
+            include_dirs=includeDirs,
             library_dirs=libraryDirs,
             libraries=libraries,
             extra_compile_args=extraCompileArgs,
-            extra_link_args=extraLinkArgs
+            extra_link_args=extraLinkArgs,
+            **kwargs
         )
-    return listExtensions
+    ]
+    # Cython extensions
+    # if srcs is not None and hasattr(srcs, "pyx_srcs"):
+    #     for i in srcs.pyx_srcs:
+    #         f = i.replace('.pyx', '')
+    #         Extension(
+    #             name=module+'.'+f,
+    #             sources=[module+'/'+f+'.cpp'],
+    #             include_dirs=includeDirs,
+    #             library_dirs=libraryDirs,
+    #             libraries=libraries,
+    #             extra_compile_args=extraCompileArgs,
+    #             extra_link_args=extraLinkArgs
+    #         )
+    return extensions
 
 #==============================================================================
 # Return a filtered copy of the environment variables to SCons

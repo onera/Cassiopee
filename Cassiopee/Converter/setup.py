@@ -7,7 +7,7 @@
 # KCore library
 #=============================================================================
 import os
-from setuptools import setup, Extension
+from setuptools import setup
 from importlib.util import spec_from_file_location, module_from_spec
 import KCore.Dist as Dist
 
@@ -19,39 +19,35 @@ def loadModuleFromPath(modname):
     spec.loader.exec_module(mod)
     return mod
 
-additionalLibPaths = Dist.getAdditionalLibPaths()
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-additionalLibs = Dist.getAdditionalLibs()
-
 # Write setup.cfg file
 Dist.writeSetupCfg()
 
 # Write build info to file
 Dist.writeBuildInfo("Converter/Converter.py")
 
-# Test if numpy exists =======================================================
-(numpyVersion, numpyIncDir, numpyLibDir) = Dist.checkNumpy()
+# Test if numpy exists
+numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 
-# Test if kcore exists =======================================================
-(kcoreVersion, kcoreIncDir, kcoreLibDir) = Dist.checkModuleCassiopee("KCore")
+# Test if kcore exists
+kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
-# Test if libhdf5 exists ======================================================
-(hdf, hdfIncDir, hdfLibDir, hdflibs) = Dist.checkHdf()
+# Test if libhdf5 exists
+hdf, hdfIncDir, hdfLibDir, hdflibs = Dist.checkHdf()
 
-# Test if libnetcdf exists ======================================================
-(netcdf, netcdfIncDir, netcdfLibDir, netcdflibs) = Dist.checkNetcdf()
+# Test if libnetcdf exists
+netcdf, netcdfIncDir, netcdfLibDir, netcdflibs = Dist.checkNetcdf()
 
-# Test if libmpi exists ======================================================
-(mpi, mpiIncDir, mpiLibDir, mpiLibs) = Dist.checkMpi()
-(mpi4py, mpi4pyIncDir, mpi4pyLibDir) = Dist.checkMpi4py()
+# Test if libmpi exists
+mpi, mpiIncDir, mpiLibDir, mpiLibs = Dist.checkMpi()
+mpi4py, mpi4pyIncDir, mpi4pyLibDir = Dist.checkMpi4py()
 if not mpi: mpi4py = False
 
 prod = os.getenv("ELSAPROD")
 if prod is None:
     raise ValueError("Environment variable ELSAPROD must be set.")
 
-# Setting libraryDirs, include dirs and libraries =============================
-libraryDirs = ["build/"+prod, kcoreLibDir]
+# Setting library paths
+libraryDirs = ["build/" + prod, kcoreLibDir]
 includeDirs = [numpyIncDir, kcoreIncDir]
 libraries = ["converter", "kcore"]
 if hdf:
@@ -78,40 +74,35 @@ if netcdf:
 
 if mpi: libraries += mpiLibs
 
-(ok, libs, paths) = Dist.checkFortranLibs()
-libraryDirs += paths; libraries += libs
-(ok, libs, paths) = Dist.checkCppLibs()
-libraryDirs += paths; libraries += libs
+ok, libs, paths = Dist.checkFortranLibs()
+libraryDirs += paths
+libraries += libs
+ok, libs, paths = Dist.checkCppLibs()
+libraryDirs += paths
+libraries += libs
 
-# Extensions ==================================================================
-listExtensions = []
-listExtensions.append(
-    Extension(
-        'Converter.converter',
-        sources=['Converter/converter.cpp'],
-        include_dirs=["Converter"]+additionalIncludePaths+includeDirs,
-        library_dirs=additionalLibPaths+libraryDirs,
-        libraries=libraries+additionalLibs,
-        extra_compile_args=Dist.getCppArgs()+ADDITIONALCPPFLAGS,
-        extra_link_args=Dist.getLinkArgs()
-    )
+# Extensions
+extensionsList = Dist.createExtension(
+    name="Converter.converter",
+    includeDirs=includeDirs,
+    libraryDirs=libraryDirs,
+    libraries=libraries,
+    extraCompileArgs=ADDITIONALCPPFLAGS
 )
+
 srcs = loadModuleFromPath('srcs')
 if srcs.EXPRESSION:
-    listExtensions.append(
-        Extension(
-            'Converter.expression',
-            sources=['Converter/Expression/Expression.cpp'],
-            include_dirs=["Converter"]+additionalIncludePaths+includeDirs,
-            library_dirs=additionalLibPaths+libraryDirs,
-            libraries=libraries+additionalLibs,
-            extra_compile_args=Dist.getCppArgs()+ADDITIONALCPPFLAGS,
-            extra_link_args=Dist.getLinkArgs()
-        )
+    extensionsList += Dist.createExtension(
+        name="Converter.expression",
+        sources=["Converter/Expression/Expression.cpp"],
+        includeDirs=includeDirs,
+        libraryDirs=libraryDirs,
+        libraries=libraries,
+        extraCompileArgs=ADDITIONALCPPFLAGS
     )
 
-# setup ======================================================================
+# Setup
 setup(
-    ext_modules=listExtensions,
+    ext_modules=extensionsList,
     **Dist.getPyprojectLicenseOptions()
 )

@@ -6,7 +6,7 @@
 # Scons
 #=============================================================================
 import os
-from setuptools import setup, Extension
+from setuptools import setup
 from importlib.util import spec_from_file_location, module_from_spec
 
 def loadModuleFromPath(modname):
@@ -19,9 +19,6 @@ def loadModuleFromPath(modname):
 
 # Compiler settings must be set in installBase.py / installBaseUser.py
 Dist = loadModuleFromPath('KCore/Dist')
-additionalLibPaths = Dist.getAdditionalLibPaths()
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-additionalLibs = Dist.getAdditionalLibs()
 
 # Write setup.cfg file
 Dist.writeSetupCfg()
@@ -29,7 +26,7 @@ Dist.writeSetupCfg()
 # Write build info to file
 Dist.writeBuildInfo()
 
-# Write environnement files
+# Write environment files
 prefix = os.environ["INSTALL_PREFIX"]
 installPath = os.path.join(prefix, Dist.getInstallPathSuffix())
 libPath = os.path.dirname(os.path.dirname(installPath))
@@ -42,8 +39,9 @@ prod = os.getenv("ELSAPROD")
 if prod is None:
     raise ValueError("Environment variable ELSAPROD must be set.")
 
-# Setting libraries path
+# Setting library paths
 libraryDirs = ["build/" + prod]
+includeDirs = [numpyIncDir]
 libraries = ["kcore"]
 
 ok, libs, paths = Dist.checkFortranLibs()
@@ -55,19 +53,15 @@ libraryDirs += paths
 libraries += libs
 
 # Extensions
-listExtensions = [
-    Extension(
-        "KCore.kcore",
-        sources=["KCore/kcore.cpp"],
-        include_dirs=["KCore"] + additionalIncludePaths + [numpyIncDir],
-        library_dirs=additionalLibPaths + libraryDirs,
-        libraries=libraries + additionalLibs,
-        extra_compile_args=Dist.getCppArgs(),
-        extra_link_args=Dist.getLinkArgs(),
-    )
-]
+extensionsList = Dist.createExtension(
+    name="KCore.kcore",
+    includeDirs=includeDirs,
+    libraryDirs=libraryDirs,
+    libraries=libraries
+)
 
+# Setup
 setup(
-    ext_modules=listExtensions,
+    ext_modules=extensionsList,
     **Dist.getPyprojectLicenseOptions()
 )

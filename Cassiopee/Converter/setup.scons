@@ -22,10 +22,10 @@ additionalLibs = Dist.getAdditionalLibs()
 (pythonVersion, pythonIncDir, pythonLibDir, pythonLibs) = Dist.checkPython()
 
 # Test if numpy exists =======================================================
-(numpyVersion, numpyIncDir, numpyLibDir) = Dist.checkNumpy()
+numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 
 # Test if kcore exists =======================================================
-(kcoreVersion, kcoreIncDir, kcoreLibDir) = Dist.checkModuleCassiopee("KCore")
+kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
 # Test if libhdf5 exists ======================================================
 (hdf, hdfIncDir, hdfLibDir, hdflibs) = Dist.checkHdf()

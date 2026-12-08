@@ -7,12 +7,8 @@
 # KCore library
 #=============================================================================
 import os
-from setuptools import setup, Extension
+from setuptools import setup
 import KCore.Dist as Dist
-
-additionalLibPaths = Dist.getAdditionalLibPaths()
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-additionalLibs = Dist.getAdditionalLibs()
 
 # Write setup.cfg file
 Dist.writeSetupCfg()
@@ -20,16 +16,16 @@ Dist.writeSetupCfg()
 # Write build info to file
 Dist.writeBuildInfo("Intersector/Intersector.py")
 
-# Test if numpy exists =======================================================
-(numpyVersion, numpyIncDir, numpyLibDir) = Dist.checkNumpy()
+# Test if numpy exists
+numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 
-# Test if kcore exists =======================================================
-(kcoreVersion, kcoreIncDir, kcoreLibDir) = Dist.checkModuleCassiopee("KCore")
+# Test if kcore exists
+kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
-# Test if xcore exists =======================================================
+# Test if xcore exists
 #(xcoreVersion, xcoreIncDir, xcoreLibDir) = Dist.checkModuleCassiopee("XCore")
 
-# Test if libmpi exists ======================================================
+# Test if libmpi exists
 (mpi, mpiIncDir, mpiLibDir, mpiLibs) = Dist.checkMpi()
 (mpi4py, mpi4pyIncDir, mpi4pyLibDir) = Dist.checkMpi4py()
 
@@ -37,8 +33,8 @@ prod = os.getenv("ELSAPROD")
 if prod is None:
     raise ValueError("Environment variable ELSAPROD must be set.")
 
-# Setting libraryDirs, include dirs and libraries =============================
-libraryDirs = ["build/"+prod, kcoreLibDir]
+# Setting library paths
+libraryDirs = ["build/" + prod, kcoreLibDir]
 includeDirs = [numpyIncDir, kcoreIncDir]
 libraries = ["intersector", "kcore"]
 ADDITIONALCPPFLAGS = []
@@ -51,26 +47,22 @@ if mpi4py:
 
 if mpi: libraries += mpiLibs
 
-(ok, libs, paths) = Dist.checkFortranLibs()
+ok, libs, paths = Dist.checkFortranLibs()
 libraryDirs += paths; libraries += libs
-(ok, libs, paths) = Dist.checkCppLibs()
+ok, libs, paths = Dist.checkCppLibs()
 libraryDirs += paths; libraries += libs
 
-# Extensions =================================================================
-listExtensions = [
-    Extension(
-        'Intersector.intersector',
-        sources=["Intersector/intersector.cpp"],
-        include_dirs=["Intersector"]+additionalIncludePaths+includeDirs,
-        library_dirs=additionalLibPaths+libraryDirs,
-        libraries=libraries+additionalLibs,
-        extra_compile_args=Dist.getCppArgs()+ADDITIONALCPPFLAGS,
-        extra_link_args=Dist.getLinkArgs()
-    )
-]
+# Extensions
+extensionsList = Dist.createExtension(
+    name="Intersector.intersector",
+    includeDirs=includeDirs,
+    libraryDirs=libraryDirs,
+    libraries=libraries,
+    extraCompileArgs=ADDITIONALCPPFLAGS
+)
 
-# setup ======================================================================
+# Setup
 setup(
-    ext_modules=listExtensions,
+    ext_modules=extensionsList,
     **Dist.getPyprojectLicenseOptions()
 )
