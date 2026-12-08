@@ -4,7 +4,7 @@ import Converter.PyTree as C
 import Geom.PyTree as D
 import KCore.test as test
 
-# cas 3D : contours->HEXA sans equilibrage
+# 3D case: contours->HEXA without balancing
 s = D.sphere((0,0,0), 1., N=20); snear = 1.
 res = G.octree([s],[snear], dfar=5., balancing=0)
 t = C.newPyTree(['Base']); t[2][1][2] = [res]

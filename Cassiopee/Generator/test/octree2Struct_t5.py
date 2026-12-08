@@ -3,7 +3,7 @@ import Generator as G
 import Geom as D
 import KCore.test as test
 
-# cas 2D: contours->QUAD avec liste de vmin
+# 2D case: contours->QUAD with vmin list
 s = D.circle((0,0,0), 1., N=100); snear = 0.2
 res = G.octree([s], [snear], dfar=5., balancing=1)
 res1 = G.octree2Struct(res, vmin=[5,7,11], ext=0, merged=0)

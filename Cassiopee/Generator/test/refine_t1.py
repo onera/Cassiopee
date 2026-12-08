@@ -6,15 +6,15 @@ import KCore.test as test
 a = G.cart((0,0,0), (0.1,0.1,0.1), (20,20,1))
 a = G.refine(a, 1.5, 1)
 test.testA([a], 1)
-# liste de zones
+# list of zones
 a = G.cart((0,0,0), (0.1,0.1,0.1), (11,11,1))
 b = G.cart((0,1,0), (0.1,0.1,0.1), (11,11,1))
 A = [a,b]; A = C.initVars(A,'F',1.)
-# facteur de raffinement non entier
+# non-integer refinement factor
 B = G.refine(A,1.5,dir=1)
 test.testA(B,2)
 
-# facteur de raffinement entier
+# integer refinement factor
 B = G.refine(A,3,dir=1)
 test.testA(B,3)
 

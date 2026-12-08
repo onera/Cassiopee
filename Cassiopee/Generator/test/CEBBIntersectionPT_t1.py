@@ -4,7 +4,7 @@ import Converter.PyTree as C
 import Transform.PyTree as T
 import KCore.test as test
 
-# entre deux zones
+# between two zones
 ni = 11; nj = 3; nk = 11
 a1 = G.cart((0.,0.,0.), (0.1,0.1,0.2),(ni, nj,nk))
 a1 = C.addBC2Zone(a1, 'wall1','BCWall','jmin')

@@ -13,16 +13,16 @@ for i in a:
     i = G.close(i, tol=1.e-2)
     m.append(i)
 
-# Donnees
+# Data
 h = 0.05; hf = 0.0001; density = 200
 
-# Par familles
+# By families
 coords = []; walls = []; overlaps = []
 for i in m:
     b = GP.polyLineMesher(i, h, hf, density)
     coords.append(b[0]); walls.append(b[1]); overlaps.append(b[2])
 
-# A plat
+# Flat
 meshes = []
 for i in coords: meshes = meshes + i
 test.testA(meshes,1)

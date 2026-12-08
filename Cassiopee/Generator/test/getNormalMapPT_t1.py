@@ -23,7 +23,7 @@ n = G.getNormalMap(n)
 test.testT(n,3)
 
 
-# test NGon surfacique
+# test surface NGon
 a = D.sphere((0,0,0), 1, 10)
 a = C.convertArray2NGon(a)
 a = C.initVars(a,'Density',2.); a = C.initVars(a,'centers:cellN',1.)

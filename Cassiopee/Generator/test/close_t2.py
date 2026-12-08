@@ -12,7 +12,7 @@ a = C.addVars(a,'F')
 a2 = G.close(a, tol=1.e-4)
 test.testA([a2],1)
 
-# test 2D cylindre QUAD
+# test 2D cylinder QUAD
 a0 = G.cylinder((0.,0.,0.), 0., 1., 0., 359, 1., (20,20,5))
 a0 = T.subzone(a0, (1,a0[3],1),(a0[2],a0[3],a0[4]))
 a = C.convertArray2Hexa(a0); a = C.addVars(a,'F')
@@ -25,7 +25,7 @@ a = C.addVars(a,'F')
 a2 = G.close(a, tol=0.1)
 test.testA([a2],3)
 
-# test 3D cylindre HEXA
+# test 3D cylinder HEXA
 a0 = G.cylinder((0.,0.,0.), 0., 1., 0., 359, 1., (20,20,5))
 a0 = T.subzone(a0,(1,10,1),(20,13,5))
 a = C.convertArray2Hexa(a0); a = C.addVars(a,'F')

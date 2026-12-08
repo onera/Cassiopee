@@ -132,7 +132,11 @@ modDir = installPath+'/CPlot'
 
 dp0 = env.Install(modDir, cplotLib)
 if isGL: dp1 = env1.Install(modDir, cplotLib1)
-if OSMesa: dp2 = env2.Install(modDir, cplotLib2)
+if OSMesa:
+    if srcs.SHADERS1 != srcs.SHADERS2:
+        dp2 = env2.Install(modDir, cplotLib2)
+    else:
+        dp2 = env2.Install(modDir, cplotLib1)
 
 def extractThemes(target, source, env):
     p = target[0].dir.abspath
