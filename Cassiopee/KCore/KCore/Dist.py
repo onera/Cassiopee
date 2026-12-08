@@ -650,7 +650,7 @@ def getFortranModDirPrefix():
     f90compiler = getFromConfigDict("f90compiler", "gfortran")
     if f90compiler == 'ifort': return '-module'
     elif f90compiler == 'ifort.exe': return '-module'
-    elif f90compiler == 'ifort': return '-module'  
+    elif f90compiler == 'ifort': return '-module'
     elif f90compiler == 'gfortran': return '-J'
     elif f90compiler == 'g95': return '-fmod'
     else: return ''
