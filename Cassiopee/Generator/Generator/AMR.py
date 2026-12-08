@@ -179,10 +179,6 @@ def checkVmins__(tb, vmins, levelMax):
     nbases = len(Internal.getBases(tb))
 
     if isinstance(vmins,list):
-        if not vmins:
-            raise ValueError('getIBMInfo: vmins list is empty. Exiting...')
-            Cmpi.abort(1)
-
         vminList = copy.deepcopy(vmins)
         if not isinstance(vminList[0], list):
             # flat list -> one list, replicated to all bases
