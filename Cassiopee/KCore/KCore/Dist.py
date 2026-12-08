@@ -2676,19 +2676,15 @@ def createExtensions(module, srcs, includeDirs, libraryDirs, libraries,
     return listExtensions
 
 #==============================================================================
-# Retourne un dictionnaire des variables de l'environnement que scons
-# doit voir
+# Return a filtered copy of the environment variables to SCons
 #==============================================================================
 def getEnvForScons():
-    #return dict(os.environ) # for adastra
-    return {
-        'PATH': os.getenv('PATH', ''),
-        'LD_LIBRARY_PATH': os.getenv('LD_LIBRARY_PATH', ''),
-        'LM_LICENSE_FILE': os.getenv('LM_LICENSE_FILE', ''),
-        'INTEL_LICENSE_FILE': os.getenv('INTEL_LICENSE_FILE', ''),
-        'TMP': os.getenv('TMP', ''),
-        'TEMP': os.getenv('TEMP', '')
-    }
+    filteredKeys = [
+        "PATH", "LD_LIBRARY_PATH", "LM_LICENSE_FILE", "INTEL_LICENSE_FILE",
+        "TMP", "TEMP"
+    ]
+    filteredKeys += [key for key in os.environ if key.startswith("SPACK")]
+    return {key: os.getenv(key, "") for key in filteredKeys}
 
 #==============================================================================
 # Fortran builder
