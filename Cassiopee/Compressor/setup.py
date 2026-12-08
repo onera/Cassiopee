@@ -62,7 +62,7 @@ if srcs.SZ:
         sources=["Compressor/sz/compressor.cpp"],
         includeDirs=includeDirs + ["Compressor/sz/include"],
         libraryDirs=libraryDirs,
-        libraries=libraries + ["ksz", "kzstd"] + additionalLibs
+        libraries=["ksz", "kzstd"] + libraries + additionalLibs
     )
 if srcs.ZFP:
     extensionsList += Dist.createExtension(
@@ -70,7 +70,7 @@ if srcs.ZFP:
         sources=["Compressor/zfp/compressor.cpp"],
         includeDirs=includeDirs + ["Compressor/zfp/include"],
         libraryDirs=libraryDirs,
-        libraries=libraries + ["kzfp"] + additionalLibs
+        libraries=["kzfp"] + libraries + additionalLibs
     )
 
 # Setup

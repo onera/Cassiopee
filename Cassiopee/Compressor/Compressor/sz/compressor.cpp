@@ -600,7 +600,7 @@ py_compress(PyObject *self, PyObject *args)
     PyObject *obj = PyTuple_New(3);
     PyTuple_SET_ITEM(obj, 0, shape);
     PyArrayObject* data = (PyArrayObject*)PyArray_SimpleNewFromData(1, &out_dim, NPY_BYTE, compressed_data);
-    char* ptr = (char*)PyArray_DATA(data);
+    //char* ptr = (char*)PyArray_DATA(data);
         
     PyArray_ENABLEFLAGS(data, NPY_ARRAY_OWNDATA);
     PyTuple_SET_ITEM(obj, 1, (PyObject*)data);
@@ -778,7 +778,7 @@ py_decompress(PyObject *self, PyObject *args)
     }
 
     const char *filename = nullptr;
-    sz_params   parameters;
+    sz_params parameters;
     init_parameters(parameters);
     if (options) {
         if (PyUnicode_Check(options))
@@ -829,7 +829,7 @@ py_decompress(PyObject *self, PyObject *args)
         unsigned char *py_array_data = (unsigned char *)PyArray_DATA(py_array);
         std::size_t    cpr_length    = PyArray_SIZE(np_cpr_arrays[i]);
         unsigned char *cpr_data = (unsigned char *)PyArray_DATA(np_cpr_arrays[i]);
-        std::size_t    sz_decompressed_array =
+        std::size_t sz_decompressed_array =
             SZ_decompress_args(SZ_DOUBLE, cpr_data, cpr_length, py_array_data, shape_arrays[i].r[0],
                                shape_arrays[i].r[1], shape_arrays[i].r[2], shape_arrays[i].r[3], shape_arrays[i].r[4]);
         if (!is_list) {

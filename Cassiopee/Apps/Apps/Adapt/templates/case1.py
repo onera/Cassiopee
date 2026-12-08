@@ -1,15 +1,15 @@
-# Case definition
+# 2D Naca profile
 import Roms.Driver as D
 
 def main():
     # Define geometry
     T1 = D.Part('Case')
     e = T1.Scalar('e')
-    e.range = [0., 18., 0.1]
+    e.range = [10., 14., 0.1]
 
     # body
-    circle1 = T1.Circle('circle1', (0,0,0), e)
-    wall1 = T1.Sketch('wall1', [circle1])
+    naca1 = T1.Naca('naca1', e=e)
+    wall1 = T1.Sketch('wall1', [naca1])
 
     # exterior
     dfar = 10
@@ -31,7 +31,7 @@ def main():
     T1.solve()
 
     # Force a given point
-    point = {'e': 1., 'Mach': 0.6, 'AoA': 0., 'Reynolds': 1.e6}
+    point = {'e': 12., 'Mach': 0.8, 'AoA': 0., 'Reynolds': 1.e6}
     T1.instantiate(point)
 
     # Write CAD
