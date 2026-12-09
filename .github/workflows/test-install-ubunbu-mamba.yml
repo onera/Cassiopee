@@ -1,0 +1,54 @@
+name: Test Ubuntu install (mamba)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  install-mamba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Miniforge (includes mamba)
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: false
+
+      - name: Create mamba environment
+        run: |
+          eval "$(mamba shell hook --shell bash)"
+          mamba create -y -n cassiopee -c conda-forge --strict-channel-priority \
+            python=3.12 \
+            "setuptools>=61" \
+            "scons>=4.4.0" \
+            "numpy>=2.0" \
+            "matplotlib>=3.5.3" \
+            "openmpi>=4,<5" \
+            "mpi4py>=3.1.3" \
+            "hdf5=*=mpi_openmpi_*" \
+            "occt>=7.6.1,<=7.8"
+
+      - name: Install Cassiopee
+        run: |
+          eval "$(mamba shell hook --shell bash)"
+          mamba activate cassiopee
+          export CASSIOPEE=$GITHUB_WORKSPACE
+          export MACHINE=ubuntu_conda
+          export CASSIOPEE_INSTALL_PREFIX=$CONDA_PREFIX
+          source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
+          cd $CASSIOPEE && ./install
+          mamba deactivate
+
+      - name: Smoke test
+        run: |
+          eval "$(mamba shell hook --shell bash)"
+          mamba activate cassiopee
+          export CASSIOPEE=$GITHUB_WORKSPACE
+          export MACHINE=ubuntu_conda
+          source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
+          python -c "import Converter.PyTree as C; print('OK')"

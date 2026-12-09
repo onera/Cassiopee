@@ -20,25 +20,25 @@ Tested on ubuntu 24.04.
 ```sh
 sudo apt update
 sudo apt install -y \
-    build-essential \
-    gfortran \
-    libopenmpi-dev \
-    libhdf5-openmpi-dev \
-    libocct-foundation-dev \
-    libocct-modeling-algorithms-dev \
-    libocct-modeling-data-dev \
-    libocct-data-exchange-dev \
-    libocct-draw-dev
+  build-essential \
+  gfortran \
+  libopenmpi-dev \
+  libhdf5-openmpi-dev \
+  libocct-foundation-dev \
+  libocct-modeling-algorithms-dev \
+  libocct-modeling-data-dev \
+  libocct-data-exchange-dev \
+  libocct-draw-dev
 ```
 
 ### Graphics and visualization dependencies
 
 ```sh
 sudo apt install -y \
-    libglu1-mesa-dev \
-    mesa-common-dev \
-    libosmesa6-dev \
-    xorg-dev
+  libglu1-mesa-dev \
+  mesa-common-dev \
+  libosmesa6-dev \
+  xorg-dev
 ```
 
 ### Need more apt-get commands?
@@ -62,13 +62,14 @@ sudo apt-get remove <package>
 
 ## System-installation from source
 ```sh
-sudo apt-get install pip
-sudo apt-get install scons
-sudo apt-get install python3-dev
-sudo apt-get install python3-distutils-extra
-sudo apt-get install python3-numpy
-sudo apt-get install python3-mpi4py
-sudo apt-get install python3-tk
+sudo apt-get install -y \
+  pip \
+  scons \
+  python3-dev \
+  python3-distutils-extra \
+  python3-numpy \
+  python3-mpi4py \
+  python3-tk
 
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu
