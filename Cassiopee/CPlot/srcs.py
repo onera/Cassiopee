@@ -8,9 +8,9 @@ if MPEG:
 else: mpeg = False
 
 # choice of SHADERS version (120, 150 or 400) for GL
-SHADERS1 = 120
+SHADERS1 = 400
 # choice of SHADERS version (120, 150 or 400) for OSMESA
-SHADERS2 = 120
+SHADERS2 = 150
 
 def getShadersDir(version):
     if version == 400: return 'CPlot/Shaders'
