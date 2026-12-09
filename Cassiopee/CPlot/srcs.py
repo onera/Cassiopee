@@ -211,8 +211,8 @@ cpp_srcs2 = [
     'CPlot/GLEW/glew2.c'
 ]
 
-# Shader sources: 
-# if GL and OSMESA use the same SHADERS version, 
+# Shader sources:
+# if GL and OSMESA use the same SHADERS version,
 # compile the sources once in the same lib (cpp_srcs -> cplot)
 # otherwise, use two separated libs (cpp_srcs1 -> cplot1 and cpp_srcs2 -> cplot2)
 if SHADERS1 == SHADERS2:
