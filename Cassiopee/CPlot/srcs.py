@@ -8,9 +8,35 @@ if MPEG:
 else: mpeg = False
 
 # choice of SHADERS version (120, 150 or 400) for GL
-SHADERS1 = 400
+SHADERS1 = 120
 # choice of SHADERS version (120, 150 or 400) for OSMESA
-SHADERS2 = 150
+SHADERS2 = 120
+
+def getShadersDir(version):
+    if version == 400: return 'CPlot/Shaders'
+    elif version == 150: return 'CPlot/Shaders150'
+    elif version == 120: return 'CPlot/Shaders120'
+    raise ValueError('CPlot: unknown SHADERS version: %s.' % version)
+
+def getShaderSrcs(version):
+    shadersDir = getShadersDir(version)
+    shader_srcs = []
+    if version == 400:
+        shader_srcs += [
+            shadersDir+'/'+'TesselationShaderManager.cpp',
+            shadersDir+'/'+'TesselationControlShader.cpp',
+            shadersDir+'/'+'TesselationEvaluationShader.cpp'
+        ]
+    shader_srcs += [
+        shadersDir+'/'+'triggerShader.cpp',
+        shadersDir+'/'+'FragmentShader.cpp',
+        shadersDir+'/'+'VertexShader.cpp',
+        shadersDir+'/'+'GeomShader.cpp',
+        shadersDir+'/'+'ShaderObject.cpp',
+        shadersDir+'/'+'Shader.cpp',
+        shadersDir+'/'+'ShaderManager.cpp'
+    ]
+    return shader_srcs
 
 #==============================================================================
 # Fichiers C++
@@ -185,70 +211,12 @@ cpp_srcs2 = [
     'CPlot/GLEW/glew2.c'
 ]
 
-if SHADERS1 == 400:
-    cpp_srcs1 += [
-        'CPlot/Shaders/TesselationShaderManager.cpp',
-        'CPlot/Shaders/TesselationControlShader.cpp',
-        'CPlot/Shaders/TesselationEvaluationShader.cpp',
-        'CPlot/Shaders/triggerShader.cpp',
-        'CPlot/Shaders/FragmentShader.cpp',
-        'CPlot/Shaders/VertexShader.cpp',
-        'CPlot/Shaders/GeomShader.cpp',
-        'CPlot/Shaders/ShaderObject.cpp',
-        'CPlot/Shaders/Shader.cpp',
-        'CPlot/Shaders/ShaderManager.cpp'
-    ]
-elif SHADERS1 == 150:
-    cpp_srcs1 += [
-        'CPlot/Shaders150/triggerShader.cpp',
-        'CPlot/Shaders150/FragmentShader.cpp',
-        'CPlot/Shaders150/VertexShader.cpp',
-        'CPlot/Shaders150/GeomShader.cpp',
-        'CPlot/Shaders150/ShaderObject.cpp',
-        'CPlot/Shaders150/Shader.cpp',
-        'CPlot/Shaders150/ShaderManager.cpp'
-    ]
-elif SHADERS1 == 120:
-    cpp_srcs1 += [
-        'CPlot/Shaders120/triggerShader.cpp',
-        'CPlot/Shaders120/FragmentShader.cpp',
-        'CPlot/Shaders120/VertexShader.cpp',
-        'CPlot/Shaders120/GeomShader.cpp',
-        'CPlot/Shaders120/ShaderObject.cpp',
-        'CPlot/Shaders120/Shader.cpp',
-        'CPlot/Shaders120/ShaderManager.cpp'
-    ]
-
-if SHADERS2 == 400:
-    cpp_srcs2 += [
-        'CPlot/Shaders/TesselationShaderManager.cpp',
-        'CPlot/Shaders/TesselationControlShader.cpp',
-        'CPlot/Shaders/TesselationEvaluationShader.cpp',
-        'CPlot/Shaders/triggerShader.cpp',
-        'CPlot/Shaders/FragmentShader.cpp',
-        'CPlot/Shaders/VertexShader.cpp',
-        'CPlot/Shaders/GeomShader.cpp',
-        'CPlot/Shaders/ShaderObject.cpp',
-        'CPlot/Shaders/Shader.cpp',
-        'CPlot/Shaders/ShaderManager.cpp'
-    ]
-elif SHADERS2 == 150:
-    cpp_srcs2 += [
-        'CPlot/Shaders150/triggerShader.cpp',
-        'CPlot/Shaders150/FragmentShader.cpp',
-        'CPlot/Shaders150/VertexShader.cpp',
-        'CPlot/Shaders150/GeomShader.cpp',
-        'CPlot/Shaders150/ShaderObject.cpp',
-        'CPlot/Shaders150/Shader.cpp',
-        'CPlot/Shaders150/ShaderManager.cpp'
-    ]
-elif SHADERS2 == 120:
-    cpp_srcs2 += [
-        'CPlot/Shaders120/triggerShader.cpp',
-        'CPlot/Shaders120/FragmentShader.cpp',
-        'CPlot/Shaders120/VertexShader.cpp',
-        'CPlot/Shaders120/GeomShader.cpp',
-        'CPlot/Shaders120/ShaderObject.cpp',
-        'CPlot/Shaders120/Shader.cpp',
-        'CPlot/Shaders120/ShaderManager.cpp'
-    ]
+# Shader sources: 
+# if GL and OSMESA use the same SHADERS version, 
+# compile the sources once in the same lib (cpp_srcs -> cplot)
+# otherwise, use two separated libs (cpp_srcs1 -> cplot1 and cpp_srcs2 -> cplot2)
+if SHADERS1 == SHADERS2:
+    cpp_srcs += getShaderSrcs(SHADERS1)
+else:
+    cpp_srcs1 += getShaderSrcs(SHADERS1)
+    cpp_srcs2 += getShaderSrcs(SHADERS2)
