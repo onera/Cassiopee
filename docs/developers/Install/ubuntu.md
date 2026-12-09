@@ -57,6 +57,7 @@ Remove package:
 sudo apt-get remove <package>
 ```
 
+<br>
 
 ## System-installation from source
 ```sh
@@ -67,10 +68,7 @@ sudo apt-get install python3-distutils-extra
 sudo apt-get install python3-numpy
 sudo apt-get install python3-mpi4py
 sudo apt-get install python3-tk
-```
 
-Install Cassiopee
-```sh
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
@@ -84,6 +82,8 @@ export MACHINE=ubuntu
 source $CASSIOPEE/Dist/sh_Cassiopee_r8
 ```
 
+<br>
+
 ## Installation from source using `venv`
 
 ```sh
@@ -96,6 +96,7 @@ pip install \
   "numpy>=2.0" \
   "mpi4py>=3.1.3" \
   "matplotlib>=3.5.3"
+
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu
 export CASSIOPEE_INSTALL_PREFIX=$VIRTUAL_ENV
@@ -110,7 +111,7 @@ source $HOME/.virtualenvs/cassiopee/bin/activate
 export CASSIOPEE=<path to git repo>
 ```
 
----
+<br>
 
 ## Installation from source using `pyenv`
 
@@ -132,6 +133,7 @@ python -m pip install \
   "numpy>=2.0" \
   "mpi4py>=3.1.3" \
   "matplotlib>=3.5.3"
+
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu
 export CASSIOPEE_INSTALL_PREFIX="$(pyenv prefix)"
@@ -149,7 +151,7 @@ pyenv activate cassiopee-3.12.16
 export CASSIOPEE=<path to git repo>
 ```
 
----
+<br>
 
 ## Installation from source using `conda`
 
@@ -165,6 +167,7 @@ conda create -y -n cassiopee -c conda-forge --strict-channel-priority \
   "mpi4py>=3.1.3" \
   "hdf5=*=mpi_openmpi_*" \
   "occt>=7.6.1,<=7.8"
+
 conda activate cassiopee
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu_conda
@@ -181,9 +184,10 @@ conda activate cassiopee
 export CASSIOPEE=<path to git repo>
 ```
 
----
+<br>
 
 ## Installation from source using `mamba`
+
 ```sh
 eval "$(mamba shell hook --shell bash)"
 mamba create -y -n cassiopee -c conda-forge --strict-channel-priority \
@@ -196,6 +200,7 @@ mamba create -y -n cassiopee -c conda-forge --strict-channel-priority \
   "mpi4py>=3.1.3" \
   "hdf5=*=mpi_openmpi_*" \
   "occt>=7.6.1,<=7.8"
+
 mamba activate cassiopee
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu_conda
