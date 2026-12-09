@@ -87,7 +87,7 @@ export MACHINE=ubuntu
 source $CASSIOPEE/Dist/sh_Cassiopee_r8
 ```
 
-See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-system.yml)
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubuntu-system.yml)
 
 <br>
 
@@ -118,7 +118,7 @@ source $HOME/.virtualenvs/cassiopee/bin/activate
 export CASSIOPEE=<path to git repo>
 ```
 
-See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-venv.yml)
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubuntu-venv.yml)
 
 <br>
 
@@ -160,7 +160,7 @@ pyenv activate cassiopee-3.12.16
 export CASSIOPEE=<path to git repo>
 ```
 
-See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubunbu-system.yml)
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubunbu-pyenv.yml)
 
 <br>
 
