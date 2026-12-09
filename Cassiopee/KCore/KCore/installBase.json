@@ -635,6 +635,27 @@
         "useCuda": false,
         "NvccAdditionalOptions": []
     },
+    
+    "ubuntu_conda": {
+        "description": "Linux ubuntu 24.04 (conda/mamba env.)",
+        "f77compiler": "gfortran",
+        "f90compiler": "gfortran",
+        "Cppcompiler": "gcc",
+        "CppAdditionalOptions": [],
+        "f77AdditionalOptions": [],
+        "useOMP": true,
+        "static": false,
+        "additionalIncludePaths": [
+            "${CONDA_PREFIX}/include",
+            "${CONDA_PREFIX}/include/opencascade"
+        ],
+        "additionalLibs": ["gfortran", "gomp"],
+        "additionalLibPaths": [
+            "${CONDA_PREFIX}/lib"
+        ],
+        "useCuda": false,
+        "NvccAdditionalOptions": []
+    },
 
     "azure": {
         "description": "Linux Centos7 - Github Actions",
