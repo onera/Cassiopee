@@ -4,7 +4,7 @@ import Geom as D
 import Transform as T
 import KCore.test as test
 
-# polylignes avec angles vifs
+# polylines with sharp angles
 s = D.polyline([(0.02,0,0),(1,1,0),(2,1,0),(0.02,0,0)])
 s = T.addkplane(s)
 

@@ -447,7 +447,7 @@ E_Int __meshEdge4(const TopoDS_Edge& E,
   //GCPnts_TangentialDeflection param(GeomAdap, 10., hausd, 2, 1.e-9, hmax);
   nbPoints = param.NbPoints();
   nbPoints = std::min(nbPoints, E_Int(MAXNBPTSPEREDGE)); // hard limit
-  printf("hausd edge: nbPoints=" SF_D_ " coords=" SF_D_ "\n", nbPoints, coords.getSize()); fflush(stdout);
+  //printf("hausd edge: nbPoints=" SF_D_ " coords=" SF_D_ "\n", nbPoints, coords.getSize()); fflush(stdout);
   if (nbPoints != coords.getSize()) exit(0);
 
   {
@@ -519,7 +519,7 @@ E_Int __meshEdgeByFace4(const TopoDS_Edge& E, const TopoDS_Face& F,
   // non degenerated
   GCPnts_UniformDeflection param(geomAdap, hausd, aFirst, aEnd);
   nbPoints = param.NbPoints();
-  printf("hausd face: nbPoints=" SF_D_ " coords=" SF_D_ "\n", nbPoints, coords.getSize()); fflush(stdout);
+  //printf("hausd face: nbPoints=" SF_D_ " coords=" SF_D_ "\n", nbPoints, coords.getSize()); fflush(stdout);
 
   if (nbPoints != coords.getSize()) exit(0);
 

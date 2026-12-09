@@ -4,7 +4,7 @@ import Converter as C
 import Geom as D
 import KCore.test as test
 
-# Tests sans lissage
+# Tests without smoothing
 
 d = C.array('d', 3, 1, 1);
 d[1][0,0] = 0.1; d[1][0,1] = 0.2; d[1][0,2] = 0.3
@@ -14,7 +14,7 @@ a = D.sphere( (0,0,0), 1, 50 )
 a = G.addNormalLayers(a, d)
 test.testA([a], 1)
 
-# Structured (i,j-array) avec champ
+# Structured (i,j-array) with field
 a = D.sphere( (0,0,0), 1, 50 )
 a = C.initVars(a, 'Density', 1.)
 a = G.addNormalLayers(a, d)
@@ -27,7 +27,7 @@ a = G.addNormalLayers(a, d)
 a = C.convertArray2Tetra(a)
 test.testA([a], 2)
 
-# Unstructured (TRI) avec champ
+# Unstructured (TRI) with field
 a = D.sphere( (0,0,0), 1, 50 )
 a = C.convertArray2Tetra(a)
 a = C.initVars(a, 'Density', 1.)

@@ -18,7 +18,7 @@ for z in zones:
 
 zones = C.addVars(zones, 'Density'); zones = C.addVars(zones, 'centers:cellN')
 
-# Close une liste de maillages sur leurs frontieres
+# Close a list of meshes on their boundaries
 zones2 = G.zip(zones, 1e-1)
 test.testT(zones2, 1)
 

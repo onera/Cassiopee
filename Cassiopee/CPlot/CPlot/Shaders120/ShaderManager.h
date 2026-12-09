@@ -57,7 +57,6 @@ namespace CPlot
        This subroutine returns an indentificator for the new shader object 
     */
     Shader* addFromFile(const char* vertexFile, const char* fragmentFile);
-    Shader* addFromFile(const char* geomFile, const char* vertexFile, const char* fragmentFile);
 
     bool eraseShader(Shader* obj);
     unsigned short numberOfShaders() const;

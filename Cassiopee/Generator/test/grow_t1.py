@@ -14,7 +14,7 @@ n[1] = n[1]*100.
 b = G.grow(a, n)
 test.testA([b], 1)
 
-# Non structure
+# Non-structured
 a = D.sphere( (0,0,0), 1., 50 )
 a = C.convertArray2Hexa(a)
 a = C.initVars(a, 'F', 1.)

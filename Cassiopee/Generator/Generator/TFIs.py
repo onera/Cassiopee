@@ -1,10 +1,11 @@
 # Various specific TFIs
-try:
-    from . import Generator as G
-    from . import generator
-except:
-    import Generator as G
-    import generator
+#try:
+#    from . import Generator as G
+#    from . import generator
+#except:
+#    import Generator as G
+#    import generator
+from . import generator
 try:
     import Converter as C
     import Transform as T
@@ -20,10 +21,11 @@ import numpy
 #==============================================================================
 def quality(meshes):
     """Measure the quality of mesh."""
+    from . import Generator
     score = 0.
     for m in meshes:
-        ortho = G.getCellSkewnessMap(m)
-        vol = G.getVolumeMap(m)
+        ortho = Generator.getCellSkewnessMap(m)
+        vol = Generator.getVolumeMap(m)
         min1 = C.getMinValue(ortho, 'cellSkewness')
         max1 = C.getMaxValue(ortho, 'cellSkewness')
         min2 = C.getMinValue(vol, 'vol')
@@ -107,11 +109,12 @@ def findSplitInEdges(edges, N2):
 # remesh edges for point number to be odd
 def _remeshEdgesOdd(edges):
     """Remesh edges with odd number of points."""
+    from . import Generator
     for c, e in enumerate(edges):
         npts = C.getNPts(e)
         if npts//2-0.5*npts == 0:
             factor = (npts*1.)/(npts-1)
-            e = G.refine(e, factor, 1)
+            e = Generator.refine(e, factor, 1)
             edges[c] = e
     return None
 
@@ -141,7 +144,7 @@ def mergeEdges4(iedges):
     # try to find first split
     nedges = len(edges)
     roll = 0; isp = -1
-    while (isp == -1 and roll < nedges):
+    while isp == -1 and roll < nedges:
         isp = findSplitInEdges(edges, N2)
         if isp == -1:
             edges = edges[1:]+edges[0]
@@ -184,14 +187,6 @@ def getEdges4TFI(edges, angle=45.):
 # OUT: list of surface meshes
 #===============================================================================
 def allTFI__(edges):
-    # testing zone
-    #pedges = getEdges4TFI(edges, 45.)
-    #pedges = T.join(edges)
-    #return [G.stitchedHat(pedges, offset=(0.,0.,0.))]
-    #pedges = T.join(edges)
-    #return TFISingle__(pedges)
-    # end of testing zone
-
     nedges = len(edges)
     if nedges == 4:
         # TFI directe ou TFIQuad
@@ -279,6 +274,7 @@ def TFI(arrays):
 def TFITri(a1, a2, a3, tol=1.e-6):
     """Generate a transfinite interpolation mesh from 3 input curves."""
     import Geom as D
+    from . import Generator
     N1 = a1[2]; N2 = a2[2]; N3 = a3[2]
 
     # Verif de N
@@ -315,7 +311,7 @@ def TFITri(a1, a2, a3, tol=1.e-6):
     w2 = C.initVars(w2, 'weight', 1)
     w3 = C.array('weight', N3, 1, 1)
     w3 = C.initVars(w3, 'weight', 1)
-    CC = G.barycenter([a1,a2,a3], [w1,w2,w3])
+    CC = Generator.barycenter([a1,a2,a3], [w1,w2,w3])
 
     # Subzones
     s1 = T.subzone(a1, (1,1,1), (N1-N+1,1,1))
@@ -337,9 +333,9 @@ def TFITri(a1, a2, a3, tol=1.e-6):
     l3 = D.line(CC, P23, N=N1-N+1)
 
     # TFIs
-    m1 = G.TFI([s1,l1,l3,s6])
-    m2 = G.TFI([l1,s2,s3,l2])
-    m3 = G.TFI([l2,s4,s5,l3])
+    m1 = TFI([s1,l1,l3,s6])
+    m2 = TFI([l1,s2,s3,l2])
+    m3 = TFI([l2,s4,s5,l3])
 
     #return [l1,l2,l3,s1,s2,s3,s4,s5,s6]
     #return [s1,l1,l3,s6,m1]
@@ -349,6 +345,7 @@ def TFITri(a1, a2, a3, tol=1.e-6):
 def TFITri2(a1, a2, a3, tol=1.e-6):
     """Generate a transfinite interpolation mesh from 3 input curves."""
     import Geom as D
+    from . import Generator
     Nt1 = a1[2]; Nt2 = a2[2]; Nt3 = a3[2]
 
     # Constraint Npts
@@ -396,7 +393,7 @@ def TFITri2(a1, a2, a3, tol=1.e-6):
     w2 = C.initVars(w2, 'weight', 1)
     w3 = C.array('weight', Nt3, 1, 1)
     w3 = C.initVars(w3, 'weight', 1)
-    CC = G.barycenter([a1,a2,a3], [w1,w2,w3])
+    CC = Generator.barycenter([a1,a2,a3], [w1,w2,w3])
 
     # subzones
     s1 = T.subzone(a1, (1,1,1), (N1,1,1))
@@ -421,9 +418,9 @@ def TFITri2(a1, a2, a3, tol=1.e-6):
     #return [s1,l1,l3,s6]
 
     # TFIs
-    m1 = G.TFI([s1,l1,l3,s6])
-    m2 = G.TFI([l1,s2,s3,l2])
-    m3 = G.TFI([l2,s4,s5,l3])
+    m1 = TFI([s1,l1,l3,s6])
+    m2 = TFI([l1,s2,s3,l2])
+    m3 = TFI([l2,s4,s5,l3])
 
     return [m1,m2,m3]
 
@@ -433,22 +430,23 @@ def TFITri2(a1, a2, a3, tol=1.e-6):
 #==============================================================================
 def TFIO__(a, weight, offset=0):
     import Geom as D
+    from . import Generator
 
     Nt = a[2]
 
     # Calcul des points P1, P2, P3, P4
     w = C.array('weight', Nt, 1, 1)
     w = C.initVars(w, 'weight', 1.); w[1][0,0:Nt//4+1] = weight
-    P1 = G.barycenter(a, w)
+    P1 = Generator.barycenter(a, w)
     w = C.initVars(w, 'weight', 1.); w[1][0,Nt//4:Nt//2+1] = weight
-    P2 = G.barycenter(a, w)
+    P2 = Generator.barycenter(a, w)
     w = C.initVars(w, 'weight', 1.); w[1][0,Nt//2:3*Nt//4+1] = weight
-    P3 = G.barycenter(a, w)
+    P3 = Generator.barycenter(a, w)
     w = C.initVars(w, 'weight', 1.); w[1][0,3*Nt//4:Nt] = weight
-    P4 = G.barycenter(a, w)
+    P4 = Generator.barycenter(a, w)
 
     # Calcul de P'1: projete de P1 sur le cercle
-    b = C.convertArray2Hexa(a); b = G.close(b)
+    b = C.convertArray2Hexa(a); b = Generator.close(b)
     PP = C.array('x,y,z', 4,1,1)
     C.setValue(PP, 0, (P1[0], P1[1], P1[2]))
     C.setValue(PP, 1, (P2[0], P2[1], P2[2]))
@@ -505,11 +503,11 @@ def TFIO__(a, weight, offset=0):
     s4 = T.subzone(a, (indexPP4+1,1,1), (Nt,1,1))
 
     # TFIs
-    m = G.TFI([l1,l2,l3,l4])
-    m1 = G.TFI([s1, p1, p2, l1])
-    m2 = G.TFI([s2, p2, p3, l2])
-    m3 = G.TFI([s3, p3, p4, l3])
-    m4 = G.TFI([s4, p4, p1, l4])
+    m = TFI([l1,l2,l3,l4])
+    m1 = TFI([s1, p1, p2, l1])
+    m2 = TFI([s2, p2, p3, l2])
+    m3 = TFI([s3, p3, p4, l3])
+    m4 = TFI([s4, p4, p1, l4])
     return [m,m1,m2,m3,m4]
 
 #==============================================================================
@@ -556,6 +554,7 @@ def TFIO(a, weight=None):
 #==============================================================================
 def TFIHalfO__(a1, a2, weight, offset=0, tol=1.e-6):
     import Geom as D
+    from . import Generator
 
     Nt1 = a1[2]; Nt2 = a2[2]
     if Nt1 > Nt2: ap = a2; a2 = a1; a1 = ap; Np = Nt2; Nt2 = Nt1; Nt1 = Np
@@ -572,12 +571,12 @@ def TFIHalfO__(a1, a2, weight, offset=0, tol=1.e-6):
     w1 = C.array('weight', Nt1, 1, 1); w1 = C.initVars(w1, 'weight', 1.)
     w = C.array('weight', Nt2, 1, 1)
     w = C.initVars(w, 'weight', 1.); w[1][0,0:Nt2//2+1] = weight
-    P3 = G.barycenter([a2,a1], [w,w1])
+    P3 = Generator.barycenter([a2,a1], [w,w1])
     w = C.initVars(w, 'weight', 1.); w[1][0,Nt2//2:Nt2] = weight
-    P4 = G.barycenter([a2,a1], [w,w1])
+    P4 = Generator.barycenter([a2,a1], [w,w1])
 
     # Projection
-    b = C.convertArray2Hexa(a2); b = G.close(b)
+    b = C.convertArray2Hexa(a2); b = Generator.close(b)
     PP = C.array('x,y,z', 2,1,1)
     C.setValue(PP, 0, (P3[0], P3[1], P3[2]))
     C.setValue(PP, 1, (P4[0], P4[1], P4[2]))
@@ -627,11 +626,11 @@ def TFIHalfO__(a1, a2, weight, offset=0, tol=1.e-6):
     #C.convertArrays2File([l1,l2,l3,p1,p2,s1,s2,s3,s4,s5,s6], 'lines.plt')
 
     # TFIs
-    m = G.TFI([l1,l2,l3,s2])
-    m1 = G.TFI([s1, s4, p1, l1])
+    m = TFI([l1,l2,l3,s2])
+    m1 = TFI([s1, s4, p1, l1])
     m1 = T.reorder(m1, (1,-2,3))
-    m2 = G.TFI([s5, p1, p2, l2])
-    m3 = G.TFI([s6, p2, s3, l3])
+    m2 = TFI([s5, p1, p2, l2])
+    m3 = TFI([s6, p2, s3, l3])
 
     return [m,m1,m2,m3]
 
@@ -674,7 +673,7 @@ def TFIMono(a1, a2):
         b2 = T.subzone(a1, (Np+1,1,1), (N1,1,1))
         b3 = T.subzone(a2, (1,1,1), (N1-Np,1,1))
         b4 = T.subzone(a2, (N1-Np,1,1), (N2,1,1))
-        m1 = G.TFI([b1,b2,b3,b4])
+        m1 = TFI([b1,b2,b3,b4])
         return [m1]
 
     if diff//2 != diff*0.5: raise ValueError("TFIMono: N1-N2 must be even.")
@@ -683,7 +682,7 @@ def TFIMono(a1, a2):
     b1 = T.subzone(a2, (1,1,1), (Np,1,1))
     b2 = T.subzone(a2, (N2-Np+1,1,1), (N2,1,1))
     b3 = T.subzone(a2, (Np,1,1), (N2-Np+1,1,1))
-    m1 = G.TFI([a1,b1,b3,b2])
+    m1 = TFI([a1,b1,b3,b2])
     return [m1]
 
 #==============================================================================
@@ -699,7 +698,7 @@ def TFISingle__(a1):
     e2 = T.subzone(a1, (N1,1,1), (N1+N2-1,1,1))
     e3 = T.subzone(a1, (N1+N2-1,1,1), (2*N1+N2-2,1,1))
     e4 = T.subzone(a1, (2*N1+N2-2,1,1), (-1,1,1))
-    return [G.TFI([e1,e2,e3,e4])]
+    return [TFI([e1,e2,e3,e4])]
 
 # try to find best first point
 def TFISingle(a1):
@@ -729,7 +728,8 @@ def TFISingle(a1):
 def TFIStar(edges):
     """Generate a transfinite interpolation mesh for a list of input curves."""
     import Geom as D
-    XG = G.barycenter(edges)
+    from . import Generator
+    XG = Generator.barycenter(edges)
     out = []
     for e in edges:
         N = e[2]
@@ -747,9 +747,10 @@ def TFIStar(edges):
 def TFIStar2(edges):
     """Generate a transfinite interpolation mesh for a list of input curves."""
     import Geom as D
+    from . import Generator
     orderEdges(edges, tol=1.e-6)
 
-    XG = G.barycenter(edges) # a optimiser
+    XG = Generator.barycenter(edges) # a optimiser
     out = []
     for c, e in enumerate(edges):
         N1 = e[2]//2+1
@@ -763,8 +764,7 @@ def TFIStar2(edges):
         P1 = (e2p[0,-1], e2p[1,-1], e2p[2,-1])
         l1 = D.line(P0,XG,N=N2)
         l2 = D.line(XG,P1,N=N1)
-        ret = G.TFI([e1,e2,l1,l2])
-        #ret = [e1,e2,l1,l2]
+        ret = TFI([e1,e2,l1,l2])
         out += [ret]
 
     return out

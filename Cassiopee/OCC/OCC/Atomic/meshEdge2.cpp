@@ -126,7 +126,7 @@ E_Int __getParamHausd(const TopoDS_Edge& E, E_Float hausd, E_Int& nbPoints, E_Fl
   nbPoints = param.NbPoints();
   ue = new E_Float [nbPoints];
   for (E_Int i = 0; i < nbPoints; i++) ue[i] = param.Parameter(i+1);
-  printf("hausd=%f nbPoints=" SF_D_ "\n", hausd, nbPoints); fflush(stdout);
+  //printf("hausd=%f nbPoints=" SF_D_ "\n", hausd, nbPoints); fflush(stdout);
   return 0;
 }
 

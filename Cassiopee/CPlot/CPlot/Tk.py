@@ -8,7 +8,6 @@ from . import CPlot as CP
 import Transform.PyTree as T
 import Post.PyTree as P
 from . import PyTree as CPlot
-from . import Panels
 from . import iconics
 import os, os.path
 import re, fnmatch
@@ -560,6 +559,7 @@ def fixFileString2__(file):
 def loadFile(event=None):
     global FILE; global t; global Nb; global Nz; global __FIELD__
     import tkinter.filedialog as tkFileDialog
+    from . import Panels
     files = tkFileDialog.askopenfilenames(
         filetypes=fileTypes, initialfile=FILE, multiple=1)
     if files == '' or files is None or files == (): # user cancel
@@ -598,6 +598,7 @@ def loadFile(event=None):
 def addFile():
     global t; global Nb; global Nz
     import tkinter.filedialog as tkFileDialog
+    from . import Panels
     files = tkFileDialog.askopenfilenames(
         filetypes=fileTypes, initialfile=FILE, multiple=1)
     if files == '' or files is None or files == (): # user cancel
@@ -678,6 +679,7 @@ def quickSaveFile(event=None):
 #==============================================================================
 def quickReloadFile(event=None):
     global t; global Nb; global Nz; global __FIELD__
+    from . import Panels
     try:
         t = C.convertFile2PyTree(FILE, density=1.)
         t = upgradeTree(t)
@@ -1522,6 +1524,8 @@ def toolBar(win, mode=0):
 def minimal(title, show=True, mode=0):
 
     global TXT, TKTREE
+    from . import Panels
+
     win = TK.Tk()
     WIDGETS['masterWin'] = win
     if not show: win.withdraw()
@@ -1996,6 +2000,7 @@ def GIF(Function, functionName='myFunction', *args):
     if __MAINTREE__ <= 0:
         TXT.insert('START', 'Fail on a temporary tree.\n')
         TXT.insert('START', 'Error: ', 'Error'); return
+    from . import Panels
 
     # Fonction appliquee a CTK.t
     nzs = CPlot.getSelectedZones()
@@ -2035,6 +2040,7 @@ def GIF(Function, functionName='myFunction', *args):
 # Mail current image to friends
 #===============================================================================
 def mail2Friends():
+    from . import Panels
     # Open panel for 'mail'+'message'
     Panels.openMailWindow()
     #Panels.mailData['mailWindow'].master.wait_window(Panels.mailData['mailWindow'])
@@ -2043,6 +2049,7 @@ def mail2Friends():
 # Save image to document (odt)
 #===============================================================================
 def save2Doc():
+    from . import Panels
     # Open panel for doc
     Panels.openDocWindow()
     #Panels.docData['docWindow'].master.wait_window(Panels.docData['docWindow'])

@@ -9,7 +9,7 @@ import json
 # build component in one go when everything is in CAD
 def _buildComponent(configDict):
     """Build component (surface) start and back."""
-    hook = OCC.readCAD("surface.step")
+    hook = OCC.readCAD("case.step")
 
     #======
     # start
@@ -180,11 +180,13 @@ def _buildComponent(configDict):
         for f in faces:
             mp[f-1][0] = f"sym{c}"; c += 1
 
+    zsav = Internal.copyTree(mp[0])
     z = mp[0]
     C._mergeConnectivities(mp) # merge points
     elts = Internal.getElementNodes(z)
     for c, e in enumerate(elts): # change connect names
         e[0] = mp[c][0]
+    mp[0] = zsav
 
     zbc = Internal.newZoneBC(parent=z)
 
@@ -237,10 +239,9 @@ def _buildComponent(configDict):
 
     return None
 
-
 def _buildComponent1(configDict):
     """Build component1 (surface) start and back."""
-    hook = OCC.readCAD("surface.step")
+    hook = OCC.readCAD("case.step")
 
     #======
     # start
@@ -310,7 +311,7 @@ def _buildComponent1(configDict):
 def _buildComponent2(configDict):
     """Build component2 (outer) back and start."""
     DFAR = configDict["initialMesh"]["dfar"]
-    hook = OCC.readCAD("surface.step")
+    hook = OCC.readCAD("case.step")
     bbox = OCC.getBoundingBox(hook)
     OCC.freeHook(hook)
 

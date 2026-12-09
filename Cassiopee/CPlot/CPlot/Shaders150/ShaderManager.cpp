@@ -75,42 +75,6 @@ const Shader* ShaderManager::operator [] (unsigned short id) const
 }
 
 //=============================================================================
-/* Cree un shader a partir de 1 fichier geomShader */
-//==============================================================================
-Shader* ShaderManager::addFromFile(const char* geomFile, const char* vertexFile, const char* fragmentFile)
-{
-  Shader* shad = new Shader;
-  GeomShader gShad;
-  VertexShader vShad;
-  FragmentShader sShad;
-
-  try 
-  {
-    gShad.load(geomFile);
-    vShad.load(vertexFile);
-    sShad.load(fragmentFile);    
-  }
-  catch(std::runtime_error& err)
-  {
-    printf("Fail to add new shader: %s.\n", geomFile);
-    printf("Error: %s.\n", err.what());
-    printf("\t Geom shader log: %s.\n", 
-           gShad.getCompilerLog().c_str());
-    printf("\t Vertex shader log: %s.\n", 
-           vShad.getCompilerLog().c_str());
-    printf("\t Fragment shader log: %s.\n", 
-           sShad.getCompilerLog().c_str());
-    return NULL;
-  }
-  shad->add(gShad);
-  shad->add(vShad);
-  shad->add(sShad);
-  _shaderList.push_back(shad);
-
-  return shad;
-}
-
-//=============================================================================
 /* Cree un shader a partir de 2 fichiers vertexShader, fragmentShader */
 //==============================================================================
 Shader* ShaderManager::addFromFile(const char* vertexFile, 
@@ -129,7 +93,7 @@ Shader* ShaderManager::addFromFile(const char* vertexFile,
   {
     printf("Fail to add new shader: %s %s.\n", vertexFile, fragmentFile);
     printf("Error: %s.\n", err.what());
-    printf("\t Vertex shader log: %s.\n", 
+    printf("\t Vertex shader log: %s.\n",
            vShad.getCompilerLog().c_str());
     printf("\t Fragment shader log: %s.\n", 
            sShad.getCompilerLog().c_str());

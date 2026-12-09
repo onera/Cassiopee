@@ -1,5 +1,4 @@
-import tkPlotXY
-import numpy
+import CPlot.apps.tkPlotXY as tkPlotXY
 import Converter.PyTree as C
 import Converter.Internal as Internal
 

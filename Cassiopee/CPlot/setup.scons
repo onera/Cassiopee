@@ -83,13 +83,16 @@ env.Append(CPPFLAGS=ADDITIONALCPPFLAGS)
 ADDITIONALCPPFLAGS = ['-D__SHADERS__']
 if mpi: ADDITIONALCPPFLAGS += ['-D_MPI']
 if mySystem == 'Darwin': ADDITIONALCPPFLAGS += ['-framework OpenGL']
+if srcs.SHADERS1 == 400: SHADERSDIR = "CPlot/Shaders"
+elif srcs.SHADERS1 == 150: SHADERSDIR = "CPlot/Shaders150"
+elif srcs.SHADERS1 == 120: SHADERSDIR = "CPlot/Shaders120"
 env1 = Dist.createSConsEnvironment(
     module="CPlot",
     includeDirs=includeDirs + [GLIncDir],
     libraryDirs=libraryDirs + [GLLibDir],
     libraries=libraries + ["GL"]
 )
-env1.Prepend(CPPPATH="CPlot/Shaders")
+env1.Prepend(CPPPATH=SHADERSDIR)
 env1.Append(CPPFLAGS=ADDITIONALCPPFLAGS)
 
 # Env - libcplot2.a (OSMEsa/glsl2)
@@ -97,26 +100,34 @@ ADDITIONALCPPFLAGS = ['-D__SHADERS__']
 ADDITIONALCPPFLAGS += ['-D__MESA__'] 
 ADDITIONALCPPFLAGS += ['-DGLEW_OSMESA'] # pour que GLEW ne reference pas X11
 if mpi: ADDITIONALCPPFLAGS += ['-D_MPI']
+if srcs.SHADERS2 == 400: SHADERSDIR = "CPlot/Shaders"
+elif srcs.SHADERS2 == 150: SHADERSDIR = "CPlot/Shaders150"
+elif srcs.SHADERS2 == 120: SHADERSDIR = "CPlot/Shaders120"
 env2 = Dist.createSConsEnvironment(
     module="CPlot",
     includeDirs=includeDirs + [OSMesaIncDir],
     libraryDirs=libraryDirs + [OSMesaLibDir],
     libraries=libraries + [OSMesaLibname]
 )
-env2.Prepend(CPPPATH="CPlot/Shaders150")
+env2.Prepend(CPPPATH=SHADERSDIR)
 env2.Append(CPPFLAGS=ADDITIONALCPPFLAGS)
 
 #==============================================================================
 
 cplotLib = env.StaticLibrary('cplot', srcs.cpp_srcs)
 cplotLib1 = env1.StaticLibrary('cplot1', srcs.cpp_srcs1)
-cplotLib2 = env2.StaticLibrary('cplot2', srcs.cpp_srcs2)
+if srcs.SHADERS1 != srcs.SHADERS2:
+    cplotLib2 = env2.StaticLibrary('cplot2', srcs.cpp_srcs2)
 
 modDir = installPath+'/CPlot'
 
 dp0 = env.Install(modDir, cplotLib)
 if isGL: dp1 = env1.Install(modDir, cplotLib1)
-if OSMesa: dp2 = env2.Install(modDir, cplotLib2)
+if OSMesa:
+    if srcs.SHADERS1 != srcs.SHADERS2:
+        dp2 = env2.Install(modDir, cplotLib2)
+    else:
+        dp2 = env2.Install(modDir, cplotLib1)
 
 def extractThemes(target, source, env):
     p = target[0].dir.abspath

@@ -2765,7 +2765,7 @@ class Part:
             mu = self.scalars[s]
             if mu.isFree(): params.append(mu)
         params.reverse() # reverse order to solve for explicit variables
-        print('SOLVE: params=', params)
+        print('SOLVE: params =', params)
 
         # get equations, sub fixed params
         equations = []
@@ -2775,15 +2775,15 @@ class Part:
             for s in self.scalars:
                 mu = self.scalars[s]
                 if not mu.isFree(): eq.s.subs(mu, mu.v)
-        print('SOLVE: eqs=', equations)
+        print('SOLVE: eqs =', equations)
 
         # solve([eq0,eq1], [x0,x1])
         solution = sympy.solve(equations, params, dict=True)
-        print('SOLVE: sol=', solution)
+        print('SOLVE: sol =', solution)
         if len(solution) == 0:
-            print('SOLVE: no solution')
+            print('SOLVE: no solution.')
         elif len(solution) > 1:
-            print('SOLVE: many solutions, taking first')
+            print('SOLVE: many solutions, taking first.')
             solution = solution[0]
         else:
             solution = solution[0]
@@ -2923,9 +2923,9 @@ class Part:
         nparams = len(params)
         neqs = len(equations)
         nd = nparams - neqs
-        print("SOLVE: nparams=", nparams)
-        print("SOLVE: neqs=", neqs)
-        print("SOLVE: free params=", nd)
+        print("SOLVE: nparams =", nparams)
+        print("SOLVE: neqs =", neqs)
+        print("SOLVE: free params =", nd)
 
         # who is free and valid at the end?
         freeParams = params[:]

@@ -6,7 +6,7 @@ import KCore.test as test
 a = G.cart((0,0,0),(0.1,1,1),(11,11,1))
 r = G.getEdgeRatio(a,dim=2)
 test.testA([r],1)
-# 2 plans en k
+# 2 planes in k
 a = G.cart((0,0,0),(0.1,1,1),(11,11,2))
 r = G.getEdgeRatio(a,dim=2)
 test.testA([r],2)

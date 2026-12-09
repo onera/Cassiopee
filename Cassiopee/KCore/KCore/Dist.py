@@ -2652,7 +2652,7 @@ def createExtension(name, sources=None, includeDirs=None, libraryDirs=None,
     if "." in name: module, minor = name.split(".", 1)
     else: module = name; minor = name.lower()
     sources = asList__(sources)
-    if not sources: 
+    if not sources:
         m = minor.replace(".", "/")
         sources = [f"{module}/{m}.cpp"]
 

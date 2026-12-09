@@ -99,7 +99,7 @@ def solve(args, logfile, hpcDict):
             "kpython",
             "-n", str(hpcDict["nprocs"]),
             "-t", str(hpcDict["nthreads"]),
-            "-m", "Adapt.run",
+            "-m", "Apps.Adapt.run",
             *args
         ],
         logfile,
@@ -113,7 +113,7 @@ def remesh(args, logfile):
         "REMESH",
         [
             "kpython",
-            "-m", "Adapt.remesh",
+            "-m", "Apps.Adapt.remesh",
             *args
         ],
         logfile,
@@ -127,7 +127,7 @@ def interpolate(args, logfile):
         "INTERPOLATE",
         [
             "kpython",
-            "-m", "Adapt.interp",
+            "-m", "Apps.Adapt.interp",
             *args
         ],
         logfile,
@@ -197,14 +197,14 @@ def adapt(args):
 
         try:
             from . import components
-            #components._buildComponent(configDict)
-            #if args.stop_after_component == 1: sys.exit(0)
-            components._buildComponent1(configDict)
+            components._buildComponent(configDict)
             if args.stop_after_component == 1: sys.exit(0)
-            components._buildComponent2(configDict)
-            if args.stop_after_component == 2: sys.exit(0)
-            components._buildComponent3(configDict)
-            if args.stop_after_component == 3: sys.exit(0)
+            #components._buildComponent1(configDict)
+            #if args.stop_after_component == 1: sys.exit(0)
+            #components._buildComponent2(configDict)
+            #if args.stop_after_component == 2: sys.exit(0)
+            #components._buildComponent3(configDict)
+            #if args.stop_after_component == 3: sys.exit(0)
         except Exception as e:
             print(configDict)
             print(f"Error: {e}.")
