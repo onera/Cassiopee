@@ -2,6 +2,16 @@
 
 Tested on ubuntu 24.04.
 
+## Contents
+
+- [Installation dependencies](#installation-dependencies)
+- [System-installation from source](#system-installation-from-source)
+- [Installation from source using `venv`](#installation-from-source-using-venv)
+- [Installation from source using `pyenv`](#installation-from-source-using-pyenv)
+- [Installation from source using `conda`](#installation-from-source-using-conda)
+- [Installation from source using `mamba`](#installation-from-source-using-mamba)
+
+
 ## Installation dependencies
 
 ### Native dependencies
@@ -57,8 +67,6 @@ sudo apt-get install python3-distutils-extra
 sudo apt-get install python3-numpy
 sudo apt-get install python3-mpi4py
 sudo apt-get install python3-tk
-sudo apt-get install libopenmpi-dev
-sudo apt-get install libhdf5-openmpi-dev
 ```
 
 Install Cassiopee
@@ -76,7 +84,7 @@ export MACHINE=ubuntu
 source $CASSIOPEE/Dist/sh_Cassiopee_r8
 ```
 
-## Install from source using `venv`
+## Installation from source using `venv`
 
 ```sh
 mkdir -p $HOME/.virtualenvs
@@ -100,12 +108,11 @@ Using the Cassiopee `venv` environment
 ```sh
 source $HOME/.virtualenvs/cassiopee/bin/activate
 export CASSIOPEE=<path to git repo>
-export ELSAPROD=ubuntu  # won't be necessary soon
 ```
 
 ---
 
-## Install from source using `pyenv`
+## Installation from source using `pyenv`
 
 ```sh
 sudo apt update && sudo apt install tk-dev
@@ -140,12 +147,11 @@ export PYENV_ROOT="$HOME/.pyenv"
 eval "$(pyenv init - bash)"
 pyenv activate cassiopee-3.12.16
 export CASSIOPEE=<path to git repo>
-export ELSAPROD=ubuntu_conda  # won't be necessary soon
 ```
 
 ---
 
-## Install from source using `conda`
+## Installation from source using `conda`
 
 ```sh
 eval "$(conda shell.bash hook)"
@@ -173,12 +179,11 @@ Using the Cassiopee `conda` environment
 eval "$(conda shell.bash hook)"
 conda activate cassiopee
 export CASSIOPEE=<path to git repo>
-export ELSAPROD=ubuntu_conda  # won't be necessary soon
 ```
 
 ---
 
-## Install from source using `mamba`
+## Installation from source using `mamba`
 ```sh
 eval "$(mamba shell hook --shell bash)"
 mamba create -y -n cassiopee -c conda-forge --strict-channel-priority \
