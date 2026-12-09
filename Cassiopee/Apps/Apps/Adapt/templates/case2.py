@@ -35,7 +35,7 @@ def main():
 
     farfield1 = T1.Sketch('farfield1', [l4,l3,l2])
     farfield1.reverse()
-    
+
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')
     Reynolds = T1.Scalar('Reynolds')
