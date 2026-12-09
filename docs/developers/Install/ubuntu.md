@@ -13,7 +13,7 @@ Tested on ubuntu 24.04.
 
 <br>
 
-## Installation dependencies
+## Install dependencies
 
 ### Native dependencies
 
@@ -160,7 +160,7 @@ pyenv activate cassiopee-3.12.16
 export CASSIOPEE=<path to git repo>
 ```
 
-See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubunbu-pyenv.yml)
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubuntu-pyenv.yml)
 
 <br>
 
@@ -195,7 +195,7 @@ conda activate cassiopee
 export CASSIOPEE=<path to git repo>
 ```
 
-See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubunbu-conda.yml)
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubuntu-conda.yml)
 
 <br>
 
@@ -230,4 +230,4 @@ mamba activate cassiopee
 export CASSIOPEE=<path to git repo>
 ```
 
-See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubunbu-mamba.yml)
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubuntu-mamba.yml)
