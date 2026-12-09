@@ -160,7 +160,7 @@ pyenv activate cassiopee-3.12.16
 export CASSIOPEE=<path to git repo>
 ```
 
-See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubunbu-syste.yml)
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubunbu-system.yml)
 
 <br>
 
