@@ -1,5 +1,3 @@
-import os
-import KCore.Dist as Dist
 #==============================================================================
 # Intersector requires:
 # C++ compiler
@@ -7,33 +5,30 @@ import KCore.Dist as Dist
 # Numpy
 # KCore library
 #==============================================================================
+import os
+import KCore.Dist as Dist
 
-installPath = Dist.getInstallPath()
-f77compiler = Dist.getf77Compiler()
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-additionalLibPaths = Dist.getAdditionalLibPaths()
-additionalLibs = Dist.getAdditionalLibs()
+# Python 
+pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
-# Get compilers from Distutils ================================================
-(cc, cxx, opt, basecflags, ccshared, ldshared, so_ext) = Dist.getDistUtilsCompilers()
-
-# Python ======================================================================
-(pythonVersion, pythonIncDir, pythonLibDir, pythonLibs) = Dist.checkPython()
-
-# Test if numpy exists =======================================================
+# Test if numpy exists
 numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 
-# Test if kcore exists =======================================================
+# Test if kcore exists
 kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
-# Test if xcore exists =======================================================
-#(xcoreVersion, xcoreIncDir, xcoreLibDir) = Dist.checkModuleCassiopee("XCore")()
+# Test if xcore exists
+#xcoreVersion, xcoreIncDir, xcoreLibDir = Dist.checkModuleCassiopee("XCore")
 
-# Test if libmpi exists ======================================================
-(mpi, mpiIncDir, mpiLibDir, mpiLibs) = Dist.checkMpi()
-(mpi4py, mpi4pyIncDir, mpi4pyLibDir) = Dist.checkMpi4py()
+# Test if libmpi exists 
+mpi, mpiIncDir, mpiLibDir, mpiLibs = Dist.checkMpi()
+mpi4py, mpi4pyIncDir, mpi4pyLibDir = Dist.checkMpi4py()
 
-# Setting libraryDirs and libraries ===========================================
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+
+# Setting library paths
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
 includeDirs = [numpyIncDir, kcoreIncDir, pythonIncDir]
 libraries = ["kcore", "ptscotch", "scotch1", "scotch2"]
@@ -47,32 +42,26 @@ if mpi4py:
 
 if mpi: libraries += mpiLibs
     
-(ok, libs, paths) = Dist.checkFortranLibs()
-libraryDirs += paths; libraries += libs
-(ok, libs, paths) = Dist.checkCppLibs()
-libraryDirs += paths; libraries += libs
+ok, libs, paths = Dist.checkFortranLibs()
+libraryDirs += paths
+libraries += libs
+ok, libs, paths = Dist.checkCppLibs()
+libraryDirs += paths
+libraries += libs
 
+# Env
+env = Dist.createSConsEnvironment(
+    module="Intersector",
+    f77compiler=Dist.getf77Compiler(),
+    includeDirs=includeDirs,
+    libraryDirs=libraryDirs,
+    libraries=libraries
+)
+env.Append(CFLAGS=ADDITIONALCPPFLAGS)
+env.Append(CPPFLAGS=Dist.getCppArgs() + ADDITIONALCPPFLAGS)
+env.Append(CXXFLAGS=ADDITIONALCPPFLAGS)
 
-# Env =========================================================================
 import srcs
-if Dist.getSystem()[0] == 'mingw': tools = ['mingw']
-else: tools = None
-
-AR = Dist.getAR()
-env = Environment(tools=tools, CC=cc, CXX=cxx, AR=AR, CPPFLAGS=[],
-                  FORTRAN=f77compiler,
-                  LIBPATH=additionalLibPaths+libraryDirs,
-                  LIBS=libraries+additionalLibs,
-                  SHLIBSUFFIX=so_ext, SHLIBPREFIX='',
-                  LINKFLAGS=Dist.getLinkArgs(),
-                  ENV=Dist.getEnvForScons())
-
-ELSAPROD = os.environ.get('ELSAPROD', 'x86_r8')
-env.SConsignFile('build/'+ELSAPROD+'/.sconsign.dblite')
-env.Replace(CPPPATH=["Intersector"]+additionalIncludePaths+includeDirs)
-env.Replace(CXXFLAGS=Dist.getCppArgs()+ADDITIONALCPPFLAGS)
-env.Replace(CPPFLAGS=Dist.getCppArgs()+ADDITIONALCPPFLAGS)
-env.Replace(CFLAGS=Dist.getCArgs()+ADDITIONALCPPFLAGS)
 env = Dist.createFortranBuilder(env, [kcoreIncDir])
 ppf = Dist.createFortranFiles(env, srcs)
 
@@ -90,7 +79,6 @@ for i, v in enumerate(srcs.cpp_srcs):
 #==============================================================================	
 
 myMod = env.StaticLibrary('intersector', srcs.cpp_srcs+ppf)
-modDir = 'build/'+ELSAPROD
+modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
-
 env.Alias(target="install", source=[dp1])

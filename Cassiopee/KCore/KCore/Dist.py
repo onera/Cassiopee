@@ -2638,25 +2638,23 @@ def symLinks(prefix):
             except: pass
 
 #==============================================================================
-# Cree les extensions d'un Module
-# Cree une extension C/Api : Module.module (a partir de module.cpp)
-# Des extensions Cython si necessaire: Module.f (a partir de la liste des pyx
-# IN: name: module name ('Converter')
-# IN: srcs: le module des sources
+# Create a C/Api Module extension: Module.module (from module.cpp)
+# IN: name: module name (eg, 'Converter')
 #==============================================================================
+def asList__(value):
+    if value is None: return []
+    return [value] if isinstance(value, str) else list(value)
+
 def createExtension(name, sources=None, includeDirs=None, libraryDirs=None,
                     libraries=None, extraCompileArgs=None, extraLinkArgs=None,
                     **kwargs):
-    def asList__(value):
-        if value is None:
-            return []
-        return [value] if isinstance(value, str) else list(value)
-
     from setuptools import Extension
     if "." in name: module, minor = name.split(".", 1)
     else: module = name; minor = name.lower()
     sources = asList__(sources)
-    if not sources: sources = [f"{module}/{minor.replace(".", "/")}.cpp"]
+    if not sources: 
+        m = minor.replace(".", "/")
+        sources = [f"{module}/{m}.cpp"]
 
     includeDirs = [module] + getAdditionalIncludePaths() + asList__(includeDirs)
     libraryDirs = getAdditionalLibPaths() + asList__(libraryDirs)
@@ -2665,7 +2663,7 @@ def createExtension(name, sources=None, includeDirs=None, libraryDirs=None,
     extraLinkArgs = getLinkArgs() + asList__(extraLinkArgs)
 
     # C/Api module
-    extensions = [
+    extensionList = [
         Extension(
             name=name,
             sources=sources,
@@ -2677,20 +2675,7 @@ def createExtension(name, sources=None, includeDirs=None, libraryDirs=None,
             **kwargs
         )
     ]
-    # Cython extensions
-    # if srcs is not None and hasattr(srcs, "pyx_srcs"):
-    #     for i in srcs.pyx_srcs:
-    #         f = i.replace('.pyx', '')
-    #         Extension(
-    #             name=module+'.'+f,
-    #             sources=[module+'/'+f+'.cpp'],
-    #             include_dirs=includeDirs,
-    #             library_dirs=libraryDirs,
-    #             libraries=libraries,
-    #             extra_compile_args=extraCompileArgs,
-    #             extra_link_args=extraLinkArgs
-    #         )
-    return extensions
+    return extensionList
 
 #==============================================================================
 # Return a filtered copy of the environment variables to SCons
@@ -2702,6 +2687,43 @@ def getEnvForScons():
     ]
     filteredKeys += [key for key in os.environ if key.startswith("SPACK")]
     return {key: os.getenv(key, "") for key in filteredKeys}
+
+#==============================================================================
+# Create an SCons environment
+#==============================================================================
+def createSConsEnvironment(module,
+                           f77compiler=None, f90compiler=None, f95compiler=None,
+                           includeDirs=None, libraryDirs=None, libraries=None):
+    from SCons.Script import Environment
+    if getSystem()[0] == 'mingw': tools = ['mingw']
+    else: tools = None
+    # Get compilers from Distutils
+    cc, cxx, _, _, _, _, so_ext = getDistUtilsCompilers()
+    includeDirs = asList__(module) + getAdditionalIncludePaths() + asList__(includeDirs)
+    libraryDirs = getAdditionalLibPaths() + asList__(libraryDirs)
+    libraries = asList__(libraries) + getAdditionalLibs()
+    envkwargs = {
+        "tools": tools,
+        "CC": cc,
+        "CXX": cxx,
+        "AR": getAR(),
+        "CPPPATH": includeDirs,
+        "LIBPATH": libraryDirs,
+        "LIBS": libraries,
+        "SHLIBSUFFIX": so_ext,
+        "SHLIBPREFIX": "",
+        "LINKFLAGS": getLinkArgs(),
+        "ENV": getEnvForScons(),
+        "CFLAGS": getCArgs(),
+        "CPPFLAGS": [],
+        "CXXFLAGS": getCppArgs()
+    }
+    if f77compiler is not None: envkwargs["FORTRAN"] = f77compiler
+    if f90compiler is not None: envkwargs["F90"] = f90compiler
+    if f95compiler is not None: envkwargs["F95"] = f95compiler
+    env = Environment(**envkwargs)
+    env.SConsignFile(f"build/{os.getenv('ELSAPROD')}/.sconsign.dblite")
+    return env
 
 #==============================================================================
 # Fortran builder

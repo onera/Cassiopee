@@ -1,5 +1,3 @@
-import os
-import KCore.Dist as Dist
 #==============================================================================
 # Generator requires:
 # ELSAPROD variable defined in environment
@@ -8,58 +6,51 @@ import KCore.Dist as Dist
 # Numpy
 # KCore
 #==============================================================================
+import os
+import KCore.Dist as Dist
 
-installPath = Dist.getInstallPath()
-Cppcompiler = Dist.getCppCompiler()
-f77compiler = Dist.getf77Compiler()
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-additionalLibPaths = Dist.getAdditionalLibPaths()
-additionalLibs = Dist.getAdditionalLibs()
+# Python 
+pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
-# Get compilers from Distutils ================================================
-(cc, cxx, opt, basecflags, ccshared, ldshared, so_ext) = Dist.getDistUtilsCompilers()
-
-# Python ======================================================================
-(pythonVersion, pythonIncDir, pythonLibDir, pythonLibs) = Dist.checkPython()
-
-# Test if numpy exists =======================================================
+# Test if numpy exists
 numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 
-# Test if kcore exists =======================================================
+# Test if kcore exists
 kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
-# Setting libraryDirs and libraries ===========================================
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+
+# Setting library paths
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
+includeDirs = [pythonIncDir, numpyIncDir, kcoreIncDir]
 libraries = ["kcore"]
-(ok, libs, paths) = Dist.checkFortranLibs()
-libraryDirs += paths; libraries += libs
-(ok, libs, paths) = Dist.checkCppLibs()
-libraryDirs += paths; libraries += libs
+ok, libs, paths = Dist.checkFortranLibs()
+libraryDirs += paths
+libraries += libs
+ok, libs, paths = Dist.checkCppLibs()
+libraryDirs += paths
+libraries += libs
 
-# Env =========================================================================
+# Env
+env = Dist.createSConsEnvironment(
+    module="Generator",
+    f77compiler=Dist.getf77Compiler(),
+    includeDirs=includeDirs,
+    libraryDirs=libraryDirs,
+    libraries=libraries
+)
+env.PrependUnique(CPPPATH=["Generator", "Generator/Netgen/include"], delete_existing=True)
+
 import srcs
-if Dist.getSystem()[0] == 'mingw': tools = ['mingw']
-else: tools = None
-AR = Dist.getAR()
-env = Environment(tools=tools, CC=cc, CXX=cxx, AR=AR, CPPFLAGS=[],
-                  FORTRAN=f77compiler,
-                  LIBPATH=additionalLibPaths+libraryDirs,
-                  LIBS=libraries+additionalLibs,
-                  CPPPATH=["Generator", "Generator/Netgen/include"]+additionalIncludePaths+[pythonIncDir, numpyIncDir, kcoreIncDir],
-                  SHLIBSUFFIX=so_ext, SHLIBPREFIX='',
-                  LINKFLAGS=Dist.getLinkArgs(),
-                  ENV=Dist.getEnvForScons())
-env.Replace(CXXFLAGS=Dist.getCppArgs())
-env.Replace(CFLAGS=Dist.getCArgs())
-
-ELSAPROD = os.environ.get('ELSAPROD', 'x86_r8')
-env.SConsignFile('build/'+ELSAPROD+'/.sconsign.dblite')
-
 env = Dist.createFortranBuilder(env, [kcoreIncDir])
 ppf = Dist.createFortranFiles(env, srcs)
 
 #==============================================================================
+
 cppOpts = Dist.getCppArgs()
+Cppcompiler = Dist.getCppCompiler()
 
 # Optimisation en -O0 pour les fichiers de tetgen
 files = ["Generator/Tetgen/predicates.cxx", "Generator/Tetgen/tetgen.cxx"]
@@ -107,7 +98,7 @@ for i, v in enumerate(srcs.cpp_srcs):
 myMod = env.StaticLibrary('generator', srcs.cpp_srcs)
 myMod2 = env.StaticLibrary('generator2', srcs.cpp_srcs2)
 myMod3 = env.StaticLibrary('generator3', ppf)
-modDir = 'build/'+ELSAPROD
+modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
 dp2 = env.Install(modDir, myMod2)
 dp3 = env.Install(modDir, myMod3)
