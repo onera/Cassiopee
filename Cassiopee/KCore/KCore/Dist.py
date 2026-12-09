@@ -2656,7 +2656,9 @@ def createExtension(name, sources=None, includeDirs=None, libraryDirs=None,
     if "." in name: module, minor = name.split(".", 1)
     else: module = name; minor = name.lower()
     sources = asList__(sources)
-    if not sources: sources = [f"{module}/{minor.replace(".", "/")}.cpp"]
+    if not sources:
+        m = minor.replace(".", "/")
+        sources = [f"{module}/{m}.cpp"]
 
     includeDirs = [module] + getAdditionalIncludePaths() + asList__(includeDirs)
     libraryDirs = getAdditionalLibPaths() + asList__(libraryDirs)
