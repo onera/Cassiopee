@@ -61,6 +61,9 @@ sudo apt-get remove <package>
 <br>
 
 ## System-installation from source
+
+## System-installation from source
+
 ```sh
 sudo apt-get install -y \
   pip \
@@ -83,6 +86,8 @@ export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu
 source $CASSIOPEE/Dist/sh_Cassiopee_r8
 ```
+
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-system.yml)
 
 <br>
 
@@ -112,6 +117,8 @@ Using the Cassiopee `venv` environment
 source $HOME/.virtualenvs/cassiopee/bin/activate
 export CASSIOPEE=<path to git repo>
 ```
+
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-venv.yml)
 
 <br>
 
@@ -153,6 +160,8 @@ pyenv activate cassiopee-3.12.16
 export CASSIOPEE=<path to git repo>
 ```
 
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-pyenv.yml)
+
 <br>
 
 ## Installation from source using `conda`
@@ -186,6 +195,8 @@ conda activate cassiopee
 export CASSIOPEE=<path to git repo>
 ```
 
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-conda.yml)
+
 <br>
 
 ## Installation from source using `mamba`
@@ -218,3 +229,5 @@ eval "$(mamba shell hook --shell bash)"
 mamba activate cassiopee
 export CASSIOPEE=<path to git repo>
 ```
+
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-mamba.yml)
