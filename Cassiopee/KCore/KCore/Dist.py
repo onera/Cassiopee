@@ -2702,7 +2702,7 @@ def createSConsEnvironment(module,
     includeDirs = asList__(module) + getAdditionalIncludePaths() + asList__(includeDirs)
     libraryDirs = getAdditionalLibPaths() + asList__(libraryDirs)
     libraries = asList__(libraries) + getAdditionalLibs()
-    envkwargs = {
+    envDict = {
         "tools": tools,
         "CC": cc,
         "CXX": cxx,
@@ -2718,10 +2718,10 @@ def createSConsEnvironment(module,
         "CPPFLAGS": [],
         "CXXFLAGS": getCppArgs()
     }
-    if f77compiler is not None: envkwargs["FORTRAN"] = f77compiler
-    if f90compiler is not None: envkwargs["F90"] = f90compiler
-    if f95compiler is not None: envkwargs["F95"] = f95compiler
-    env = Environment(**envkwargs)
+    if f77compiler is not None: envDict["FORTRAN"] = f77compiler
+    if f90compiler is not None: envDict["F90"] = f90compiler
+    if f95compiler is not None: envDict["F95"] = f95compiler
+    env = Environment(**envDict)
     env.SConsignFile(f"build/{os.getenv('ELSAPROD')}/.sconsign.dblite")
     return env
 
