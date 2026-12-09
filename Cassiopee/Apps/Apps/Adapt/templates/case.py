@@ -10,7 +10,7 @@ def main():
     # body
     circle1 = T1.Circle('circle1', (0,0,0), R)
     wall1 = T1.Sketch('wall1', [circle1])
-
+    
     # exterior
     dfar = 10
     P1 = T1.Point('P1', (-dfar,-dfar,0))

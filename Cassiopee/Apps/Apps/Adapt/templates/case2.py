@@ -47,7 +47,7 @@ def main():
     # Write CAD
     T1.writeCAD('case.step')
 
-    D.DRIVER.plot()
+    #D.DRIVER.plot()
 
     # Write parameters
     print("point =", point, flush=True)

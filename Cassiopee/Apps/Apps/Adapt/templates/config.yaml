@@ -16,7 +16,7 @@ initialMesh:
   splitAngle: 30.0
   hminFactor: 0.1
   hmaxFactor: 1.0
-  hausdFactor: 0.005
+  hausdFactor: 0.002
   dfar: 5.0
 
 backMesh:

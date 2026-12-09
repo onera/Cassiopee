@@ -10,6 +10,7 @@ def main():
     # body
     naca1 = T1.Naca('naca1', e=e)
     wall1 = T1.Sketch('wall1', [naca1])
+    wall1.reverse()
 
     # exterior
     dfar = 10

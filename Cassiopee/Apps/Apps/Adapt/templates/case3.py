@@ -25,7 +25,11 @@ def main():
     line3 = T1.Line('line3', P3, P5)
     line4 = T1.Line('line4', P5, P4)
     line5 = T1.Line('line5', P4, P2)
-    sketch1 = T1.Sketch('sketch1', [line1,line2,line3,line4,line5])
+    wall1 = T1.Sketch('wall1', [line2])
+
+    farfield1 = T1.Sketch('farfield1', [line3,line4,line5])
+
+    symm1 = T1.Sketch('symm1', [line1])
 
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')
