@@ -1,6 +1,3 @@
-import os
-import subprocess
-import KCore.Dist as Dist
 #==============================================================================
 # CPlot requires:
 # C++ compiler
@@ -9,120 +6,114 @@ import KCore.Dist as Dist
 # GL
 # optional: OSMesa
 #==============================================================================
+import os
+import subprocess
+import KCore.Dist as Dist
 
 installPath = Dist.getInstallPath()
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-additionalLibPaths = Dist.getAdditionalLibPaths()
-additionalLibs = Dist.getAdditionalLibs()
 
-# Get compilers from Distutils ================================================
-(cc, cxx, opt, basecflags, ccshared, ldshared, so_ext) = Dist.getDistUtilsCompilers()
+# Get compilers from Distutils
+cc, cxx, opt, basecflags, ccshared, ldshared, so_ext = Dist.getDistUtilsCompilers()
 
-# Python ======================================================================
-(pythonVersion, pythonIncDir, pythonLibDir, pythonLibs) = Dist.checkPython()
+# Python
+pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
-# Test if numpy exists =======================================================
+# Test if numpy exists
 numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 
-# Test if kcore exists =======================================================
+# Test if kcore exists
 kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
-libraries = ["kcore"]
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
 
-# Setting libraryDirs and libraries ===========================================
+# Setting library paths
+libraries = ["kcore"]
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir, '/usr/X11R6/lib64']
 includeDirs = [pythonIncDir, numpyIncDir, kcoreIncDir, kcoreLibDir+'/../include']
-(ok, libs, paths) = Dist.checkCppLibs()
-libraryDirs += paths; libraries += libs
+ok, libs, paths = Dist.checkCppLibs()
+libraryDirs += paths
+libraries += libs
 
-# Test if MPEG exists =========================================================
+# Test if MPEG exists
 import srcs
 if srcs.MPEG:
-    (mpeg, mpegIncDir, mpegLib) = Dist.checkMpeg()
+    mpeg, mpegIncDir, mpegLib = Dist.checkMpeg()
     if mpeg:
         libraries += ["avcodec"]
         libraryDirs += [mpegLib]
         includeDirs += [mpegIncDir]
 
-# Test if libmpi exists ======================================================
-(mpi, mpiIncDir, mpiLibDir, mpiLibs) = Dist.checkMpi()
+# Test if libmpi exists 
+mpi, mpiIncDir, mpiLibDir, mpiLibs = Dist.checkMpi()
 
 if mpi:
     libraryDirs.append(mpiLibDir)
     includeDirs.append(mpiIncDir)
 
-# Test if GL exists ==========================================================
-#(isGL, GLIncDir, GLLibDir) = Dist.checkGL()
+# Test if GL exists
+#isGL, GLIncDir, GLLibDir = Dist.checkGL()
 isGL = True; GLIncDir = []; GLLibDir = []
 
-# Test if OSMesa exists =======================================================
-(OSMesa, OSMesaIncDir, OSMesaLibDir, OSMesaLibname) = Dist.checkOSMesa()
+# Test if OSMesa exists
+OSMesa, OSMesaIncDir, OSMesaLibDir, OSMesaLibname = Dist.checkOSMesa()
 
 #libraries += ["GLU", "Xi", "Xmu"] # only for GL??
 
-# Env - libcplot.a  ===============================================================
+# Env - libcplot.a
 mySystem = Dist.getSystem()[0]
 if mySystem == 'mingw': tools = ['mingw']
 else: tools = None
 AR = Dist.getAR()
 
-EXTRA = ['-D__SHADERS__']
-if mpi: EXTRA += ['-D_MPI']
-if mySystem == 'Darwin': EXTRA += ['-framework OpenGL']
-env = Environment(tools=tools, CC=cc, CXX=cxx, AR=AR, CPPFLAGS=[], CCFLAGS=[],
-                  LIBPATH=additionalLibPaths+libraryDirs,
-                  LIBS=libraries+additionalLibs,
-                  CPPPATH=["CPlot"]+additionalIncludePaths+includeDirs+["CPlot/Shaders"],
-                  SHLIBSUFFIX=so_ext, SHLIBPREFIX='',
-                  LINKFLAGS=Dist.getLinkArgs(),
-                  ENV=Dist.getEnvForScons())
-env.Replace(CXXFLAGS=Dist.getCppArgs())
-env.Replace(CFLAGS=Dist.getCArgs())
-env.Append(CPPFLAGS=EXTRA)
+ADDITIONALCPPFLAGS = ['-D__SHADERS__']
+if mpi: ADDITIONALCPPFLAGS += ['-D_MPI']
+if mySystem == 'Darwin': ADDITIONALCPPFLAGS += ['-framework OpenGL']
+env = Dist.createSConsEnvironment(
+    module="CPlot",
+    f77compiler=Dist.getf77Compiler(),
+    includeDirs=includeDirs + ["CPlot/Shaders"],
+    libraryDirs=libraryDirs,
+    libraries=libraries
+)
+env.Append(CPPFLAGS=ADDITIONALCPPFLAGS)
 
-# Env - libcplot1.a (openGL) =============================================================
-EXTRA = ['-D__SHADERS__']
-if mpi: EXTRA += ['-D_MPI']
-if mySystem == 'Darwin': EXTRA += ['-framework OpenGL']
+# Env - libcplot1.a (openGL/glsl4)
+ADDITIONALCPPFLAGS = ['-D__SHADERS__']
+if mpi: ADDITIONALCPPFLAGS += ['-D_MPI']
+if mySystem == 'Darwin': ADDITIONALCPPFLAGS += ['-framework OpenGL']
 if srcs.SHADERS1 == 400: SHADERSDIR = "CPlot/Shaders"
 elif srcs.SHADERS1 == 150: SHADERSDIR = "CPlot/Shaders150"
 elif srcs.SHADERS1 == 120: SHADERSDIR = "CPlot/Shaders120"
-env1 = Environment(tools=tools, CC=cc, CXX=cxx, AR=AR, CPPFLAGS=[], CCFLAGS=[],
-                  LIBPATH=additionalLibPaths+libraryDirs+[GLLibDir],
-                  LIBS=libraries+additionalLibs+["GL"],
-                  CPPPATH=[SHADERSDIR, "CPlot"]+additionalIncludePaths+includeDirs+[GLIncDir],
-                  SHLIBSUFFIX=so_ext, SHLIBPREFIX='',
-                  LINKFLAGS=Dist.getLinkArgs(),
-                  ENV=Dist.getEnvForScons())
-env1.Replace(CXXFLAGS=Dist.getCppArgs())
-env1.Replace(CFLAGS=Dist.getCArgs())
-env1.Append(CPPFLAGS=EXTRA)
+env1 = Dist.createSConsEnvironment(
+    module="CPlot",
+    includeDirs=includeDirs + [GLIncDir],
+    libraryDirs=libraryDirs + [GLLibDir],
+    libraries=libraries + ["GL"]
+)
+env1.Prepend(CPPPATH=SHADERSDIR)
+env1.Append(CPPFLAGS=ADDITIONALCPPFLAGS)
 
-# Env - libcplot2.a (OSMEsa) ================================================================
-EXTRA = ['-D__SHADERS__']
-EXTRA += ['-D__MESA__'] 
-EXTRA += ['-DGLEW_OSMESA'] # pour que GLEW ne reference pas X11
-if mpi: EXTRA += ['-D_MPI']
+# Env - libcplot2.a (OSMEsa/glsl2)
+ADDITIONALCPPFLAGS = ['-D__SHADERS__']
+ADDITIONALCPPFLAGS += ['-D__MESA__'] 
+ADDITIONALCPPFLAGS += ['-DGLEW_OSMESA'] # pour que GLEW ne reference pas X11
+if mpi: ADDITIONALCPPFLAGS += ['-D_MPI']
 if srcs.SHADERS2 == 400: SHADERSDIR = "CPlot/Shaders"
 elif srcs.SHADERS2 == 150: SHADERSDIR = "CPlot/Shaders150"
 elif srcs.SHADERS2 == 120: SHADERSDIR = "CPlot/Shaders120"
-env2 = Environment(tools=tools, CC=cc, CXX=cxx, AR=AR, CPPFLAGS=[], CCFLAGS=[],
-                   LIBPATH=additionalLibPaths+libraryDirs+[OSMesaLibDir],
-                   LIBS=libraries+additionalLibs+[OSMesaLibname],
-                   CPPPATH=[SHADERSDIR, "CPlot"]+additionalIncludePaths+includeDirs+[OSMesaIncDir],
-                   SHLIBSUFFIX=so_ext, SHLIBPREFIX='',
-                   LINKFLAGS=Dist.getLinkArgs(),
-                   ENV=Dist.getEnvForScons())
-env2.Replace(CXXFLAGS=Dist.getCppArgs())
-env2.Replace(CFLAGS=Dist.getCArgs())
-env2.Append(CPPFLAGS=EXTRA)
-
-ELSAPROD = os.environ.get('ELSAPROD', 'x86_r8')
-env.SConsignFile('build/'+ELSAPROD+'/.sconsign.dblite')
-env1.SConsignFile('build/'+ELSAPROD+'/.sconsign.dblite')
-env2.SConsignFile('build/'+ELSAPROD+'/.sconsign.dblite')
+env2 = Dist.createSConsEnvironment(
+    module="CPlot",
+    includeDirs=includeDirs + [OSMesaIncDir],
+    libraryDirs=libraryDirs + [OSMesaLibDir],
+    libraries=libraries + [OSMesaLibname]
+)
+env2.Prepend(CPPPATH=SHADERSDIR)
+env2.Append(CPPFLAGS=ADDITIONALCPPFLAGS)
 
 #==============================================================================
+
 cplotLib = env.StaticLibrary('cplot', srcs.cpp_srcs)
 cplotLib1 = env1.StaticLibrary('cplot1', srcs.cpp_srcs1)
 if srcs.SHADERS1 != srcs.SHADERS2:
@@ -151,48 +142,32 @@ dp3 = env.Install(modDir, 'ttk-themes/themes.tar')
 env.AddPostAction(dp3, extractThemes)
 env.AlwaysBuild(dp3)
 
-dp10 = env.Install(modDir, Glob('CPlot/Textures/*.png'))
-dp11 = env.Install(modDir, Glob('CPlot/Textures/*.ico'))
-if srcs.SHADERS1 == 400:
-    dp12 = env.Install(modDir, Glob('CPlot/Shaders/*.frag'))
-    dp13 = env.Install(modDir, Glob('CPlot/Shaders/*.vert'))
-    dp14 = env.Install(modDir, Glob('CPlot/Shaders/*.geom'))
-    dp15 = env.Install(modDir, Glob('CPlot/Shaders/*.tcs'))
-    dp16 = env.Install(modDir, Glob('CPlot/Shaders/*.tes'))
-elif srcs.SHADERS1 == 150:
-    dp12 = env.Install(modDir, Glob('CPlot/Shaders150/*.frag'))
-    dp13 = env.Install(modDir, Glob('CPlot/Shaders150/*.vert'))
-    dp14 = env.Install(modDir, Glob('CPlot/Shaders150/*.geom'))
-    dp15 = env.Install(modDir, Glob('CPlot/Shaders150/*.tcs'))
-    dp16 = env.Install(modDir, Glob('CPlot/Shaders150/*.tes'))
-else:
-    dp12 = env.Install(modDir, Glob('CPlot/Shaders120/*.frag'))
-    dp13 = env.Install(modDir, Glob('CPlot/Shaders120/*.vert'))
-    dp14 = env.Install(modDir, Glob('CPlot/Shaders120/*.geom'))
-    dp15 = env.Install(modDir, Glob('CPlot/Shaders120/*.tcs'))
-    dp16 = env.Install(modDir, Glob('CPlot/Shaders120/*.tes'))
+#==============================================================================
 
-dp20 = env.Install(modDir+'/OSMESA', Glob('CPlot/Textures/*.png'))
-dp21 = env.Install(modDir+'/OSMESA', Glob('CPlot/Textures/*.ico'))    
-if srcs.SHADERS2 == 400:
-    dp22 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders/*.frag'))
-    dp23 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders/*.vert'))
-    dp24 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders/*.geom'))
-    dp25 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders/*.tcs'))
-    dp26 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders/*.tes'))
-elif srcs.SHADERS2 == 150:
-    dp22 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders150/*.frag'))
-    dp23 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders150/*.vert'))
-    dp24 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders150/*.geom'))
-    dp25 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders150/*.tcs'))
-    dp26 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders150/*.tes'))
-else:
-    dp22 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders120/*.frag'))
-    dp23 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders120/*.vert'))
-    dp24 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders120/*.geom'))
-    dp25 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders120/*.tcs'))
-    dp26 = env.Install(modDir+'/OSMESA', Glob('CPlot/Shaders120/*.tes'))
+from SCons.Script import Glob
+shaders = [
+    "CPlot/Textures/*.png",
+    "CPlot/Textures/*.ico",
+    "CPlot/Shaders{}/*.frag",
+    "CPlot/Shaders{}/*.vert",
+    "CPlot/Shaders{}/*.geom",
+    "CPlot/Shaders{}/*.tcs",
+    "CPlot/Shaders{}/*.tes"
+]
 
-env.Alias(target="install", source=[dp0,dp3,dp10,dp11,dp12,dp13,dp14,dp15,dp16,dp20,dp21,dp22,dp23,dp24,dp25,dp26])
+ver1 = str(srcs.SHADERS1)
+if ver1 == "400": ver1 = ""
+ver2 = str(srcs.SHADERS2)
+if ver2 == "400": ver2 = ""
+
+dps = []
+for shader in shaders:
+    dp = env.Install(modDir, Glob(shader.format(ver1)))
+    dps.append(dp)
+for shader in shaders:
+    dp = env.Install(modDir+'/OSMESA', Glob(shader.format(ver2)))
+    dps.append(dp)
+
+env.Alias(target="install", source=[dp0, dp3] + dps)
 if isGL: env1.Alias(target="install", source=[dp1])
 if OSMesa: env2.Alias(target="install", source=[dp2])

@@ -1,69 +1,65 @@
-import os
-import KCore.Dist as Dist
 #==============================================================================
 # Compressor requires:
 # C++ compiler
 # Numpy
 # KCore
 #==============================================================================
+import os
+import KCore.Dist as Dist
 
-installPath = Dist.getInstallPath()
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-additionalLibPaths = Dist.getAdditionalLibPaths()
-additionalLibs = Dist.getAdditionalLibs()
+# Python 
+pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
-# Get compilers from Distutils ================================================
-(cc, cxx, opt, basecflags, ccshared, ldshared, so_ext) = Dist.getDistUtilsCompilers()
-
-# Python ======================================================================
-(pythonVersion, pythonIncDir, pythonLibDir, pythonLibs) = Dist.checkPython()
-
-# Test if numpy exists =======================================================
+# Test if numpy exists
 numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 
-# Test if kcore exists =======================================================
+# Test if kcore exists
 kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
-# Setting libraryDirs and libraries ===========================================
-libraryDirs = [pythonLibDir, kcoreLibDir]
-libraries = ["kcore"]
-(ok, libs, paths) = Dist.checkCppLibs()
-libraryDirs += paths; libraries += libs
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
 
-ADDITIONALCFLAGS = ["-DZFP_INT64='long long'","-DZFP_INT64_SUFFIX='ll'","-DZFP_UINT64='unsigned long long'","-DZFP_UINT64_SUFFIX='ull'"]
+# Setting library paths
+libraryDirs = [pythonLibDir, kcoreLibDir]
+includeDirs = [pythonIncDir, numpyIncDir, kcoreIncDir]
+libraries = ["kcore"]
+ok, libs, paths = Dist.checkCppLibs()
+libraryDirs += paths
+libraries += libs
+
+ADDITIONALCFLAGS = [
+    "-DZFP_INT64='long long'",
+    "-DZFP_INT64_SUFFIX='ll'",
+    "-DZFP_UINT64='unsigned long long'",
+    "-DZFP_UINT64_SUFFIX='ull'"
+]
 # Attention a renommer Compressor/zstd/common/bitstream.h en zstd_bitstream.h
 addIncludes = ["Compressor/zstd", "Compressor/zstd/common"]
 addIncludes += ["Compressor/sz/include"]
 addIncludes += ["Compressor/zfp/include"]
 
-additionalIncludePaths = addIncludes + additionalIncludePaths # intentional prepend
-
-# Env =========================================================================
-import srcs
-if Dist.getSystem()[0] == 'mingw': tools = ['mingw']
-else: tools = None
-AR = Dist.getAR()
-env = Environment(tools=tools, CC=cc, CXX=cxx, AR=AR, CPPFLAGS=[],
-                  LIBPATH=["Compressor"]+additionalLibPaths+libraryDirs,
-                  LIBS=libraries+additionalLibs,
-                  CPPPATH=additionalIncludePaths+[pythonIncDir, numpyIncDir, kcoreIncDir],
-                  CFLAGS=Dist.getCArgs()+['-std=c99']+ADDITIONALCFLAGS,
-                  CXXFLAGS=Dist.getCppArgs()+ADDITIONALCFLAGS,
-                  SHLIBSUFFIX=so_ext, SHLIBPREFIX='',
-                  LINKFLAGS=Dist.getLinkArgs(),
-                  ENV=Dist.getEnvForScons())
-
-ELSAPROD = os.environ.get('ELSAPROD', 'x86_r8')
-env.SConsignFile('build/'+ELSAPROD+'/.sconsign.dblite')
+# Env
+env = Dist.createSConsEnvironment(
+    module="Compressor",
+    f77compiler=Dist.getf77Compiler(),
+    includeDirs=includeDirs,
+    libraryDirs=libraryDirs,
+    libraries=libraries
+)
+env.PrependUnique(CPPPATH=["Compressor"] + addIncludes, delete_existing=True)  # intentional prepend
+env.Append(CFLAGS=["-std=c99"] + ADDITIONALCFLAGS)
+env.Append(CXXFLAGS=ADDITIONALCFLAGS)
 
 #==============================================================================
 
+import srcs
 myMod = env.StaticLibrary('compressor', srcs.cpp_srcs)
 myMod2 = env.StaticLibrary('kzstd', srcs.zstd_srcs)
 myMod3 = env.StaticLibrary('ksz', srcs.sz_srcs)
 myMod4 = env.StaticLibrary('kzfp', srcs.zfp_srcs)
 
-modDir = 'build/'+ELSAPROD
+modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
 dp3 = env.Install(modDir, myMod2)
 dp4 = env.Install(modDir, myMod3)

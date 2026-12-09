@@ -6,57 +6,48 @@
 #==============================================================================
 import os
 import sys
+from SCons.Script import Dir
 sys.path.insert(0, os.path.join(Dir('#').abspath, "KCore"))
 import Dist
 
-# Get prefix from command line
-prefix = ARGUMENTS.get('prefix', '')
-installPath = os.path.join(prefix, Dist.getInstallPathSuffix())
 Cppcompiler = Dist.getCppCompiler()
-f77compiler = Dist.getf77Compiler()
 additionalIncludePaths = Dist.getAdditionalIncludePaths()
-additionalLibPaths = Dist.getAdditionalLibPaths()
-additionalLibs = Dist.getAdditionalLibs()
 
-# Get compilers from Distutils ================================================
-(cc, cxx, opt, basecflags, ccshared, ldshared, so_ext) = Dist.getDistUtilsCompilers()
+# Python 
+pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
-# Python ======================================================================
-(pythonVersion, pythonIncDir, pythonLibDir, pythonLibs) = Dist.checkPython()
-
-# Test if numpy exists =======================================================
+# Test if numpy exists
 numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 
-# Setting libraryDirs and libraries ===========================================
-libraryDirs = ['..', '.', pythonLibDir]
-libraries = []
-(ok, libs, paths) = Dist.checkFortranLibs()
-libraryDirs += paths; libraries += libs
-(ok, libs, paths) = Dist.checkCppLibs()
-libraryDirs += paths; libraries += libs
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
 
-# Env =========================================================================
+# Setting library paths
+libraryDirs = ['..', '.', pythonLibDir]
+includeDirs = [pythonIncDir, numpyIncDir]
+libraries = []
+ok, libs, paths = Dist.checkFortranLibs()
+libraryDirs += paths
+libraries += libs
+ok, libs, paths = Dist.checkCppLibs()
+libraryDirs += paths
+libraries += libs
+
+# Env
+env = Dist.createSConsEnvironment(
+    module="KCore",
+    f77compiler=Dist.getf77Compiler(),
+    includeDirs=includeDirs,
+    libraryDirs=libraryDirs,
+    libraries=libraries
+)
+env.PrependUnique(CPPPATH=["KCore", "KCore/Metis"], delete_existing=True)
+
 import srcs
 cpp_srcs1 = srcs.cpp_srcs[0:100]
 cpp_srcs2 = srcs.cpp_srcs[100:200]
 cpp_srcs3 = srcs.cpp_srcs[200:]
-
-if Dist.getSystem()[0] == 'mingw': tools = ['mingw']
-else: tools = None
-AR = Dist.getAR()
-env = Environment(tools=tools, CC=cc, CXX=cxx, AR=AR, CPPFLAGS=[],
-                  FORTRAN=f77compiler,
-                  LIBPATH=additionalLibPaths+libraryDirs,
-                  LIBS=libraries+additionalLibs,
-                  CPPPATH=["KCore", "KCore/Metis"]+additionalIncludePaths+[pythonIncDir, numpyIncDir],
-                  CFLAGS=Dist.getCArgs(),
-                  CXXFLAGS=Dist.getCppArgs(),
-                  SHLIBSUFFIX=so_ext, SHLIBPREFIX='',
-                  LINKFLAGS=Dist.getLinkArgs(),
-                  ENV=Dist.getEnvForScons())
-
-ELSAPROD = os.environ.get('ELSAPROD', 'x86_r8')
-env.SConsignFile('build/'+ELSAPROD+'/.sconsign.dblite')
 
 env = Dist.createFortranBuilder(env, ['./KCore'])
 ppf = Dist.createFortranFiles(env, srcs)
@@ -66,7 +57,7 @@ if Dist.getSystem()[0] == 'Darwin':
     env.Command('libkcore.a', ['libkcore1.a', 'libkcore2.a', 'libkcore3.a'],
                 "libtool -static -o $TARGET $SOURCES")
 else:
-    env.Command('merge.l', 'merge.ar', "sed -e s/ELSAPROD/%s/g merge.ar > merge.l"%ELSAPROD)
+    env.Command('merge.l', 'merge.ar', "sed -e s/ELSAPROD/%s/g merge.ar > merge.l"%prod)
     env.Command('libkcore.a', ['libkcore1.a', 'libkcore2.a', 'libkcore3.a', 'merge.l'], "ar -M < merge.l")
 
 #==============================================================================
@@ -99,7 +90,7 @@ myMod2 = env.StaticLibrary('kcore2', source=cpp_srcs2)
 myMod3 = env.StaticLibrary('kcore3', source=cpp_srcs3+ppf)
 myMod = 'libkcore.a'
 
-modDir = 'build/'+ELSAPROD
+modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
 env.Alias(target="install", source=[dp1])
 

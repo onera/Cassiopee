@@ -1,5 +1,3 @@
-import KCore.Dist as Dist
-import os
 #==============================================================================
 # Modeler requires:
 # ELSAPROD variable defined in environment
@@ -7,54 +5,46 @@ import os
 # Numpy
 # KCore
 #==============================================================================
+import os
+import KCore.Dist as Dist
 
-installPath = Dist.getInstallPath()
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-additionalLibPaths = Dist.getAdditionalLibPaths()
-additionalLibs = Dist.getAdditionalLibs()
+# Python 
+pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
-# Get compilers from Distutils ================================================
-(cc, cxx, opt, basecflags, ccshared, ldshared, so_ext) = Dist.getDistUtilsCompilers()
-
-# Python ======================================================================
-(pythonVersion, pythonIncDir, pythonLibDir, pythonLibs) = Dist.checkPython()
-
-# Test if numpy exists =======================================================
+# Test if numpy exists
 numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 
-# Test if kcore exists =======================================================
+# Test if kcore exists
 kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
-# Setting libraryDirs and libraries ===========================================
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+
+# Setting library paths
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
+includeDirs = [pythonIncDir, numpyIncDir, kcoreIncDir]
 libraries = ["kcore"]
-(ok, libs, paths) = Dist.checkFortranLibs()
-libraryDirs += paths; libraries += libs
-(ok, libs, paths) = Dist.checkCppLibs()
-libraryDirs += paths; libraries += libs
+ok, libs, paths = Dist.checkFortranLibs()
+libraryDirs += paths
+libraries += libs
+ok, libs, paths = Dist.checkCppLibs()
+libraryDirs += paths
+libraries += libs
 
-# Env =========================================================================
-import srcs
-if Dist.getSystem()[0] == 'mingw': tools = ['mingw']
-else: tools = None
-AR = Dist.getAR()
-env = Environment(tools=tools, CC=cc, CXX=cxx, AR=AR, CPPFLAGS=[],
-                  LIBPATH=additionalLibPaths+libraryDirs,
-                  LIBS=libraries+additionalLibs,
-                  CPPPATH=["Modeler"]+additionalIncludePaths+[pythonIncDir, numpyIncDir, kcoreIncDir],
-                  SHLIBSUFFIX=so_ext, SHLIBPREFIX='',
-                  LINKFLAGS=Dist.getLinkArgs(),
-                  ENV=Dist.getEnvForScons())
-env.Replace(CXXFLAGS=Dist.getCppArgs()+['-D_USE_MATH_DEFINES'])
-env.Replace(CFLAGS=Dist.getCArgs())
-
-ELSAPROD = os.environ.get('ELSAPROD', 'x86_r8')
-env.SConsignFile('build/'+ELSAPROD+'/.sconsign.dblite')
+# Env
+env = Dist.createSConsEnvironment(
+    module="Modeler",
+    includeDirs=includeDirs,
+    libraryDirs=libraryDirs,
+    libraries=libraries
+)
+env.Append(CXXFLAGS=['-D_USE_MATH_DEFINES'])
 
 #==============================================================================
 
+import srcs
 myMod = env.StaticLibrary('modeler', source=srcs.cpp_srcs)
-modDir = 'build/'+ELSAPROD
+modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
-
 env.Alias(target="install", source=[dp1])
