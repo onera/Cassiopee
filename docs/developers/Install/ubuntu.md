@@ -160,7 +160,7 @@ pyenv activate cassiopee-3.12.16
 export CASSIOPEE=<path to git repo>
 ```
 
-See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-pyenv.yml)
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubunbu-system.yml)
 
 <br>
 
@@ -195,7 +195,7 @@ conda activate cassiopee
 export CASSIOPEE=<path to git repo>
 ```
 
-See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-conda.yml)
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubunbu-conda.yml)
 
 <br>
 
@@ -230,4 +230,4 @@ mamba activate cassiopee
 export CASSIOPEE=<path to git repo>
 ```
 
-See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-mamba.yml)
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubunbu-mamba.yml)
