@@ -383,7 +383,6 @@ def generateOffsetIBM(tbWithBox, nbases, nboxes, dfars, vmins, snears, dim=3, op
                 offsetLocal = offsetPrev + hminLocal*(2**level)*vmins[nob][level]
                 raise ValueError('generateOffsetIBM: Base #%d has no offset values. The first offset (closest to the body) is at a \
                                 distance of %g which is larger than the max allowable distance of %g. Exiting...'%(nob, offsetLocal, 0.99*dfarmaxLocal))
-                Cmpi.abort(errorcode=1)
 
         offsetValues.append(offsetValuesBase)
 
@@ -761,7 +760,6 @@ def checkSnears__(tb, snears):
         bodies = Internal.getZones(tb)
         if len(bodies) != len(snearsOut):
             raise ValueError('getIBMInfo: number of bodies is not equal to the size of snears. Exiting...')
-            Cmpi.abort(errorcode=1)
 
     return snearsOut
 
@@ -775,7 +773,6 @@ def checkBases__(tbNoSym, tbox):
     for b in Internal.getBases(tbNoSym):
         if b[0] in baseNameListLocal:
             raise ValueError('getIBMInfo: geom tree (tb) must have bases with distinct names. Exiting...')
-            Cmpi.abort(errorcode=1)
         else:
             nbases += 1
             baseNameListLocal.append(b[0])
@@ -784,7 +781,6 @@ def checkBases__(tbNoSym, tbox):
             if b[0] in baseNameListLocal:
                 raise ValueError('getIBMInfo: geom and refinement trees (tb & tbox) share at least one base name. \
                     Tbox must have base names that are distinct to those found in tb. Exiting...')
-                Cmpi.abort(errorcode=1)
             else:
                 nboxes += 1
                 baseNameListLocal.append(b[0])
@@ -1815,7 +1811,6 @@ def generateAMRMesh(tb, toffset=None, levelMax=0, vmins=11, snears=0.01, dfars=1
     # element type
     if elementType not in ['HEXA', 'NGON']:
         raise ValueError('generateAMRMesh: elementType only accepts values of HEXA or NGON.')
-        Cmpi.abort(errorcode=1)
 
     # levelMax (not required)
     #  a) If levelMax=0 the max # of levels will be automatically determined for a best fit.
@@ -2035,7 +2030,6 @@ def generateCartBackgroundGrid(tb, levelMax=0, snears=0.01, dim=3, dictGridCart=
     if baseSYM:
         if Internal.getNodeFromName(baseSYM, 'snear'):
             raise ValueError('generateCartBackgroundGrid: background Grid Type=cartesian && IBM symmetry plane are currently not compatible. Exiting...')
-            Cmpi.abort(errorcode=1)
 
     o, newLevelMax = generateSkeletonMeshCart__(tb, dictGridCart, snearsFlat, dim, levelMax)
 
