@@ -333,7 +333,7 @@ void Data::display()
   if (ptrState->mode == SOLID && ptrState->solidStyle == 4) { post = 1; sobelThreshold = 0.5; }
   if (ptrState->panorama == 1) post =1;
 
-  // Post-processing: skip and keep direct rendering (empty shader list)"
+  // Post-processing: skip and keep direct rendering if no shader is loaded (e.g. unsupported GLSL)
   if (post == 1 && _shaders.numberOfShaders() == 0) post = 0;
 
   if (post == 1)
