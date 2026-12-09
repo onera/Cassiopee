@@ -13,10 +13,6 @@ Tested on ubuntu 24.04.
 
 <br>
 
----
-
-<br>
-
 ## Installation dependencies
 
 ### Native dependencies
