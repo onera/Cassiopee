@@ -30,7 +30,7 @@ cycles:
 
 solver:
   residualReduction: 1e-5
-  maxIterations: 400
+  maxIterations: 200
 
 # TUCANOS
 remeshingParameters:

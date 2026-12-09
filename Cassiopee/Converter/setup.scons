@@ -71,7 +71,6 @@ libraryDirs += paths
 libraries += libs
 
 # Env
-ADDITIONALCPPFLAGS += ['-DUSE_C_REGEX'] # for old gcc < 5.0
 env = Dist.createSConsEnvironment(
     module="Converter",
     f77compiler=Dist.getf77Compiler(),
@@ -79,6 +78,7 @@ env = Dist.createSConsEnvironment(
     libraryDirs=libraryDirs,
     libraries=libraries
 )
+#ADDITIONALCPPFLAGS += ['-DUSE_C_REGEX'] # for old gcc < 5.0
 env.Append(CXXFLAGS=ADDITIONALCPPFLAGS)
 env.Append(CFLAGS=ADDITIONALCPPFLAGS)
 
