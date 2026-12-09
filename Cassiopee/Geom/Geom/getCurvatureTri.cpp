@@ -466,6 +466,7 @@ PyObject* K_GEOM::getCurvatureTri(PyObject* self, PyObject* args)
     cnrp(i,3) = faces[i][2]+1; 
   }
 
+  RELEASESHAREDU(tpl, fr, cnr);
   RELEASESHAREDU(array, f, cn);
   return tpl;
 }
