@@ -11,6 +11,11 @@ Tested on ubuntu 24.04.
 - [Installation from source using `conda`](#installation-from-source-using-conda)
 - [Installation from source using `mamba`](#installation-from-source-using-mamba)
 
+<br>
+
+---
+
+<br>
 
 ## Installation dependencies
 
