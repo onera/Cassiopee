@@ -1,0 +1,65 @@
+name: Test Windows install (msys2)
+
+on:
+  workflow_dispatch:
+    inputs:
+      parallel:
+        description: "Also install the parallel (MS-MPI) dependencies"
+        type: boolean
+        default: true
+
+jobs:
+  install-msys2:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up msys2 (UCRT64)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          path-type: minimal
+
+      - name: Install dependencies
+        run: |
+          pacman -S --noconfirm --needed \
+            ucrt64/mingw-w64-ucrt-x86_64-gcc \
+            ucrt64/mingw-w64-ucrt-x86_64-gcc-fortran \
+            ucrt64/mingw-w64-ucrt-x86_64-python \
+            ucrt64/mingw-w64-ucrt-x86_64-python-numpy \
+            ucrt64/mingw-w64-ucrt-x86_64-scons \
+            ucrt64/mingw-w64-ucrt-x86_64-python-pip \
+            ucrt64/mingw-w64-ucrt-x86_64-python-pip-tools \
+            ucrt64/mingw-w64-ucrt-x86_64-hdf5 \
+            ucrt64/mingw-w64-ucrt-x86_64-opencascade
+
+      - name: Install Microsoft MPI redistributable (parallel only)
+        if: ${{ inputs.parallel }}
+        shell: pwsh
+        run: choco install msmpi -y --no-progress
+
+      - name: Install parallel dependencies (parallel only)
+        if: ${{ inputs.parallel }}
+        run: |
+          pacman -S --noconfirm --needed \
+            ucrt64/mingw-w64-ucrt-x86_64-msmpi \
+            ucrt64/mingw-w64-ucrt-x86_64-python-mpi4py
+
+      - name: Install Cassiopee
+        run: |
+          export CASSIOPEE="$(cygpath -u "$GITHUB_WORKSPACE")"
+          export MACHINE=msys2
+          source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
+          cd $CASSIOPEE && ./install
+
+      - name: Smoke test
+        run: |
+          export CASSIOPEE="$(cygpath -u "$GITHUB_WORKSPACE")"
+          export MACHINE=msys2
+          source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
+          python -c "import Converter.PyTree as C; print('OK')"
