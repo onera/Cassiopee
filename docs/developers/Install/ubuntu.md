@@ -5,11 +5,20 @@ Tested on ubuntu 24.04.
 ## Contents
 
 - [Installation dependencies](#installation-dependencies)
-- [System-installation from source](#system-installation-from-source)
-- [Installation from source using `venv`](#installation-from-source-using-venv)
-- [Installation from source using `pyenv`](#installation-from-source-using-pyenv)
-- [Installation from source using `conda`](#installation-from-source-using-conda)
-- [Installation from source using `mamba`](#installation-from-source-using-mamba)
+
+- [Installation from source](#installation-from-source)
+  - [System-installation from source](#system-installation-from-source)
+  - [Installation from source using `venv`](#installation-from-source-using-venv)
+  - [Installation from source using `pyenv`](#installation-from-source-using-pyenv)
+  - [Installation from source using `conda`](#installation-from-source-using-conda)
+  - [Installation from source using `mamba`](#installation-from-source-using-mamba)
+
+- [Installation from binaries](#installation-from-binaries)
+  - [System-installation from binaries](#system-installation-from-binaries)
+  - [Installation from binaries using `venv`](#installation-from-binaries-using-venv)
+  - [Installation from binaries using `pyenv`](#installation-from-binaries-using-pyenv)
+  - [Installation from binaries using `conda`](#installation-from-binaries-using-conda)
+  - [Installation from binaries using `mamba`](#installation-from-binaries-using-mamba)
 
 <br>
 
