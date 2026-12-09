@@ -31,9 +31,11 @@ def main():
     l5 = T1.Line('l5', P6, P4)
 
     wall1 = T1.Sketch('wall1', [l1, bump1,l5])
+    wall1.reverse()
 
     farfield1 = T1.Sketch('farfield1', [l4,l3,l2])
-
+    farfield1.reverse()
+    
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')
     Reynolds = T1.Scalar('Reynolds')
