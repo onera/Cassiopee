@@ -28,7 +28,7 @@ def _buildComponent(configDict):
         hausdp = configDict["initialMesh"]["hausd"]
     else:
         hausdp = hausd*configDict["initialMesh"]["hausdFactor"]
-    print(f"INFO: set hmin={hmin}, hmax={hmax}, hausd={hausd}")
+    print(f"INFO: set hmin={hminp}, hmax={hmaxp}, hausd={hausdp}")
     t = OCC.meshAll(hook, hmin=hminp, hmax=hmaxp, hausd=hausdp)
 
     #  face tag

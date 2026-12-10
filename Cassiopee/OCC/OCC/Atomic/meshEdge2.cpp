@@ -311,7 +311,7 @@ E_Int __getParamHminHmaxHausdE(const TopoDS_Edge& E, E_Float hmin, E_Float hmax,
   
     a = t1*t1+t2*t2+t3*t3;
     a = std::sqrt(a);
-    b = d2E1*d2E1+d2E2*d2E2+d2E3*d2E3;
+    b = dE1*dE1+dE2*dE2+dE3*dE3;
     b = std::pow(b, 3./2.);
     if (a > 1.e-12) rho = b / a;
     else rho = 1.e12;
@@ -545,7 +545,7 @@ E_Int __getParamHminHmaxHausdE4(const TopoDS_Edge& E, E_Float hmin, E_Float hmax
   
     a = t1*t1+t2*t2+t3*t3;
     a = std::sqrt(a);
-    b = d2E1*d2E1+d2E2*d2E2+d2E3*d2E3;
+    b = dE1*dE1+dE2*dE2+dE3*dE3;
     b = std::pow(b, 3./2.);
     if (a > 1.e-12) rho = b / a;
     else rho = 1.e12;
@@ -584,7 +584,7 @@ E_Int __getParamHminHmaxHausdE4(const TopoDS_Edge& E, E_Float hmin, E_Float hmax
 
   // scale hi to match full L
   E_Float s = L-Ltot;
-  s = s/N; 
+  s = s/N;
   for (E_Int i = 0; i < N; i++) hi[i] = hi[i]+s;
   
   // DBX
