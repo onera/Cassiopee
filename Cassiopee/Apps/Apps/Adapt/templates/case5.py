@@ -25,7 +25,7 @@ def main():
     P5 = T1.Point('P5', (10,0,0))
     P6 = T1.Point('P6', (10,5,0))
     P7 = T1.Point('P7', (0,5,0))
-    
+
     line1 = T1.Line('line1', P1, P2)
     line2 = T1.Line('line2', P2, P3)
     line3 = T1.Line('line3', P3, P4)

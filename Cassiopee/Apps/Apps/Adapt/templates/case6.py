@@ -28,9 +28,9 @@ def main():
     T1.Eq(P5.x, L+R)
     P6 = T1.Point('P6', (0.,5,0))
     P7 = T1.Point('P7', (-5,0,0))
-    
+
     arc1 = T1.Arc('arc1', P1, P2, P3)
-    
+
     line1 = T1.Line('line1', P3, P4)
     line2 = T1.Line('line2', P4, P5)
     line3 = T1.Line('line3', P5, P7)
@@ -41,7 +41,7 @@ def main():
 
     surface1 = T1.Revolve('surface1', sketch1, center=(0,0,0), axis=(1,0,0), angle=360.)
     surface2 = T1.Revolve('surface2', sketch2, center=(0,0,0), axis=(1,0,0), angle=360.)
-    
+
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')
     Reynolds = T1.Scalar('Reynolds')
