@@ -18,10 +18,6 @@
 */
 #include "../Data.h"
 
-#ifndef M_PI
-#define M_PI 3.14159265358979323846
-#endif
-
 //=============================================================================
 // supersample X factor: moyenne des pixels
 // IN: im1 : image 1 RGB factor * w x factor * h (deja alloue)
@@ -674,7 +670,7 @@ void Data::specPostProcess(char* in, E_Int ni, E_Int nj, float* depth, char* out
         if (ki == 0 && kj == 0) c = 1.;
         else c = 0.;
       }
-      else c = exp( -(ki*ki+kj*kj)/(2.*sigma2) ) / (sigma2*2.*M_PI);
+      else c = exp( -(ki*ki+kj*kj)/(2.*sigma2) ) / (sigma2*2.*K_CONST::E_PI);
       r = (uint8_t)in[3*(ind+ki+kj*ni)];
       g = (uint8_t)in[3*(ind+ki+kj*ni)+1];
       b = (uint8_t)in[3*(ind+ki+kj*ni)+2];

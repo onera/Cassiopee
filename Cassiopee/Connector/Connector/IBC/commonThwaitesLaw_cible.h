@@ -31,7 +31,7 @@ for (E_Int noind = 0; noind < ifin-ideb; noind++)
     m_thwaites = -m_thwaites;
   }
 
-  m_thwaites = m_thwaites/(M_PI - m_thwaites);
+  m_thwaites = m_thwaites/(K_CONST::E_PI - m_thwaites);
 
   lambda_thwaites = 0.45*m_thwaites/(5.*m_thwaites+1);
 

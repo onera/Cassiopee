@@ -20,10 +20,6 @@
 #include "Data.h"
 #include <math.h>
 
-#ifndef M_PI
-#define M_PI 3.14159265358979323846
-#endif
-
 // interpolation when using images
 void interp(E_Int ind,
             E_Float* final1, E_Float* final2, E_Float* final3, E_Float* final4,
@@ -248,8 +244,8 @@ PyObject* K_CPLOT::panorama(PyObject* self, PyObject* args)
   E_Float* final4 = final->begin(7);
   E_Float tinf, tsup;
 
-  if (type360 == 0) { tinf = -M_PI; tsup = 2.0*M_PI; } // 360
-  else  { tinf = -M_PI/2.0; tsup = M_PI; } // 180
+  if (type360 == 0) { tinf = -K_CONST::E_PI; tsup = 2.0*K_CONST::E_PI; } // 360
+  else  { tinf = -K_CONST::E_PI_2; tsup = K_CONST::E_PI; } // 180
 
   // fov of each image
   //E_Float fov = 90.;
@@ -270,7 +266,7 @@ PyObject* K_CPLOT::panorama(PyObject* self, PyObject* args)
       ty = (1.*jj) / njl1;
 
       theta = tinf + tx * tsup; // between -pi and pi
-      phi = -M_PI/2.0 + ty * M_PI; // between pi/2 and -pi/2
+      phi = -K_CONST::E_PI_2 + ty * K_CONST::E_PI; // between pi/2 and -pi/2
 
       x = cos(phi) * sin(theta);
       y = sin(phi);
@@ -468,8 +464,8 @@ PyObject* K_CPLOT::panoramaODS(PyObject* self, PyObject* args)
   E_Float* final4 = final->begin(7);
 
   //E_Float tinf, tsup;
-  //if (type360 == 0) { tinf = -M_PI; tsup = 2*M_PI; } // 360
-  //else  { tinf = -M_PI/2.; tsup = M_PI; } // 180
+  //if (type360 == 0) { tinf = -K_CONST::E_PI; tsup = 2.*K_CONST::E_PI; } // 360
+  //else  { tinf = -K_CONST::E_PI/2.; tsup = K_CONST::E_PI; } // 180
 
   E_Int ni1 = ni-1; // cube image
   E_Int nj1 = nj-1;
@@ -503,14 +499,14 @@ PyObject* K_CPLOT::panoramaODS(PyObject* self, PyObject* args)
     for (E_Int j = 0; j < njl; j++)
     {
       ty = (1.*j)/nj1;
-      phi = - M_PI/2. + ty * M_PI; // between pi/2 and -pi/2
+      phi = - K_CONST::E_PI_2 + ty * K_CONST::E_PI; // between pi/2 and -pi/2
   
       ind = i + j*nil;
       
       y = sin(phi); // entre -1 et 1
       z = cos(phi); // entre 0 et 0
 
-      if (phi > -M_PI/4. && phi < M_PI/4.)
+      if (phi > -K_CONST::E_PI/4. && phi < K_CONST::E_PI/4.)
       {
         scale = 1.0 / z;
         py = ( y*scale + 1.0) / 2.0;
@@ -519,7 +515,7 @@ PyObject* K_CPLOT::panoramaODS(PyObject* self, PyObject* args)
               imf1[i], imf2[i], imf3[i], imf4[i],
               0.5, py, ni1, nj1);
       }
-      else if (phi >= M_PI/4.) // bottom
+      else if (phi >= K_CONST::E_PI/4.) // bottom
       {
         scale = -1.0 / y;
         py = ( z*scale + 1.0) / 2.0;
@@ -528,7 +524,7 @@ PyObject* K_CPLOT::panoramaODS(PyObject* self, PyObject* args)
               imb1[i], imb2[i], imb3[i], imb4[i],
               0.5, py, ni1, nj1);
       }
-      else if (phi <= -M_PI/4.) // top
+      else if (phi <= -K_CONST::E_PI/4.) // top
       {
         scale = -1.0 / y;
         py = ( z*scale + 1.0) / 2.0;
@@ -568,27 +564,27 @@ void accumulateSlit(E_Int ni, E_Int nj, char* imf, char* imt, char* imb,
     for (E_Int j = 0; j < njl; j++)
     {
       ty = (1.*j)/nj1;
-      phi = M_PI/2. - ty * M_PI; // between pi/2 and -pi/2
+      phi = K_CONST::E_PI_2 - ty * K_CONST::E_PI; // between pi/2 and -pi/2
       ind = i + (njl-j-1)*nil;
 
       y = sin(phi); // entre -1 et 1
       z = cos(phi); // entre 0 et 0
 
-      if (phi > -M_PI/4. && phi < M_PI/4.)
+      if (phi > -K_CONST::E_PI/4. && phi < K_CONST::E_PI/4.)
       {
         scale = 1.0 / z;
         py = ( y*scale + 1.0) / 2.0;
         interp2(ind, imOut, imf,
                 0.5, py, ni1, nj1);
       }
-      else if (phi >= M_PI/4.) // top
+      else if (phi >= K_CONST::E_PI/4.) // top
       {
         scale = -1.0 / y;
         py = ( z*scale + 1.0) / 2.0;
         interp2(ind, imOut, imt,
                 0.5, py, ni1, nj1);
       }
-      else if (phi <= -M_PI/4.) // bottom
+      else if (phi <= -K_CONST::E_PI/4.) // bottom
       {
         scale = -1.0 / y;
         py = ( z*scale + 1.0) / 2.0;

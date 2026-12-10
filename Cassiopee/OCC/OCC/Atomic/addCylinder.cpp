@@ -49,7 +49,7 @@ PyObject* K_OCC::addCylinder(PyObject* self, PyObject* args)
   GETSHAPE;
   
   // Define the radius, height, and angle of the cylinder
-  //Standard_Real angle = 2*M_PI;
+  //Standard_Real angle = 2*K_CONST::E_PI;
   //Create the cylinder with closing faces 
   //TopoDS_Shape part = BRepPrimAPI_MakeCylinder(R, H, angle).Shape();
 
@@ -57,7 +57,7 @@ PyObject* K_OCC::addCylinder(PyObject* self, PyObject* args)
   gp_Ax2 axis(gp_Pnt(xc, yc, zc), gp_Dir(xaxis, yaxis, zaxis)); // Axis of the cylinder
   gp_Cylinder cylinder(axis, R); // Radius
   Standard_Real uMin = 0.0;
-  Standard_Real uMax = 2 * M_PI; // Full circle
+  Standard_Real uMax = 2 * K_CONST::E_PI; // Full circle
   Standard_Real vMin = 0.0;
   Standard_Real vMax = H; // Height of the cylinder
   TopoDS_Face face = BRepBuilderAPI_MakeFace(cylinder, uMin, uMax, vMin, vMax);

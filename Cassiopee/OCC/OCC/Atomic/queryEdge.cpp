@@ -71,7 +71,7 @@ PyObject* queryEdge1(const TopoDS_Edge& E)
       Standard_Real lastParam = adaptor.LastParameter();
       Standard_Real sweepAngle = lastParam - firstParam;
 
-      bool isFullCircle = (std::abs(sweepAngle - (2.0 * M_PI)) < 1e-7);
+      bool isFullCircle = (std::abs(sweepAngle - (2.0 * K_CONST::E_PI)) < 1e-7);
       if (isFullCircle)
       {
         dict = Py_BuildValue("{s:s, s:O, s:O, s:d}", 

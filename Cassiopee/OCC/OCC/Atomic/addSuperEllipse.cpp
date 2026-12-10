@@ -62,7 +62,7 @@ PyObject* K_OCC::addSuperEllipse(PyObject* self, PyObject* args)
 
   for (E_Int i = 1; i <= samples; i++) 
   {
-    t = 2.0 * M_PI * E_Float(i - 1) / E_Float(samples);
+    t = 2.0 * K_CONST::E_PI * E_Float(i - 1) / E_Float(samples);
     cx = cos(t); sx = sin(t);
     x = a * K_FUNC::E_sign(cx) * pow(K_FUNC::E_abs(cx), exp);
     x += xc;

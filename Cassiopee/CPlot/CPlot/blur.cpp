@@ -20,10 +20,6 @@
 #include "Data.h"
 #include <math.h>
 
-#ifndef M_PI
-#define M_PI 3.14159265358979323846
-#endif
-
 //=======================================================================
 // Create 1D half gaussian kernel coefficients
 // IN: sigma: in pixels
@@ -35,7 +31,7 @@ void createGaussFilter(E_Float sigma, E_Int n, E_Float* c)
   E_Float sigma2 = (sigma*sigma);
   for (E_Int i = 0; i <= n; i++)
   {
-    c[i] = exp( -(i*i) / (2.*sigma2)) / (sigma*sqrt(2.*M_PI));
+    c[i] = exp( -(i*i) / (2.*sigma2)) / (sigma*sqrt(2.*K_CONST::E_PI));
   }
 
   /*

@@ -478,10 +478,10 @@ namespace netgen
     auxv.X() = p3(0)-pm(0); auxv.Y() = p3(1)-pm(1);
     w3      = Angle(auxv);
     if ( fabs(w3-w1) > M_PI )
-      {  
-	if ( w3>M_PI )   w3 -= 2*M_PI;
-	if ( w1>M_PI )   w1 -= 2*M_PI;
-      }
+    {  
+	    if ( w3>M_PI )   w3 -= 2*M_PI;
+      if ( w1>M_PI )   w1 -= 2*M_PI;
+    }
   }
 
   /*

@@ -63,7 +63,8 @@ PyObject* K_OCC::revolve(PyObject* self, PyObject* args)
     const TopoDS_Edge& E = TopoDS::Edge(edges(no));
     builder.Add(compound, E);
   }
-  TopoDS_Shape revolvedSurface = BRepPrimAPI_MakeRevol(compound, axis);
+
+  TopoDS_Shape revolvedSurface = BRepPrimAPI_MakeRevol(compound, axis, angle*K_CONST::E_PI/180.);
 
   // rebuild
   TopoDS_Shape* newshp = new TopoDS_Shape(revolvedSurface);

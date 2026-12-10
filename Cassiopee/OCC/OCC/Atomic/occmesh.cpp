@@ -47,7 +47,7 @@ PyObject* K_OCC::occmesh(PyObject* self, PyObject* args)
   GETMAPSURFACES;
 
   // Triangulate shape
-  E_Float angle = angularDeflection * M_PI / 180.; // en radians
+  E_Float angle = angularDeflection * K_CONST::E_PI / 180.; // en radians
   Standard_Boolean relative = Standard_False;
   if (hausd < 0) { relative = Standard_True; hausd = -hausd; }
   BRepMesh_IncrementalMesh Mesh(*shape, hausd, relative, angle, Standard_True);

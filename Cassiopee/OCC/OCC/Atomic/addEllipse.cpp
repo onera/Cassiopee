@@ -70,7 +70,7 @@ PyObject* K_OCC::addEllipse(PyObject* self, PyObject* args)
     // R1 < R2: rotate the coordinate system 90 degrees around its normal axis
     // so that the new XAxis points along the larger radius direction (theR2).
     gp_Ax2 axis2(axis);
-    axis2.Rotate(axis.Axis(), M_PI_2);
+    axis2.Rotate(axis.Axis(), K_CONST::E_PI_2);
     ellipse = new gp_Elips(axis2, R2, R1);
   }
 
