@@ -48,6 +48,11 @@ PyObject* K_OCC::addArc(PyObject* self, PyObject* args)
   gp_Pnt p2(x2, y2, z2); // mid
   gp_Pnt p3(x3, y3, z3); // end
   GC_MakeArcOfCircle arcBuilder(p1, p2, p3);
+  if (not arcBuilder.IsDone())
+  {
+    PyErr_SetString(PyExc_TypeError, "addArc: fail to generate arc (notDone).");  
+    return NULL;
+  }
   Handle(Geom_TrimmedCurve) arc = arcBuilder.Value();
   TopoDS_Edge edge = BRepBuilderAPI_MakeEdge(arc);
   

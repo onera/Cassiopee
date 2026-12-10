@@ -1,7 +1,7 @@
 # test Driver surfaces
 import Roms.Driver as D
 
-TEST = 'fromcad1'
+TEST = 'revolve1'
 
 T1 = D.Part('test')
 
@@ -184,6 +184,16 @@ elif TEST == 'fromcad1':
     surface1 = T1.FromCAD('surface1', hook=hook)
     surface2 = surface1.Copy('surface2')
     surface2.set(rotCenter=(0,0,0), rotAxis=(1,0,0), rotAngle=-45., position=(0,5,2))
+
+elif TEST == 'revolve1':
+    # revolve
+    line1 = T1.Line('line1', P1, P2)
+    line2 = T1.Line('line2', P2, P3)
+    line3 = T1.Line('line3', P3, P4)
+    line4 = T1.Line('line4', P4, P1)
+    sketch1 = T1.Sketch('sketch1', [line1,line2,line3,line4])
+
+    surface1 = T1.Revolve('surface1', sketch1, center=(0,-5.,0), axis=(1,0,0), angle=180.)
 
 T1.solve()
 T1.instantiate({'v1': 1.})

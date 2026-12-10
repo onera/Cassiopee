@@ -105,7 +105,7 @@ PyObject* K_OCC::fillHole(PyObject* self, PyObject* args)
       if (not faceMaker.IsDone())
       {
         fail = true;
-        //PyErr_SetString(PyExc_TypeError, "fillHole: fail to generate face (isDone).");  
+        //PyErr_SetString(PyExc_TypeError, "fillHole: fail to generate face (notDone).");  
         //return NULL;
       }
     } catch (StdFail_NotDone& e) { fail = true; }

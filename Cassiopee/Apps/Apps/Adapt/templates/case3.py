@@ -5,13 +5,13 @@ def main():
     # Define geometry
     T1 = D.Part('Case')
 
-    L1 = T1.Scalar('L1', -0.3)
+    L1 = T1.Scalar('L1')
     L1.range = [-0.5, 0., 0.1]
 
-    L2 = T1.Scalar('L2', 2.)
+    L2 = T1.Scalar('L2')
     L2.range = [1., 3., 0.1]
 
-    H = T1.Scalar('H', 1.)
+    H = T1.Scalar('H')
     H.range = [1., 2., 0.1]
 
     P1 = T1.Point('P1', (0,0,0))
