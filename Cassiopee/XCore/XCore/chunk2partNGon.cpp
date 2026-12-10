@@ -1075,7 +1075,6 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
   PyObject* out = PyList_New(0);
 
   const char *varString = "CoordinateX,CoordinateY,CoordinateZ";
-  // TODO(Imad): avoid copying
   PyObject* m = K_ARRAY::buildArray3(3, varString, nnpoints, nncells, nnfaces,
     "NGON", nxfaces[nnfaces], nxcells[nncells], 3, false, 3);
 
@@ -1286,7 +1285,7 @@ PyObject* K_XCORE::chunk2partNGon(PyObject *self, PyObject *args)
 
   XFREE(points_dist);
 
-  // 10 must be an array of PointList chunks
+  // 10 must be an array of PointList chunks (BCs)
   o = PyList_GetItem(l, 9);
   E_Int nbc = PyList_Size(o);
   if (nbc == 0) 

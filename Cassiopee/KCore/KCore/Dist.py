@@ -2757,7 +2757,7 @@ def createFortranBuilder(env, dirs=[], additionalPPArgs='', additionalFortranArg
     env.Replace(FORTRANMODDIR='MODS') # doesnt work
     args = getForArgs()
     args += additionalFortranArgs
-    if pref != '': args += [pref, 'build'] # trick
+    if pref != '': args += [pref, 'build/'+os.getenv("ELSAPROD")] # trick
     env.Replace(FORTRANFLAGS=args)
     return env
 
