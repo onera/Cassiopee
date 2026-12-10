@@ -1334,22 +1334,19 @@ def splitFullMatch(t):
 def _splitFullMatch(t):
     """Split all zones for matching on full faces."""
     zones = Internal.getZones(t)
-    reflen = len(zones)
-    newlen = reflen
+    reflen = 0
+    newlen = len(zones)
     while reflen < newlen:
         reflen = newlen
         stack = []
         for z in zones:
             dim = Internal.getZoneDim(z)
             if dim[0] == 'Structured': stack.append(z)
-
         while len(stack) > 0:
             z = stack.pop(0)
             splitFullMatch__(z, stack, t)
-
         zones = Internal.getZones(t)
         newlen = len(zones)
-
     return None
 
 def splitFullMatch__(z, stack, t):
@@ -1357,37 +1354,37 @@ def splitFullMatch__(z, stack, t):
     ni = dim[1]; nj = dim[2]; nk = dim[3]
     bcs = getBCMatchs__(z)
     for bc in bcs:
-        (oppBlock, rnge, donor, trf, periodic) = getBCMatchData__(bc)
+        oppBlock, rnge, donor, trf, periodic = getBCMatchData__(bc)
         dir = getWinDir2__(rnge)
 
         # verifie si la fenetre est full
         if (dir == 2 or dir == 3) and rnge[0] > 1:
-            z1,z2 = split(z, 1, rnge[0], t)
+            z1, z2 = split(z, 1, rnge[0], t)
             stack.append(z1); stack.append(z2)
             return
 
         if (dir == 2 or dir == 3) and rnge[1] < ni:
-            z1,z2 = split(z, 1, rnge[1], t)
+            z1, z2 = split(z, 1, rnge[1], t)
             stack.append(z1); stack.append(z2)
             return
 
         if (dir == 1 or dir == 3) and rnge[2] > 1: # need split, stack
-            z1,z2 = split(z, 2, rnge[2], t)
+            z1, z2 = split(z, 2, rnge[2], t)
             stack.append(z1); stack.append(z2)
             return
 
         if (dir == 1 or dir == 3) and rnge[3] < nj: # need split, stack
-            z1,z2 = split(z, 2, rnge[3], t)
+            z1, z2 = split(z, 2, rnge[3], t)
             stack.append(z1); stack.append(z2)
             return
 
         if (dir == 1 or dir == 2) and rnge[4] > 1: # need split, stack
-            z1,z2 = split(z, 3, rnge[4], t)
+            z1, z2 = split(z, 3, rnge[4], t)
             stack.append(z1); stack.append(z2)
             return
 
         if (dir == 1 or dir == 2) and rnge[5] < nk: # need split, stack
-            z1,z2 = split(z, 3, rnge[5], t)
+            z1, z2 = split(z, 3, rnge[5], t)
             stack.append(z1); stack.append(z2)
             return
 
