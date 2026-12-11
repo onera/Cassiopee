@@ -89,7 +89,6 @@ def checkConfig(filename, userConfigDict):
     installPath = Dist.getInstallPath()
     defaults = os.path.join(installPath, "Apps", "Adapt",
                             "config", "config.json")
-    print("defaults", defaults)
     configDict = readConfigDict(defaults)
 
     # HPC settings (mandatory)
@@ -409,7 +408,7 @@ def cleanWorkingFolder(configDict=None):
     geomFilename = os.path.splitext(configDict["files"]["geom"])[0]
     filenames = (
         ".configFull.yaml",
-        "runData.json",
+        ".runData.json",
         "case.step",
         "borders.cgns",
         inputFilename + "1.cgns",

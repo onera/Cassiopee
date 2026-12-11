@@ -16,7 +16,7 @@ from . import utils
 def plotSurfaceQuantities():
     """Plot Cp, Cf, and y+"""
     configDict = utils.loadConfig()
-    runData = utils.readConfigDict("runData.json")
+    runData = utils.readConfigDict(".runData.json")
     complexity = utils.getMaxComplexity(configDict=configDict)
     if complexity is None:
         return
@@ -104,7 +104,7 @@ def plotSurfaceQuantities():
 def plotIntegralQuantities():
     """Plot convergence of lift and drag"""
     configDict = utils.loadConfig()
-    runData = utils.readConfigDict("runData.json")
+    runData = utils.readConfigDict(".runData.json")
     stage = "CODA"
     complexity, subcycle = utils.getComplexityList(configDict=configDict)
     print("point = ", runData["parameters"], flush=True)
@@ -141,7 +141,7 @@ def plotIntegralQuantities():
 def plotMesh():
     """Plot mesh"""
     configDict = utils.loadConfig()
-    runData = utils.readConfigDict("runData.json")
+    runData = utils.readConfigDict(".runData.json")
     complexity = utils.getMaxComplexity(configDict=configDict)
     subcycle = utils.getMaxSubcycle(complexity, configDict=configDict)
     fileName = utils.getFilename(
@@ -186,7 +186,7 @@ def plotMesh():
 def plotResiduals():
     """Plot residuals"""
     configDict = utils.loadConfig()
-    runData = utils.readConfigDict("runData.json")
+    runData = utils.readConfigDict(".runData.json")
     stage = "CODA"
     complexity, subcycle = utils.getComplexityList(configDict=configDict)
     print("point = ", runData["parameters"], flush=True)
@@ -225,7 +225,7 @@ def plotResiduals():
 def plotConvergence():
     """Plot convergence of lift and drag"""
     configDict = utils.loadConfig()
-    runData = utils.readConfigDict("runData.json")
+    runData = utils.readConfigDict(".runData.json")
     stage = "CODA"
     complexity, subcycle = utils.getComplexityList(configDict=configDict)
     print("point = ", runData["parameters"], flush=True)

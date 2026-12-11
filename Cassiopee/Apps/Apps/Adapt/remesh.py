@@ -80,7 +80,7 @@ def parseArgs():
 
 if __name__ == "__main__":
     configDict = utils.loadConfig()
-    runData = utils.readConfigDict("runData.json")
+    runData = utils.readConfigDict(".runData.json")
     meshingParams = configDict["remeshingParameters"]
     args = parseArgs()
 

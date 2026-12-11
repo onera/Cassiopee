@@ -3013,7 +3013,7 @@ class Part:
         OCC.writeCAD(hook, fileName, format)
         OCC.freeHook(hook)
 
-    # write point and part information in runData.json
+    # write point and part information in .runData.json
     def writePoint(self, point):
         import json
         data = {"parameters": point}
@@ -3033,7 +3033,7 @@ class Part:
             nb = OCC.getNbFaces(s.hook)
             data[s.name] = [i+n for i in range(1, nb+1)]
             n += nb
-        with open("runData.json", "w", encoding="utf-8") as f:
+        with open(".runData.json", "w", encoding="utf-8") as f:
             json.dump(data, f, indent=4)
 
     # Finite difference of free parameters on discrete mesh
