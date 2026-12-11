@@ -125,7 +125,8 @@ def setExportRes(event=None):
 
 def setTheme(event=None):
     theme = VARS[9].get()
-    TTK.setTheme(theme)
+    TTK.setTheme(theme, CTK.WIDGETS['masterWin'], 
+                 CTK.GENERALFONT, CTK.FRAMEFONT)
     CTK.PREFS['guitheme'] = theme
 
 def updateThemeList(event=None):
@@ -133,7 +134,7 @@ def updateThemeList(event=None):
     m.delete(0, TK.END)
     allvars = TTK.getAvailableThemes()
     for i in allvars:
-        m.add_command(label=i, command=lambda v=VARS[9],l=i:TTK.setTheme(l))
+        m.add_command(label=i, command=lambda v=VARS[9],l=i:TTK.setTheme(l, CTK.WIDGETS['masterWin'], CTK.GENERALFONT, CTK.FRAMEFONT))
 
 def updateThemeList2(event=None):
     allvars = TTK.getAvailableThemes()

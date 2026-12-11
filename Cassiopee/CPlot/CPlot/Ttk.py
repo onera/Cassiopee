@@ -1,6 +1,4 @@
 import tkinter as TK
-try: import Tk as CTK
-except: from . import Tk as CTK
 
 ttk = None
 try: import tkinter.ttk as ttk
@@ -68,7 +66,7 @@ def getAvailableThemes():
 #================================================================
 # Set theme if possible, otherwise try default themes
 #================================================================
-def setTheme(myTheme):
+def setTheme(myTheme, masterWin, GENERALFONT, FRAMEFONT):
     if ttk is not None:
 
         if myTheme == "None": # no pref set
@@ -80,20 +78,20 @@ def setTheme(myTheme):
             import KCore.Dist as Dist
             folder = Path(Dist.__file__).resolve().parents[1] / "CPlot"
             try: # if already loaded
-                CTK.WIDGETS['masterWin'].call("lappend", "auto_path", str(folder / "themes" / myTheme))
-                CTK.WIDGETS['masterWin'].call("source", str(folder / "themes" / myTheme / dynamicThemes[myTheme]))
+                masterWin.call("lappend", "auto_path", str(folder / "themes" / myTheme))
+                masterWin.call("source", str(folder / "themes" / myTheme / dynamicThemes[myTheme]))
             except: pass
-            ttk.Style().theme_use(myTheme); createStyles(); return
+            ttk.Style().theme_use(myTheme); createStyles(GENERALFONT, FRAMEFONT); return
 
         # Load des themes availables
         available = ttk.Style().theme_names()
         if myTheme in available:
-            ttk.Style().theme_use(myTheme); createStyles(); return
+            ttk.Style().theme_use(myTheme); createStyles(GENERALFONT, FRAMEFONT); return
 
 #=============================================================
 # Create specific styles
 #=============================================================
-def createStyles():
+def createStyles(GENERALFONT, FRAMEFONT):
     if ttk is not None:
 
         global BACKGROUNDCOLOR, FOREGROUNDCOLOR, ICONMODE
@@ -103,9 +101,7 @@ def createStyles():
         if ret != "": BACKGROUNDCOLOR = str(ret)
         ret = style.lookup('TFrame', 'foreground')
         if ret != "": FOREGROUNDCOLOR = str(ret)
-        #ret = style.lookup('TFrame', 'font')
-        #if ret != "": CTK.GENERALFONT = ret
-
+        
         # Deduce icon style (light or dark)
         if BACKGROUNDCOLOR == 'black': BACKGROUNDCOLOR = "#000000"
         elif BACKGROUNDCOLOR == 'white': BACKGROUNDCOLOR = "#FFFFFF"
@@ -125,12 +121,12 @@ def createStyles():
         else: ICONMODE = 0
 
         # Set all fonts
-        style.configure('.', font=CTK.GENERALFONT)
+        style.configure('.', font=GENERALFONT)
         # Set all frame backgrounds
         #style.configure('TFrame', bgColor=BACKGROUNDCOLOR)
 
         # K1 LabelFrameStyle
-        style.configure("K1.TLabelframe.Label", font=CTK.FRAMEFONT)
+        style.configure("K1.TLabelframe.Label", font=FRAMEFONT)
         # K1 Scale Style
         style.configure("Horizontal.K1.TScale", showvalue=0, borderwidth=1)
         # Sunken Button Style
@@ -152,7 +148,7 @@ def createStyles():
 #===========================================================
 # Set global style and create specific styles
 #===========================================================
-def setStyle():
+def setStyle(GENERALFONT, FRAMEFONT):
     if ttk is not None:
         # pour windows : xpnative, vista, winnative
         myStyle = 'xpnative'
@@ -163,7 +159,7 @@ def setStyle():
         if myStyle in available:
             ttk.Style().theme_use(myStyle)
         # - Custom styles -
-        createStyles()
+        createStyles(GENERALFONT, FRAMEFONT)
 
 def LabelFrame(*args, **kwargs):
     if ttk is None: return TK.LabelFrame(*args, **kwargs)
