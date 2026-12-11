@@ -1,4 +1,4 @@
-# test des fonctions (pyTree)
+# test of functions (pyTree)
 # - TFI tri
 # - TFI penta
 import Generator.PyTree as G

@@ -12,17 +12,17 @@ C._addVars(a, 'Density'); C._initVars(a, 'centers:cellN', 1)
 a1 = G.close(a, tol=1.e-3)
 test.testT(a1, 1)
 
-# test non structure hexa
+# test non-structured hexa
 a2 = C.convertArray2Hexa(a)
 a2 = G.close(a2, tol=1.e-3)
 test.testT(a2, 2)
 
-# test close non structure tetra
+# test close non-structured tetra
 a3 = C.convertArray2Tetra(a)
 a3 = G.close(a3, tol=1.e-3)
 test.testT(a3, 3)
 
-# test close non structure tetra avec retour de la table d'indirection des vertices
+# test close non-structured tetra with return of the vertex indirection table
 indices = []
 a3 = C.convertArray2Tetra(a)
 a3 = G.close(a3, tol=1.e-3, indices=indices)

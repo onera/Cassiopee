@@ -1,9 +1,9 @@
-# Test des fonctions :
+# Test of functions:
 # - naca
 # - line
 # - enforce
 # - hyper2D
-# Generateur de profil Naca0012
+# Naca0012 profile generator
 import Converter as C
 import Generator as G
 import Geom as D

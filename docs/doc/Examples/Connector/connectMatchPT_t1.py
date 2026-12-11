@@ -15,13 +15,13 @@ a2 = G.cart((1., 0.5, 0.), (0.1, 0.1, 0.1), (11, 21, 1))
 # --- champ au noeud
 C._initVars(a2, 'Density',1.)
 a2 = C.addBC2Zone(a2, 'wall1', 'BCOverlap', 'imax')
-t = C.newPyTree(['Base',2]); t[2][1][2] += [a, a2]
+t = C.newPyTree(['Base',2, a, a2])
 t[2][1] = C.addState(t[2][1], 'EquationDimension', 2)
 t = X.connectMatch(t, dim=2)
-test.testT(t,1)
+test.testT(t, 1)
 
 # coincident
 a3 = G.cart((1.00001, 0., 0.), (0.1, 0.1, 0.1), (11, 21, 1))
 t[2][1][2].append(a3)
 t = X.connectMatch(t, dim=2)
-test.testT(t,2)
+test.testT(t, 2)

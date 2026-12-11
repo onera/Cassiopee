@@ -4,7 +4,7 @@ import Converter.PyTree as C
 import Converter.Internal as Internal
 import KCore.test as test
 
-# cas 2D multibloc avec CL et raccords
+# 2D multiblock case with CL and junctions
 a = G.cart( (0,0,0), (0.1,0.1,0.1), (11,11,1))
 b = G.cart( (0,1,0), (0.1,0.1,0.1), (11,11,1))
 C._addBC2Zone(a,'match1','BCMatch','jmax',b,'jmin')

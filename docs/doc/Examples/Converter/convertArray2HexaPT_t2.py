@@ -31,7 +31,7 @@ test.testT(t,3)
 # Sur un arbre
 a = G.cartTetra((0.,0.,0.), (0.1,0.1,0.2), (10,10,10))
 b = G.cartPenta((10.,0.,0.), (0.1,0.1,0.2), (10,10,10))
-t = C.newPyTree(['Base',3]); t[2][1][2] += [a,b]
+t = C.newPyTree(['Base', 3, a, b])
 C._initVars(t, '{F}={CoordinateX}' ); C._initVars(t, '{centers:G}={centers:CoordinateZ}')
 t[2][1] = C.addState(t[2][1], 'Mach', 0.6)
 t = C.convertArray2Hexa(t)

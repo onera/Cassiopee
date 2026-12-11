@@ -11,8 +11,8 @@ a = C.addBC2Zone(a, 'match', 'BCMatch', 'imax', a, 'imin', trirac=[1,2,3])
 b = C.addBC2Zone(b, 'wall', 'BCWall', 'jmin')
 b = C.addBC2Zone(b, 'overlap', 'BCOverlap', 'imin')
 b = C.addBC2Zone(b, 'overlap', 'BCOverlap', 'imax')
-t1 = C.newPyTree(['Base']); t1[2][1][2] = [a]
-t2 = C.newPyTree(['Base']); t2[2][1][2] = [b]
+t1 = C.newPyTree(['Base', a])
+t2 = C.newPyTree(['Base', b])
 t1 = C.fillEmptyBCWith(t1, 'nref', 'BCFarfield')
 t2 = C.fillEmptyBCWith(t2, 'nref', 'BCFarfield')
 

@@ -18,7 +18,7 @@ if Cmpi.rank == 0: test.testO(graph, 1)
 # Through match
 a = G.cart( (0,0,0), (1,1,1), (10,10,10) )
 b = G.cart( (9,0,0), (1,1,1), (10,10,10) )
-t = C.newPyTree(['Base']); t[2][1][2] += [a,b]
+t = C.newPyTree(['Base', a, b])
 t = X.connectMatch(t)
 (t, dic) = Distributor2.distribute(t, NProc=2, algorithm='fast')
 graph = Cmpi.computeGraph(t, type='match')

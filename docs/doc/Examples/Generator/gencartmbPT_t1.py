@@ -4,25 +4,25 @@ import Converter.PyTree as C
 import KCore.test as test
 
 #-------------------------------------------------------
-# donnees utilisateurs
+# user data
 #-------------------------------------------------------
-# -- maillages de corps --
+# -- body meshes --
 a = G.cylinder((0.,0.,0.), 0.5, 1., 360., 0., 10., (20,20,10))
 a = C.addBC2Zone(a, 'wall1','BCWall','jmin')
 a = C.addBC2Zone(a, 'match1','BCMatch','imin',a,'imax',[1,2,3])
 a = C.addBC2Zone(a, 'match2','BCMatch','imax',a,'imin',[1,2,3])
 a = C.fillEmptyBCWith(a,'overlap','BCOverlap')
 
-# In : pas de la grille cartesienne la plus fine
+# In : step of the finest Cartesian grid
 h = 1.e-1
-# In : distance d'eloignement au corps
+# In : distance from the body
 Dfar = 10.
 
-# In : nb de points par niveau :
-# ici 4 niveaux, mais le dernier est calcule automatiquement
-nlvl = [5,5,5] # nlvl[0] : grille grossiere
+# In : number of points per level:
+# here 4 levels, but the last one is computed automatically
+nlvl = [5,5,5] # nlvl[0] : coarse grid
 
-# retourne la liste des zones correspondant aux grilles cartesiennes
+# returns the list of zones corresponding to the Cartesian grids
 t = C.newPyTree(['Bodies','Cart']); t[2][1][2].append(a)
 t = C.initVars(t,'Density',2.)
 t = C.initVars(t,'centers:cellN',1.)

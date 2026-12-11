@@ -32,7 +32,7 @@ a6 = G.cartHexa((0.,0.,0.),(0.1,0.1,1.),(20,20,20))
 b = G.bboxOfCells(a6)
 test.testA([b],6)
 
-# test sur une liste
+# test on a list
 A = [a1,a2,a3]
 B = G.bboxOfCells(A)
 test.testA(B,7)

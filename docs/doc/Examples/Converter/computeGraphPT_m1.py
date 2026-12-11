@@ -11,7 +11,7 @@ LOCAL = test.getLocal()
 if Cmpi.rank == 0:
     a = G.cart( (0,0,0), (1,1,1), (10,10,10) )
     b = G.cart( (9,0,0), (1,1,1), (10,10,10) )
-    t = C.newPyTree(['Base']); t[2][1][2] += [a,b]
+    t = C.newPyTree(['Base', a, b])
     t = X.connectMatch(t)
     C.convertPyTree2File(t, LOCAL+'/in.cgns')
 Cmpi.barrier()

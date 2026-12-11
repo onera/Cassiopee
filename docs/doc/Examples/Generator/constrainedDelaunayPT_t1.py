@@ -5,9 +5,9 @@ import Converter.PyTree as C
 import KCore.test as test
 
 #---------
-# 1er test
+# 1st test
 #---------
-# generation du contour
+# contour generation
 a = Converter.array('x,y,z', 4, 4, 'BAR')
 
 a[1][0][1] = 1.
