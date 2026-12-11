@@ -4955,10 +4955,10 @@ edge of the mesh bounding box.</p>
 <span class="kn">import</span> <span class="nn">Post</span> <span class="k">as</span> <span class="nn">P</span>
 
 <span class="n">a</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">cart</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">10</span><span class="p">))</span>
-<span class="c1"># Enregistre les noeuds de a dans le hook</span>
+<span class="c1"># Register nodes of a in hook</span>
 <span class="n">hook</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">createHook</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">function</span><span class="o">=</span><span class="s1">&#39;nodes&#39;</span><span class="p">)</span>
 
-<span class="c1"># Indices des noeuds de a correspondant aux noeuds de f</span>
+<span class="c1"># Indices of nodes of a corresponding to nodes of f</span>
 <span class="n">f</span> <span class="o">=</span> <span class="n">P</span><span class="o">.</span><span class="n">exteriorFaces</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
 <span class="n">nodes</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">identifyNodes</span><span class="p">(</span><span class="n">hook</span><span class="p">,</span> <span class="n">f</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span>
 <span class="c1">#&gt;&gt; [   1    2    3    4    5    6    7  ...]</span>

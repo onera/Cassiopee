@@ -1,9 +1,9 @@
-# - octree2Struct liste de vmin (pyTree) -
+# - octree2Struct vmin list (pyTree) -
 import Generator.PyTree as G
 import Geom.PyTree as D
 import KCore.test as test
 
-# cas 2D : contours->QUAD avec liste de vmin
+# 2D case: contours->QUAD with vmin list
 s = D.circle((0,0,0), 1., N=100); snear = 0.26
 res = G.octree([s], [snear], dfar=5., balancing=1)
 res1 = G.octree2Struct(res, vmin=[5,7,10], ext=0)
@@ -38,7 +38,7 @@ test.testT(res1,111)
 res1 = G.octree2Struct(res, vmin=[5,7,10], ext=2, optimized=0, merged=1)
 test.testT(res1,112)
 
-# cas 3D : contours->QUAD avec liste de vmin
+# 3D case: contours->QUAD with vmin list
 s = D.sphere((0,0,0), 1., N=100); snear = 0.82
 res = G.octree([s], [snear], dfar=5., balancing=1)
 res1 = G.octree2Struct(res, vmin=[5,7,10], ext=0)

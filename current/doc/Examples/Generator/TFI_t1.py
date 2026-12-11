@@ -9,7 +9,7 @@ P1 = (5,0,0)
 P2 = (0,7,0)
 P3 = (5,7,0)
 
-# Geometrie
+# Geometry
 d1 = D.line(P0, P1)
 d2 = D.line(P2, P3)
 pts = C.array('x,y,z', 5, 1, 1)
@@ -32,7 +32,7 @@ x[4 ] = 5.; y[ 4 ] = 7.
 
 b2 = D.bezier( pts )
 
-# Discretisation reguliere de chaque ligne
+# Regular discretisation of each line
 Ni = 20; Nj = 10
 r = G.cart((0,0,0), (1./(Ni-1),1,1), (Ni,1,1))
 q = G.cart((0,0,0), (1./(Nj-1),1,1), (Nj,1,1))

@@ -4,7 +4,7 @@ import Converter as C
 import Geom as D
 import KCore.test as test
 
-# Tests avec lissage
+# Tests with smoothing
 
 d = C.array('d', 3, 1, 1);
 d[1][0,0] = 0.1; d[1][0,1] = 0.2; d[1][0,2] = 0.3

@@ -17,7 +17,7 @@ a2 = T.oneovern(a2,(2,2,1))
 # --- champ au noeud
 a2 = C.initVars(a2, 'Density',1.)
 a2 = C.addBC2Zone(a2, 'overlap1', 'BCOverlap', 'imax')
-t = C.newPyTree(['Base',2]); t[2][1][2] += [a, a2]
+t = C.newPyTree(['Base',2, a, a2])
 t[2][1] = C.addState(t[2][1], 'EquationDimension', 2)
 t = X.connectNearMatch(t, dim=2)
 test.testT(t,1)

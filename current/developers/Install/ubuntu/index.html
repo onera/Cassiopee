@@ -103,7 +103,7 @@
     <ul class="dropdown-menu">
             
 <li>
-    <a href="../msys2/" class="dropdown-item">Installation on windows (using msys2)</a>
+    <a href="../msys2/" class="dropdown-item">Installation on Windows (using msys2)</a>
 </li>
             
 <li>
@@ -151,15 +151,19 @@
             
             <li class="nav-item" data-bs-level="1"><a href="#installation-on-linux-ubuntu" class="nav-link">Installation on linux (ubuntu)</a>
               <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#contents" class="nav-link">Contents</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#install-dependencies" class="nav-link">Install dependencies</a>
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#install-cassiopee" class="nav-link">Install Cassiopee</a>
+            <li class="nav-item" data-bs-level="2"><a href="#installation-from-source" class="nav-link">Installation from source</a>
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#more-apt-get-commands" class="nav-link">More apt-get commands</a>
+            <li class="nav-item" data-bs-level="2"><a href="#installation-from-binaries" class="nav-link">Installation from binaries</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -172,50 +176,292 @@
 
 <h1 id="installation-on-linux-ubuntu">Installation on linux (ubuntu)</h1>
 <p>Tested on ubuntu 24.04.</p>
+<h2 id="contents">Contents</h2>
+<ul>
+<li>
+<p><a href="#installation-dependencies">Installation dependencies</a></p>
+</li>
+<li>
+<p><a href="#installation-from-source">Installation from source</a></p>
+</li>
+<li><a href="#system-installation-from-source">System-installation from source</a></li>
+<li><a href="#installation-from-source-using-venv">Installation from source using <code>venv</code></a></li>
+<li><a href="#installation-from-source-using-pyenv">Installation from source using <code>pyenv</code></a></li>
+<li><a href="#installation-from-source-using-conda">Installation from source using <code>conda</code></a></li>
+<li>
+<p><a href="#installation-from-source-using-mamba">Installation from source using <code>mamba</code></a></p>
+</li>
+<li>
+<p><a href="#installation-from-binaries">Installation from binaries</a></p>
+</li>
+<li><a href="#system-installation-from-binaries">System-installation from binaries</a></li>
+<li><a href="#installation-from-binaries-using-venv">Installation from binaries using <code>venv</code></a></li>
+<li><a href="#installation-from-binaries-using-pyenv">Installation from binaries using <code>pyenv</code></a></li>
+<li><a href="#installation-from-binaries-using-conda">Installation from binaries using <code>conda</code></a></li>
+<li><a href="#installation-from-binaries-using-mamba">Installation from binaries using <code>mamba</code></a></li>
+</ul>
+<p><br></p>
 <h2 id="install-dependencies">Install dependencies</h2>
-<pre><code class="language-shell">sudo apt-get install python3-dev
-sudo apt-get install python3-numpy
-sudo apt-get install python3-distutils-extra
-sudo apt-get install pip
-sudo apt-get install scons
-sudo apt-get install gcc
-sudo apt-get install g++
-sudo apt-get install gfortran
-
-sudo apt-get install libopenmpi-dev
-sudo apt-get install python3-mpi4py
-sudo apt-get install libhdf5-openmpi-dev
-
-sudo apt-get install python3-tk
-sudo apt-get install libglu1-mesa-dev
-sudo apt-get install mesa-common-dev
-sudo apt-get install libosmesa6-dev
-sudo apt-get install xorg-dev
-
-sudo apt-get install libocct-foundation-dev
-sudo apt-get install libocct-modeling-algorithms-dev
-sudo apt-get install libocct-data-exchange-dev
-sudo apt-get install libocct-modeling-data-dev
-sudo apt-get install libocct-draw-dev
-
+<h3 id="native-dependencies">Native dependencies</h3>
+<pre><code class="language-sh">sudo apt update
+sudo apt install -y \
+  build-essential \
+  gfortran \
+  libopenmpi-dev \
+  libhdf5-openmpi-dev \
+  libocct-foundation-dev \
+  libocct-modeling-algorithms-dev \
+  libocct-modeling-data-dev \
+  libocct-data-exchange-dev \
+  libocct-draw-dev
 </code></pre>
-<h2 id="install-cassiopee">Install Cassiopee</h2>
-<pre><code class="language-shell">export CASSIOPEE=/d/johndo/Cassiopee
-export MACHINE=ubuntu
-
-source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
-cd $CASSIOPEE
-./install
+<h3 id="graphics-and-visualization-dependencies">Graphics and visualization dependencies</h3>
+<pre><code class="language-sh">sudo apt install -y \
+  libglu1-mesa-dev \
+  mesa-common-dev \
+  libosmesa6-dev \
+  xorg-dev
 </code></pre>
-<h2 id="more-apt-get-commands">More apt-get commands</h2>
+<h3 id="need-more-apt-get-commands">Need more apt-get commands?</h3>
 <p>Find package from keyword:</p>
-<pre><code class="language-shell">apt-cache search &lt;keyword&gt;
+<pre><code class="language-sh">apt-cache search &lt;keyword&gt;
 </code></pre>
 <p>Install package:</p>
-<pre><code class="language-shell">sudo apt-get install &lt;package&gt;
+<pre><code class="language-sh">sudo apt-get install &lt;package&gt;
 </code></pre>
 <p>Remove package:</p>
-<pre><code class="language-shell">sudo apt-get remove &lt;package&gt;
+<pre><code class="language-sh">sudo apt-get remove &lt;package&gt;
+</code></pre>
+<p><br></p>
+<h2 id="installation-from-source">Installation from source</h2>
+<h3 id="system-installation-from-source">System-installation from source</h3>
+<pre><code class="language-sh">sudo apt-get install -y \
+  pip \
+  scons \
+  python3-dev \
+  python3-distutils-extra \
+  python3-numpy \
+  python3-mpi4py \
+  python3-tk
+
+export CASSIOPEE=&lt;path to git repo&gt;
+export MACHINE=ubuntu
+source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
+cd $CASSIOPEE &amp;&amp; ./install
+</code></pre>
+<p>Using Cassiopee</p>
+<pre><code class="language-sh">export CASSIOPEE=&lt;path to git repo&gt;
+export MACHINE=ubuntu
+source $CASSIOPEE/Dist/sh_Cassiopee_r8
+</code></pre>
+<p>See also: <a href="/.github/workflows/test-install-ubuntu-system.yml">GitHub Actions workflow that tests this install</a></p>
+<p><br></p>
+<h3 id="installation-from-source-using-venv">Installation from source using <code>venv</code></h3>
+<pre><code class="language-sh">mkdir -p $HOME/.virtualenvs
+python3 -m venv $HOME/.virtualenvs/cassiopee
+source $HOME/.virtualenvs/cassiopee/bin/activate
+pip install \
+  &quot;setuptools&gt;=61&quot; \
+  &quot;scons&gt;=4.4.0&quot; \
+  &quot;numpy&gt;=2.0&quot; \
+  &quot;mpi4py&gt;=3.1.3&quot; \
+  &quot;matplotlib&gt;=3.5.3&quot;
+
+export CASSIOPEE=&lt;path to git repo&gt;
+export MACHINE=ubuntu
+export CASSIOPEE_INSTALL_PREFIX=$VIRTUAL_ENV
+source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
+cd $CASSIOPEE &amp;&amp; ./install
+deactivate
+</code></pre>
+<p>Using the Cassiopee <code>venv</code> environment</p>
+<pre><code class="language-sh">source $HOME/.virtualenvs/cassiopee/bin/activate
+export CASSIOPEE=&lt;path to git repo&gt;
+</code></pre>
+<p>See also: <a href="/.github/workflows/test-install-ubuntu-venv.yml">GitHub Actions workflow that tests this install</a></p>
+<p><br></p>
+<h3 id="installation-from-source-using-pyenv">Installation from source using <code>pyenv</code></h3>
+<pre><code class="language-sh">sudo apt update &amp;&amp; sudo apt install tk-dev
+sudo apt install pyenv  # Ubuntu 26.04
+curl -fsSL https://pyenv.run | bash # Ubuntu 24.04
+
+export PYENV_ROOT=&quot;$HOME/.pyenv&quot;
+[[ -d $PYENV_ROOT/bin ]] &amp;&amp; export PATH=&quot;$PYENV_ROOT/bin:$PATH&quot;
+eval &quot;$(pyenv init - bash)&quot;
+
+pyenv install 3.12.16
+pyenv virtualenv 3.12.16 cassiopee-3.12.16
+pyenv activate cassiopee-3.12.16
+python -m pip install \
+  &quot;setuptools&gt;=61&quot; \
+  &quot;scons&gt;=4.4.0&quot; \
+  &quot;numpy&gt;=2.0&quot; \
+  &quot;mpi4py&gt;=3.1.3&quot; \
+  &quot;matplotlib&gt;=3.5.3&quot;
+
+export CASSIOPEE=&lt;path to git repo&gt;
+export MACHINE=ubuntu
+export CASSIOPEE_INSTALL_PREFIX=&quot;$(pyenv prefix)&quot;
+source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
+cd $CASSIOPEE &amp;&amp; ./install
+pyenv deactivate
+</code></pre>
+<p>Using the Cassiopee <code>pyenv</code> environment</p>
+<pre><code class="language-sh">export PYENV_ROOT=&quot;$HOME/.pyenv&quot;
+[[ -d $PYENV_ROOT/bin ]] &amp;&amp; export PATH=&quot;$PYENV_ROOT/bin:$PATH&quot;
+eval &quot;$(pyenv init - bash)&quot;
+pyenv activate cassiopee-3.12.16
+export CASSIOPEE=&lt;path to git repo&gt;
+</code></pre>
+<p>See also: <a href="/.github/workflows/test-install-ubuntu-pyenv.yml">GitHub Actions workflow that tests this install</a></p>
+<p><br></p>
+<h3 id="installation-from-source-using-conda">Installation from source using <code>conda</code></h3>
+<pre><code class="language-sh">eval &quot;$(conda shell.bash hook)&quot;
+conda create -y -n cassiopee -c conda-forge --strict-channel-priority \
+  python=3.12 \
+  &quot;setuptools&gt;=61&quot; \
+  &quot;scons&gt;=4.4.0&quot; \
+  &quot;numpy&gt;=2.0&quot; \
+  &quot;matplotlib&gt;=3.5.3&quot; \
+  &quot;openmpi&gt;=4,&lt;5&quot; \
+  &quot;mpi4py&gt;=3.1.3&quot; \
+  &quot;hdf5=*=mpi_openmpi_*&quot; \
+  &quot;occt&gt;=7.6.1,&lt;=7.8&quot;
+
+conda activate cassiopee
+export CASSIOPEE=&lt;path to git repo&gt;
+export MACHINE=ubuntu_conda
+export CASSIOPEE_INSTALL_PREFIX=$CONDA_PREFIX
+source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
+cd $CASSIOPEE &amp;&amp; ./install
+conda deactivate
+</code></pre>
+<p>Using the Cassiopee <code>conda</code> environment</p>
+<pre><code class="language-sh">eval &quot;$(conda shell.bash hook)&quot;
+conda activate cassiopee
+export CASSIOPEE=&lt;path to git repo&gt;
+</code></pre>
+<p>See also: <a href="/.github/workflows/test-install-ubuntu-conda.yml">GitHub Actions workflow that tests this install</a></p>
+<p><br></p>
+<h3 id="installation-from-source-using-mamba">Installation from source using <code>mamba</code></h3>
+<pre><code class="language-sh">eval &quot;$(mamba shell hook --shell bash)&quot;
+mamba create -y -n cassiopee -c conda-forge --strict-channel-priority \
+  python=3.12 \
+  &quot;setuptools&gt;=61&quot; \
+  &quot;scons&gt;=4.4.0&quot; \
+  &quot;numpy&gt;=2.0&quot; \
+  &quot;matplotlib&gt;=3.5.3&quot; \
+  &quot;openmpi&gt;=4,&lt;5&quot; \
+  &quot;mpi4py&gt;=3.1.3&quot; \
+  &quot;hdf5=*=mpi_openmpi_*&quot; \
+  &quot;occt&gt;=7.6.1,&lt;=7.8&quot;
+
+mamba activate cassiopee
+export CASSIOPEE=&lt;path to git repo&gt;
+export MACHINE=ubuntu_conda
+export CASSIOPEE_INSTALL_PREFIX=$CONDA_PREFIX
+source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
+cd $CASSIOPEE &amp;&amp; ./install
+mamba deactivate
+</code></pre>
+<p>Using the Cassiopee <code>mamba</code> environment</p>
+<pre><code class="language-sh">eval &quot;$(mamba shell hook --shell bash)&quot;
+mamba activate cassiopee
+export CASSIOPEE=&lt;path to git repo&gt;
+</code></pre>
+<p>See also: <a href="/.github/workflows/test-install-ubuntu-mamba.yml">GitHub Actions workflow that tests this install</a></p>
+<p><br></p>
+<hr />
+<p><br></p>
+<h2 id="installation-from-binaries">Installation from binaries</h2>
+<h3 id="system-installation-from-binaries">System-installation from binaries</h3>
+<pre><code class="language-sh">sudo apt-get install -y \
+  pip \
+  scons \
+  python3-dev \
+  python3-distutils-extra \
+  python3-numpy \
+  python3-mpi4py \
+  python3-tk
+
+python3 -m pip install cassiopee  # int32, append -i8 for int64
+</code></pre>
+<p><br></p>
+<h3 id="installation-from-binaries-using-venv">Installation from binaries using <code>venv</code></h3>
+<pre><code class="language-sh">mkdir -p $HOME/.virtualenvs
+python3 -m venv $HOME/.virtualenvs/cassiopee
+source $HOME/.virtualenvs/cassiopee/bin/activate
+python3 -m pip install cassiopee  # int32, append -i8 for int64
+deactivate
+</code></pre>
+<p>Using the Cassiopee <code>venv</code> environment</p>
+<pre><code class="language-sh">source $HOME/.virtualenvs/cassiopee/bin/activate
+</code></pre>
+<p><br></p>
+<h3 id="installation-from-binaries-using-pyenv">Installation from binaries using <code>pyenv</code></h3>
+<pre><code class="language-sh">sudo apt update &amp;&amp; sudo apt install tk-dev
+sudo apt install pyenv  # Ubuntu 26.04
+curl -fsSL https://pyenv.run | bash # Ubuntu 24.04
+
+export PYENV_ROOT=&quot;$HOME/.pyenv&quot;
+[[ -d $PYENV_ROOT/bin ]] &amp;&amp; export PATH=&quot;$PYENV_ROOT/bin:$PATH&quot;
+eval &quot;$(pyenv init - bash)&quot;
+
+pyenv install 3.12.16
+pyenv virtualenv 3.12.16 cassiopee-3.12.16
+pyenv activate cassiopee-3.12.16
+python3 -m pip install cassiopee  # int32, append -i8 for int64
+pyenv deactivate
+</code></pre>
+<p>Using the Cassiopee <code>pyenv</code> environment</p>
+<pre><code class="language-sh">export PYENV_ROOT=&quot;$HOME/.pyenv&quot;
+[[ -d $PYENV_ROOT/bin ]] &amp;&amp; export PATH=&quot;$PYENV_ROOT/bin:$PATH&quot;
+eval &quot;$(pyenv init - bash)&quot;
+pyenv activate cassiopee-3.12.16
+</code></pre>
+<p><br></p>
+<h3 id="installation-from-binaries-using-conda">Installation from binaries using <code>conda</code></h3>
+<pre><code class="language-sh">eval &quot;$(conda shell.bash hook)&quot;
+conda create -y -n cassiopee -c conda-forge --strict-channel-priority \
+  python=3.12 \
+  &quot;setuptools&gt;=61&quot; \
+  &quot;scons&gt;=4.4.0&quot; \
+  &quot;numpy&gt;=2.0&quot; \
+  &quot;matplotlib&gt;=3.5.3&quot; \
+  &quot;openmpi&gt;=4,&lt;5&quot; \
+  &quot;mpi4py&gt;=3.1.3&quot; \
+  &quot;hdf5=*=mpi_openmpi_*&quot; \
+  &quot;occt&gt;=7.6.1,&lt;=7.8&quot;
+
+conda activate cassiopee
+python3 -m pip install cassiopee  # int32, append -i8 for int64
+conda deactivate
+</code></pre>
+<p>Using the Cassiopee <code>conda</code> environment</p>
+<pre><code class="language-sh">eval &quot;$(conda shell.bash hook)&quot;
+conda activate cassiopee
+</code></pre>
+<p><br></p>
+<h3 id="installation-from-binaries-using-mamba">Installation from binaries using <code>mamba</code></h3>
+<pre><code class="language-sh">eval &quot;$(mamba shell hook --shell bash)&quot;
+mamba create -y -n cassiopee -c conda-forge --strict-channel-priority \
+  python=3.12 \
+  &quot;setuptools&gt;=61&quot; \
+  &quot;scons&gt;=4.4.0&quot; \
+  &quot;numpy&gt;=2.0&quot; \
+  &quot;matplotlib&gt;=3.5.3&quot; \
+  &quot;openmpi&gt;=4,&lt;5&quot; \
+  &quot;mpi4py&gt;=3.1.3&quot; \
+  &quot;hdf5=*=mpi_openmpi_*&quot; \
+  &quot;occt&gt;=7.6.1,&lt;=7.8&quot;
+
+mamba activate cassiopee
+python3 -m pip install cassiopee  # int32, append -i8 for int64
+mamba deactivate
+</code></pre>
+<p>Using the Cassiopee <code>mamba</code> environment</p>
+<pre><code class="language-sh">eval &quot;$(mamba shell hook --shell bash)&quot;
+mamba activate cassiopee
 </code></pre></div>
             </div>
         </div>

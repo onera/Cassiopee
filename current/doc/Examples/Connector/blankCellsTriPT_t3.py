@@ -23,18 +23,18 @@ dlayer = hWall*(1.-raison**nlayer)/(1.-raison);
 d = G.cart((0.,0.,0.), (dlayer/nlayer,1,1), (nlayer,1,1))
 penta = G.addNormalLayers(s2, d, check=0, niter=smoothIter)
 #C.convertPyTree2File(penta, 'penta.cgns')
-t = C.newPyTree(['Pentas']); t[2][1][2].append(penta)
+t = C.newPyTree(['Pentas', penta])
 # Blanking
 C._initVars(t, 'centers:cellN', 1.)
 t = X.blankCellsTri(t, [[s1]], [], blankingType="cell_intersect", tol=1.e-12)
 #C.convertPyTree2File(t, 'out.cgns')
-test.testT(t,1)
+test.testT(t, 1)
 
 s2 = D.sphere6((1,0,0), 1.5, N=20, ntype='QUAD')
 pyras = G.quad2Pyra(s2, hratio=1.)
-t = C.newPyTree(['Pyras']); t[2][1][2].append(pyras)
+t = C.newPyTree(['Pyras', pyras])
 # Blanking
 C._initVars(t, 'centers:cellN', 1.)
 t = X.blankCellsTri(t, [[s1]], [], blankingType="cell_intersect", tol=1.e-12)
 #C.convertPyTree2File(t, 'out2.cgns')
-test.testT(t,2)
+test.testT(t, 2)

@@ -8,7 +8,7 @@
         
         <link rel="canonical" href="https://onera.github.io/Cassiopee/current/developers/Install/msys2/">
         <link rel="shortcut icon" href="../../../img/favicon.ico">
-        <title>Installation on windows (using msys2) - Cassiopee</title>
+        <title>Installation on Windows (using msys2) - Cassiopee</title>
         <link href="../../../css/bootstrap.min.css" rel="stylesheet">
         <link href="../../../css/fontawesome.min.css" rel="stylesheet">
         <link href="../../../css/brands.min.css" rel="stylesheet">
@@ -103,7 +103,7 @@
     <ul class="dropdown-menu">
             
 <li>
-    <a href="./" class="dropdown-item active" aria-current="page">Installation on windows (using msys2)</a>
+    <a href="./" class="dropdown-item active" aria-current="page">Installation on Windows (using msys2)</a>
 </li>
             
 <li>
@@ -149,7 +149,7 @@
     <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
         <ul class="nav flex-column">
             
-            <li class="nav-item" data-bs-level="1"><a href="#installation-on-windows-using-msys2" class="nav-link">Installation on windows (using msys2)</a>
+            <li class="nav-item" data-bs-level="1"><a href="#installation-on-windows-using-msys2" class="nav-link">Installation on Windows (using msys2)</a>
               <ul class="nav flex-column">
             <li class="nav-item" data-bs-level="2"><a href="#install-msys2" class="nav-link">Install msys2</a>
               <ul class="nav flex-column">
@@ -163,7 +163,7 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#some-usefull-pacman-commands" class="nav-link">Some usefull pacman commands</a>
+            <li class="nav-item" data-bs-level="2"><a href="#need-more-pacman-commands" class="nav-link">Need more pacman commands?</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -174,62 +174,62 @@
 </div></div>
                     <div class="col-md-9" role="main">
 
-<h1 id="installation-on-windows-using-msys2">Installation on windows (using msys2)</h1>
+<h1 id="installation-on-windows-using-msys2">Installation on Windows (using msys2)</h1>
 <h2 id="install-msys2">Install msys2</h2>
-<p>Download msys2 (https://www.msys2.org)
-and install it.</p>
+<p>Download and install msys2 (https://www.msys2.org).</p>
 <h2 id="install-dependencies">Install dependencies</h2>
 <p>In an msys2 mingw64 terminal:</p>
-<pre><code class="language-shell">pacman -S ucrt64/mingw-w64-ucrt-x86_64-gcc
-pacman -S ucrt64/mingw-w64-ucrt-x86_64-gcc-fortran
-pacman -S ucrt64/mingw-w64-ucrt-x86_64-python
-pacman -S ucrt64/mingw-w64-ucrt-x86_64-python-numpy
-pacman -S ucrt64/mingw-w64-ucrt-x86_64-scons
-pacman -S ucrt64/mingw-w64-ucrt-x86_64-python-pip
-pacman -S ucrt64/mingw-w64-ucrt-x86_64-python-pip-tools
-pacman -S ucrt64/mingw-w64-ucrt-x86_64-hdf5
-pacman -S ucrt64/mingw-w64-ucrt-x86_64-opencascade
+<pre><code class="language-sh">pacman -S --noconfirm --needed \
+  ucrt64/mingw-w64-ucrt-x86_64-gcc \
+  ucrt64/mingw-w64-ucrt-x86_64-gcc-fortran \
+  ucrt64/mingw-w64-ucrt-x86_64-python \
+  ucrt64/mingw-w64-ucrt-x86_64-python-numpy \
+  ucrt64/mingw-w64-ucrt-x86_64-scons \
+  ucrt64/mingw-w64-ucrt-x86_64-python-pip \
+  ucrt64/mingw-w64-ucrt-x86_64-python-pip-tools \
+  ucrt64/mingw-w64-ucrt-x86_64-hdf5 \
+  ucrt64/mingw-w64-ucrt-x86_64-opencascade
 </code></pre>
 <p>For parallel:
 First install Microsoft mpi redistribution. Then:</p>
-<pre><code class="language-shell">pacman -S ucrt64/mingw-w64-ucrt-x86_64-msmpi
-pacman -S ucrt64/mingw-w64-ucrt-x86_64-python-mpi4py
+<pre><code class="language-sh">pacman -S --noconfirm --needed \
+  ucrt64/mingw-w64-ucrt-x86_64-msmpi \
+  ucrt64/mingw-w64-ucrt-x86_64-python-mpi4py
 </code></pre>
 <p>&lt;!-- For optional tigl:</p>
-<pre><code class="language-shell">pacman -S mingw64/mingw-w64-x86_64-libxml2
+<pre><code class="language-sh">pacman -S mingw64/mingw-w64-x86_64-libxml2
 pacman -S mingw-w64-x86_64-python-libxstl
 pacman -S mingw64/mingw-w64-x86_64-boost
 pacman -S mingw64/mingw-w64-x86_64-sympy
 ``` --&gt;
 
 and export system paths (if not already done):
-```shell
+```sh
 export PATH=/mingw64/bin:$PATH
 export LD_LIBRARY_PATH=/mingw64/lib:$LD_LIBRARY_PATH
 </code></pre>
 <h2 id="install-cassiopee">Install Cassiopee</h2>
-<pre><code class="language-shell">export CASSIOPEE=&lt;your_path&gt;/Cassiopee
+<pre><code class="language-sh">export CASSIOPEE=&lt;path to git repo&gt;
 export MACHINE=msys2
-
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
-cd $CASSIOPEE
-./install
+cd $CASSIOPEE &amp;&amp; ./install
 </code></pre>
-<h2 id="some-usefull-pacman-commands">Some usefull pacman commands</h2>
+<p>See also: <a href="/.github/workflows/test-install-msys2.yml">GitHub Actions workflow that tests this install</a></p>
+<h2 id="need-more-pacman-commands">Need more pacman commands?</h2>
 <p>Update system:</p>
-<pre><code class="language-shell">pacman -Syu
+<pre><code class="language-sh">pacman -Syu
 </code></pre>
 <p>Find package matching keyword:</p>
-<pre><code class="language-shell">pacman -Ss &lt;keyword&gt;
+<pre><code class="language-sh">pacman -Ss &lt;keyword&gt;
 </code></pre>
 <p>Install package:</p>
-<pre><code class="language-shell">pacman -S &lt;package&gt;
+<pre><code class="language-sh">pacman -S &lt;package&gt;
 </code></pre>
 <p>List installed packages:</p>
-<pre><code class="language-shell">pacman -Q
+<pre><code class="language-sh">pacman -Q
 </code></pre>
 <p>Remove package:</p>
-<pre><code class="language-shell">pacman -Rs &lt;package&gt;
+<pre><code class="language-sh">pacman -Rs &lt;package&gt;
 </code></pre></div>
             </div>
         </div>

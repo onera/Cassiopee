@@ -11,7 +11,7 @@ a = C.addVars(a,'F')
 b = G.delaunay(a)
 test.testA([b],1)
 
-# test non structure tri
+# test non-structured tri
 ni = 11; nj = 11; nk = 1
 hi = 1./(ni-1); hj = 1./(nj-1); hk = 1.
 a = G.cartTetra((0.,0.,0.), (hi,hj,hk), (20,20,1))
@@ -19,7 +19,7 @@ a = C.addVars(a,'F')
 b = G.delaunay(a)
 test.testA([b],2)
 
-# test non structure quad
+# test non-structured quad
 a = G.cartHexa((0.,0.,0.), (hi,hj,hk), (20,20,1))
 a = C.addVars(a,'F')
 b = G.delaunay(a)

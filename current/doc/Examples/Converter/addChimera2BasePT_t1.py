@@ -8,7 +8,7 @@ a = C.addBC2Zone(a,'wall','BCWall','imin')
 a = C.addBC2Zone(a,'overlap','BCOverlap','imax')
 a = C.initVars(a,'F',1.); a = C.initVars(a,'centers:G',2.)
 
-t = C.newPyTree(['Base']); t[2][1][2].append(a)
+t = C.newPyTree(['Base', a])
 t[2][1] = C.addState(t[2][1], 'Mach', 0.6)
 t[2][1] = C.addChimera2Base(t[2][1], 'XRayTol', 1.e-6)
 t[2][1] = C.addChimera2Base(t[2][1], 'XRayDelta', 0.1)

@@ -12,6 +12,6 @@ a = C.initVars(a,'cellN', F,
                ['CoordinateX','CoordinateY'], isVectorized=True)
 a = C.node2Center(a, 'cellN')
 a = C.rmVars(a,'cellN')
-t = C.newPyTree(['Base',2]); t[2][1][2].append(a)
+t = C.newPyTree(['Base', 2, a])
 t = X.maximizeBlankedCells(t, 2)
 C.convertPyTree2File(t, 'out.cgns')
