@@ -101,7 +101,7 @@ def createStyles(GENERALFONT, FRAMEFONT):
         if ret != "": BACKGROUNDCOLOR = str(ret)
         ret = style.lookup('TFrame', 'foreground')
         if ret != "": FOREGROUNDCOLOR = str(ret)
-        
+
         # Deduce icon style (light or dark)
         if BACKGROUNDCOLOR == 'black': BACKGROUNDCOLOR = "#000000"
         elif BACKGROUNDCOLOR == 'white': BACKGROUNDCOLOR = "#FFFFFF"

@@ -1533,7 +1533,7 @@ def minimal(title, show=True, mode=0):
 
     # ttk style
     TTK.installLocalThemes(win)
-    TTK.setTheme(PREFS.get('guitheme', 'None'), WIDGETS['masterWin'], 
+    TTK.setTheme(PREFS.get('guitheme', 'None'), WIDGETS['masterWin'],
                  GENERALFONT, FRAMEFONT)
 
     win.protocol("WM_DELETE_WINDOW", Quit)

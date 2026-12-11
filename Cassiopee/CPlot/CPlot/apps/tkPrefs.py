@@ -125,7 +125,7 @@ def setExportRes(event=None):
 
 def setTheme(event=None):
     theme = VARS[9].get()
-    TTK.setTheme(theme, CTK.WIDGETS['masterWin'], 
+    TTK.setTheme(theme, CTK.WIDGETS['masterWin'],
                  CTK.GENERALFONT, CTK.FRAMEFONT)
     CTK.PREFS['guitheme'] = theme
 
