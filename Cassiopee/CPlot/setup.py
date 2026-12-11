@@ -93,18 +93,20 @@ if mpi:
 
 extensionsList = []
 if isGL:
+    shadersDir1 = srcs.getShadersDir(srcs.SHADERS1)
     extensionsList += Dist.createExtension(
         name="CPlot.cplot",
-        includeDirs=["CPlot/Shaders"] + includeDirs,
+        includeDirs=[shadersDir1] + includeDirs,
         libraryDirs=libraryDirs,
         libraries=["cplot", "cplot1", "cplot", "cplot1"] + libGL + libraries,
         extraCompileArgs=ADDITIONALCPPFLAGS
     )
 
 if OSMesa:
+    shadersDir2 = srcs.getShadersDir(srcs.SHADERS2)
     extensionsList += Dist.createExtension(
         name="CPlot.cplotOSMesa",
-        includeDirs=["CPlot/Shaders150"] + includeDirs + [OSMesaIncDir],
+        includeDirs=[shadersDir2] + includeDirs + [OSMesaIncDir],
         libraryDirs=libraryDirs + [OSMesaLibDir],
         libraries=["cplot", "cplot2", "cplot", "cplot2", OSMesaLibname] + libGL + libraries,
         extraCompileArgs=ADDITIONALCPPFLAGS + ["-D__MESA__"]
