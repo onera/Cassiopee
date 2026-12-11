@@ -28,7 +28,7 @@ def _buildComponent(configDict):
         hausdp = configDict["initialMesh"]["hausd"]
     else:
         hausdp = hausd*configDict["initialMesh"]["hausdFactor"]
-    print(f"INFO: set hmin={hminp}, hmax={hmaxp}, hausd={hausdp}")
+    print(f"INFO: set hmin={hminp} hmax={hmaxp} hausd={hausdp}")
     t = OCC.meshAll(hook, hmin=hminp, hmax=hmaxp, hausd=hausdp)
 
     #  face tag
@@ -59,31 +59,21 @@ def _buildComponent(configDict):
     #for i in range(int(nface)+1):
     #    zp = P.selectCells(z, "{centers:__tag__} == %d"%i)
     #    mp.append(zp)
-    mp = zones
 
     # reidentifiy BC
     with open(".runData.json", "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    walls = [k for k in data if k.startswith("wall")]
-    farfields = [k for k in data if k.startswith("farfield")]
-    syms = [k for k in data if k.startswith("sym")]
-
-    c = 0
-    for w in walls:
-        faces = data[w]
-        for f in faces:
-            mp[f-1][0] = f"wall{c}"; c += 1
-    c = 0
-    for w in farfields:
-        faces = data[w]
-        for f in faces:
-            mp[f-1][0] = f"farfield{c}"; c += 1
-    c = 0
-    for w in syms:
-        faces = data[w]
-        for f in faces:
-            mp[f-1][0] = f"sym{c}"; c += 1
+    # join faces by BCs (sketches or surfaces)
+    mp = []
+    for k in data:
+        if k == "parameters": continue
+        faces = data[k]
+        out = []
+        for f in faces: out.append(zones[f-1])
+        out = T.join(out)
+        out[0] = k
+        mp.append(out)
 
     # get borders
     borders = z
@@ -107,6 +97,8 @@ def _buildComponent(configDict):
             C._addBC2Zone(p, mm[0], "BCFarfield", subzone=mm)
         elif mm[0].startswith('sym'):
             C._addBC2Zone(p, mm[0], "BCSymmetryPlane", subzone=mm)
+        elif mm[0].startswith('periodic'):
+            C._addBC2Zone(p, mm[0], "BCPeriodic", subzone=mm)
 
     if dim == 2:
         # recover symmetry planes
@@ -117,8 +109,8 @@ def _buildComponent(configDict):
         c = 0
         for e in es1+es2:
             if C.getNPts(e) > 0:
-                e[0] = "sym%d"%c
-                C._addBC2Zone(p, "sym%d"%c, "BCSymmetryPlane", subzone=e); c += 1
+                e[0] = "sym2d%d"%c
+                C._addBC2Zone(p, "sym2d%d"%c, "BCSymmetryPlane", subzone=e); c += 1
 
     if dim == 2:
         # switch to Y/Z (necessary)
@@ -155,31 +147,20 @@ def _buildComponent(configDict):
     #z = G.close(z)
     #T._reorder(z, (-1,))
 
-    mp = zones
-
     # reidentifiy BC
     with open(".runData.json", "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    walls = [k for k in data if k.startswith("wall")]
-    farfields = [k for k in data if k.startswith("farfield")]
-    syms = [k for k in data if k.startswith("sym")]
-
-    c = 0
-    for w in walls:
-        faces = data[w]
-        for f in faces:
-            mp[f-1][0] = f"wall{c}"; c += 1
-    c = 0
-    for w in farfields:
-        faces = data[w]
-        for f in faces:
-            mp[f-1][0] = f"farfield{c}"; c += 1
-    c = 0
-    for w in syms:
-        faces = data[w]
-        for f in faces:
-            mp[f-1][0] = f"sym{c}"; c += 1
+    # join faces by BCs (sketches or surfaces)
+    mp = []
+    for k in data:
+        if k == "parameters": continue
+        faces = data[k]
+        out = []
+        for f in faces: out.append(zones[f-1])
+        out = T.join(out)
+        out[0] = k
+        mp.append(out)
 
     zsav = Internal.copyTree(mp[0])
     z = mp[0]
@@ -194,8 +175,9 @@ def _buildComponent(configDict):
     start = 0
     for c, m in enumerate(mp):
         dim1 = Internal.getZoneDim(m)
-        if 'wall' in m[0]: bctype = "BCWall"
-        elif 'sym' in m[0]: bctype = "BCSymmetryPlane"
+        if m[0].startswith('wall'): bctype = "BCWall"
+        elif m[0].startswith('sym'): bctype = "BCSymmetryPlane"
+        elif m[0].startswith('periodic'): bctype = "BCPeriodic"
         else: bctype = "BCFarfield"
         bc = Internal.newBC(m[0], parent=zbc, btype=bctype)
         Internal.newPointRange(value=(start+1,start+dim1[2]), parent=bc)
@@ -215,20 +197,19 @@ def _buildComponent(configDict):
     with open(".runData.json", "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    wallfaces = []
-    for w in walls: wallfaces += data[w]
-    farfaces = []
-    for w in farfields: farfaces += data[w]
-
-    boundaryMarkers = {
-        "wall": wallfaces,
-        "far": farfaces,
-    }
+    # we rewrite the boundaries in boundaryMarkers
+    boundaryMarkers = {}
+    c = 1
+    for k in data:
+        if k == "parameters": continue
+        boundaryMarkers[k] = [c]
+        c += 1
 
     n2 = len(mp)
     if dim == 2:
-        boundaryMarkers["sym"] = list(range(n2+1, n2+3))
+        boundaryMarkers["sym2d"] = list(range(n2+1, n2+3))
         n2 += 2
+
     boundaryMarkers["all"] = list(range(1, n2+1))
     data.update({
         "dim": dim,
