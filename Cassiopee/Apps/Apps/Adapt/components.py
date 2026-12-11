@@ -62,7 +62,7 @@ def _buildComponent(configDict):
     mp = zones
 
     # reidentifiy BC
-    with open("runData.json", "r", encoding="utf-8") as f:
+    with open(".runData.json", "r", encoding="utf-8") as f:
         data = json.load(f)
 
     walls = [k for k in data if k.startswith("wall")]
@@ -158,7 +158,7 @@ def _buildComponent(configDict):
     mp = zones
 
     # reidentifiy BC
-    with open("runData.json", "r", encoding="utf-8") as f:
+    with open(".runData.json", "r", encoding="utf-8") as f:
         data = json.load(f)
 
     walls = [k for k in data if k.startswith("wall")]
@@ -211,8 +211,8 @@ def _buildComponent(configDict):
 
     C.convertPyTree2File(z, "back.cgns")
 
-    # Add marker data to runData.json
-    with open("runData.json", "r", encoding="utf-8") as f:
+    # Add marker data to .runData.json
+    with open(".runData.json", "r", encoding="utf-8") as f:
         data = json.load(f)
 
     wallfaces = []
@@ -235,7 +235,7 @@ def _buildComponent(configDict):
         "boundaryMarkers": boundaryMarkers,
     })
 
-    with open("runData.json", "w", encoding="utf-8") as f:
+    with open(".runData.json", "w", encoding="utf-8") as f:
         json.dump(data, f, indent=4)
 
     return None
@@ -513,8 +513,8 @@ def _buildComponent3(configDict):
 
     C.convertPyTree2File(z, "back.cgns")
 
-    # Add marker data to runData.json
-    with open("runData.json", "r", encoding="utf-8") as f:
+    # Add marker data to .runData.json
+    with open(".runData.json", "r", encoding="utf-8") as f:
         data = json.load(f)
 
     boundaryMarkers = {
@@ -532,6 +532,6 @@ def _buildComponent3(configDict):
         "boundaryMarkers": boundaryMarkers,
     })
 
-    with open("runData.json", "w", encoding="utf-8") as f:
+    with open(".runData.json", "w", encoding="utf-8") as f:
         json.dump(data, f, indent=4)
     return None

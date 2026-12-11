@@ -4,6 +4,7 @@ import Converter.Mpi as Cmpi
 
 import os
 import glob
+import shutil
 import json
 import yaml
 from pathlib import Path
@@ -89,7 +90,6 @@ def checkConfig(filename, userConfigDict):
     installPath = Dist.getInstallPath()
     defaults = os.path.join(installPath, "Apps", "Adapt",
                             "config", "config.json")
-    print("defaults", defaults)
     configDict = readConfigDict(defaults)
 
     # HPC settings (mandatory)
@@ -392,7 +392,6 @@ def getFilename(complexity, subcycle, ftype, stage="CODA", configDict=None):
 
 def cleanWorkingFolder(configDict=None):
     """Remove simulation results from the working folder"""
-    import shutil
     if configDict is None:
         configDict = loadConfig()
     outputFolder = os.path.join(
@@ -409,7 +408,7 @@ def cleanWorkingFolder(configDict=None):
     geomFilename = os.path.splitext(configDict["files"]["geom"])[0]
     filenames = (
         ".configFull.yaml",
-        "runData.json",
+        ".runData.json",
         "case.step",
         "borders.cgns",
         inputFilename + "1.cgns",
@@ -426,5 +425,39 @@ def cleanWorkingFolder(configDict=None):
             print(f"  - {filename} deleted.")
         except FileNotFoundError:
             pass
+    print("Done.", flush=True)
+    return None
+
+def initWorkingFolder(templateName):
+    """Copy a template into the working folder"""
+    installPath = Dist.getInstallPath()
+    templatesDir = os.path.join(installPath, "Apps", "Adapt", "templates")
+    print("Copying template files into working folder:")
+    wd = getWorkingDir()
+    filenames = (
+        "config.yaml",
+        "solver.yaml",
+        "plot.yaml",
+        "indicatorPresets.yaml",
+    )
+    for filename in filenames:
+        src = os.path.join(templatesDir, filename)
+        dst = os.path.join(wd, filename)
+        try:
+            shutil.copyfile(src, dst)
+            print(f"  - {filename} copied.")
+        except OSError as e:
+            print(f"Cannot copy {src} to {dst}: {e}")
+            pass
+
+    templateDir = os.path.join(templatesDir, templateName)
+    for filename in os.scandir(templateDir):
+        if not filename.is_file(): continue
+        dst = os.path.join(wd, filename.name)
+        try:
+            shutil.copyfile(filename.path, dst)
+            print(f"  - {filename.name} copied.")
+        except OSError as e:
+            print(f"Cannot copy {filename.path} to {dst}: {e}")
     print("Done.", flush=True)
     return None

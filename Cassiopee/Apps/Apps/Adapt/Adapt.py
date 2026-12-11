@@ -1,10 +1,13 @@
 """Main module for mesh adaptation."""
+import KCore.Dist as Dist
 import os
 import sys
 import time
 import subprocess
+import argparse
 
 from . import utils
+from . import plot
 from .submit import submit
 
 __all__ = [
@@ -14,7 +17,8 @@ __all__ = [
 # parse command line arguments
 def parseArgs():
     """Parse command-line arguments"""
-    import argparse
+    installPath = Dist.getInstallPath()
+    templatesDir = os.path.join(installPath, "Apps", "Adapt", "templates")
     parser = argparse.ArgumentParser(prog="kadapt", add_help=False)
     subparsers = parser.add_subparsers(dest="command")
     subparsers.add_parser(
@@ -22,21 +26,33 @@ def parseArgs():
         aliases=["c"],
         help="Clean working folder."
     )
-    subparsers.add_parser(
+
+    templateNames = sorted(
+        entry.name for entry in os.scandir(templatesDir)
+        if entry.is_dir() and not entry.name.startswith("_")
+    )
+
+    def checkInitTemplate__(name):
+        if name not in templateNames:
+            raise argparse.ArgumentTypeError(f"Invalid template name: {name}.")
+        return name
+
+    initParser = subparsers.add_parser(
         "init",
         aliases=["i"],
-        help="Initialize the working folder using a template."
+        help="Initialize the working folder using a template name."
+    )
+    initParser.add_argument(
+        "template",
+        nargs="?",
+        type=checkInitTemplate__,
+        default="cylinder",
+        metavar="{" + ",".join(templateNames) + "}",
     )
 
     def checkPlotQuantity__(value):
-        choices = {
-            "surface", "s", "integral", "i", "mesh", "m",
-            "residuals", "r", "convergence", "c",
-        }
-        if value not in choices:
-            raise argparse.ArgumentTypeError(
-                f"invalid plot quantity: {value}"
-            )
+        if value not in plot.PLOT_CHOICES:
+            raise argparse.ArgumentTypeError(f"Invalid plot quantity: {value}.")
         return value
 
     plotParser = subparsers.add_parser(
@@ -49,20 +65,21 @@ def parseArgs():
         nargs="*",
         type=checkPlotQuantity__,
         default=["mesh"],
+        metavar="{" + ",".join(plot.PLOT_CHOICES) + "}",
     )
 
     parser.add_argument(
         "-s",
         "--stop-after-component",
         type=int,
-        choices=(0, 1, 2, 3),
-        metavar="{0,1,2,3}",
+        choices=(0, 1),
+        metavar="{0,1}",
         help="Stop after building the specified component.",
     )
     helpParser = subparsers.add_parser(
         "help",
         aliases=["h"],
-        help="Show help."
+        help="Show this help message and exit."
     )
     helpParser.add_argument("topic", nargs="?")
     args = parser.parse_args()
@@ -310,9 +327,9 @@ def main():
         confirm__("Clean output files?")
         utils.cleanWorkingFolder()
     elif args.command in ("init", "i"):
-        confirm__("Initilize working folder?")
+        confirm__(f"Initilize working folder for '{args.template}'?")
+        utils.initWorkingFolder(args.template)
     elif args.command in ("plot", "p"):
-        from . import plot
         plot.plot(args.quantities)
     else:
         adapt(args)

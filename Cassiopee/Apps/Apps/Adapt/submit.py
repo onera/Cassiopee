@@ -13,7 +13,7 @@ def submit(state="STOP"):
 
     # Get parameters
     configDict = utils.loadConfig()
-    runData = utils.readConfigDict("runData.json")
+    runData = utils.readConfigDict(".runData.json")
     point = runData["parameters"]
     point["complexity"] = 0.
     parameters = list(point.keys())
