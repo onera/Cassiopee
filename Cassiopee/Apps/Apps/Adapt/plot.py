@@ -13,6 +13,15 @@ matplotlib.rcParams["savefig.directory"] = "."
 
 from . import utils
 
+PLOT_CHOICES = [
+    "surface", "s",
+    "integral", "i",
+    "mesh", "m",
+    "residuals", "r",
+    "convergence", "c",
+]
+
+
 def plotSurfaceQuantities():
     """Plot Cp, Cf, and y+"""
     configDict = utils.loadConfig()
