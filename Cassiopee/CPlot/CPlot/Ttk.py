@@ -1,12 +1,10 @@
 import tkinter as TK
 
 ttk = None
-try: import tkinter.ttk as ttk
-except: ttk = None
-#Uncomment that for a pure Tk interface
-#ttk = None
+try: import tkinter.ttk as ttk  # Comment for a pure Tk interface
+except: pass
 
-# Couleur du fond (theme)
+# Background color (theme)
 BACKGROUNDCOLOR = '#FFFFFF'
 FOREGROUNDCOLOR = '#000000'
 
@@ -14,7 +12,7 @@ FOREGROUNDCOLOR = '#000000'
 ICONMODE = 0
 
 #=================================================================
-# Installe des themes livres avec CPlot
+# Install themes shipped with CPlot
 #=================================================================
 def installLocalThemes(win):
     try:
@@ -27,7 +25,7 @@ def installLocalThemes(win):
         win.call("package", "require", "Tk", "8.5")
     except: pass
 
-# Themes a charger dynamiquement
+# Themes that can be loaded dynamically
 dynamicThemes = {
     "aquativo": "aquativo.tcl",
     "arc": "arc.tcl",
@@ -52,114 +50,118 @@ dynamicThemes = {
 # Get available ttk themes
 #=================================================================
 def getAvailableThemes():
-    if ttk is not None:
-        l = ttk.Style().theme_names()
-        l = list(l)
-        # Ajout des themes dynamiques
-        l += dynamicThemes.keys()
-        l = set(l)
-        l = list(l)
-        l.sort()
-        return l
-    else: return ['default']
+    if ttk is None: return ['default']
+    themes = set(ttk.Style().theme_names())
+    # Add dynamic themes
+    for k in dynamicThemes.keys(): themes.add(k)
+    return list(sorted(themes))
 
 #================================================================
-# Set theme if possible, otherwise try default themes
+# Set custom theme if possible, otherwise try default ones
 #================================================================
 def setTheme(myTheme, masterWin, GENERALFONT, FRAMEFONT):
-    if ttk is not None:
-
-        if myTheme == "None": # no pref set
-            myTheme = "clearlooks"
-
-        # Load des themes dynamiques
-        if myTheme in dynamicThemes.keys():
-            from pathlib import Path
-            import KCore.Dist as Dist
-            folder = Path(Dist.__file__).resolve().parents[1] / "CPlot"
+    if ttk is None: return
+    if myTheme == "None": myTheme = "clearlooks"  # no pref set
+    # Check dynamic themes first
+    if myTheme in dynamicThemes.keys():
+        from pathlib import Path
+        import KCore.Dist as Dist
+        folder = Path(Dist.__file__).resolve().parents[1] / "CPlot"
+        themeFolder = folder / "themes" / myTheme
+        if themeFolder.is_dir():
             try: # if already loaded
-                masterWin.call("lappend", "auto_path", str(folder / "themes" / myTheme))
-                masterWin.call("source", str(folder / "themes" / myTheme / dynamicThemes[myTheme]))
+                masterWin.call(
+                    "lappend",
+                    "auto_path",
+                    str(themeFolder)
+                )
+                masterWin.call(
+                    "source",
+                    str(themeFolder / dynamicThemes[myTheme])
+                )
             except: pass
-            ttk.Style().theme_use(myTheme); createStyles(GENERALFONT, FRAMEFONT); return
+            ttk.Style().theme_use(myTheme)
+            createStyles(GENERALFONT, FRAMEFONT)
+            return
 
-        # Load des themes availables
-        available = ttk.Style().theme_names()
-        if myTheme in available:
-            ttk.Style().theme_use(myTheme); createStyles(GENERALFONT, FRAMEFONT); return
+    # Then check default themes
+    defaultThemes = ttk.Style().theme_names()
+    if not defaultThemes: return None
+    if myTheme in defaultThemes: ttk.Style().theme_use(myTheme)
+    else: ttk.Style().theme_use(defaultThemes[0])
+    createStyles(GENERALFONT, FRAMEFONT)
 
 #=============================================================
 # Create specific styles
 #=============================================================
 def createStyles(GENERALFONT, FRAMEFONT):
-    if ttk is not None:
+    if ttk is not None: return
+    global BACKGROUNDCOLOR, FOREGROUNDCOLOR, ICONMODE
+    style = ttk.Style()
+    # Get theme colors
+    ret = style.lookup('TFrame', 'background')
+    if ret != "": BACKGROUNDCOLOR = str(ret)
+    ret = style.lookup('TFrame', 'foreground')
+    if ret != "": FOREGROUNDCOLOR = str(ret)
 
-        global BACKGROUNDCOLOR, FOREGROUNDCOLOR, ICONMODE
-        style = ttk.Style()
-        # Get theme colors
-        ret = style.lookup('TFrame', 'background')
-        if ret != "": BACKGROUNDCOLOR = str(ret)
-        ret = style.lookup('TFrame', 'foreground')
-        if ret != "": FOREGROUNDCOLOR = str(ret)
+    # Deduce icon style (light or dark)
+    if BACKGROUNDCOLOR == 'black': BACKGROUNDCOLOR = "#000000"
+    elif BACKGROUNDCOLOR == 'white': BACKGROUNDCOLOR = "#FFFFFF"
+    if FOREGROUNDCOLOR == 'black': FOREGROUNDCOLOR = "#000000"
+    elif FOREGROUNDCOLOR == 'white': FOREGROUNDCOLOR = "#FFFFFF"
+    if BACKGROUNDCOLOR[0] == "#" and FOREGROUNDCOLOR[0] == "#":
+        R = int(BACKGROUNDCOLOR[1:3], 16)
+        G = int(BACKGROUNDCOLOR[3:5], 16)
+        B = int(BACKGROUNDCOLOR[5:7], 16)
+        intensityBackground = 0.299*R + 0.587*G + 0.114*B
+        R = int(FOREGROUNDCOLOR[1:3], 16)
+        G = int(FOREGROUNDCOLOR[3:5], 16)
+        B = int(FOREGROUNDCOLOR[5:7], 16)
+        intensityForeground = 0.299*R + 0.587*G + 0.114*B
+        if intensityBackground > intensityForeground: ICONMODE = 0
+        else: ICONMODE = 1
+    else: ICONMODE = 0
 
-        # Deduce icon style (light or dark)
-        if BACKGROUNDCOLOR == 'black': BACKGROUNDCOLOR = "#000000"
-        elif BACKGROUNDCOLOR == 'white': BACKGROUNDCOLOR = "#FFFFFF"
-        if FOREGROUNDCOLOR == 'black': FOREGROUNDCOLOR = "#000000"
-        elif FOREGROUNDCOLOR == 'white': FOREGROUNDCOLOR = "#FFFFFF"
-        if BACKGROUNDCOLOR[0] == "#" and FOREGROUNDCOLOR[0] == "#":
-            R = int(BACKGROUNDCOLOR[1:3], 16)
-            G = int(BACKGROUNDCOLOR[3:5], 16)
-            B = int(BACKGROUNDCOLOR[5:7], 16)
-            intensityBackground = 0.299*R + 0.587*G + 0.114*B
-            R = int(FOREGROUNDCOLOR[1:3], 16)
-            G = int(FOREGROUNDCOLOR[3:5], 16)
-            B = int(FOREGROUNDCOLOR[5:7], 16)
-            intensityForeground = 0.299*R + 0.587*G + 0.114*B
-            if intensityBackground > intensityForeground: ICONMODE = 0
-            else: ICONMODE = 1
-        else: ICONMODE = 0
+    # Set all fonts
+    style.configure('.', font=GENERALFONT)
+    # Set all frame backgrounds
+    #style.configure('TFrame', bgColor=BACKGROUNDCOLOR)
 
-        # Set all fonts
-        style.configure('.', font=GENERALFONT)
-        # Set all frame backgrounds
-        #style.configure('TFrame', bgColor=BACKGROUNDCOLOR)
-
-        # K1 LabelFrameStyle
-        style.configure("K1.TLabelframe.Label", font=FRAMEFONT)
-        # K1 Scale Style
-        style.configure("Horizontal.K1.TScale", showvalue=0, borderwidth=1)
-        # Sunken Button Style
-        style.configure("SUNKEN.TButton", relief=TK.SUNKEN)
-        # Raised Button Style
-        style.configure("RAISED.TButton", relief=TK.RAISED)
-        # Iconic button
-        style.configure("ICONIC.TButton", borderwidth=0, relief=TK.FLAT)
-        # Radiobutton of left menu
-        style.configure("MENU.TRadiobutton", relief=TK.GROOVE)
-        # ScrollBar with width
-        style.configure("Vertical.TKTREE.TScrollbar", width=10)
-        style.configure("Horizontal.TKTREE.TScrollbar", width=10)
-        # Red bg button#117864
-        style.configure("RED.TButton", foreground='red')
-        # Red bg button
-        style.configure("GREEN.TButton", foreground='#117864')
+    # K1 LabelFrameStyle
+    style.configure("K1.TLabelframe.Label", font=FRAMEFONT)
+    # K1 Scale Style
+    style.configure("Horizontal.K1.TScale", showvalue=0, borderwidth=1)
+    # Sunken Button Style
+    style.configure("SUNKEN.TButton", relief=TK.SUNKEN)
+    # Raised Button Style
+    style.configure("RAISED.TButton", relief=TK.RAISED)
+    # Iconic button
+    style.configure("ICONIC.TButton", borderwidth=0, relief=TK.FLAT)
+    # Radiobutton of left menu
+    style.configure("MENU.TRadiobutton", relief=TK.GROOVE)
+    # ScrollBar with width
+    style.configure("Vertical.TKTREE.TScrollbar", width=10)
+    style.configure("Horizontal.TKTREE.TScrollbar", width=10)
+    # Red bg button#117864
+    style.configure("RED.TButton", foreground='red')
+    # Red bg button
+    style.configure("GREEN.TButton", foreground='#117864')
 
 #===========================================================
 # Set global style and create specific styles
 #===========================================================
 def setStyle(GENERALFONT, FRAMEFONT):
-    if ttk is not None:
-        # pour windows : xpnative, vista, winnative
-        myStyle = 'xpnative'
-        # pour linux : clearlook, aquativa, arc
-        #myStyle = 'default'
-        available = ttk.Style().theme_names()
-        # Custom theme
-        if myStyle in available:
-            ttk.Style().theme_use(myStyle)
-        # - Custom styles -
-        createStyles(GENERALFONT, FRAMEFONT)
+    if ttk is None: return
+    # for windows : xpnative, vista, winnative
+    myStyle = 'xpnative'
+    # for linux : clearlook, aquativa, arc
+    #myStyle = 'default'
+    available = ttk.Style().theme_names()
+    # Custom theme
+    if myStyle in available:
+        ttk.Style().theme_use(myStyle)
+    # Custom styles
+    createStyles(GENERALFONT, FRAMEFONT)
 
 def LabelFrame(*args, **kwargs):
     if ttk is None: return TK.LabelFrame(*args, **kwargs)
