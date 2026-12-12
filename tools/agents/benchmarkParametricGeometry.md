@@ -15,6 +15,7 @@ Write all scripts and artifacts to directory @/tools/sandbox/circles.
 | gemma4-9b | ✅ | | | |
 | ripple-preview-65b |  | | | |
 | qwen4-35b | ✅ | | | |
+| nemotron-3.5-super-vl | ✅ | 133.1k | 11/12/26 | |
 
 ## 1.2 parametric 2D rocket
 
@@ -30,6 +31,7 @@ Write all scripts and artifacts to directory @/tools/sandbox/rocket.
 | glm4.7-flash | ❌ | | | |
 | gemma4-26b | ❌ | | | |
 | qwen4-35b | ✅ | | | |
+| nemotron-3.5-super-vl | ✅ | 141.0k | 11/12/26 | |
 
 ## 1.3 parametric 2D Letter C
 
@@ -46,6 +48,7 @@ Write all scripts and artifacts to directory @/tools/sandbox/letterC.
 | semia-large | ✅ | | | Took 5 min |
 | qwen3.5 | ❌ | | | |
 | gemma4-26b | ✅ | | | |
+| nemotron-3.5-super-vl | ❌ | 160.8k | 11/12/26 | works but inside half-circle of the C is flipped |
 
 ## 1.4 parametric 2D pacman shape
 
