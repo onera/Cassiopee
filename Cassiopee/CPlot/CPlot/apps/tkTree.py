@@ -1454,8 +1454,7 @@ def createApp(win):
              root_id=[],
              root_label='tree',
              get_contents_callback=get_contents,
-             width=aw, height=ah,
-             background='White')
+             width=aw, height=ah)
     B.bind('<MouseWheel>', onMouseWheel)
     B.bind('<Button-4>', onMouseWheel)
     B.bind('<Button-5>', onMouseWheel)
