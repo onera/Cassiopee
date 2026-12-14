@@ -41,7 +41,12 @@ jobs:
       - name: Install Microsoft MPI redistributable (parallel only)
         if: ${{ inputs.parallel }}
         shell: pwsh
-        run: setup-msmpi.ps1
+        run: |
+          $script = Join-Path $env:GITHUB_WORKSPACE "tools\setup-msmpi.ps1"
+          if (-not (Test-Path $script)) {
+            throw "Script not found: $script"
+          }
+          & $script
 
       - name: Install parallel dependencies (parallel only)
         if: ${{ inputs.parallel }}
