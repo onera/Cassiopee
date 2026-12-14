@@ -41,7 +41,7 @@ jobs:
       - name: Install Microsoft MPI redistributable (parallel only)
         if: ${{ inputs.parallel }}
         shell: pwsh
-        run: choco install msmpi -y --no-progress
+        run: setup-msmpi.ps1
 
       - name: Install parallel dependencies (parallel only)
         if: ${{ inputs.parallel }}
