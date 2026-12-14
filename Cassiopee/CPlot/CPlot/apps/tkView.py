@@ -1169,7 +1169,7 @@ def createApp(win):
     B.bind('<Return>', setNiso)
     B.grid(row=2, column=1, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Number of solid isos.')
-    #B = TK.Entry(Scalar, textvariable=VARS[3], width=4)
+    #B = TTK.Entry(Scalar, textvariable=VARS[3], width=4)
     #B.bind('<Return>', setIsoEdges)
     #B.grid(row=2, column=2, sticky=TK.EW)
     #BB = CTK.infoBulle(parent=B, text='Width of edges (-0.5:deactivate, 1.:ok).')
@@ -1311,7 +1311,7 @@ def createApp(win):
         F.bind('<Enter>', updateVarNameList1)
         F.grid(row=3, column=1, columnspan=2, sticky=TK.EW)
         WIDGETS['vectorField1'] = B
-        B = TK.Label(Vector, text='Field2:')
+        B = TTK.Label(Vector, text='Field2:')
         B.grid(row=4, column=0, sticky=TK.EW)
         F = TK.Frame(Vector, borderwidth=0)
         F.columnconfigure(0, weight=1)
@@ -1320,7 +1320,7 @@ def createApp(win):
         F.bind('<Enter>', updateVarNameList2)
         F.grid(row=4, column=1, columnspan=2, sticky=TK.EW)
         WIDGETS['vectorField2'] = B
-        B = TK.Label(Vector, text='Field3:')
+        B = TTK.Label(Vector, text='Field3:')
         B.grid(row=5, column=0, sticky=TK.EW)
         F = TK.Frame(Vector, borderwidth=0)
         F.columnconfigure(0, weight=1)

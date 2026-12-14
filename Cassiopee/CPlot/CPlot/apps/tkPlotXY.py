@@ -657,14 +657,14 @@ class editTextWindow(TK.Toplevel):
         self.frame.IdItem = []
         #
         for ind in range(len(self.subGraph.texts)):
-            LBL = TK.Label(lblframe,text='%s'%ind)
+            LBL = TTK.Label(lblframe,text='%s'%ind)
             LBL.ind = ind
             LBL.grid(row=ind,column=0,sticky='NSEW')
             LBL.container = self.frame.IdItem
             self.frame.IdItem.append(LBL)
         # Curve to add
         ind = len(self.subGraph.texts)
-        LBL = TK.Label(lblframe,text='to add')
+        LBL = TTK.Label(lblframe,text='to add')
         LBL.ind = ind
         LBL.grid(row=ind,column=0,sticky='NSEW')
         LBL.container = self.frame.IdItem
@@ -1530,14 +1530,14 @@ class editTextWindow(TK.Toplevel):
 #         self.frame.IdItem = []
 #         #
 #         for ind in range(len(self.subGraph.curves)):
-#             LBL = TK.Label(lblframe,text='%s'%ind)
+#             LBL = TTK.Label(lblframe,text='%s'%ind)
 #             LBL.ind = ind
 #             LBL.grid(row=ind,column=0,sticky='NSEW')
 #             LBL.container = self.frame.IdItem
 #             self.frame.IdItem.append(LBL)
 #         # Curve to add
 #         ind = len(self.subGraph.curves)
-#         LBL = TK.Label(lblframe,text='to add')
+#         LBL = TTK.Label(lblframe,text='to add')
 #         LBL.ind = ind
 #         LBL.grid(row=ind,column=0,sticky='NSEW')
 #         LBL.container = self.frame.IdItem
@@ -2929,7 +2929,7 @@ class editTextWindow(TK.Toplevel):
         lblframe = self.frame.nametowidget(lblframe) # returns the instance of the parent # Returns the name of the parent
         # Text to add
         ind = len(self.subGraph.texts)
-        LBL = TK.Label(lblframe,text='to add')
+        LBL = TTK.Label(lblframe,text='to add')
         LBL.ind = ind
         LBL.grid(row=ind,column=0,sticky='NSEW')
         LBL.container = self.frame.IdItem
@@ -3640,14 +3640,14 @@ class editShapeWindow(TK.Toplevel):
         self.frame.IdItem = []
         #
         for ind in range(len(self.subGraph.shapes)):
-            LBL = TK.Label(lblframe,text='%s'%ind)
+            LBL = TTK.Label(lblframe,text='%s'%ind)
             LBL.ind = ind
             LBL.grid(row=ind,column=0,sticky='NSEW')
             LBL.container = self.frame.IdItem
             self.frame.IdItem.append(LBL)
         # Curve to add
         ind = len(self.subGraph.shapes)
-        LBL = TK.Label(lblframe,text='to add')
+        LBL = TTK.Label(lblframe,text='to add')
         LBL.ind = ind
         LBL.grid(row=ind,column=0,sticky='NSEW')
         LBL.container = self.frame.IdItem
@@ -4459,7 +4459,7 @@ class editShapeWindow(TK.Toplevel):
         lblframe = self.frame.nametowidget(lblframe) # returns the instance of the parent # Returns the name of the parent
         # Shape to add
         ind = len(self.subGraph.shapes)
-        LBL = TK.Label(lblframe,text='to add')
+        LBL = TTK.Label(lblframe,text='to add')
         LBL.ind = ind
         LBL.grid(row=ind,column=0,sticky='NSEW')
         LBL.container = self.frame.IdItem
@@ -4710,12 +4710,12 @@ class editShapeWindow(TK.Toplevel):
 
 
     # ==============================================================================
-    def Set_CircleShape(self,parent,ind,last=False):
-        parent.grid_columnconfigure(0,weight=1)
-        parent.grid_rowconfigure(0,weight=1)
-        framePosition = TK.Label(parent,text='Arrow')
+    def Set_CircleShape(self, parent, ind, last=False):
+        parent.grid_columnconfigure(0, weight=1)
+        parent.grid_rowconfigure(0, weight=1)
+        framePosition = TTK.Label(parent, text='Arrow')
         parent.childframe = framePosition
-        framePosition.grid(row=0,column=0,sticky='NESW')
+        framePosition.grid(row=0, column=0, sticky='NESW')
         framePosition.parent = parent
         framePosition.grid_rowconfigure(0,weight=1)
         framePosition.grid_columnconfigure(0,weight=1)
@@ -5008,7 +5008,7 @@ class editShapeWindow(TK.Toplevel):
     def Set_EllipseShape(self,parent,ind,last=False):
         parent.grid_columnconfigure(0,weight=1)
         parent.grid_rowconfigure(0,weight=1)
-        framePosition = TK.Label(parent,text='Arrow')
+        framePosition = TTK.Label(parent,text='Arrow')
         parent.childframe = framePosition
         framePosition.grid(row=0,column=0,sticky='NESW')
         framePosition.parent = parent
@@ -5377,7 +5377,7 @@ class editShapeWindow(TK.Toplevel):
     def Set_ArrowShape(self,parent,ind,last=False):
         parent.grid_columnconfigure(0,weight=1)
         parent.grid_rowconfigure(0,weight=1)
-        framePosition = TK.Label(parent,text='Arrow')
+        framePosition = TTK.Label(parent,text='Arrow')
         parent.childframe = framePosition
         framePosition.grid(row=0,column=0,sticky='NESW')
         framePosition.parent = parent
@@ -5817,7 +5817,7 @@ class editShapeWindow(TK.Toplevel):
     def Set_BracketShape(self,parent,ind,last=False):
         parent.grid_columnconfigure(0,weight=1)
         parent.grid_rowconfigure(0,weight=1)
-        framePosition = TK.Label(parent,text='Arrow')
+        framePosition = TTK.Label(parent,text='Arrow')
         parent.childframe = framePosition
         framePosition.grid(row=0,column=0,sticky='NESW')
         framePosition.parent = parent
@@ -6295,14 +6295,14 @@ class editShapeWindow(TK.Toplevel):
     def Set_FancyBboxShape(self,parent,ind,last=False):
         parent.grid_columnconfigure(0,weight=1)
         parent.grid_rowconfigure(0,weight=1)
-        LBL = TK.Label(parent,text='FancyBbox')
+        LBL = TTK.Label(parent,text='FancyBbox')
         LBL.grid(row=0,column=0,sticky='NESW')
         LBL.parent = parent
     # ==============================================================================
     def Set_LineShape(self,parent,ind,last=False):
         parent.grid_columnconfigure(0,weight=1)
         parent.grid_rowconfigure(0,weight=1)
-        framePosition = TK.Label(parent,text='Arrow')
+        framePosition = TTK.Label(parent,text='Arrow')
         parent.childframe = framePosition
         framePosition.grid(row=0,column=0,sticky='NESW')
         framePosition.parent = parent
@@ -10410,14 +10410,14 @@ class editCurvesWindow(TK.Toplevel):
         self.frame.IdItem = []
         #
         for ind in range(len(self.subGraph.curves)):
-            LBL = TK.Label(lblframe,text='%s'%ind)
+            LBL = TTK.Label(lblframe,text='%s'%ind)
             LBL.ind = ind
             LBL.grid(row=ind,column=0,sticky='NSEW')
             LBL.container = self.frame.IdItem
             self.frame.IdItem.append(LBL)
         # Curve to add
         ind = len(self.subGraph.curves)
-        LBL = TK.Label(lblframe, text='to add')
+        LBL = TTK.Label(lblframe, text='to add')
         LBL.ind = ind
         LBL.grid(row=ind, column=0, sticky='NSEW')
         LBL.container = self.frame.IdItem
@@ -11373,7 +11373,7 @@ class editCurvesWindow(TK.Toplevel):
         lblframe = self.frame.nametowidget(lblframe) # returns the instance of the parent # Returns the name of the parent
         # Curve to add
         ind = len(self.subGraph.curves)
-        LBL = TK.Label(lblframe,text='to add')
+        LBL = TTK.Label(lblframe,text='to add')
         LBL.ind = ind
         LBL.grid(row=ind,column=0,sticky='NSEW')
         LBL.container = self.frame.IdItem

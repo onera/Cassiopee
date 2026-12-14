@@ -3,7 +3,7 @@ import Converter.PyTree as C
 import Converter.Mpi as Cmpi
 import Converter.Internal as Internal
 import Post.AMR as P_AMR
-import os, sys, numpy, math
+import sys, numpy, math
 
 ##IMPORTANT NOTE:: The original Post_IBM_CODA.py is copied in the same directory as this file for refernces & tracking purposes.
 
@@ -11,7 +11,7 @@ import os, sys, numpy, math
 try:
     from FSDataManager import FSClac, FSError, FSMesh, FSMeshEnums, FSDataName, \
         FSFloatArray, FSStringArray, FSDataSpecArray, FSDatasetInfo, FSQuantityDescArray
-    from CODA import DiscretizationFactory, TimeIntegrationFactory, FSMeshInterpolationVolumeReconstruction
+    from CODA import DiscretizationFactory, FSMeshInterpolationVolumeReconstruction
 except:
     raise ImportError("interpolationDonorPoints: FSDataManager and CODA")
 

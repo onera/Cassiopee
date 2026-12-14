@@ -3,6 +3,7 @@ import tkinter as TK
 import Converter.PyTree as C
 import CPlot.PyTree as CPlot
 import CPlot.Tk as CTK
+import CPlot.Ttk as TTK
 import Converter.Internal as Internal
 import Generator.PyTree as G
 
@@ -39,7 +40,7 @@ def extendSurf():
 
     # - contour -
     nzs = CPlot.getSelectedZones()
-    if (nzs == []):
+    if nzs == []:
         CTK.TXT.insert('START', 'Selection is empty.\n')
         CTK.TXT.insert('START', 'Error: ', 'Error'); return
     CTK.saveTree()
@@ -111,24 +112,24 @@ def createApp(win):
     B.grid(row=0, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Reference surface.')
 
-    B = TK.Entry(Frame, textvariable=VARS[0])
+    B = TTK.Entry(Frame, textvariable=VARS[0])
     B.grid(row=0, column=1, columnspan=2, sticky=TK.EW)
 
     # - Extension data
-    B = TK.Entry(Frame, textvariable=VARS[1], width=5)
+    B = TTK.Entry(Frame, textvariable=VARS[1], width=5)
     B.grid(row=2, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Height of each layer.')
 
-    B = TK.Entry(Frame, textvariable=VARS[2], width=5)
+    B = TTK.Entry(Frame, textvariable=VARS[2], width=5)
     B.grid(row=2, column=1, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Number of layers.')
 
-    B = TK.Entry(Frame, textvariable=VARS[3], width=5)
+    B = TTK.Entry(Frame, textvariable=VARS[3], width=5)
     B.grid(row=2, column=2, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Number of smoothing iterations.')
 
     # Extend surface starting from contour
-    B = TK.Button(Frame, text="Extend", command=extendSurf)
+    B = TTK.Button(Frame, text="Extend", command=extendSurf)
     B.grid(row=3, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Extend.')
 

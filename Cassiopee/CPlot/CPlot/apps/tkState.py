@@ -419,7 +419,7 @@ def createApp(win):
     B.grid(row=1, column=1, columnspan=3, sticky=TK.EW)
 
     # - Jeu de grandeurs definissant l'etat de reference -
-    #B = TK.Label(F, text="Variables")
+    #B = TTK.Label(F, text="Variables")
     #B.grid(row=2, column=0, sticky=TK.EW)
     #BB = CTK.infoBulle(parent=B, text='Change the set of variables defining the reference state.')
     #B = TK.OptionMenu(F, VARS[8], '[adim1] ro,a,T', '[adim2] ro,u,T', '[dim1] U,T,P,L', '[dim2] ro,u,T,L', '[dim3] ro,u,P,L')

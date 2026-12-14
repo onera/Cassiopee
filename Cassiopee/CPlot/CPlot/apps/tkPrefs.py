@@ -343,10 +343,10 @@ def createApp(win):
     #BB = CTK.infoBulle(parent=B, text='Keep a classic set of apps for next restart.')
     #B.grid(row=r, column=1, sticky=TK.EW)
     #r += 1
-    #B = TK.Label(Frame, text="Auto open")
+    #B = TTK.Label(Frame, text="Auto open")
     #B.grid(row=r, column=0, sticky=TK.EW)
     #BB = CTK.infoBulle(parent=B, text='Open automatically these apps for next restart (tkTree;tkBC;...)')
-    #B = TK.Entry(Frame, textvariable=VARS[4])
+    #B = TTK.Entry(Frame, textvariable=VARS[4])
     #BB = CTK.infoBulle(parent=B, text='Apps opened for next restart (tkTree;tkBC;...)')
     #B.grid(row=r, column=1, sticky=TK.EW)
     #r += 1

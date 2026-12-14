@@ -646,7 +646,7 @@ def createApp(win):
     #    F.grid(row=norow, column=0, sticky=TK.EW)
     #    BB = CTK.infoBulle(parent=B, text='Renamed variable.')
     #    WIDGETS['var5'] = B
-    #B = TK.Entry(Frame, textvariable=VARS[10])
+    #B = TTK.Entry(Frame, textvariable=VARS[10])
     #B.bind('<Return>', renameVar)
     #B.grid(row=norow, column=1, sticky=TK.EW)
     #norow+=1

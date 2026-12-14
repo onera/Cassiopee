@@ -187,7 +187,7 @@ def createApp(win):
     B.bind('<Return>', setThreads)
     WIDGETS['threads'] = B
     mxProcs = getMaxProcs()
-    B = TK.Label(F, text='/'+mxProcs)
+    B = TTK.Label(F, text='/'+mxProcs)
     B.grid(row=0, column=1, columnspan=1, sticky=TK.EW)
 
     B = TTK.Button(Frame, text="Set", command=setThreads)

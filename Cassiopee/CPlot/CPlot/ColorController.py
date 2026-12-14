@@ -108,7 +108,7 @@ class ColorController(object):
         rlblframeOld.grid(row=0,column=1,sticky='EW')
         r_old = TK.StringVar()
         r_old.set('%d'%(int(round(255.*r))))
-        rEntry = TK.Entry(rlblframeOld,state=TK.DISABLED,textvariable=r_old)
+        rEntry = TTK.Entry(rlblframeOld,state=TK.DISABLED,textvariable=r_old)
         rEntry.grid(row=0,column=0,sticky="NSEW")
         ### G
         glblframeOld = TTK.LabelFrame(subframeOld,text='G')
@@ -117,7 +117,7 @@ class ColorController(object):
         glblframeOld.grid(row=0,column=2,sticky='EW')
         g_old = TK.StringVar()
         g_old.set('%d'%(int(round(255.*g))))
-        gEntry = TK.Entry(glblframeOld,state=TK.DISABLED,textvariable=g_old)
+        gEntry = TTK.Entry(glblframeOld,state=TK.DISABLED,textvariable=g_old)
         gEntry.grid(row=0,column=0,sticky="NSEW")
         ### B
         blblframeOld = TTK.LabelFrame(subframeOld,text='B')
@@ -126,7 +126,7 @@ class ColorController(object):
         blblframeOld.grid(row=0,column=3,sticky='EW')
         b_old = TK.StringVar()
         b_old.set('%d'%(int(round(255.*b))))
-        bEntry = TK.Entry(blblframeOld,state=TK.DISABLED,textvariable=b_old)
+        bEntry = TTK.Entry(blblframeOld,state=TK.DISABLED,textvariable=b_old)
         bEntry.grid(row=0,column=0,sticky="NSEW")
         # HTML old
         nr = int(r*255)
@@ -141,7 +141,7 @@ class ColorController(object):
         htmllblframeOld.grid(row=0,column=4,sticky='EW')
         html_old = TK.StringVar()
         html_old.set('%s'%html_color)
-        htmlEntry = TK.Entry(htmllblframeOld,state=TK.DISABLED,textvariable=html_old)
+        htmlEntry = TTK.Entry(htmllblframeOld,state=TK.DISABLED,textvariable=html_old)
         htmlEntry.grid(row=0,column=0,sticky="NSEW")
 
         # RGB NEW
@@ -154,7 +154,7 @@ class ColorController(object):
         self.r_new = TK.StringVar()
         self.r_new.set('%d'%(int(round(255.*r))))
         self.r_new.trace('w',lambda nm, idx, mode,var='rgb': self.event_editNewColorEntry(var))
-        rEntry = TK.Entry(rlblframeNew,textvariable=self.r_new)
+        rEntry = TTK.Entry(rlblframeNew,textvariable=self.r_new)
         rEntry.grid(row=0,column=0,sticky="NSEW")
         ### G
         glblframeNew = TTK.LabelFrame(subframeOld,text='G')
@@ -164,7 +164,7 @@ class ColorController(object):
         self.g_new = TK.StringVar()
         self.g_new.set('%d'%(int(round(255.*g))))
         self.g_new.trace('w',lambda nm, idx, mode,var='rgb': self.event_editNewColorEntry(var))
-        gEntry = TK.Entry(glblframeNew,textvariable=self.g_new)
+        gEntry = TTK.Entry(glblframeNew,textvariable=self.g_new)
         gEntry.grid(row=0,column=0,sticky="NSEW")
         ### B
         blblframeNew = TTK.LabelFrame(subframeOld,text='B')
@@ -174,7 +174,7 @@ class ColorController(object):
         self.b_new = TK.StringVar()
         self.b_new.set('%d'%(int(round(255.*b))))
         self.b_new.trace('w',lambda nm, idx, mode,var='rgb': self.event_editNewColorEntry(var))
-        bEntry = TK.Entry(blblframeNew,textvariable=self.b_new)
+        bEntry = TTK.Entry(blblframeNew,textvariable=self.b_new)
         bEntry.grid(row=0,column=0,sticky="NSEW")
         # HTML new
         nr = int(r*255)
@@ -190,7 +190,7 @@ class ColorController(object):
         self.html_new = TK.StringVar()
         self.html_new.set('%s'%html_color)
         self.html_new.trace('w',lambda nm, idx, mode,var='html': self.event_editNewColorEntry(var))
-        htmlEntry = TK.Entry(htmllblframeNew,textvariable=self.html_new)
+        htmlEntry = TTK.Entry(htmllblframeNew,textvariable=self.html_new)
         htmlEntry.grid(row=0,column=0,sticky="NSEW")
 
         ##########

@@ -171,28 +171,28 @@ def createApp(win):
     BB = CTK.infoBulle(parent=B, text='Extract external contours of body.')
 
     # - closeBodies
-    B = TK.Button(Frame, text="Close body", command=closeBody)
+    B = TTK.Button(Frame, text="Close body", command=closeBody)
     B.grid(row=1, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Close selected contour with hat.')
     B = TK.OptionMenu(Frame, VARS[0], 'stitchedHat', 'pointedHat')
     B.grid(row=1, column=1, sticky=TK.EW)
 
-    B = TK.Label(Frame, text="eps;eps2")
+    B = TTK.Label(Frame, text="eps;eps2")
     B.grid(row=2, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Tolerances for stitchedHat.')
-    B = TK.Entry(Frame, textvariable=VARS[1])
+    B = TTK.Entry(Frame, textvariable=VARS[1])
     B.grid(row=2, column=1, sticky=TK.EW)
 
-    B = TK.Label(Frame, text="offx;offy;offz")
+    B = TTK.Label(Frame, text="offx;offy;offz")
     B.grid(row=3, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Offsets for stitchedHat.')
-    B = TK.Entry(Frame, textvariable=VARS[2])
+    B = TTK.Entry(Frame, textvariable=VARS[2])
     B.grid(row=3, column=1, sticky=TK.EW)
 
-    B = TK.Label(Frame, text="x0;y0;z0")
+    B = TTK.Label(Frame, text="x0;y0;z0")
     B.grid(row=4, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Coordinates of top of pointed hat.')
-    B = TK.Entry(Frame, textvariable=VARS[3])
+    B = TTK.Entry(Frame, textvariable=VARS[3])
     B.grid(row=4, column=1, sticky=TK.EW)
 
 #==============================================================================

@@ -1625,7 +1625,7 @@ def minimal(title, show=True, mode=0):
     toolBar(win, mode=mode)
 
     # Text only
-    #TXT = TK.Text(win, width=30, height=1, font=TEXTFONT)
+    #TXT = TTK.Text(win, width=30, height=1, font=TEXTFONT)
     #TXT.tag_config("Error", foreground="red")
     #TXT.tag_config("Warning", foreground="green")
     #TXT.mark_set('START', TK.INSERT)

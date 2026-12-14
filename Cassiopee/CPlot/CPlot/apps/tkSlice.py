@@ -328,10 +328,10 @@ def createApp(win):
     V = TK.StringVar(win); V.set('Slice'); VARS.append(V)
 
     # - Settings -
-    #B = TK.Entry(Frame, textvariable=VARS[2], width=3)
+    #B = TTK.Entry(Frame, textvariable=VARS[2], width=3)
     #B.grid(row=0, column=0, sticky=TK.EW)
     #BB = CTK.infoBulle(parent=B, text='Tolerance for surface slice.')
-    #B = TK.Entry(Frame, textvariable=VARS[3], width=3)
+    #B = TTK.Entry(Frame, textvariable=VARS[3], width=3)
     #B.grid(row=0, column=1, sticky=TK.EW)
     #BB = CTK.infoBulle(parent=B, text='Order for interpolation.')
     #B = TK.Button(Frame, text="Fit", command=fit)
