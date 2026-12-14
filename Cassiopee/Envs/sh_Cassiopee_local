@@ -222,6 +222,8 @@ elif [ "$MAC" = "macos" ]; then
     export PATH="$HOME/bin:/opt/homebrew/bin:$PATH"
     export CC=clang
     export CXX=clang++
+    export CASSIOPEE_SHADERS1=120
+    export CASSIOPEE_SHADERS2=120
 
 elif [ "$MAC" = "ubuntu" ]; then
 #-------------------------------- ubuntu --------------------------------------
