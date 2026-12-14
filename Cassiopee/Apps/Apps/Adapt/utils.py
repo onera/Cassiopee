@@ -212,6 +212,7 @@ def checkConfig(filename, userConfigDict):
     usolver = userConfigDict.setdefault("solver", {})
     if not isinstance(usolver, dict):
         raise TypeError(f"'solver' must be a dictionary in {filename}.")
+
     solverKeys = {
         "residualReduction": asFloat__,
         "maxIterations": asInt__
@@ -232,6 +233,13 @@ def checkConfig(filename, userConfigDict):
                 configDict["solver"][key][i],
                 f"solver.{key}[{i}]"
             )
+
+    if "polynomialOrder" in usolver:
+        configDict["solver"]["polynomialOrder"] = asInt__(
+            filename,
+            usolver["polynomialOrder"],
+            "solver.polynomialOrder"
+        )
 
     # Remeshing parameters (optional)
     uparams = userConfigDict.setdefault("remeshingParameters", {})
