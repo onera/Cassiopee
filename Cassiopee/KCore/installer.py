@@ -368,7 +368,7 @@ def instructions():
     scrollbar.grid(sticky=TK.NSEW, row=0, column=1)
 
     textWidget = TK.Text(winl, yscrollcommand=scrollbar.set,
-                         width=45, height=20, background='White')
+                         width=45, height=20)
     textWidget.tag_config('title', justify=TK.CENTER, foreground='blue')
     textWidget.grid(sticky=TK.NSEW, row=0, column=0)
     scrollbar.config(command=textWidget.yview)
@@ -402,7 +402,7 @@ def printCheck():
     scrollbar.grid(sticky=TK.NSEW, row=0, column=1)
 
     textWidget = TK.Text(winl, yscrollcommand=scrollbar.set,
-                         width=45, height=20, background='White')
+                         width=45, height=20)
     textWidget.tag_config('title', justify=TK.CENTER, foreground='blue')
     textWidget.grid(sticky=TK.NSEW, row=0, column=0)
     scrollbar.config(command=textWidget.yview)
@@ -433,7 +433,7 @@ help.add_command(label='Instructions', command=instructions)
 
 B = TK.Label(master, text="Machine")
 B.grid(row=0, column=0)
-B = TK.Entry(master, textvariable=Vmachine, background='White', width=WIDTH)
+B = TK.Entry(master, textvariable=Vmachine, width=WIDTH)
 B.bind('<Return>', changeMachineName)
 B.grid(row=0, column=1)
 
@@ -448,21 +448,21 @@ Frame.grid(row=1, column=0, columnspan=2, sticky=TK.EW)
 # C compiler
 B = TK.Label(Frame, text="C++ compiler")
 B.grid(row=0, column=0)
-B = TK.Entry(Frame, textvariable=VCppcompiler, background='White', width=WIDTH)
+B = TK.Entry(Frame, textvariable=VCppcompiler, width=WIDTH)
 WIDGETS['Cppcompiler'] = B
 B.grid(row=0, column=1, sticky=TK.EW)
 
 # f77 compiler
 B = TK.Label(Frame, text="f77 compiler")
 B.grid(row=2, column=0)
-B = TK.Entry(Frame, textvariable=Vf77compiler, background='White', width=WIDTH)
+B = TK.Entry(Frame, textvariable=Vf77compiler, width=WIDTH)
 WIDGETS['f77compiler'] = B
 B.grid(row=2, column=1, sticky=TK.EW)
 
 # f90 compiler
 B = TK.Label(Frame, text="f90 compiler")
 B.grid(row=5, column=0)
-B = TK.Entry(Frame, textvariable=Vf90compiler, background='White', width=WIDTH)
+B = TK.Entry(Frame, textvariable=Vf90compiler, width=WIDTH)
 WIDGETS['f90compiler'] = B
 B.grid(row=5, column=1, sticky=TK.EW)
 
@@ -483,7 +483,7 @@ F.grid(row=8, column=0, columnspan=2, sticky=TK.EW)
 # additionalIncludePaths
 B = TK.Label(Frame, text="+includePaths")
 B.grid(row=9, column=0)
-B = TK.Entry(Frame, textvariable=VadditionalIncludePaths, background='White',
+B = TK.Entry(Frame, textvariable=VadditionalIncludePaths,
              width=WIDTH)
 WIDGETS['additionalIncludePaths'] = B
 B.grid(row=9, column=1, sticky=TK.EW)
@@ -491,7 +491,7 @@ B.grid(row=9, column=1, sticky=TK.EW)
 # additionalLibs
 B = TK.Label(Frame, text="+libs")
 B.grid(row=10, column=0)
-B = TK.Entry(Frame, textvariable=VadditionalLibs, background='White',
+B = TK.Entry(Frame, textvariable=VadditionalLibs,
              width=WIDTH)
 WIDGETS['additionalLibs'] = B
 B.grid(row=10, column=1, sticky=TK.EW)
@@ -499,7 +499,7 @@ B.grid(row=10, column=1, sticky=TK.EW)
 # additionalLibPaths
 B = TK.Label(Frame, text="+libPaths")
 B.grid(row=11, column=0)
-B = TK.Entry(Frame, textvariable=VadditionalLibPaths, background='White',
+B = TK.Entry(Frame, textvariable=VadditionalLibPaths,
              width=WIDTH)
 WIDGETS['additionalLibPaths'] = B
 B.grid(row=11, column=1, sticky=TK.EW)
