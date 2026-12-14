@@ -3,11 +3,18 @@ import KCore.Dist as Dist
 import Converter.Mpi as Cmpi
 
 import os
+from pathlib import Path
 import glob
 import shutil
 import json
-import yaml
-from pathlib import Path
+try: import yaml
+except ImportError: yaml = None
+try: import tomllib
+except ImportError:
+    try: import tomli as tomllib
+    except ImportError: tomllib = None
+try: import tomli_w
+except ImportError: tomli_w = None
 
 __all__ = [
     "readConfigDict",
@@ -29,16 +36,16 @@ def readConfigDict(filename):
     """Read a configuration dictionary in JSON, YAML or TOML format."""
     filename = Path(filename)
     if filename.suffix == ".yaml":
+        if yaml is None:
+            raise ImportError("YAML support requires pyyaml.")
         with filename.open("r", encoding="utf-8") as f:
             configDict = yaml.safe_load(f)
     elif filename.suffix == ".json":
         with filename.open("r", encoding="utf-8") as f:
             configDict = json.load(f)
     elif filename.suffix == ".toml":
-        try:
-            import tomllib
-        except ImportError:
-            import tomli as tomllib
+        if tomllib is None:
+            raise ImportError("TOML support requires tomllib.")
         with filename.open("rb") as f:
             configDict = tomllib.load(f)
     else:
@@ -255,12 +262,15 @@ def checkConfig(filename, userConfigDict):
     outFilename = f".{outFilename}Full{ext}"
     if ext == ".yaml":
         with Path(outFilename).open("w", encoding="utf-8") as f:
+            if yaml is None:
+                raise ImportError("YAML support requires pyyaml.")
             yaml.safe_dump(configDict, f, sort_keys=False, allow_unicode=True)
     elif ext == ".json":
         with Path(outFilename).open("w", encoding="utf-8") as f:
             json.dump(configDict, f, sort_keys=False, ensure_ascii=False, indent=4)
     elif ext == ".toml":
-        import tomli_w
+        if tomli_w is None:
+            raise ImportError("TOML support requires tomli_w.")
         with Path(outFilename).open("wb") as f:
             tomli_w.dump(configDict, f)
     return configDict
