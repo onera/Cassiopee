@@ -143,7 +143,7 @@ def display(arrays,
     getModule(offscreen)
     if offscreen == 1 or offscreen == 5 or offscreen == 6 or offscreen == 7:
         if __slot__ is None:
-            shaderPath = os.path.dirname(__file__)+'/Shaders/OSMESA/'
+            shaderPath = os.path.dirname(__file__)+'/Shaders/OSMesa/'
             cplotm.setShaderPath(shaderPath)
             cplotm.displayNew(arrays, dim, mode, scalarField, vectorField1,
                               vectorField2, vectorField3, displayBB, displayInfo,
