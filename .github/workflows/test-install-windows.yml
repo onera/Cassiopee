@@ -42,7 +42,8 @@ jobs:
         if: ${{ inputs.parallel }}
         shell: pwsh
         run: |
-          & "$GITHUB_WORKSPACE/tools/setup-msmpi.ps1"
+          $script = Join-Path $env:GITHUB_WORKSPACE "tools\setup-msmpi.ps1"
+          & $script
 
       - name: Install parallel dependencies (parallel only)
         if: ${{ inputs.parallel }}
