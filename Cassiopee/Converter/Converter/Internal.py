@@ -5462,6 +5462,7 @@ def getPeriodicInfo__(gcnode):
   tx = 0.; ty = 0.; tz = 0. # translation
   if transl is not None:
     transl = getValue(transl)
+    if transl is None: return [],[]
     tx = transl[0]; ty = transl[1]; tz = transl[2]
     if tx != 0. or ty != 0. or tz != 0.: translVect=[tx,ty,tz]
 
@@ -5470,6 +5471,7 @@ def getPeriodicInfo__(gcnode):
   anglev = getNodeFromName2(cont, 'RotationAngle')
   if center is not None and anglev is not None:
     (xc,yc,zc) = getValue(center)
+    if anglev[1] is None: return [],[]
     anglev = getRotationAngleValueInDegrees(anglev)
     if   anglev[0] != 0: angle = anglev[0]; vx = 1.
     elif anglev[1] != 0: angle = anglev[1]; vy = 1.

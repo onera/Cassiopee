@@ -67,7 +67,7 @@ PyObject* K_OCC::writeCAD(PyObject* self, PyObject* args)
     else
     {
 #ifdef USEXCAF
-      GETSHAPETOOL;
+      //GETSHAPETOOL;
       // Write STEP with metadata
       STEPCAFControl_Writer writer;
       writer.Transfer(doc, STEPControl_AsIs);

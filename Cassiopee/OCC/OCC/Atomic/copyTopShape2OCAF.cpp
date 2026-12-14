@@ -33,7 +33,6 @@
 #include "TDocStd_Document.hxx"
 #include "XCAFDoc_ShapeTool.hxx"
 #include "XCAFDoc_ShapeMapTool.hxx"
-#include "Standard_Version.hxx"
 
 //=====================================================================
 // copy top shape to OCAF following label2faces

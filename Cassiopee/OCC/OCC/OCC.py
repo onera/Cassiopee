@@ -773,42 +773,44 @@ def regularizeEdges(hook, edges, tol=1.e-12):
         if hmin1 < 0.9*Pe1[1]:
             hmin1 = max(hmin1, Pe1[1]/3.0) # limiteur
             npts = Converter.getNPts(edge2)
-            b1 = Transform.subzone(edge2, (1,1,1), (npts//2+1,1,1))
-            b2 = Transform.subzone(edge2, (npts//2+1,1,1), (-1,1,1))
-            #print(Converter.getNPts(edge2), Converter.getNPts(b1), Converter.getNPts(b2))
-            P4 = Converter.getValue(b2, 0)
-            P5 = Converter.getValue(b2, 1)
-            h = Vector.sub(P4, P5)
-            h = Vector.norm(h)
-            L = Geom.getLength(b1)
-            if L < hmin1+h: h = 0.7*h
-            #print(hmin1, h, L)
-            if hmin1 > 1.e-12 and h > 1.e-12 and L > hmin1+h:
-                d = Geom.distrib2(b1, hmin1, h, algo=1)
-                d = Geom.getDistribution(d)
-                b1 = Generator.map(b1, d, dir=1)
-                edge2 = Transform.join(b1, b2)
-                factor = 1
+            if npts > 2:
+                b1 = Transform.subzone(edge2, (1,1,1), (npts//2+1,1,1))
+                b2 = Transform.subzone(edge2, (npts//2+1,1,1), (-1,1,1))
+                #print(Converter.getNPts(edge2), Converter.getNPts(b1), Converter.getNPts(b2))
+                P4 = Converter.getValue(b2, 0)
+                P5 = Converter.getValue(b2, 1)
+                h = Vector.sub(P4, P5)
+                h = Vector.norm(h)
+                L = Geom.getLength(b1)
+                if L < hmin1+h: h = 0.7*h
+                #print(hmin1, h, L)
+                if hmin1 > 1.e-12 and h > 1.e-12 and L > hmin1+h:
+                    d = Geom.distrib2(b1, hmin1, h, algo=1)
+                    d = Geom.getDistribution(d)
+                    b1 = Generator.map(b1, d, dir=1)
+                    edge2 = Transform.join(b1, b2)
+                    factor = 1
 
         if hmin2 < 0.9*Pe1[3]:
             hmin2 = max(hmin2, Pe1[3]/3.0) # limiteur
             npts = Converter.getNPts(edge2)
-            b1 = Transform.subzone(edge2, (1,1,1), (npts//2+1,1,1))
-            b2 = Transform.subzone(edge2, (npts//2+1,1,1), (-1,1,1))
-            #print(Converter.getNPts(edge2), Converter.getNPts(b1), Converter.getNPts(b2))
-            P4 = Converter.getValue(b1, -1)
-            P5 = Converter.getValue(b1, -2)
-            h = Vector.sub(P4, P5)
-            h = Vector.norm(h)
-            L = Geom.getLength(b2)
-            if L < hmin1+h: h = 0.7*h
-            #print(hmin2, h, L)
-            if h > 1.e-12 and h > 1.e-12 and L > hmin2+h:
-                d = Geom.distrib2(b2, h, hmin2, algo=1)
-                d = Geom.getDistribution(d)
-                b2 = Generator.map(b2, d, dir=1)
-                edge2 = Transform.join(b1, b2)
-                factor = 1
+            if npts > 2:
+                b1 = Transform.subzone(edge2, (1,1,1), (npts//2+1,1,1))
+                b2 = Transform.subzone(edge2, (npts//2+1,1,1), (-1,1,1))
+                #print(Converter.getNPts(edge2), Converter.getNPts(b1), Converter.getNPts(b2))
+                P4 = Converter.getValue(b1, -1)
+                P5 = Converter.getValue(b1, -2)
+                h = Vector.sub(P4, P5)
+                h = Vector.norm(h)
+                L = Geom.getLength(b2)
+                if L < hmin1+h: h = 0.7*h
+                #print(hmin2, h, L)
+                if h > 1.e-12 and h > 1.e-12 and L > hmin2+h:
+                    d = Geom.distrib2(b2, h, hmin2, algo=1)
+                    d = Geom.getDistribution(d)
+                    b2 = Generator.map(b2, d, dir=1)
+                    edge2 = Transform.join(b1, b2)
+                    factor = 1
 
         if factor > 0:
             #print(f"remeshing edge {c+1}")
