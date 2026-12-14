@@ -1,0 +1,141 @@
+#!/bin/bash
+# Parallel python launcher.
+#   kpython -n 2 script.py          : 2 processes, threads chosen from available resources
+#   kpython -n2 -t4 script.py       : 2 processes with 4 threads each
+#   kpython -a "env::" -n2 script.py: extra option(s) for the launcher (mpirun)
+#   kpython -p script.py            : python profiling (cProfile)
+#   kpython -s / -g                 : sanitizer / gdb
+#
+# NOTE: the installed kpython is GENERATED from kpython.in and the prods JSON
+# dicts by kpythonGen.py. Edit those, not the installed file.
+
+if [ $# -eq 0 ]; then
+    echo 'kpython -n 5 -t 2 script.py'
+    exit 1
+fi
+
+
+# python executable (may contain several words, e.g. "vglrun python")
+PYTHONEXE=${PYTHONEXE:-python}
+PYCMD=($PYTHONEXE)   # intentional word splitting
+
+# OMP_NUM_THREADS init
+OMPNUMTHREADSINIT=${OMP_NUM_THREADS:-1}
+
+# Resources
+if [ -n "$OMP_NUM_THREADS" ]; then
+    ncpu=$OMP_NUM_THREADS # assume env OMP_NUM_THREADS = all available cores
+else
+    ncpu=$(grep -c '^processor' /proc/cpuinfo 2>/dev/null)
+    [ -z "$ncpu" ] || [ "$ncpu" -lt 1 ] && ncpu=1
+fi
+
+NPROCS="0"        # (-n) number of mpi processes
+NTHREADS="0"      # (-t) number of threads
+USER_ARGS=()      # (-a) extra args for the launcher
+PYARGS=()         # args for python itself
+SANITIZE="0"      # (-s)
+GDB="0"           # (-g)
+MODULE="0"        # (-m) module-name
+
+while getopts :hpsgn:t:a:m OPTION
+do
+    case $OPTION in
+        h)
+            echo 'ex: kpython -n 5 -t 2 script.py'
+            echo 'Run 5 processes with 2 threads.'
+            echo 'kpython -a "args": pass args to mpi run.'
+            echo 'kpython -s: use sanitize if compiled in debug.'
+            exit 1
+            ;;
+        n)
+            if [[ ${OPTARG:0:1} == "p" ]]; then
+                NPROCS=${OPTARG:1}
+            else
+                NPROCS=$OPTARG
+            fi
+            ;;
+        t)
+            NTHREADS=$OPTARG
+            ;;
+        a)
+            USER_ARGS+=($OPTARG)
+            ;;
+        p)
+            PYARGS+=(-m cProfile -s tottime)
+            ;;
+        s)
+            SANITIZE="1"
+            ;;
+        g)
+            GDB="1"
+            ;;
+        m)
+            MODULE="1"
+            ;;
+        :)
+            echo "kpython: option -$OPTARG requires an argument" >&2
+            exit 1
+            ;;
+        \?)
+            PYARGS+=("-$OPTARG")
+            ;;
+    esac
+done
+shift $((OPTIND-1))
+
+# Remaining script name and arguments
+SCRIPT_ARGS=("$@")
+if [ "$MODULE" = "1" ]; then
+    SCRIPT_ARGS=(-m "${SCRIPT_ARGS[@]}")
+fi
+
+# Threads
+if [ "$NTHREADS" = "0" ]; then
+    if [ "$NPROCS" != "0" ]; then
+        NTHREADS=$(( ncpu / NPROCS ))
+    else
+        NTHREADS=$ncpu
+    fi
+    [ "$NTHREADS" -lt 1 ] && NTHREADS=1
+fi
+echo "Running ${SCRIPT_ARGS[*]} with Nprocs=$NPROCS and Nthreads=$NTHREADS"
+
+if [ "$SANITIZE" = "1" ] && [ -z "$ASAN_LIB" ]; then
+    echo "kpython: warning: -s given but ASAN_LIB is not set" >&2
+fi
+
+
+# Launcher configuration
+@@PROD_CONFIG@@
+
+# Run
+export OMP_NUM_THREADS=$NTHREADS
+
+if [ "$NPROCS" = "0" ]; then
+    # sequential run forced
+    export MPIRUN=0
+    # Note: the old code passed -a args to python here but to mpirun in
+    # parallel mode. Kept for compatibility; probably worth dropping.
+    CMD=("${PYCMD[@]}" "${USER_ARGS[@]}" "${PYARGS[@]}" "${SCRIPT_ARGS[@]}")
+    [ "$GDB" = "1" ] && CMD=(gdb --args "${CMD[@]}")
+    if [ "$SANITIZE" = "1" ]; then
+        LD_PRELOAD=$ASAN_LIB "${CMD[@]}"
+    else
+        "${CMD[@]}"
+    fi
+    rc=$?
+else
+    # parallel run forced
+    export MPIRUN=1
+    setProdConf  # sets LAUNCHER, NPFLAG, CONF_ARGS (+ env), baked at build time
+
+    # GDB is not supported in parallel mode
+    "$LAUNCHER" "${USER_ARGS[@]}" "${CONF_ARGS[@]}" "$NPFLAG" "$NPROCS" \
+        "${PYCMD[@]}" "${PYARGS[@]}" "${SCRIPT_ARGS[@]}"
+    rc=$?
+fi
+
+unset MPIRUN
+export OMP_NUM_THREADS=$OMPNUMTHREADSINIT
+exit $rc  # Propagate the exit code.
