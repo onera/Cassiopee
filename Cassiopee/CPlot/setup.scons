@@ -146,13 +146,13 @@ shaders = [
 ]
 
 dps = []
-openGLDir = os.path.join(modDir, "Shaders", "OpenGL")
+GLDir = os.path.join(modDir, "Shaders", "OpenGL")
 for shader in shaders:
-    dp = env.Install(openGLDir, Glob(shader.format(shadersDir1)))
+    dp = env.Install(GLDir, Glob(shader.format(shadersDir1)))
     dps.append(dp)
-OSMESADir = os.path.join(modDir, "Shaders", "OSMesa")
+OSMesaDir = os.path.join(modDir, "Shaders", "OSMesa")
 for shader in shaders:
-    dp = env.Install(OSMESADir, Glob(shader.format(shadersDir2)))
+    dp = env.Install(OSMesaDir, Glob(shader.format(shadersDir2)))
     dps.append(dp)
 
 env.Alias(target="install", source=[dp0, dp3] + dps)
