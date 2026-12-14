@@ -21,11 +21,12 @@ __all__ = [
     "getComplexityList",
     "getFilename",
     "cleanWorkingFolder",
+    "initWorkingFolder",
 ]
 
 
 def readConfigDict(filename):
-    """Read a configuration dictionary in JSON or YAML format."""
+    """Read a configuration dictionary in JSON, YAML or TOML format."""
     filename = Path(filename)
     if filename.suffix == ".yaml":
         with filename.open("r", encoding="utf-8") as f:
@@ -33,6 +34,13 @@ def readConfigDict(filename):
     elif filename.suffix == ".json":
         with filename.open("r", encoding="utf-8") as f:
             configDict = json.load(f)
+    elif filename.suffix == ".toml":
+        try:
+            import tomllib
+        except ImportError:
+            import tomli as tomllib
+        with filename.open("rb") as f:
+            configDict = tomllib.load(f)
     else:
         raise IOError(
             f"readConfigDict: file format of {filename} not supported."
@@ -83,7 +91,7 @@ def checkConfig(filename, userConfigDict):
     """Check the validity of the user config data and fill the missing optional
     values.
     1. Load default provisions: Adapt/config/config.json.
-    2. Recursively merge the user's YAML values into the defaults.
+    2. Recursively merge the user's values into the defaults.
     3. Validate and return the resulting configuration.
     """
     # Read defaults
@@ -248,9 +256,13 @@ def checkConfig(filename, userConfigDict):
     if ext == ".yaml":
         with Path(outFilename).open("w", encoding="utf-8") as f:
             yaml.safe_dump(configDict, f, sort_keys=False, allow_unicode=True)
-    else:
+    elif ext == ".json":
         with Path(outFilename).open("w", encoding="utf-8") as f:
-            json.dumps(configDict, f, sort_keys=False, allow_unicode=True)
+            json.dump(configDict, f, sort_keys=False, ensure_ascii=False, indent=4)
+    elif ext == ".toml":
+        import tomli_w
+        with Path(outFilename).open("wb") as f:
+            tomli_w.dump(configDict, f)
     return configDict
 
 def printConfig(configDict):
