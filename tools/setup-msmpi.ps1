@@ -1,3 +1,5 @@
+# Author: Lisandro Dalcin
+# Taken from: https://github.com/mpi4py/setup-mpi/blob/master/setup-msmpi.ps1
 $ErrorActionPreference = "Stop"
 
 $version = "10.1.3"

@@ -43,6 +43,9 @@ jobs:
         shell: pwsh
         run: |
           $script = Join-Path $env:GITHUB_WORKSPACE "tools\setup-msmpi.ps1"
+          if (-not (Test-Path $script)) {
+            throw "Script not found: $script"
+          }
           & $script
 
       - name: Install parallel dependencies (parallel only)
