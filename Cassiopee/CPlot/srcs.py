@@ -7,10 +7,12 @@ if MPEG:
     (mpeg, mpegIncDir, mpegLib) = Dist.checkMpeg()
 else: mpeg = False
 
-# choice of SHADERS version (120, 150 or 400) for GL
-SHADERS1 = 400
-# choice of SHADERS version (120, 150 or 400) for OSMESA
-SHADERS2 = 150
+import os
+
+# choice of SHADERS version (120, 150 or 400) for GL (default = 400)
+SHADERS1 = int(os.environ.get('CASSIOPEE_SHADERS1', 400))
+# choice of SHADERS version (120, 150 or 400) for OSMESA (default = 150)
+SHADERS2 = int(os.environ.get('CASSIOPEE_SHADERS2', 150))
 
 def getShadersDir(version):
     if version == 400: return 'CPlot/Shaders'
