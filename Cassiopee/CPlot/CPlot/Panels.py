@@ -1274,7 +1274,7 @@ def openRenderPanel():
                 # ZoneName listbox
                 myList = TTK.Listbox(RENDERPANEL, selectmode=TK.EXTENDED,
                                      yscrollcommand=lambda *args: yscrolli(0,*args),
-                                     #width=30, height=20, 
+                                     #width=30, height=20,
                                      exportselection=1)
                 myList.bind('<Double-Button>', lambda event: fitZone(0, event))
                 myList.bind('<Button-3>', deactivateZone)
@@ -1283,14 +1283,14 @@ def openRenderPanel():
                 # Material listbox
                 myList = TTK.Listbox(RENDERPANEL, selectmode=TK.EXTENDED,
                                      yscrollcommand=lambda *args: yscrolli(1,*args),
-                                     #width=30, height=20, 
+                                     #width=30, height=20,
                                      exportselection=1)
                 myList.bind('<Double-Button>', lambda event: fitZone(1, event))
             elif i == 2:
                 # Color listbox
                 myList = TTK.Listbox(RENDERPANEL, selectmode=TK.EXTENDED,
                                      yscrollcommand=lambda *args: yscrolli(2,*args),
-                                     #width=30, height=20, 
+                                     #width=30, height=20,
                                      exportselection=1)
                 myList.bind('<Double-Button>', openScalar)
             elif i == 3:
