@@ -41,7 +41,8 @@ jobs:
       - name: Install Microsoft MPI redistributable (parallel only)
         if: ${{ inputs.parallel }}
         shell: pwsh
-        run: ./setup-msmpi.ps1
+        run: |
+          & "$GITHUB_WORKSPACE/tools/setup-msmpi.ps1"
 
       - name: Install parallel dependencies (parallel only)
         if: ${{ inputs.parallel }}
