@@ -2,11 +2,6 @@ name: Test Windows install (msys2)
 
 on:
   workflow_dispatch:
-    inputs:
-      parallel:
-        description: "Also install the parallel (MS-MPI) dependencies"
-        type: boolean
-        default: true
 
 jobs:
   install-msys2:
@@ -38,18 +33,13 @@ jobs:
             ucrt64/mingw-w64-ucrt-x86_64-hdf5 \
             ucrt64/mingw-w64-ucrt-x86_64-opencascade
 
-      - name: Install Microsoft MPI redistributable (parallel only)
-        if: ${{ inputs.parallel }}
+      - name: Install Microsoft MPI redistributable
         shell: pwsh
         run: |
           $script = Join-Path $env:GITHUB_WORKSPACE "tools\setup-msmpi.ps1"
-          if (-not (Test-Path $script)) {
-            throw "Script not found: $script"
-          }
           & $script
 
-      - name: Install parallel dependencies (parallel only)
-        if: ${{ inputs.parallel }}
+      - name: Install parallel dependencies
         run: |
           pacman -S --noconfirm --needed \
             ucrt64/mingw-w64-ucrt-x86_64-msmpi \

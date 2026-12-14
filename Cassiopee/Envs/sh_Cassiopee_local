@@ -840,6 +840,8 @@ elif [ "$MAC" = "msys2" ]; then
     export PYTHONEXE=python3
     export PRODMODE=1
     export PIP_DISABLE_PIP_VERSION_CHECK=1
+    export PATHL=/ucrt64/bin:"c:/Program Files/Microsoft MPI/Bin/"
+    export LD_LIBRARY_PATHL=/ucrt64/lib:"c:/Program Files (x86)/Microsoft SDKs/MPI/Lib/x64/"
 fi
 fi
 
