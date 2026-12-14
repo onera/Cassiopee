@@ -58,14 +58,7 @@ script-files = [
 
 [tool.setuptools.package-data]
 CPlot = [
-  "buildInfo.json",
-  "themes/**/*",
-  "*.vert",
-  "*.frag",
-  "*.geom",
-  "*.tcs",
-  "*.tes",
-  "*.png"
+  "buildInfo.json"
 ]
 
 [tool.setuptools.dynamic]

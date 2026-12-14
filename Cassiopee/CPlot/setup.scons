@@ -114,8 +114,7 @@ cplotLib = env.StaticLibrary('cplot', srcs.cpp_srcs)
 cplotLib1 = env1.StaticLibrary('cplot1', srcs.cpp_srcs1)
 cplotLib2 = env2.StaticLibrary('cplot2', srcs.cpp_srcs2)
 
-modDir = installPath+'/CPlot'
-
+modDir = os.path.join(installPath, 'CPlot')
 dp0 = env.Install(modDir, cplotLib)
 if isGL: dp1 = env1.Install(modDir, cplotLib1)
 if OSMesa: dp2 = env2.Install(modDir, cplotLib2)
@@ -147,11 +146,13 @@ shaders = [
 ]
 
 dps = []
+openGLDir = os.path.join(modDir, "Shaders", "OpenGL")
 for shader in shaders:
-    dp = env.Install(modDir, Glob(shader.format(shadersDir1)))
+    dp = env.Install(openGLDir, Glob(shader.format(shadersDir1)))
     dps.append(dp)
+OSMESADir = os.path.join(modDir, "Shaders", "OSMESA")
 for shader in shaders:
-    dp = env.Install(modDir+'/OSMESA', Glob(shader.format(shadersDir2)))
+    dp = env.Install(OSMESADir, Glob(shader.format(shadersDir2)))
     dps.append(dp)
 
 env.Alias(target="install", source=[dp0, dp3] + dps)
