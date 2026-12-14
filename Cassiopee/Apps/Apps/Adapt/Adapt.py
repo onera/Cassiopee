@@ -68,6 +68,12 @@ def parseArgs():
         metavar="{" + ",".join(plot.PLOT_CHOICES) + "}",
     )
 
+    subparsers.add_parser(
+        "run",
+        aliases=["r"],
+        help="Run simulation."
+    )
+
     parser.add_argument(
         "-s",
         "--stop-after-component",
@@ -317,22 +323,25 @@ def main():
             print("Aborted.")
             sys.exit(0)
     args, parser, subparsers = parseArgs()
-    if args.command in ("help", "h"):
-        if args.topic:
-            subparsers.choices[args.topic].print_help()
-        else:
-            parser.print_help()
-        return
-    elif args.command in ("clean", "c"):
+    if args.command in ("clean", "c"):
         confirm__("Clean output files?")
         utils.cleanWorkingFolder()
     elif args.command in ("init", "i"):
         confirm__(f"Initilize working folder for '{args.template}'?")
         utils.initWorkingFolder(args.template)
+    elif args.command in ("run", "r"):
+        adapt(args)
     elif args.command in ("plot", "p"):
         plot.plot(args.quantities)
+    elif args.command in ("help", "h"):
+        if args.topic:
+            subparsers.choices[args.topic].print_help()
+        else:
+            parser.print_help()
+        return
     else:
-        adapt(args)
+        parser.print_help()
+        sys.exit(1)
 
 
 if __name__ == "__main__":
