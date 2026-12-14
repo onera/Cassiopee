@@ -7,18 +7,22 @@ if MPEG:
     (mpeg, mpegIncDir, mpegLib) = Dist.checkMpeg()
 else: mpeg = False
 
-import os
-
 # choice of SHADERS version (120, 150 or 400) for GL (default = 400)
-SHADERS1 = int(os.environ.get('CASSIOPEE_SHADERS1', 400))
+SHADERS1 = 400
 # choice of SHADERS version (120, 150 or 400) for OSMESA (default = 150)
-SHADERS2 = int(os.environ.get('CASSIOPEE_SHADERS2', 150))
+SHADERS2 = 150
+
+mySystem = Dist.getSystem()
+if mySystem[0] == 'Darwin':
+    SHADERS1 = 120
+    SHADERS2 = 120
+    print('Info: Apple environment detected. Reverting to legacy shaders for OpenGL and OSMesa (120/120).')
 
 def getShadersDir(version):
     if version == 400: return 'CPlot/Shaders'
     elif version == 150: return 'CPlot/Shaders150'
     elif version == 120: return 'CPlot/Shaders120'
-    raise ValueError('CPlot: unknown SHADERS version: %s.' % version)
+    raise ValueError('Info: unknown SHADERS version: %s.' % version)
 
 def getShaderSrcs(version):
     shadersDir = getShadersDir(version)
