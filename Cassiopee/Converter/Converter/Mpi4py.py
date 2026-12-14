@@ -63,10 +63,11 @@ def writeZones(t, fileName, format=None, proc=None, zoneNames=None, links=None):
 #==============================================================================
 def setCommunicator(com):
     """Set MPI communicator to com."""
-    global KCOMM, rank, size
+    global KCOMM, rank, size, master
     KCOMM = com
     rank = KCOMM.rank
     size = KCOMM.size
+    master = (rank == 0)
 
 #==============================================================================
 # abort: terminate the entire MPI job immediately
