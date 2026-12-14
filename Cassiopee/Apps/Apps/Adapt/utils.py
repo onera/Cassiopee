@@ -471,12 +471,22 @@ def cleanWorkingFolder(configDict=None):
     print("Done.", flush=True)
     return None
 
-def initWorkingFolder(templateName):
-    """Copy a template into the working folder"""
+def initWorkingFolder(templateName, folderName=None, force=False):
+    """Copy a template into a new working folder"""
     installPath = Dist.getInstallPath()
     templatesDir = os.path.join(installPath, "Apps", "Adapt", "templates")
-    print("Copying template files into working folder:")
-    wd = getWorkingDir()
+    if folderName is None:
+        folderName = templateName
+    wd = os.path.join(getWorkingDir(), folderName)
+    try:
+        os.makedirs(wd, exist_ok=force)
+    except FileExistsError:
+        print(f"Working directory '{wd}' already exists. Use --force to overwrite.")
+        return
+    except OSError as e:
+        print(f"Failed to initialize working directory '{wd}': {e}.")
+        return
+    print(f"Copying template files into working folder '{wd}':")
     filenames = (
         "config.yaml",
         "solver.yaml",
@@ -490,7 +500,7 @@ def initWorkingFolder(templateName):
             shutil.copyfile(src, dst)
             print(f"  - {filename} copied.")
         except OSError as e:
-            print(f"Cannot copy {src} to {dst}: {e}")
+            print(f"Cannot copy {src} to {dst}: {e}.")
             pass
 
     templateDir = os.path.join(templatesDir, templateName)
@@ -501,6 +511,6 @@ def initWorkingFolder(templateName):
             shutil.copyfile(filename.path, dst)
             print(f"  - {filename.name} copied.")
         except OSError as e:
-            print(f"Cannot copy {filename.path} to {dst}: {e}")
+            print(f"Cannot copy {filename.path} to {dst}: {e}.")
     print("Done.", flush=True)
     return None

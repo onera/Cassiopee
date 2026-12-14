@@ -40,7 +40,7 @@ def parseArgs():
     initParser = subparsers.add_parser(
         "init",
         aliases=["i"],
-        help="Initialize the working folder using a template name."
+        help="Initialize the working folder from a template."
     )
     initParser.add_argument(
         "template",
@@ -48,6 +48,19 @@ def parseArgs():
         type=checkInitTemplate__,
         default="cylinder",
         metavar="{" + ",".join(templateNames) + "}",
+    )
+    initParser.add_argument(
+        "-n",
+        "--name",
+        default=None,
+        metavar="NAME",
+        help="Name of the working directory (defaults to the template name).",
+    )
+    initParser.add_argument(
+        "-f",
+        "--force",
+        action="store_true",
+        help="Force initialization even if the working directory already exists.",
     )
 
     def checkPlotQuantity__(value):
@@ -322,8 +335,10 @@ def main():
         confirm__("Clean output files?")
         utils.cleanWorkingFolder()
     elif args.command in ("init", "i"):
-        confirm__(f"Initilize working folder for '{args.template}'?")
-        utils.initWorkingFolder(args.template)
+        confirm__(f"Initilize working folder '{args.name}' from template "
+                  f"'{args.template}'?")
+        utils.initWorkingFolder(args.template, folderName=args.name,
+                                force=args.force)
     elif args.command in ("run", "r"):
         adapt(args)
     elif args.command in ("plot", "p"):
