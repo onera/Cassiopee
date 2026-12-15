@@ -892,14 +892,14 @@ def chunk2part(dt):
     #            plist = Internal.getNodeFromName1(gc, 'PointList')
     #            gcs.append(plist[1].ravel('k'))
     #            plist = Internal.getNodeFromName1(gc, 'PointListDonor')
-    #            gcds.append(plist[1].ravel('k'))               
+    #            gcds.append(plist[1].ravel('k'))
     #        if trans != []:
     #            transs.append(trans)
     #            plist = Internal.getNodeFromName1(gc, 'PointList')
     #            gcs.append(plist[1].ravel('k'))
     #            plist = Internal.getNodeFromName1(gc, 'PointListDonor')
-    #            gcds.append(plist[1].ravel('k'))               
-    
+    #            gcds.append(plist[1].ravel('k'))
+
     # perform chunk 2 part
     arrays.append([cx,cy,cz,ngonc,ngonso,nfacec,nfaceso,solc,sol,bcs,bcfields])
     RES = XCore.xcore.chunk2partNGon(arrays)

@@ -72,7 +72,7 @@ if 'MPIRUN' in os.environ: # si MPIRUN=0, force sequentiel
         #print("Warning: Converter:Mpi: Sequential behaviour is forced by MPIRUN=0.")
 
 else: # try import (may fail - core or hang)
-    try: 
+    try:
         from .Mpi4py import *
     except:
         COMM_WORLD = None; KCOMM = None; rank = 0; size = 1
