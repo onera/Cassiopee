@@ -9,10 +9,10 @@ def main():
 
     # Body
     circle1 = T1.Circle('circle1', (0,0,0), R)
-    wall1 = T1.Sketch('wall1', [circle1])
+    wall1 = T1.Sketch('wall1', [circle1], bctype='BCWallViscousAdiabatic')
 
     circle2 = T1.Circle('circle2', (2.5,1.,0), R)
-    wall2 = T1.Sketch('wall2', [circle2])
+    wall2 = T1.Sketch('wall2', [circle2], bctype='BCWallViscousAdiabatic')
 
     # Exterior
     dfar = 10
@@ -24,15 +24,8 @@ def main():
     l2 = T1.Line('l2', P2, P3)
     l3 = T1.Line('l3', P3, P4)
     l4 = T1.Line('l4', P4, P1)
-    farfield1 = T1.Sketch('farfield1', [l1,l2,l3,l4])
+    farfield1 = T1.Sketch('farfield1', [l1,l2,l3,l4], bctype='BCFarfield')
     farfield1.reverse()
-
-    # Define bcDict
-    bcDict = {
-        'wall1': 'BCWallViscousAdiabatic',
-        'wall2': 'BCWallViscousAdiabatic',
-        'farfield1': 'BCFarfield',
-    }
 
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')
@@ -51,7 +44,7 @@ def main():
 
     # Write parameters
     print("point =", point, flush=True)
-    T1.writePoint(point, bcDict=bcDict)
+    T1.writePoint(point)
 
 if __name__ == "__main__":
     main()

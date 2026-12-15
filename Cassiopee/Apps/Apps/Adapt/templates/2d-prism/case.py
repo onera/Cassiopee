@@ -33,15 +33,9 @@ def main():
     line5 = T1.Line('line5', P5, P6)
     line6 = T1.Line('line6', P6, P7)
     line7 = T1.Line('line7', P7, P1)
-    wall1 = T1.Sketch('wall1', [line1,line2,line3,line4])
+    wall1 = T1.Sketch('wall1', [line1,line2,line3,line4], bctype='BCWallViscousAdiabatic')
 
-    farfield1 = T1.Sketch('farfield1', [line5,line6,line7])
-
-    # Define bcDict
-    bcDict = {
-        'wall1': 'BCWallViscousAdiabatic',
-        'farfield1': 'BCFarfield'
-    }
+    farfield1 = T1.Sketch('farfield1', [line5,line6,line7], bctype='BCFarfield')
 
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')
@@ -61,7 +55,7 @@ def main():
 
     # Write parameters
     print("point =", point, flush=True)
-    T1.writePoint(point, bcDict=bcDict)
+    T1.writePoint(point)
 
 if __name__ == "__main__":
     main()
