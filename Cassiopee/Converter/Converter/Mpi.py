@@ -147,7 +147,7 @@ def setCommunicator(com):
         Mpi4py.size = com.size
         Mpi4py.master = (com.rank == 0)
         # because of static bind with from .Mpi4py import *
-        global rank, size, master
+        global KCOMM, rank, size, master
         KCOMM = com
         rank = com.rank
         size = com.size
@@ -406,7 +406,7 @@ def trace(text=">>> IN XXX: ", cpu=None, mem=None, reset=False, fileName=None, m
 
     if TRACESTATE['fileName'] == "stdout":
         if TRACESTATE['master']:
-            if rank == 0:
+            if master:
                 print('%d: %s'%(rank, msg))
                 sys.stdout.flush()
         else:
