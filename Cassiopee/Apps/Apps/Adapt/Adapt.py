@@ -186,7 +186,7 @@ def adapt(args):
     # Shorthands and restart mechanism
     outputFolder = configDict["files"]["outputFolder"]
     os.makedirs(outputFolder, exist_ok=True)
-    outfile = configDict["files"]["out"]
+    outputFile = configDict["files"]["outputFilename"]
     suffix = configDict["files"]["remesh"]
     polynomialOrder = configDict["solver"]["polynomialOrder"]
     complexities = cycleParams["complexity"]
@@ -246,7 +246,7 @@ def adapt(args):
     startTime = time.perf_counter()
     for i, complexity in enumerate(complexities[c0:]):
         ic = c0 + i
-        prefix = f"{complexity//1000}K_{outfile}"
+        prefix = f"{outputFile}_{complexity//1000}K"
 
         if ic == 0 and sc0 == 0:
             # First run
@@ -267,7 +267,7 @@ def adapt(args):
                 else:
                     # Final remeshed output of previous complexity
                     inputFilename = (
-                        f"{complexities[ic-1]//1000}K_{outfile}_"
+                        f"{outputFile}_{complexities[ic-1]//1000}K_"
                         f"{nsubcycles[ic-1]-1}{suffix}.h5"
                     )
                     inputFilename = os.path.join(outputFolder, inputFilename)

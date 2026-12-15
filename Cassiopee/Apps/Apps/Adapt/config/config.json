@@ -8,7 +8,7 @@
     "mesh": "start.h5",
     "geom": "back.cgns",
     "outputFolder": "output",
-    "out": "CODA_DG_p1_BR2",
+    "outputFilename": "CODA_DG",
     "remesh": "_remesh"
   },
   "initialMesh": {

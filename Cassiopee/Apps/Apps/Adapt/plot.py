@@ -114,7 +114,6 @@ def plotIntegralQuantities():
     """Plot convergence of lift and drag"""
     configDict = utils.loadConfig()
     runData = utils.readConfigDict(".runData.json")
-    stage = "CODA"
     complexity, subcycle = utils.getComplexityList(configDict=configDict)
     print("point = ", runData["parameters"], flush=True)
 
@@ -122,8 +121,7 @@ def plotIntegralQuantities():
     out = []
     for i, c in enumerate(complexity):
         for r in range(0, subcycle[i]+1):
-            fileName = utils.getFilename(c, r, "liftdrag", stage,
-                                         configDict=configDict)
+            fileName = utils.getFilename(c, r, "liftdrag", configDict=configDict)
             if os.path.exists(fileName):
                 a = C.convertFile2PyTree(fileName)
                 a = Internal.getZones(a)[0]
@@ -142,7 +140,7 @@ def plotIntegralQuantities():
     ni = fp.size
     xp = numpy.arange(1,ni+1)
     ax.plot(xp, fp)
-    ax.set_xlabel("iterations")
+    ax.set_xlabel("Iterations")
     ax.set_ylabel("Drag")
     plt.show()
     return None
@@ -196,7 +194,6 @@ def plotResiduals():
     """Plot residuals"""
     configDict = utils.loadConfig()
     runData = utils.readConfigDict(".runData.json")
-    stage = "CODA"
     complexity, subcycle = utils.getComplexityList(configDict=configDict)
     print("point = ", runData["parameters"], flush=True)
 
@@ -204,8 +201,7 @@ def plotResiduals():
     out = []
     for i, c in enumerate(complexity):
         for r in range(0, subcycle[i]+1):
-            fileName = utils.getFilename(c, r, "residual", stage,
-                                         configDict=configDict)
+            fileName = utils.getFilename(c, r, "residual", configDict=configDict)
             if os.path.exists(fileName):
                 a = C.convertFile2PyTree(fileName)
                 a = Internal.getZones(a)[0]
@@ -235,7 +231,6 @@ def plotConvergence():
     """Plot convergence of lift and drag"""
     configDict = utils.loadConfig()
     runData = utils.readConfigDict(".runData.json")
-    stage = "CODA"
     complexity, subcycle = utils.getComplexityList(configDict=configDict)
     print("point = ", runData["parameters"], flush=True)
 
@@ -243,8 +238,7 @@ def plotConvergence():
     out = []
     for i, c in enumerate(complexity):
         for r in range(0, subcycle[i]+1):
-            fileName = utils.getFilename(c, r, "liftdrag", stage,
-                                         configDict=configDict)
+            fileName = utils.getFilename(c, r, "liftdrag", configDict=configDict)
             if os.path.exists(fileName):
                 a = C.convertFile2PyTree(fileName)
                 a = Internal.getZones(a)[0]
@@ -264,7 +258,7 @@ def plotConvergence():
     ni = fp.size
     xp = numpy.arange(1,ni+1)
     ax.plot(xp, fp)
-    ax.set_xlabel("iterations")
+    ax.set_xlabel("Iterations")
     ax.set_ylabel("Lift")
     plt.show()
     return None
