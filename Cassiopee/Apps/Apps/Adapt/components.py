@@ -10,6 +10,8 @@ import json
 def _buildComponent(configDict):
     """Build component (surface) start and back."""
     hook = OCC.readCAD("case.step")
+    with open(".runData.json", "r", encoding="utf-8") as f:
+        data = json.load(f)
 
     #======
     # start
@@ -49,9 +51,31 @@ def _buildComponent(configDict):
     #T._reorder(z, (+1,))
     C._rmVars(z, ["u", "v"])
 
-    # get dim
+    # Get dimensionality
     if Internal.getZoneDim(z)[3] == "BAR": dim = 2
     else: dim = 3
+
+    # Reformat boundary data
+    bcDict = data["bcDict"]
+    c = 1
+    for k in data:
+        if k in ("parameters", "bcDict"): continue
+        if k not in bcDict:
+            raise KeyError(f"CAD boundary name '{k}' not listed in bcDict.")
+        if isinstance(bcDict[k], str):
+            bcDict[k] = {
+                "type": bcDict[k],
+                "markers": [c]
+            }
+        else:
+            bcDict[k]["markers"] = [c]
+        c += 1
+
+    if dim == 2:
+        bcDict["sym2d"] = {
+            "type": "BCSymmetryPlane",
+            "markers": list(range(c, c+2))
+        }
 
     # split back by face
     #mp = []
@@ -60,14 +84,11 @@ def _buildComponent(configDict):
     #    zp = P.selectCells(z, "{centers:__tag__} == %d"%i)
     #    mp.append(zp)
 
-    # reidentifiy BC
-    with open(".runData.json", "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    # join faces by BCs (sketches or surfaces)
+    # Reidentify BCs
+    # Join faces by BCs (sketches or surfaces)
     mp = []
     for k in data:
-        if k == "parameters": continue
+        if k in ("parameters", "bcDict"): continue
         faces = data[k]
         out = []
         for f in faces: out.append(zones[f-1])
@@ -75,7 +96,7 @@ def _buildComponent(configDict):
         out[0] = k
         mp.append(out)
 
-    # get borders
+    # Get borders
     borders = z
     C._rmVars(borders, "FlowSolution")
     C.convertPyTree2File(borders, "borders.cgns") # for check
@@ -88,20 +109,14 @@ def _buildComponent(configDict):
         T._reorder(p, (-1,))
         T._addkplane(p)
 
-    # add BC
+    # Add BCs
     for c, mm in enumerate(mp):
         if dim == 2: T._addkplane(mm)
-        if mm[0].startswith('wall'):
-            C._addBC2Zone(p, mm[0], "BCWall", subzone=mm)
-        elif mm[0].startswith('farfield'):
-            C._addBC2Zone(p, mm[0], "BCFarfield", subzone=mm)
-        elif mm[0].startswith('sym'):
-            C._addBC2Zone(p, mm[0], "BCSymmetryPlane", subzone=mm)
-        elif mm[0].startswith('periodic'):
-            C._addBC2Zone(p, mm[0], "BCPeriodic", subzone=mm)
+        bctype = bcDict[mm[0]]["type"]
+        C._addBC2Zone(p, mm[0], bctype, subzone=mm)
 
     if dim == 2:
-        # recover symmetry planes
+        # Recover symmetry planes
         e0 = P.exteriorFaces(p)
         e0 = C.breakConnectivity(e0)
         es1 = P.selectCells(e0, "{CoordinateZ}<%g"%(0.5), strict=True)
@@ -110,7 +125,8 @@ def _buildComponent(configDict):
         for e in es1+es2:
             if C.getNPts(e) > 0:
                 e[0] = "sym2d%d"%c
-                C._addBC2Zone(p, "sym2d%d"%c, "BCSymmetryPlane", subzone=e); c += 1
+                C._addBC2Zone(p, "sym2d%d"%c, "BCSymmetryPlane", subzone=e)
+                c += 1
 
     if dim == 2:
         # switch to Y/Z (necessary)
@@ -131,7 +147,7 @@ def _buildComponent(configDict):
         hausdp = hausd*configDict["backMesh"]["hausdFactor"]
     t = OCC.meshAllOCC(hook, hausdp, 3.)
 
-    # join in one zone (tag is done in component3)
+    # Join in one zone (tag is done in component3)
     FACES = Internal.getNodeFromName1(t, "FACES")
     zones = Internal.getZones(FACES)
     #for c, z in enumerate(zones):
@@ -147,14 +163,11 @@ def _buildComponent(configDict):
     #z = G.close(z)
     #T._reorder(z, (-1,))
 
-    # reidentifiy BC
-    with open(".runData.json", "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    # join faces by BCs (sketches or surfaces)
+    # Reidentify BCs
+    # Join faces by BCs (sketches or surfaces)
     mp = []
     for k in data:
-        if k == "parameters": continue
+        if k in ("parameters", "bcDict"): continue
         faces = data[k]
         out = []
         for f in faces: out.append(zones[f-1])
@@ -175,10 +188,7 @@ def _buildComponent(configDict):
     start = 0
     for c, m in enumerate(mp):
         dim1 = Internal.getZoneDim(m)
-        if m[0].startswith('wall'): bctype = "BCWall"
-        elif m[0].startswith('sym'): bctype = "BCSymmetryPlane"
-        elif m[0].startswith('periodic'): bctype = "BCPeriodic"
-        else: bctype = "BCFarfield"
+        bctype = bcDict[m[0]]["type"]
         bc = Internal.newBC(m[0], parent=zbc, btype=bctype)
         Internal.newPointRange(value=(start+1,start+dim1[2]), parent=bc)
         start += dim1[2]
@@ -193,27 +203,9 @@ def _buildComponent(configDict):
 
     C.convertPyTree2File(z, "back.cgns")
 
-    # Add marker data to .runData.json
-    with open(".runData.json", "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    # we rewrite the boundaries in boundaryMarkers
-    boundaryMarkers = {}
-    c = 1
-    for k in data:
-        if k == "parameters": continue
-        boundaryMarkers[k] = [c]
-        c += 1
-
-    n2 = len(mp)
-    if dim == 2:
-        boundaryMarkers["sym2d"] = list(range(n2+1, n2+3))
-        n2 += 2
-
-    boundaryMarkers["all"] = list(range(1, n2+1))
     data.update({
         "dim": dim,
-        "boundaryMarkers": boundaryMarkers,
+        "bcDict": bcDict
     })
 
     with open(".runData.json", "w", encoding="utf-8") as f:

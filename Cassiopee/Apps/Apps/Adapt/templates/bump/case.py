@@ -8,7 +8,7 @@ def main():
     H = T1.Scalar('H')
     H.range = [0.01, 1., 0.01]
 
-    # body
+    # Body
     x = numpy.arange(0, 1.51, 0.1, dtype=numpy.float64)
     y = 0.05*(numpy.sin(numpy.pi*x/0.9-(numpy.pi/3.)))**4
     y[0:3] = 0.; y[12:] = 0.
@@ -16,7 +16,7 @@ def main():
     for i in range(x.size): Pts.append( (x[i], y[i], 0.) )
     bump1 = T1.Spline2('bump1', Pts)
 
-    # exterior
+    # Exterior
     dfar = 25
     P1 = T1.Point('P1', (-dfar,0.,0.))
     P2 = T1.Point('P2', (-dfar,5.,0.))
@@ -30,10 +30,10 @@ def main():
     l4 = T1.Line('l4', P4, P3)
     l5 = T1.Line('l5', P6, P4)
 
-    wall1 = T1.Sketch('wall1', [l1, bump1,l5])
+    wall1 = T1.Sketch('wall1', [l1, bump1,l5], bctype='BCWallViscousAdiabatic')
     wall1.reverse()
 
-    farfield1 = T1.Sketch('farfield1', [l4,l3,l2])
+    farfield1 = T1.Sketch('farfield1', [l4,l3,l2], bctype='BCFarfield')
     farfield1.reverse()
 
     Mach = T1.Scalar('Mach')

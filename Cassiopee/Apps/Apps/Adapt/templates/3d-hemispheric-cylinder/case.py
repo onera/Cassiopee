@@ -14,6 +14,7 @@ def main():
     L = T1.Scalar('L')
     L.range = [0.1, 0.4, 0.01]
 
+    # Body
     P1 = T1.Point('P1', (0,0,0))
     P2 = T1.Point('P2', (0,0,0))
     T1.Eq(P2.x, R-R*val)
@@ -37,8 +38,8 @@ def main():
     line3 = T1.Line('line3', P5, P7)
     spline1 = T1.Spline1('spline1', [P5, P6, P7, P8])
 
-    sketch1 = T1.Sketch('sketch1', [arc1, line1])
-    sketch2 = T1.Sketch('sketch2', [line2, spline1])
+    sketch1 = T1.Sketch('sketch1', [arc1, line1], bctype='BCWallViscousAdiabatic')
+    sketch2 = T1.Sketch('sketch2', [line2, spline1], bctype='BCFarfield')
 
     surface1 = T1.Revolve('surface1', sketch1, center=(0,0,0), axis=(1,0,0), angle=360.)
     surface1.reverse()

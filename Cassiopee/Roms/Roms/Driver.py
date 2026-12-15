@@ -1145,7 +1145,7 @@ class Sketch():
     # IN: listEntities: list of Entity objects to include in the sketch
     # IN: h: meshing parameters tuple (hmin, hmax, hausd) (optional)
     def __init__(self, name=None, listEntities=[],
-                 data={}, h=None, part=None):
+                 data={}, h=None, part=None, bctype=None, bcdata=None):
         # name
         if name is not None: self.name = name
         else: self.name = getName("sketch")
@@ -1170,6 +1170,9 @@ class Sketch():
         # reference mesh for Dmesh
         self.refMesh = None # arrays
         self.RefMesh = None # zone list (pytree)
+        # BC data
+        self.bctype = bctype
+        self.bcdata = {} if bcdata is None else bcdata
 
     # Add an entity to sketch
     # IN: entity: Entity object to add
@@ -3017,6 +3020,7 @@ class Part:
     def writePoint(self, point):
         import json
         data = {"parameters": point}
+        bcDict = {}
         n = 0
         for ns in self.sketches:
             s = self.sketches[ns]
@@ -3024,6 +3028,7 @@ class Part:
                 raise ValueError('writePoint: CAD is not instantiated.')
             nb = OCC.getNbEdges(s.hook)
             data[s.name] = [i+n for i in range(1, nb+1)]
+            bcDict[s.name] = {"type": s.bctype} | s.bcdata
             n += nb
         n = 0
         for ns in self.surfaces:
@@ -3033,6 +3038,8 @@ class Part:
             nb = OCC.getNbFaces(s.hook)
             data[s.name] = [i+n for i in range(1, nb+1)]
             n += nb
+
+        data["bcDict"] = bcDict
         with open(".runData.json", "w", encoding="utf-8") as f:
             json.dump(data, f, indent=4)
 

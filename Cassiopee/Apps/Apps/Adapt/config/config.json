@@ -32,6 +32,7 @@
     "artificialViscosity": [1, 1, 1, 1, 1]
   },
   "solver": {
+    "polynomialOrder": 1,
     "residualReduction": 1e-05,
     "maxIterations": 400
   },

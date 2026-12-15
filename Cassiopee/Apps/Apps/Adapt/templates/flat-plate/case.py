@@ -14,6 +14,7 @@ def main():
     H = T1.Scalar('H')
     H.range = [1., 2., 0.1]
 
+    # Body
     P1 = T1.Point('P1', (0,0,0))
     P2 = T1.Point('P2', (L1,0,0))
     P3 = T1.Point('P3', (L2,0,0))
@@ -25,11 +26,11 @@ def main():
     line3 = T1.Line('line3', P3, P5)
     line4 = T1.Line('line4', P5, P4)
     line5 = T1.Line('line5', P4, P2)
-    wall1 = T1.Sketch('wall1', [line2])
+    wall1 = T1.Sketch('wall1', [line2], bctype='BCWallViscousAdiabatic')
 
-    farfield1 = T1.Sketch('farfield1', [line3,line4,line5])
-
-    symm1 = T1.Sketch('symm1', [line1])
+    # Exterior and symmetry
+    farfield1 = T1.Sketch('farfield1', [line3,line4,line5], bctype='BCFarfield')
+    symm1 = T1.Sketch('symm1', [line1], bctype='BCSymmetryPlane')
 
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')

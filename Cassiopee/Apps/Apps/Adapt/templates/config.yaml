@@ -29,6 +29,7 @@ cycles:
   artificialViscosity: [1, 1, 1, 1, 1]
 
 solver:
+  polynomialOrder: 1
   residualReduction: 1e-5
   maxIterations: 200
 

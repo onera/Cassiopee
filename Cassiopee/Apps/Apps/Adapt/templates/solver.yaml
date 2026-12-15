@@ -69,12 +69,6 @@ discParaDict:
       entropy-fix fraction: 0.1 # baisser en fin de stage à 0.01 (voire 1e-3 ou 0.)
       enable Kermani and Plett lower bound in entropy-fix: false
       entropy-fix fraction for the Jacobian matrix: 0.2  # 0.01
-  
-#  boundary treatments:
-#    - treatment type: null
-#      boundary markers: wallBoundaryMarkers
-#    - treatment type: BCFarfield
-#      boundary markers: farBoundaryMarkers
 
   boundary integral quantities:
     Coef_Area: 1.0
