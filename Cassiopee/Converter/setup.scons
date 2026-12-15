@@ -97,7 +97,7 @@ if Cppcompiler.find('icc') == 0 or Cppcompiler.find('icpc') == 0:
     flags += '-fp-model=strict -O2'
     for i, v in enumerate(srcs.cpp_srcs):
         if v in files: srcs.cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
-elif Cppcompiler.find('clang') == 0 or Cppcompiler.find('clang++') == 0:
+elif Cppcompiler.find('clang') == 0 or Cppcompiler.find('clang++') == 0 if Cppcompiler.find('gcc') == 0 or Cppcompiler.find('g++') == 0 or Cppcompiler == 'x86_64-w64-mingw32-gcc':
     # clang: disable FMA contraction (breaks exact predicates on ARM64)
     flags = ''
     for i in cppOpts:

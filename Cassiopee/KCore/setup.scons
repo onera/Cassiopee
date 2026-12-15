@@ -66,7 +66,7 @@ cppOpts = Dist.getCppArgs()
 flags = ''
 for i in cppOpts:
     if not Dist.isSimd(i): flags += i+' '
-if Cppcompiler.find('clang') == 0 or Cppcompiler.find('clang++') == 0:
+if Cppcompiler.find('clang') == 0 or Cppcompiler.find('clang++') == 0 if Cppcompiler.find('gcc') == 0 or Cppcompiler.find('g++') == 0 or Cppcompiler == 'x86_64-w64-mingw32-gcc':
     # clang: disable FMA contraction (breaks exact predicates on ARM64)
     flags += '-ffp-contract=off '
 for i, f in enumerate(cpp_srcs3):
