@@ -3038,7 +3038,7 @@ class Part:
             nb = OCC.getNbFaces(s.hook)
             data[s.name] = [i+n for i in range(1, nb+1)]
             n += nb
-        
+
         data["bcDict"] = bcDict
         with open(".runData.json", "w", encoding="utf-8") as f:
             json.dump(data, f, indent=4)
