@@ -2552,10 +2552,10 @@ class Part:
         s = Sketch(name, listEntities, data, h, bctype, bcdata, part=self)
         return s
 
-    def Surface(self, name=None, listSketches=[], listSketches2=[], listSurfaces=[], listSurfaces2=[], data={}, 
+    def Surface(self, name=None, listSketches=[], listSketches2=[], listSurfaces=[], listSurfaces2=[], data={},
                 h=None, type="loft", bctype=None, bcdata=None):
         """Create a surface."""
-        s = Surface(name, listSketches, listSketches2, listSurfaces, listSurfaces2, data, h, 
+        s = Surface(name, listSketches, listSketches2, listSurfaces, listSurfaces2, data, h,
                     type, bctype, bcdata, part=self)
         return s
 
