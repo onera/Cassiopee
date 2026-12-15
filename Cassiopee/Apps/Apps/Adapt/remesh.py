@@ -64,6 +64,16 @@ def parseArgs():
         type=int,
         help="Number of threads to use for remeshing",
     )
+    parser.add_argument(
+        "--complexity-index",
+        type=int,
+        help="Complexity index",
+    )
+    parser.add_argument(
+        "--subcycle-index",
+        type=int,
+        help="Subcycle index",
+    )
 
     parser.add_argument(
         "--l2proj",
@@ -84,6 +94,8 @@ if __name__ == "__main__":
     meshingParams = configDict["remeshingParameters"]
     args = parseArgs()
 
+    ic = args.complexity_index
+    jsc = args.subcycle_index
     wd = utils.getWorkingDir()
     outputFolder = os.path.join(wd, configDict["files"]["outputFolder"])
 

@@ -284,6 +284,8 @@ def adapt(args):
                 "-l", os.path.join(outputFolder, f"{prefix}_{jsc}.dat"),
                 "-p", str(polynomialOrder),
                 "--AV", str(artificialViscosity),
+                "--complexity-index", str(ic),
+                "--subcycle-index", str(jsc),
             ]
             if ic > 0 or jsc > 0:
                 solverArgs.append("-r")
@@ -296,6 +298,8 @@ def adapt(args):
                 "-i", os.path.join(outputFolder, f"{prefix}_{jsc}.h5"),
                 "-o", os.path.join(outputFolder, f"{prefix}_{jsc}{suffix}.h5"),
                 "-n", str(complexity),
+                "--complexity-index", str(ic),
+                "--subcycle-index", str(jsc),
             ]
             if remeshingParameters["l2proj"]:
                 remeshArgs.append("--l2proj")
@@ -310,6 +314,8 @@ def adapt(args):
                 "-o", os.path.join(outputFolder, f"{prefix}_{jsc}{suffix}.h5"),
                 "--p_in", str(polynomialOrder),
                 "--p_out", str(polynomialOrder),
+                "--complexity-index", str(ic),
+                "--subcycle-index", str(jsc),
             ]
 
             # Run all 3 stages
