@@ -64,17 +64,18 @@ def _buildComponent(configDict):
             raise KeyError(f"CAD boundary name '{k}' not listed in bcDict.")
         if isinstance(bcDict[k], str):
             bcDict[k] = {
-                "type": bcDict[k],
-                "markers": [c]
+                "treatment type": bcDict[k],
+                "boundary markers": [c]
             }
         else:
-            bcDict[k]["markers"] = [c]
+            bcDict[k]["treatment type"] = bcDict[k].pop("type")
+            bcDict[k]["boundary markers"] = [c]
         c += 1
 
     if dim == 2:
         bcDict["sym2d"] = {
-            "type": "BCSymmetryPlane",
-            "markers": list(range(c, c+2))
+            "treatment type": "BCSymmetryPlane",
+            "boundary markers": list(range(c, c+2))
         }
 
     # split back by face
@@ -112,7 +113,7 @@ def _buildComponent(configDict):
     # Add BCs
     for c, mm in enumerate(mp):
         if dim == 2: T._addkplane(mm)
-        bctype = bcDict[mm[0]]["type"]
+        bctype = bcDict[mm[0]]["treatment type"]
         C._addBC2Zone(p, mm[0], bctype, subzone=mm)
 
     if dim == 2:
@@ -188,7 +189,7 @@ def _buildComponent(configDict):
     start = 0
     for c, m in enumerate(mp):
         dim1 = Internal.getZoneDim(m)
-        bctype = bcDict[m[0]]["type"]
+        bctype = bcDict[m[0]]["treatment type"]
         bc = Internal.newBC(m[0], parent=zbc, btype=bctype)
         Internal.newPointRange(value=(start+1,start+dim1[2]), parent=bc)
         start += dim1[2]
