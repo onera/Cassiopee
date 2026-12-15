@@ -14,7 +14,7 @@ from .Distributed import (
 __all__ = [
     'rank', 'size', 'master',
     'KCOMM', 'COMM_WORLD', 'SUM', 'MIN', 'MAX', 'LAND', 'LOR',
-    'setCommunicator', 'abort', 'barrier',
+    'abort', 'barrier',
     'send', 'isend', 'recv', 'requestWaitall', 'sendRecv', 'sendRecvC',
     'bcast', 'Bcast', 'gather', 'Gather',
     'reduce', 'Reduce', 'allreduce', 'Allreduce',
@@ -39,7 +39,6 @@ import os
 
 COMM_WORLD = MPI.COMM_WORLD
 KCOMM = COMM_WORLD
-
 rank = KCOMM.rank
 size = KCOMM.size
 master = (rank == 0)
@@ -57,17 +56,6 @@ def writeZones(t, fileName, format=None, proc=None, zoneNames=None, links=None):
     seq(Distributed.writeZones, t, fileName, format, proc, zoneNames, links)
     if master: print('done.')
     return None
-
-#==============================================================================
-# Change communicator
-#==============================================================================
-def setCommunicator(com):
-    """Set MPI communicator to com."""
-    global KCOMM, rank, size, master
-    KCOMM = com
-    rank = KCOMM.rank
-    size = KCOMM.size
-    master = (rank == 0)
 
 #==============================================================================
 # abort: terminate the entire MPI job immediately

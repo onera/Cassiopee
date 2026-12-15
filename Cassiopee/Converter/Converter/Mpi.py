@@ -72,9 +72,10 @@ if 'MPIRUN' in os.environ: # si MPIRUN=0, force sequentiel
         #print("Warning: Converter:Mpi: Sequential behaviour is forced by MPIRUN=0.")
 
 else: # try import (may fail - core or hang)
-    try: from .Mpi4py import *
+    try: 
+        from .Mpi4py import *
     except:
-        rank = 0; size = 1; KCOMM = None; COMM_WORLD = None
+        COMM_WORLD = None; KCOMM = None; rank = 0; size = 1
         master = True
         SUM = 0; MAX = 0; MIN = 0; LAND = 0; LOR = 0
         from .Distributed import (
@@ -133,6 +134,24 @@ else: # try import (may fail - core or hang)
 
 # Store state for trace
 TRACESTATE = { 'prevFullTime': None, 'method': 0, 'fileName': 'stdout', 'mem': True, 'cpu': True, 'master': True }
+
+#==============================================================================
+# Change communicator
+#==============================================================================
+def setCommunicator(com):
+    """Set MPI communicator to com."""
+    if COMM_WORLD is not None:
+        from . import Mpi4py
+        Mpi4py.KCOMM = com
+        Mpi4py.rank = com.rank
+        Mpi4py.size = com.size
+        Mpi4py.master = (com.rank == 0)
+        # because of static bind with from .Mpi4py import *
+        global rank, size, master
+        KCOMM = com
+        rank = com.rank
+        size = com.size
+        master = (com.rank == 0)
 
 #==============================================================================
 # IN: t: full/loaded skel/partial
