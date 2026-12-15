@@ -454,7 +454,7 @@ def createApp(win):
     B = TTK.Button(Frame, text="TRI", command=TRITFI)
     B.grid(row=1, column=2, columnspan=1, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Perform a TRI-TFI from 3 contours.')
-    #B = TK.Entry(Frame, textvariable=VARS[1], width=5)
+    #B = TTK.Entry(Frame, textvariable=VARS[1], width=5)
     #B.grid(row=1, column=2, sticky=TK.EW)
     #BB = CTK.infoBulle(parent=B, text='Weight of curve.')
 

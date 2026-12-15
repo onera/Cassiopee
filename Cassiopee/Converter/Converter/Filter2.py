@@ -73,8 +73,8 @@ def _addSizes2Tree(sizeTree, sizeData):
             _addSizes2Zone(z, zonePath, sizeData)
     return None
 
-def fixPointRanges(sizeTree):
-    """Swap start and end in PointRange and PointRangeDonor"""
+def _fixPointRanges(sizeTree):
+    """Swap start and end in PointRange and PointRangeDonor."""
     bases = Internal.getBases(sizeTree)
     for base in bases:
         baseName = Internal.getName(base)
@@ -90,23 +90,23 @@ def fixPointRanges(sizeTree):
                     if Internal.getNodeFromType1(gc, 'IndexRange_t') is not None:
                         transform = Internal.getValue(Internal.getNodeFromName1(gc, 'Transform'))
                         pointRange = Internal.getValue(Internal.getNodeFromName1(gc, 'PointRange'))
-                        pointRange_d = Internal.getValue(Internal.getNodeFromName1(gc, 'PointRangeDonor'))
+                        pointRangeD = Internal.getValue(Internal.getNodeFromName1(gc, 'PointRangeDonor'))
 
-                        donor_dir = abs(transform) - 1
-                        nb_points = pointRange[:,1] - pointRange[:,0]
-                        nb_points_d = numpy.sign(transform)*(pointRange_d[donor_dir,1] - pointRange_d[donor_dir,0])
-                        dir_to_swap = (nb_points != nb_points_d)
+                        donorDir = abs(transform) - 1
+                        nbPoints = pointRange[:,1] - pointRange[:,0]
+                        nbPointsD = numpy.sign(transform)*(pointRangeD[donorDir,1] - pointRangeD[donorDir,0])
+                        dirToSwap = (nbPoints != nbPointsD)
 
                         if gcPath < gcOppPath:
-                            dir_to_swap = dir_to_swap[donor_dir]
-                            pointRange_d[dir_to_swap, 0], pointRange_d[dir_to_swap, 1] = \
-                                pointRange_d[dir_to_swap, 1], pointRange_d[dir_to_swap, 0]
+                            dir_to_swap = dir_to_swap[donorDir]
+                            pointRangeD[dirToSwap, 0], pointRangeD[dirToSwap, 1] = \
+                                pointRangeD[dirToSwap, 1], pointRangeD[dirToSwap, 0]
                         elif gcPath > gcOppPath:
-                            pointRange[dir_to_swap, 0], pointRange[dir_to_swap, 1] = \
-                                pointRange[dir_to_swap, 1], pointRange[dir_to_swap, 0]
+                            pointRange[dirToSwap, 0], pointRange[dirToSwap, 1] = \
+                                pointRange[dirToSwap, 1], pointRange[dirToSwap, 0]
                         # If same base/zone, transform should be 1, 2, 3
                         else:
-                            assert (dir_to_swap == False).all()
+                            assert (dirToSwap == False).all()
 
 #=====================================================================
 # load un squelette sur le rank 0 et bcast
@@ -121,7 +121,7 @@ def loadCollectiveSizeTree(filename):
                                  dataShape=sizeData,
                                  format='bin_hdf')
         _addSizes2Tree(t, sizeData)
-        fixPointRanges(t)
+        _fixPointRanges(t)
     else: t = None
     t = Cmpi.bcast(t, root=0)
     return t
@@ -136,8 +136,8 @@ def newDistribution(distributions=dict(), parent=None):
         Internal.newDataArray(name, value, parent=distriNode)
     return distriNode
 
-def _createDistributionNodeFromDistrib(name, parent_node, distrib):
-    distribUd = newDistribution(parent=parent_node)
+def _createDistributionNodeFromDistrib(name, parentNode, distrib):
+    distribUd = newDistribution(parent=parentNode)
     Internal.newDataArray(name, value=distrib, parent=distribUd)
     return None
 
@@ -158,7 +158,7 @@ def uniformDistributionAt(nelt, i, ninterval):
         sup = inf + step
     return inf, sup
 
-def uniformDistribution(nelt, comm):
+def uniformDistribution(nelt):
     int_type = type(nelt)
     irank = int_type(Cmpi.rank)
     nrank = int_type(Cmpi.size)
@@ -173,20 +173,20 @@ def createDistributionNodeFromDistrib(name, parentNode, distrib):
     distribUd = newDistribution(parent=parentNode)
     Internal.newDataArray(name, value=distrib, parent=distribUd)
 
-def computeElementsDistribution(zone, comm):
+def computeElementsDistribution(zone):
     if Internal.getZoneType(zone) == 1: pass
     else:
         elts = Internal.getNodesFromType1(zone, 'Elements_t')
         for elt in elts:
             er = Internal.getNodeFromName1(elt, 'ElementRange')
-            n_totElmt = er[1][1] - er[1][0] + 1
-            createDistributionNode(n_totElmt, comm, 'Element', elt)
+            nTotElmt = er[1][1] - er[1][0] + 1
+            createDistributionNode(nTotElmt, 'Element', elt)
 
-def createDistributionNode(n_elt, comm, name, parent_node):
-    distrib = uniformDistribution(n_elt, comm)
-    createDistributionNodeFromDistrib(name, parent_node, distrib)
+def createDistributionNode(nelt, name, parentNode):
+    distrib = uniformDistribution(nelt)
+    createDistributionNodeFromDistrib(name, parentNode, distrib)
 
-def computePLPRDistribution(node, comm):
+def computePLPRDistribution(node):
     """Compute the distribution from PointList and PointRange."""
     PR = Internal.getNodeFromName1(node, 'PointRange')
     PR2 = Internal.getNodeFromName1(node, 'ElementRange')
@@ -195,44 +195,44 @@ def computePLPRDistribution(node, comm):
     if PR:
         PR = PR[1].ravel('k')
         PRLength = PR[1] - PR[0] + 1
-        createDistributionNode(PRLength, comm, 'Index', node)
+        createDistributionNode(PRLength, 'Index', node)
 
     if PR2:
         PR2 = PR2[1].ravel('k')
         PRLength = PR2[1] - PR2[0] + 1
-        createDistributionNode(PRLength, comm, 'Index', node)
+        createDistributionNode(PRLength, 'Index', node)
 
     if PL:
         PLS = Internal.getNodeFromName1(node, 'PointList#Size')
         PLSize = Internal.getValue(PLS).prod()
-        createDistributionNode(PLSize, comm, 'Index', node)
+        createDistributionNode(PLSize, 'Index', node)
 
-def _computeZoneDistribution(zone, comm):
+def _computeZoneDistribution(zone):
     nVertex = C.getNPts(zone)
     nCell = C.getNCells(zone)
-    distribVertex  = createDistributionNode(nVertex , comm, 'Vertex', zone)
-    distribCell = createDistributionNode(nCell, comm, 'Cell'  , zone)
-    computeElementsDistribution(zone, comm)
+    distribVertex  = createDistributionNode(nVertex , 'Vertex', zone)
+    distribCell = createDistributionNode(nCell, 'Cell'  , zone)
+    computeElementsDistribution(zone)
     #for zoneSubregion in Internal.getNodesFromType1(zone, 'ZoneSubRegion_t'):
-    #  computePList_or_prange_distribution(zoneSubregion, comm)
+    #  computePList_or_prange_distribution(zoneSubregion)
 
     for flowSol in Internal.getNodesFromType1(zone, 'FlowSolution_t'):
-        computePLPRDistribution(flowSol, comm)
+        computePLPRDistribution(flowSol)
 
     for zoneBC in Internal.getNodesFromType1(zone, 'ZoneBC_t'):
         for bc in Internal.getNodesFromType1(zoneBC, 'BC_t'):
-            computePLPRDistribution(bc, comm)
+            computePLPRDistribution(bc)
             for bcds in Internal.getNodesFromType1(bc, 'BCDataSet_t'):
-                computePLPRDistribution(bcds, comm)
+                computePLPRDistribution(bcds)
 
     for zoneGC in Internal.getNodesFromType1(zone, 'ZoneGridConnectivity_t'):
         gcs = Internal.getNodesFromType1(zoneGC, 'GridConnectivity_t') + Internal.getNodesFromType1(zoneGC, 'GridConnectivity1to1_t')
         for gc in gcs:
-            computePLPRDistribution(gc, comm)
+            computePLPRDistribution(gc)
 
-def _addDistributionInfo(t, comm=Cmpi.KCOMM):
+def _addDistributionInfo(t):
     for z in Internal.getZones(t):
-        _computeZoneDistribution(z, comm)
+        _computeZoneDistribution(z)
     return None
 
 #=============================================================
@@ -418,7 +418,7 @@ def createDataArrayFilter(distrib, dataShape=None):
     - In other cases (which should correspond to true 2d array or 3d array), the
       dataspace is created from combine method (flat in memory, block in file).
     """
-    if dataShape is None or len(dataShape) == 1: #Unstructured
+    if dataShape is None or len(dataShape) == 1: # Unstructured
         hdfDataSpace = createFlatDataspace(distrib)
     elif len(dataShape) == 2 and dataShape[0] == 1: # 1,N
         hdfDataSpace = createPointlistDataspace(distrib)
@@ -592,10 +592,10 @@ def createZoneBCFilter(zone, zonePath, hdfFilter):
                 bcdsPath = bcPath + "/" + bcds[0]
                 distrib_bcds_n = getDistribution(bcds)
 
-                if distrib_bcds_n is None: #BCDS uses BC distribution
+                if distrib_bcds_n is None: # BCDS uses BC distribution
                     distribData = distribBC
                     dataShape = bcShape
-                else: #BCDS has its own distribution
+                else: # BCDS has its own distribution
                     distribData = Internal.getNodeFromName1(distrib_bcds_n, 'Index')[1]
                     dataShape = PLPRSize(bcds)
 
@@ -728,11 +728,11 @@ def updateTreeWithPartialLoadDict(distTree, partialDictLoad):
         node = Internal.getNodeFromPath(distTree, path)
         node[1] = data
 
-def loadTreeFromFilter(filename, distTree, comm, hdfFilter):
+def loadTreeFromFilter(filename, distTree, hdfFilter):
     hdfFilterWithDim = {key: value for (key, value) in hdfFilter.items() \
                         if isinstance(value, (list, tuple))}
 
-    partialDictLoad = C.convertFile2PartialPyTreeFromPath(filename, hdfFilterWithDim, comm)
+    partialDictLoad = C.convertFile2PartialPyTreeFromPath(filename, hdfFilterWithDim, Cmpi.KCOMM)
     updateTreeWithPartialLoadDict(distTree, partialDictLoad)
 
     # > Match with callable
@@ -748,13 +748,13 @@ def loadTreeFromFilter(filename, distTree, comm, hdfFilter):
                 unlockedOnce = True
             except RuntimeError: # Not ready yet
                 pass
-        partialDictLoad = C.convertFile2PartialPyTreeFromPath(filename, nextHdfFilter, comm)
+        partialDictLoad = C.convertFile2PartialPyTreeFromPath(filename, nextHdfFilter, Cmpi.KCOMM)
         updateTreeWithPartialLoadDict(distTree, partialDictLoad)
         hdfFilterWithFunc = {key: value for (key, value) in nextHdfFilter.items() \
                              if not isinstance(value, (list, tuple))}
 
     if unlockedOnce is False:
-        raise RuntimeError("Something strange in the loading process.")
+        raise RuntimeError("Filter: something strange happened in the loading process.")
 
 def cleanDistributionInfo(distTree):
     bases = Internal.getBases(distTree)
@@ -780,7 +780,7 @@ def cleanDistributionInfo(distTree):
                 Internal._rmNodesByName1(zoneSol, ':CGNS#Distribution')
                 Internal._rmNodesByName1(zoneSol, 'PointList#Size')
 
-def saveTreeFromFilter(fileName, distTree, comm, hdfFilter):
+def saveTreeFromFilter(fileName, distTree, hdfFilter):
     hdfFilterWithDim = {key: value for (key, value) in hdfFilter.items() if isinstance(value, list)}
     hdfFilterWithFunc = {key: value for (key, value) in hdfFilter.items() if not isinstance(value, list)}
     #next_hdfFilter = dict()
@@ -790,7 +790,7 @@ def saveTreeFromFilter(fileName, distTree, comm, hdfFilter):
     # Dont save distribution info, but work on a copy to keep it for further use
     copyDistTree = Internal.copyRef(distTree)
     cleanDistributionInfo(copyDistTree)
-    C.convertPyTree2FilePartial(copyDistTree, fileName, comm, hdfFilterWithDim, ParallelHDF=True)
+    C.convertPyTree2FilePartial(copyDistTree, fileName, Cmpi.KCOMM, hdfFilterWithDim, ParallelHDF=True)
 
 #========================================================
 # resume
@@ -800,7 +800,7 @@ def loadAsChunks(fileName):
     _addDistributionInfo(distTree)
     hdfFilter = {}
     createTreeHdfFilter(distTree, hdfFilter)
-    loadTreeFromFilter(fileName, distTree, Cmpi.KCOMM, hdfFilter)
+    loadTreeFromFilter(fileName, distTree, hdfFilter)
     Cmpi._setProc(distTree, Cmpi.rank)
     return distTree
 
@@ -878,24 +878,27 @@ def chunk2part(dt):
 
     # extract zone periodic GC
     #zonegc = Internal.getNodeFromType1(z, 'ZoneGridConnectivity_t')
-    #gcs = [] # list of numpys PL
+    #gcs = [] # list of numpys PointList
+    #gcds = [] # list of numpys PointList of donors
     #rots = [] # rotation data
     #transs = [] # translation data
     #if zonegc is not None:
     #    GCs = Internal.getNodesFromType1(zonegc, 'GridConnectivity_t')
     #    for gc in GCs:
-    #        # is info loaded?
     #        info = Internal.getPeriodicInfo__(gc)
-    #        info = [], []
     #        rot, trans = info
     #        if rot != []:
     #            rots.append(rot)
     #            plist = Internal.getNodeFromName1(gc, 'PointList')
     #            gcs.append(plist[1].ravel('k'))
+    #            plist = Internal.getNodeFromName1(gc, 'PointListDonor')
+    #            gcds.append(plist[1].ravel('k'))
     #        if trans != []:
     #            transs.append(trans)
     #            plist = Internal.getNodeFromName1(gc, 'PointList')
     #            gcs.append(plist[1].ravel('k'))
+    #            plist = Internal.getNodeFromName1(gc, 'PointListDonor')
+    #            gcds.append(plist[1].ravel('k'))
 
     # perform chunk 2 part
     arrays.append([cx,cy,cz,ngonc,ngonso,nfacec,nfaceso,solc,sol,bcs,bcfields])
@@ -977,5 +980,5 @@ def mergeAndSave(distTree, fileName):
     """Save a distributed tree in one NGON zone."""
     hdfFilter = {}
     createTreeHdfFilter(distTree, hdfFilter)
-    saveTreeFromFilter(fileName, distTree, Cmpi.KCOMM, hdfFilter)
+    saveTreeFromFilter(fileName, distTree, hdfFilter)
     return None

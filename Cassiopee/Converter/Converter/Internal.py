@@ -62,7 +62,9 @@ VARNAME2CGNS = {
 
 # Known CGNS BC types
 KNOWNBCS = [
-    'BCWall', 'BCWallInviscid', 'BCWallViscous', 'BCWallViscousIsothermal',
+    'BCWall', 'BCWallInviscid', 'BCWallViscous',
+    'BCWallViscousAdiabatic', 'BCWallViscousIsothermal',
+    'BCWallViscousHeatFlux',
     'BCFarfield', 'BCExtrapolate', 'BCPeriodic',
     'BCInflow', 'BCInflowSubsonic', 'BCInflowSupersonic',
     'BCOutflow', 'BCOutflowSubsonic', 'BCOutflowSupersonic',
@@ -765,8 +767,11 @@ def newBC(name='BC', pointRange=None, pointList=None,
           btype='Null', family=None, parent=None):
   """Create a new BC node."""
   BCType_l = ['Null', 'UserDefined', 'BCGeneral', 'BCDirichlet',
-              'BCNeumann', 'BCExtrapolate', 'BCWallInviscid',
-              'BCWallViscousHeatFlux', 'BCWallViscousIsothermal',
+              'BCNeumann', 'BCExtrapolate',
+              'BCWallInviscid',
+              'BCWallViscousAdiabatic',
+              'BCWallViscousIsothermal',
+              'BCWallViscousHeatFlux',
               'BCWallViscous', 'BCWall',
               'BCInflowSubsonic', 'BCInflowSupersonic',
               'BCOutflowSubsonic', 'BCOutflowSupersonic',

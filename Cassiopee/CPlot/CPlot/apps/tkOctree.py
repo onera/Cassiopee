@@ -456,7 +456,7 @@ def createApp(win):
     rown+=1
     B = TTK.Button(Frame, text="Octree2Struct", command=octree2Struct)
     B.grid(row=rown, column=0, columnspan=1, sticky=TK.EW)
-    B = TK.Entry(Frame, textvariable=VARS[7], width=5)
+    B = TTK.Entry(Frame, textvariable=VARS[7], width=5)
     B.grid(row=rown, column=1, columnspan=1, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Number of points in each structured blocs.')
     B = TTK.OptionMenu(Frame, VARS[8], 'Match', 'Overlap1', 'Overlap2', 'AMR0', 'AMR1', 'AMR2')

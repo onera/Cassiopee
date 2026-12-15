@@ -405,7 +405,7 @@ def createApp(win):
     B = TTK.Label(Frame, text="Depth")
     B.grid(row=r, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Number of IBC front layers.')
-    #B = TK.Entry(Frame, textvariable=VARS[6], width=5)
+    #B = TTK.Entry(Frame, textvariable=VARS[6], width=5)
     B = TTK.OptionMenu(Frame, VARS[6], '1', '2', '3', '4', '5')
     B.grid(row=r, column=1, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Number of IBC front layers.')

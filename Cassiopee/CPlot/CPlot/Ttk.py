@@ -95,7 +95,7 @@ def setTheme(myTheme, masterWin, GENERALFONT, FRAMEFONT):
 # Create specific styles
 #=============================================================
 def createStyles(GENERALFONT, FRAMEFONT):
-    if ttk is not None: return
+    if ttk is None: return
     global BACKGROUNDCOLOR, FOREGROUNDCOLOR, ICONMODE
     style = ttk.Style()
     # Get theme colors
@@ -144,8 +144,12 @@ def createStyles(GENERALFONT, FRAMEFONT):
     style.configure("Horizontal.TKTREE.TScrollbar", width=10)
     # Red bg button#117864
     style.configure("RED.TButton", foreground='red')
-    # Red bg button
+    # Green bg button
     style.configure("GREEN.TButton", foreground='#117864')
+    # Entry style
+    style.configure("CUSTOM.TEntry", fieldbackgroud=BACKGROUNDCOLOR, foreground=FOREGROUNDCOLOR)
+    # Text style
+    style.configure("CUSTOM.TText", fieldbackgroud=BACKGROUNDCOLOR, foreground=FOREGROUNDCOLOR)
 
 #===========================================================
 # Set global style and create specific styles
@@ -258,7 +262,10 @@ def Checkbutton(*args, **kwargs):
 
 def Entry(*args, **kwargs):
     if ttk is None: return TK.Entry(*args, **kwargs)
-    else: return ttk.Entry(*args, **kwargs)
+    else:
+        e = ttk.Entry(*args, **kwargs)
+        e.configure(style='CUSTOM.TEntry')
+        return e
 
 # Pas de menu specifique en ttk
 def Menu(*args, **kwargs):
@@ -274,8 +281,8 @@ def Menubutton(*args, **kwargs):
 
 # Pas de texte specifique en ttk
 def Text(*args, **kwargs):
-    if ttk is None: return TK.Text(*args, **kwargs)
-    else: return TK.Text(*args, **kwargs)
+    # no ttk version of Text
+    return TK.Text(*args, **kwargs, bg=BACKGROUNDCOLOR, fg=FOREGROUNDCOLOR)
 
 def Radiobutton(*args, **kwargs):
     if ttk is None: TK.Radiobutton(*args, **kwargs)
@@ -296,8 +303,8 @@ def deselectRadioButton(B):
     else: B.state(["!selected"])
 
 def Label(*args, **kwargs):
-    if ttk is None: return TK.Label(*args, **kwargs)
-    else: return ttk.Label(*args, **kwargs)
+    # no ttk version of Label
+    return TK.Label(*args, **kwargs, bg=BACKGROUNDCOLOR, fg=FOREGROUNDCOLOR)
 
 def Scrollbar(*args, **kwargs):
     if ttk is None: return TK.Scrollbar(*args, **kwargs)
@@ -309,6 +316,10 @@ def Scrollbar(*args, **kwargs):
         b = ttk.Scrollbar(*args, **kwargs)
         #if width != 0: b.configure(style='TKTREE.TScrollbar')
         return b
+
+def Canvas(*args, **kwargs):
+    # no ttk version of Canvas
+    return TK.Canvas(*args, **kwargs, bg=BACKGROUNDCOLOR, fg=FOREGROUNDCOLOR)
 
 def Toplevel(*args, **kwargs):
     if ttk is None: return TK.Toplevel(*args, **kwargs)

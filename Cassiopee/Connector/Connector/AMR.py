@@ -134,7 +134,9 @@ def prepareAMRDataFV__(t_case, t, IBM_parameters=None, check=False, dim=3, local
 
 def prepareAMRDataDG__(t_case, t, IBM_parameters=None, check=False, dim=3, localDir='./', forceAlignment=False, isFastApproach=True):
     VPM = False
-
+    if Cmpi.master:
+        print("Important Warning: High-order DG/DGSEM spatial discretizations IBM preprocessing is in early development stages - no non-regression test cases have been generated.", flush=True)
+        print("Important Warning: This is a known issues and is expected to be addressed in the future - Please contact the Cassiopee Developer Team for more information. ", flush=True)
     (IBM_parameters, frontTypeIP, frontTypeDP, dir_sym, different_front_flag) = checkInputsIbmParam__(IBM_parameters)
 
     # VPM = volume penalization method - primarily used by Universidad Politécnica de Madrid (UPM)

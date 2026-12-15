@@ -40,7 +40,7 @@ def parseArgs():
     initParser = subparsers.add_parser(
         "init",
         aliases=["i"],
-        help="Initialize the working folder using a template name."
+        help="Initialize the working folder from a template."
     )
     initParser.add_argument(
         "template",
@@ -48,6 +48,19 @@ def parseArgs():
         type=checkInitTemplate__,
         default="cylinder",
         metavar="{" + ",".join(templateNames) + "}",
+    )
+    initParser.add_argument(
+        "-n",
+        "--name",
+        default=None,
+        metavar="NAME",
+        help="Name of the working directory (defaults to the template name).",
+    )
+    initParser.add_argument(
+        "-f",
+        "--force",
+        action="store_true",
+        help="Force initialization even if the working directory already exists.",
     )
 
     def checkPlotQuantity__(value):
@@ -68,7 +81,12 @@ def parseArgs():
         metavar="{" + ",".join(plot.PLOT_CHOICES) + "}",
     )
 
-    parser.add_argument(
+    runParser = subparsers.add_parser(
+        "run",
+        aliases=["r"],
+        help="Run simulation."
+    )
+    runParser.add_argument(
         "-s",
         "--stop-after-component",
         type=int,
@@ -76,6 +94,7 @@ def parseArgs():
         metavar="{0,1}",
         help="Stop after building the specified component.",
     )
+
     helpParser = subparsers.add_parser(
         "help",
         aliases=["h"],
@@ -169,6 +188,7 @@ def adapt(args):
     os.makedirs(outputFolder, exist_ok=True)
     outfile = configDict["files"]["out"]
     suffix = configDict["files"]["remesh"]
+    polynomialOrder = configDict["solver"]["polynomialOrder"]
     complexities = cycleParams["complexity"]
     nsubcycles = cycleParams["nsubcycles"]
     cIni = utils.getMaxComplexity(configDict=configDict)
@@ -216,12 +236,6 @@ def adapt(args):
             from . import components
             components._buildComponent(configDict)
             if args.stop_after_component == 1: sys.exit(0)
-            #components._buildComponent1(configDict)
-            #if args.stop_after_component == 1: sys.exit(0)
-            #components._buildComponent2(configDict)
-            #if args.stop_after_component == 2: sys.exit(0)
-            #components._buildComponent3(configDict)
-            #if args.stop_after_component == 3: sys.exit(0)
         except Exception as e:
             print(configDict)
             print(f"Error: {e}.")
@@ -268,7 +282,7 @@ def adapt(args):
                 "-i", inputFilename,
                 "-o", os.path.join(outputFolder, f"{prefix}_{jsc}.h5"),
                 "-l", os.path.join(outputFolder, f"{prefix}_{jsc}.dat"),
-                "-p", "1",
+                "-p", str(polynomialOrder),
                 "--AV", str(artificialViscosity),
             ]
             if ic > 0 or jsc > 0:
@@ -294,8 +308,8 @@ def adapt(args):
                 "-i", os.path.join(outputFolder, f"{prefix}_{jsc}.h5"),
                 "-t", os.path.join(outputFolder, f"{prefix}_{jsc}{suffix}.h5"),
                 "-o", os.path.join(outputFolder, f"{prefix}_{jsc}{suffix}.h5"),
-                "--p_in", "1",
-                "--p_out", "1",
+                "--p_in", str(polynomialOrder),
+                "--p_out", str(polynomialOrder),
             ]
 
             # Run all 3 stages
@@ -317,22 +331,28 @@ def main():
             print("Aborted.")
             sys.exit(0)
     args, parser, subparsers = parseArgs()
-    if args.command in ("help", "h"):
+    if args.command in ("clean", "c"):
+        confirm__("Clean output files?")
+        utils.cleanWorkingFolder()
+    elif args.command in ("init", "i"):
+        folderName = args.template if args.name is None else args.name
+        confirm__(f"Initilize working folder '{folderName}' from template "
+                  f"'{args.template}'?")
+        utils.initWorkingFolder(args.template, folderName=folderName,
+                                force=args.force)
+    elif args.command in ("run", "r"):
+        adapt(args)
+    elif args.command in ("plot", "p"):
+        plot.plot(args.quantities)
+    elif args.command in ("help", "h"):
         if args.topic:
             subparsers.choices[args.topic].print_help()
         else:
             parser.print_help()
         return
-    elif args.command in ("clean", "c"):
-        confirm__("Clean output files?")
-        utils.cleanWorkingFolder()
-    elif args.command in ("init", "i"):
-        confirm__(f"Initilize working folder for '{args.template}'?")
-        utils.initWorkingFolder(args.template)
-    elif args.command in ("plot", "p"):
-        plot.plot(args.quantities)
     else:
-        adapt(args)
+        parser.print_help()
+        sys.exit(1)
 
 
 if __name__ == "__main__":

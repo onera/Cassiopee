@@ -3,11 +3,18 @@ import KCore.Dist as Dist
 import Converter.Mpi as Cmpi
 
 import os
+from pathlib import Path
 import glob
 import shutil
 import json
-import yaml
-from pathlib import Path
+try: import yaml
+except ImportError: yaml = None
+try: import tomllib
+except ImportError:
+    try: import tomli as tomllib
+    except ImportError: tomllib = None
+try: import tomli_w
+except ImportError: tomli_w = None
 
 __all__ = [
     "readConfigDict",
@@ -21,25 +28,33 @@ __all__ = [
     "getComplexityList",
     "getFilename",
     "cleanWorkingFolder",
+    "initWorkingFolder",
 ]
 
 
 def readConfigDict(filename):
-    """Read a configuration dictionary in JSON or YAML format."""
+    """Read a configuration dictionary in JSON, YAML or TOML format."""
     filename = Path(filename)
     if filename.suffix == ".yaml":
+        if yaml is None:
+            raise ImportError("YAML support requires pyyaml.")
         with filename.open("r", encoding="utf-8") as f:
             configDict = yaml.safe_load(f)
     elif filename.suffix == ".json":
         with filename.open("r", encoding="utf-8") as f:
             configDict = json.load(f)
+    elif filename.suffix == ".toml":
+        if tomllib is None:
+            raise ImportError("TOML support requires tomllib.")
+        with filename.open("rb") as f:
+            configDict = tomllib.load(f)
     else:
         raise IOError(
             f"readConfigDict: file format of {filename} not supported."
         )
     return configDict
 
-def toFloat__(filename, value, key, allowNone=False):
+def asFloat__(filename, value, key, allowNone=False):
     """Cast a value to a float, optionally allowing None."""
     if value is None and allowNone:
         return None
@@ -48,7 +63,7 @@ def toFloat__(filename, value, key, allowNone=False):
     except (TypeError, ValueError):
         raise ValueError(f"Invalid value for '{key}' in {filename}: {value!r}.")
 
-def toBool__(filename, value, key, allowNone=False):
+def asBool__(filename, value, key, allowNone=False):
     """Cast a value to a boolean, optionally allowing None."""
     if value is None and allowNone:
         return None
@@ -57,7 +72,7 @@ def toBool__(filename, value, key, allowNone=False):
     except (TypeError, ValueError):
         raise ValueError(f"Invalid value for '{key}' in {filename}: {value!r}.")
 
-def toInt__(filename, value, key, allowNone=False):
+def asInt__(filename, value, key, allowNone=False):
     """Cast a value to an int, optionally allowing None."""
     if value is None and allowNone:
         return None
@@ -73,6 +88,10 @@ def toInt__(filename, value, key, allowNone=False):
     except (TypeError, ValueError, OverflowError):
         raise ValueError(f"Invalid value for '{key}' in {filename}: {value!r}.")
 
+def asList__(value):
+    if value is None: return []
+    return [value] if isinstance(value, (int, float, str)) else list(value)
+
 def loadConfig(filename="config.yaml"):
     """Load the user config data, check its validity and fill the missing
     optional values."""
@@ -83,7 +102,7 @@ def checkConfig(filename, userConfigDict):
     """Check the validity of the user config data and fill the missing optional
     values.
     1. Load default provisions: Adapt/config/config.json.
-    2. Recursively merge the user's YAML values into the defaults.
+    2. Recursively merge the user's values into the defaults.
     3. Validate and return the resulting configuration.
     """
     # Read defaults
@@ -100,12 +119,12 @@ def checkConfig(filename, userConfigDict):
         raise KeyError(f"'hpc.nprocs' entry missing in {filename}.")
     if "nthreads" not in hpc:
         raise KeyError(f"'hpc.nthreads' entry missing in {filename}.")
-    configDict["hpc"]["nprocs"] = toInt__(
+    configDict["hpc"]["nprocs"] = asInt__(
         filename,
         hpc["nprocs"],
         "hpc.nprocs"
     )
-    configDict["hpc"]["nthreads"] = toInt__(
+    configDict["hpc"]["nthreads"] = asInt__(
         filename,
         hpc["nthreads"],
         "hpc.nthreads"
@@ -129,7 +148,7 @@ def checkConfig(filename, userConfigDict):
     if not isinstance(umesh, dict):
         raise TypeError(f"'initialMesh' must be a dictionary in {filename}.")
     for key, default in configDict["initialMesh"].items():
-        configDict["initialMesh"][key] = toFloat__(
+        configDict["initialMesh"][key] = asFloat__(
             filename,
             umesh.get(key, default),
             f"initialMesh.{key}",
@@ -154,7 +173,7 @@ def checkConfig(filename, userConfigDict):
     if not isinstance(ubmesh, dict):
         raise TypeError(f"'backMesh' must be a dictionary in {filename}.")
     for key, default in configDict["backMesh"].items():
-        configDict["backMesh"][key] = toFloat__(
+        configDict["backMesh"][key] = asFloat__(
             filename,
             ubmesh.get(key, default),
             f"backMesh.{key}",
@@ -185,24 +204,41 @@ def checkConfig(filename, userConfigDict):
         if not isinstance(ucycles[key], list):
             raise TypeError(f"'cycles.{key}' must be a list in {filename}.")
         configDict["cycles"][key] = [
-            toInt__(filename, value, f"cycles.{key}") for value in ucycles[key]
+            asInt__(filename, value, f"cycles.{key}") for value in ucycles[key]
         ]
 
     # Solver settings (optional)
+    ncomplexities = len(configDict["cycles"]["complexity"])
     usolver = userConfigDict.setdefault("solver", {})
     if not isinstance(usolver, dict):
         raise TypeError(f"'solver' must be a dictionary in {filename}.")
-    if "residualReduction" in usolver:
-        configDict["solver"]["residualReduction"] = toFloat__(
+
+    solverKeys = {
+        "residualReduction": asFloat__,
+        "maxIterations": asInt__
+    }
+    for key, castFunc in solverKeys.items():
+        if key in usolver:
+            configDict["solver"][key] = usolver[key]
+        configDict["solver"][key] = asList__(configDict["solver"][key])
+        lenkey = len(configDict["solver"][key])
+        if lenkey == 1:
+            configDict["solver"][key] *= ncomplexities
+        elif lenkey != ncomplexities:
+            raise TypeError(f"'solver.{key}' must be a list of "
+                            f"length ncomplexities={ncomplexities}.")
+        for i in range(ncomplexities):
+            configDict["solver"][key][i] = castFunc(
+                filename,
+                configDict["solver"][key][i],
+                f"solver.{key}[{i}]"
+            )
+
+    if "polynomialOrder" in usolver:
+        configDict["solver"]["polynomialOrder"] = asInt__(
             filename,
-            usolver["residualReduction"],
-            f"solver.{key}"
-        )
-    if "maxIterations" in usolver:
-        configDict["solver"]["maxIterations"] = toInt__(
-            filename,
-            usolver["maxIterations"],
-            f"solver.{key}"
+            usolver["polynomialOrder"],
+            "solver.polynomialOrder"
         )
 
     # Remeshing parameters (optional)
@@ -213,11 +249,11 @@ def checkConfig(filename, userConfigDict):
     intKeys = []
     for key, default in configDict["remeshingParameters"].items():
         if key in boolKeys:
-            castFunc = toBool__
+            castFunc = asBool__
         elif key in intKeys:
-            castFunc = toInt__
+            castFunc = asInt__
         else:
-            castFunc = toFloat__
+            castFunc = asFloat__
         configDict["remeshingParameters"][key] = castFunc(
             filename,
             uparams.get(key, default),
@@ -229,7 +265,7 @@ def checkConfig(filename, userConfigDict):
     ugas = userConfigDict.setdefault("gas", {})
     if not isinstance(ugas, dict):
         raise TypeError(f"'gas' must be a dictionary in {filename}.")
-    configDict["gas"]["gamma"] = toFloat__(
+    configDict["gas"]["gamma"] = asFloat__(
         filename,
         ugas.get("gamma", 1.4),
         "gas.gamma"
@@ -247,10 +283,17 @@ def checkConfig(filename, userConfigDict):
     outFilename = f".{outFilename}Full{ext}"
     if ext == ".yaml":
         with Path(outFilename).open("w", encoding="utf-8") as f:
+            if yaml is None:
+                raise ImportError("YAML support requires pyyaml.")
             yaml.safe_dump(configDict, f, sort_keys=False, allow_unicode=True)
-    else:
+    elif ext == ".json":
         with Path(outFilename).open("w", encoding="utf-8") as f:
-            json.dumps(configDict, f, sort_keys=False, allow_unicode=True)
+            json.dump(configDict, f, sort_keys=False, ensure_ascii=False, indent=4)
+    elif ext == ".toml":
+        if tomli_w is None:
+            raise ImportError("TOML support requires tomli_w.")
+        with Path(outFilename).open("wb") as f:
+            tomli_w.dump(configDict, f)
     return configDict
 
 def printConfig(configDict):
@@ -428,12 +471,20 @@ def cleanWorkingFolder(configDict=None):
     print("Done.", flush=True)
     return None
 
-def initWorkingFolder(templateName):
-    """Copy a template into the working folder"""
+def initWorkingFolder(templateName, folderName, force=False):
+    """Copy a template into a new working folder"""
     installPath = Dist.getInstallPath()
     templatesDir = os.path.join(installPath, "Apps", "Adapt", "templates")
-    print("Copying template files into working folder:")
-    wd = getWorkingDir()
+    wd = os.path.join(getWorkingDir(), folderName)
+    try:
+        os.makedirs(wd, exist_ok=force)
+    except FileExistsError:
+        print(f"Working directory '{wd}' already exists. Use --force to overwrite.")
+        return
+    except OSError as e:
+        print(f"Failed to initialize working directory '{wd}': {e}.")
+        return
+    print(f"Copying template files into working folder '{wd}':")
     filenames = (
         "config.yaml",
         "solver.yaml",
@@ -447,7 +498,7 @@ def initWorkingFolder(templateName):
             shutil.copyfile(src, dst)
             print(f"  - {filename} copied.")
         except OSError as e:
-            print(f"Cannot copy {src} to {dst}: {e}")
+            print(f"Cannot copy {src} to {dst}: {e}.")
             pass
 
     templateDir = os.path.join(templatesDir, templateName)
@@ -458,6 +509,6 @@ def initWorkingFolder(templateName):
             shutil.copyfile(filename.path, dst)
             print(f"  - {filename.name} copied.")
         except OSError as e:
-            print(f"Cannot copy {filename.path} to {dst}: {e}")
+            print(f"Cannot copy {filename.path} to {dst}: {e}.")
     print("Done.", flush=True)
     return None

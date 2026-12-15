@@ -227,7 +227,7 @@ def createApp(win):
             if (len(vars[0])>0): VARS[0].set(vars[0][0])
 
     # - nlevels -
-    #B = TK.Label(Frame, text="Nlevels:")
+    #B = TTK.Label(Frame, text="Nlevels:")
     #B.grid(row=1, column=0, sticky=TK.EW)
     B = TTK.Entry(Frame, textvariable=VARS[1], width=7)
     BB = CTK.infoBulle(parent=B, text='Number of levels.')

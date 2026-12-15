@@ -7,12 +7,12 @@ def main():
     e = T1.Scalar('e')
     e.range = [10., 14., 0.1]
 
-    # body
+    # Body
     naca1 = T1.Naca('naca1', e=e)
-    wall1 = T1.Sketch('wall1', [naca1])
+    wall1 = T1.Sketch('wall1', [naca1], bctype='BCWallViscousAdiabatic')
     wall1.reverse()
 
-    # exterior
+    # Exterior
     dfar = 10
     P1 = T1.Point('P1', (-dfar,-dfar,0))
     P2 = T1.Point('P2', (dfar,-dfar,0))
@@ -22,7 +22,7 @@ def main():
     l2 = T1.Line('l2', P2, P3)
     l3 = T1.Line('l3', P3, P4)
     l4 = T1.Line('l4', P4, P1)
-    farfield1 = T1.Sketch('farfield1', [l1,l2,l3,l4])
+    farfield1 = T1.Sketch('farfield1', [l1,l2,l3,l4], bctype='BCFarfield')
     farfield1.reverse()
 
     Mach = T1.Scalar('Mach')

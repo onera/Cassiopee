@@ -95,8 +95,9 @@ class Node:
         if expandable_flag and sw.line_flag and sw.plus_icon and sw.minus_icon:
             self.indic=sw.create_image(x-sw.dist_x, y, image=sw.plus_icon)
         # add label
-        self.label=sw.create_text(x+sw.text_offset, y, text=label,
-                                  anchor='w', font=CTK.TEXTFONT)
+        self.label = sw.create_text(x+sw.text_offset, y, text=label,
+                                    anchor='w', font=CTK.TEXTFONT,
+                                    fill="black")
         # single-click to expand/collapse
         if self.indic:
             sw.tag_bind(self.indic, '<Button-1>', self.PVT_click)
@@ -1454,6 +1455,8 @@ def createApp(win):
              root_id=[],
              root_label='tree',
              get_contents_callback=get_contents,
+             #background=TTK.BACKGROUNDCOLOR,
+             background="White",
              width=aw, height=ah)
     B.bind('<MouseWheel>', onMouseWheel)
     B.bind('<Button-4>', onMouseWheel)
@@ -1473,7 +1476,7 @@ def createApp(win):
     sb.configure(command=B.xview)
 
     # - update button -
-    #B = TK.Button(Frame, text="Update tree", command=updateApp)
+    #B = TTK.Button(Frame, text="Update tree", command=updateApp)
     #B.grid(row=2, column=0, sticky=TK.EW)
 
 #==============================================================================

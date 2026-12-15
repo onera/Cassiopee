@@ -7,7 +7,9 @@
 # optional: MPEG, OSMesa
 #=============================================================================
 import os
+import shutil
 from setuptools import setup
+from setuptools.command.build_py import build_py
 from importlib.util import spec_from_file_location, module_from_spec
 import KCore.Dist as Dist
 
@@ -18,6 +20,23 @@ def loadModuleFromPath(modname):
     mod = module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+class build_py_copy_scons(build_py):
+    folders = ("themes", "Shaders")
+    def run(self):
+        super().run()
+        for folder in self.folders:
+            src = os.path.join(Dist.getInstallPath(), "CPlot", folder)
+            dst = os.path.join(self.build_lib, "CPlot", folder)
+            shutil.copytree(src, dst, dirs_exist_ok=True)
+
+    def get_outputs(self, include_bytecode=1):
+        outputs = super().get_outputs(include_bytecode)
+        dst = os.path.join(self.build_lib, "CPlot")
+        for folder in self.folders:
+            for root, _, files in os.walk(os.path.join(dst, folder)):
+                outputs.extend(os.path.join(root, f) for f in files)
+        return list(dict.fromkeys(outputs))
 
 # Write setup.cfg file
 Dist.writeSetupCfg()
@@ -115,5 +134,6 @@ if OSMesa:
 # Setup
 setup(
     ext_modules=extensionsList,
+    cmdclass={"build_py": build_py_copy_scons},
     **Dist.getPyprojectLicenseOptions()
 )

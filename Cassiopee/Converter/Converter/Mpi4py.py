@@ -14,7 +14,7 @@ from .Distributed import (
 __all__ = [
     'rank', 'size', 'master',
     'KCOMM', 'COMM_WORLD', 'SUM', 'MIN', 'MAX', 'LAND', 'LOR',
-    'setCommunicator', 'abort', 'barrier',
+    'abort', 'barrier',
     'send', 'isend', 'recv', 'requestWaitall', 'sendRecv', 'sendRecvC',
     'bcast', 'Bcast', 'gather', 'Gather',
     'reduce', 'Reduce', 'allreduce', 'Allreduce',
@@ -39,7 +39,6 @@ import os
 
 COMM_WORLD = MPI.COMM_WORLD
 KCOMM = COMM_WORLD
-
 rank = KCOMM.rank
 size = KCOMM.size
 master = (rank == 0)
@@ -53,20 +52,10 @@ LOR = MPI.LOR
 # version collective
 def writeZones(t, fileName, format=None, proc=None, zoneNames=None, links=None):
     """Write zones in parallel."""
-    if rank == 0: print('Writing '+fileName+'...', end='')
+    if master: print('Writing '+fileName+'...', end='')
     seq(Distributed.writeZones, t, fileName, format, proc, zoneNames, links)
-    if rank == 0: print('done.')
+    if master: print('done.')
     return None
-
-#==============================================================================
-# Change communicator
-#==============================================================================
-def setCommunicator(com):
-    """Set MPI communicator to com."""
-    global KCOMM, rank, size
-    KCOMM = com
-    rank = KCOMM.rank
-    size = KCOMM.size
 
 #==============================================================================
 # abort: terminate the entire MPI job immediately
@@ -567,12 +556,12 @@ def getSizeOf(data, op='sum'):
 def convertFile2SkeletonTree(fileName, format=None, maxFloatSize=5,
                              maxDepth=-1, links=None):
     """Read a file and return a skeleton tree."""
-    if rank == 0: exists = int(os.path.exists(fileName))
+    if master: exists = int(os.path.exists(fileName))
     else: exists = 1
     exists = bcast(exists, root=0)
     if not exists: raise IOError("convertFile2SkeletonTree: file %s not found."%fileName)
 
-    if rank == 0: t = Distributed.convertFile2SkeletonTree(fileName, format, maxFloatSize, maxDepth, None, links)
+    if master: t = Distributed.convertFile2SkeletonTree(fileName, format, maxFloatSize, maxDepth, None, links)
     else: t = None
     t = KCOMM.bcast(t)
     if links is not None:
@@ -587,20 +576,20 @@ def convertFile2SkeletonTree(fileName, format=None, maxFloatSize=5,
 #==============================================================================
 def convertFile2PyTree(fileName, format=None, proc=None):
     """Read a file and return a full tree or partial tree."""
-    if rank == 0: exists = int(os.path.exists(fileName))
+    if master: exists = int(os.path.exists(fileName))
     else: exists = 1
     exists = bcast(exists, root=0)
     if not exists: raise IOError("convertFile2PyTree: file %s not found."%fileName)
 
     if proc is None: # load full tree on all procs
-        if rank == 0: t = C.convertFile2PyTree(fileName, format)
+        if master: t = C.convertFile2PyTree(fileName, format)
         else: t = None
         t = KCOMM.bcast(t)
     else:
         t = convertFile2SkeletonTree(fileName, format)
-        if rank == 0: print('Reading %s...'%fileName, end='')
+        if master: print('Reading %s...'%fileName, end='')
         _readZones(t, fileName, rank=proc)
-        if rank == 0: print("done.")
+        if master: print("done.")
         _convert2PartialTree(t, rank=proc)
     return t
 
@@ -616,7 +605,7 @@ def _merge__(t):
             b[2] = out
         KCOMM.send(tp, dest=0)
         return t
-    if rank == 0:
+    if master:
         for i in range(1, size):
             ret = KCOMM.recv(source=i)
             if ret is not None:
@@ -641,7 +630,7 @@ def convertPyTree2File(t, fileName, format=None, links=[],
     if merge: tp = _merge__(tp)
 
     nzones = len(Internal.getZones(tp))
-    if rank == 0:
+    if master:
         if nzones > 0:
             C.convertPyTree2File(tp, fileName, format=format, links=links, isize=isize, rsize=rsize); go = 1
         else: go = 0
@@ -661,7 +650,7 @@ def convertPyTree2File(t, fileName, format=None, links=[],
 # Execute sequentiellement F sur tous les procs
 #==============================================================================
 def seq(F, *args):
-    if rank == 0:
+    if master:
         F(*args)
         if size > 1: KCOMM.send(1, dest=1)
     else:
@@ -674,7 +663,7 @@ def seq(F, *args):
 # Print uniquement du proc 0
 #==============================================================================
 def print0(*args):
-    if rank == 0: print(*args)
+    if master: print(*args)
 
 #==============================================================================
 # Print sur tous les procs sequentiellement

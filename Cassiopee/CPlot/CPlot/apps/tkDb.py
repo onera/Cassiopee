@@ -171,7 +171,7 @@ def createApp(win):
     F = TTK.Frame(Frame, borderwidth=0)
     F.columnconfigure(0, weight=1)
     if ttk is None:
-        B = TK.Entry(F, textvariable=VARS[0])
+        B = TTK.Entry(F, textvariable=VARS[0])
         B.grid(sticky=TK.EW)
         F.bind('<Return>', setParameterName)
         F.grid(row=0, column=1, sticky=TK.EW)

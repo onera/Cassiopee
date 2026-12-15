@@ -26,18 +26,10 @@ pacman -S --noconfirm --needed \
   ucrt64/mingw-w64-ucrt-x86_64-python-mpi4py
 ```
 
-<!-- For optional tigl:
-```sh
-pacman -S mingw64/mingw-w64-x86_64-libxml2
-pacman -S mingw-w64-x86_64-python-libxstl
-pacman -S mingw64/mingw-w64-x86_64-boost
-pacman -S mingw64/mingw-w64-x86_64-sympy
-``` -->
-
 and export system paths (if not already done):
 ```sh
-export PATH=/mingw64/bin:$PATH
-export LD_LIBRARY_PATH=/mingw64/lib:$LD_LIBRARY_PATH
+export PATH=/ucrt64/bin:$PATH
+export LD_LIBRARY_PATH=/ucrt64/lib:$LD_LIBRARY_PATH
 ```
 
 ## Install Cassiopee

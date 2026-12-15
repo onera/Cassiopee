@@ -186,8 +186,8 @@ ClbQghfEYAY1uEEOdtCDHwRhCEUIloAAADs=
     scrollbar = TTK.Scrollbar(winl, orient=TK.VERTICAL, width=10)
     scrollbar.grid(sticky=TK.NSEW, row=0, column=1)
 
-    textWidget = TK.Text(winl, yscrollcommand=scrollbar.set,
-                         width=43, height=20)
+    textWidget = TTK.Text(winl, yscrollcommand=scrollbar.set,
+                          width=43, height=20)
     textWidget.tag_config('title', justify=TK.CENTER, foreground='blue')
     textWidget.grid(sticky=TK.NSEW, row=0, column=0)
     scrollbar.config(command=textWidget.yview)
@@ -289,7 +289,7 @@ def activation():
     xpos = winl.master.winfo_rootx()+45
     ypos = winl.master.winfo_rooty()+45
     winl.geometry("%+d%+d" % (xpos, ypos))
-    textWidget = TK.Text(winl, width=50, height=6)
+    textWidget = TTK.Text(winl, width=50, height=6)
     d = checkKey()
     if d == 0: version = 'open source'
     else:
@@ -303,7 +303,7 @@ def activation():
     textWidget.grid(sticky=TK.NSEW, row=0, column=0, columnspan=2)
     V = TK.StringVar(winl); V.set('')
     AVARS.append(V)
-    entry = TK.Entry(winl, textvariable=V)
+    entry = TTK.Entry(winl, textvariable=V)
     entry.grid(row=1, column=0, columnspan=2, sticky=TK.EW)
     B = TTK.Button(winl, text="Submit", command=submitKey)
     BB = CTK.infoBulle(parent=B, text='Submit key.')
@@ -410,8 +410,8 @@ def displayErrors(errors, header=''):
         #ERRORWINDOW.bind("<Destroy>", _destroyErrorWindow)
         scrollbar = TTK.Scrollbar(ERRORWINDOW, orient=TK.VERTICAL, width=10)
         scrollbar.grid(sticky=TK.NSEW, row=0, column=1)
-        myText = TK.Text(ERRORWINDOW, yscrollcommand=scrollbar.set,
-                         width=40, height=20)
+        myText = TTK.Text(ERRORWINDOW, yscrollcommand=scrollbar.set,
+                          width=40, height=20)
         myText.tag_config("Title", foreground="blue")
         myText.mark_set('START', TK.INSERT)
         myText.mark_gravity('START', TK.LEFT)
@@ -580,29 +580,29 @@ def openMailWindow():
         MAILWINDOW.geometry("%+d%+d" % (xpos, ypos))
         #MAILWINDOW.protocol("WM_DELETE_WINDOW", cancelMail)
         #MAILWINDOW.bind("<Destroy>", destroyMailWindow)
-        B = TK.Label(MAILWINDOW, text="From:")
+        B = TTK.Label(MAILWINDOW, text="From:")
         B.grid(row=0, column=0, sticky=TK.EW)
-        B = TK.Text(MAILWINDOW, width=40, height=1)
+        B = TTK.Text(MAILWINDOW, width=40, height=1)
         BB = CTK.infoBulle(parent=B, text='Your email-adress: toto@tata.com')
         B.grid(row=0, column=1, columnspan=2, sticky=TK.EW)
         if 'mailMe' in CTK.PREFS: B.insert(TK.END, CTK.PREFS['mailMe'])
         mailData['meWidget'] = B
-        B = TK.Label(MAILWINDOW, text="To:")
+        B = TTK.Label(MAILWINDOW, text="To:")
         B.grid(row=1, column=0, sticky=TK.EW)
-        B = TK.Text(MAILWINDOW, width=40, height=2)
+        B = TTK.Text(MAILWINDOW, width=40, height=2)
         BB = CTK.infoBulle(parent=B, text='Cassiopee support: cassiope@onera.fr')
         B.grid(row=1, column=1, columnspan=2, sticky=TK.EW)
         if 'mailFriends' in CTK.PREFS: B.insert(TK.END, CTK.PREFS['mailFriends'])
         mailData['friendWidget'] = B
-        B = TK.Label(MAILWINDOW, text="Title:")
+        B = TTK.Label(MAILWINDOW, text="Title:")
         B.grid(row=2, column=0, sticky=TK.EW)
-        B = TK.Text(MAILWINDOW, width=40, height=1)
+        B = TTK.Text(MAILWINDOW, width=40, height=1)
         B.grid(row=2, column=1, columnspan=2, sticky=TK.EW)
         if 'mailTitle' in CTK.PREFS: B.insert(TK.END, CTK.PREFS['mailTitle'])
         mailData['titleWidget'] = B
-        B = TK.Label(MAILWINDOW, text="Message:")
+        B = TTK.Label(MAILWINDOW, text="Message:")
         B.grid(row=3, column=0, sticky=TK.EW)
-        B = TK.Text(MAILWINDOW, width=40, height=5)
+        B = TTK.Text(MAILWINDOW, width=40, height=5)
         B.grid(row=3, column=1, columnspan=2, sticky=TK.EW)
         mailData['messageWidget'] = B
         B = TTK.Button(MAILWINDOW, text="Cancel", command=cancelMail)
@@ -781,14 +781,14 @@ def openDocWindow():
         B = TTK.Button(DOCWINDOW, text="File:", command=openDocFile)
         BB = CTK.infoBulle(parent=B, text='Open an existing document file.')
         B.grid(row=0, column=0, sticky=TK.EW)
-        B = TK.Text(DOCWINDOW, width=40, height=1)
+        B = TTK.Text(DOCWINDOW, width=40, height=1)
         B.grid(row=0, column=1, columnspan=2, sticky=TK.EW)
         BB = CTK.infoBulle(parent=B, text='Put here your document name (mydoc.odt).')
         if 'docName' in CTK.PREFS: B.insert(TK.END, CTK.PREFS['docName'])
         docData['docWidget'] = B
-        B = TK.Label(DOCWINDOW, text="Text:")
+        B = TTK.Label(DOCWINDOW, text="Text:")
         B.grid(row=1, column=0, sticky=TK.EW)
-        B = TK.Text(DOCWINDOW, width=40, height=5)
+        B = TTK.Text(DOCWINDOW, width=40, height=5)
         B.grid(row=1, column=1, columnspan=2, sticky=TK.EW)
         docData['textWidget'] = B
         if 'docText' in CTK.PREFS:
@@ -1384,7 +1384,7 @@ def openRenderPanel():
         label9.grid(row=0, column=8, sticky=TK.EW)
 
         # -- Filters --
-        B = TK.Entry(RENDERPANEL, textvariable=VARS[9], width=40)
+        B = TTK.Entry(RENDERPANEL, textvariable=VARS[9], width=40)
         B.bind('<KeyRelease>', filterZones)
         B.grid(row=3, column=0, columnspan=9, sticky=TK.EW)
         BB = CTK.infoBulle(parent=B, text='Filter zones by this regexp.')
@@ -1726,7 +1726,7 @@ def openLoadPanel(event=None):
         B.grid(row=2, column=1, sticky=TK.EW)
         BB = CTK.infoBulle(parent=B, text='Unload zones.')
 
-        B = TK.Entry(F, textvariable=OVARS[2], width=40)
+        B = TTK.Entry(F, textvariable=OVARS[2], width=40)
         B.bind('<KeyRelease>', filterZoneList)
         B.grid(row=3, column=0, columnspan=2, sticky=TK.EW)
         BB = CTK.infoBulle(parent=B, text='Filter zones by this regexp.')
@@ -1751,7 +1751,7 @@ def openLoadPanel(event=None):
         B.grid(row=2, column=4, sticky=TK.EW)
         BB = CTK.infoBulle(parent=B, text='Unload vars.')
 
-        B = TK.Entry(F, textvariable=OVARS[1], width=40)
+        B = TTK.Entry(F, textvariable=OVARS[1], width=40)
         B.bind('<KeyRelease>', filterVarList)
         B.grid(row=3, column=3, columnspan=2, sticky=TK.EW)
         BB = CTK.infoBulle(parent=B, text='Filter vars by this regexp.')
