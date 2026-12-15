@@ -71,14 +71,10 @@ occ_cassiopee = env.StaticLibrary('occ_cassiopee', srcs.srcs)
 modDir = 'build/'+prod
 dp0 = env.Install(modDir, occ_cassiopee)        
 
-# DBX
-allMods = Dist.getOCCModules(OCCIncDir)
-
-
 if OCCPresent:
     env.Alias(target="install", source=[dp0])
 else: # try local compilation of occ
-    allMods = Dist.getOCCModules(OCCIncDir)
+    allMods = Dist.getOCCModules(OCCIncDir, OCCLibDir)
     mod_srcs = {}
     for m in allMods:
         mod_srcs[m] = srcs.getFiles(m)

@@ -1571,11 +1571,10 @@ def checkOCC():
         return (False, i, l)
 
 # Return open-cascade module names depending on version
-def getOCCModules(OCCIncDir=None):
-    #default
-    if getSystem()[0] == 'mingw': version = (7, 8)
-    else: version = (7, 5)
-
+def getOCCModules(OCCIncDir=None, OCCLibDir=None):
+    # default
+    version = (7, 8)
+    # get version from include file
     if OCCIncDir is not None:
         if os.path.exists(OCCIncDir+'/Standard_Version.hxx'):
             file = open(OCCIncDir+'/Standard_Version.hxx', 'r')
@@ -1585,7 +1584,6 @@ def getOCCModules(OCCIncDir=None):
                     version = r.replace('#define OCC_VERSION ', '')
                     version = version.split('.')
                     version = (int(version[0]), int(version[1]))
-
     #print("version", version)
     allMods = []
     if version[0] <= 6:
@@ -1671,6 +1669,17 @@ def getOCCModules(OCCIncDir=None):
                 "TKXSDRAWSTL", "TKXSDRAWVRML", "TKXml",
                 "TKXmlL", "TKXmlTObj", "TKXmlXCAF", "TKernel"
             ]
+    # get modules from lib
+    files = os.listdir(OCCLibDir)
+    allMods = []
+    for f in files:
+        if 'libTK' in f:
+            fs = f.split('.')
+            fs = fs[0]
+            fs = fs.replace('lib', '')
+            if 'OpenGl' in fs: continue
+            if 'Vtk' in fs: continue
+            allMods.append(fs)
     return allMods
 
 #=============================================================================
