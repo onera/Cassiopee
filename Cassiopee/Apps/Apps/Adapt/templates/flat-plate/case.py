@@ -14,6 +14,7 @@ def main():
     H = T1.Scalar('H')
     H.range = [1., 2., 0.1]
 
+    # Body
     P1 = T1.Point('P1', (0,0,0))
     P2 = T1.Point('P2', (L1,0,0))
     P3 = T1.Point('P3', (L2,0,0))
@@ -27,9 +28,16 @@ def main():
     line5 = T1.Line('line5', P4, P2)
     wall1 = T1.Sketch('wall1', [line2])
 
+    # Exterior and symmetry
     farfield1 = T1.Sketch('farfield1', [line3,line4,line5])
-
     symm1 = T1.Sketch('symm1', [line1])
+
+    # Define bcDict
+    bcDict = {
+        'wall1': 'BCWallViscousAdiabatic',
+        'farfield1': 'BCFarfield',
+        'symm1': 'BCSymmetryPlane'
+    }
 
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')
@@ -49,7 +57,7 @@ def main():
 
     # Write parameters
     print("point =", point, flush=True)
-    T1.writePoint(point)
+    T1.writePoint(point, bcDict=bcDict)
 
 if __name__ == "__main__":
     main()

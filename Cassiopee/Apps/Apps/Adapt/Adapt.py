@@ -81,13 +81,12 @@ def parseArgs():
         metavar="{" + ",".join(plot.PLOT_CHOICES) + "}",
     )
 
-    subparsers.add_parser(
+    runParser = subparsers.add_parser(
         "run",
         aliases=["r"],
         help="Run simulation."
     )
-
-    parser.add_argument(
+    runParser.add_argument(
         "-s",
         "--stop-after-component",
         type=int,
@@ -95,6 +94,7 @@ def parseArgs():
         metavar="{0,1}",
         help="Stop after building the specified component.",
     )
+
     helpParser = subparsers.add_parser(
         "help",
         aliases=["h"],
@@ -335,9 +335,10 @@ def main():
         confirm__("Clean output files?")
         utils.cleanWorkingFolder()
     elif args.command in ("init", "i"):
-        confirm__(f"Initilize working folder '{args.name}' from template "
+        folderName = args.template if args.name is None else args.name
+        confirm__(f"Initilize working folder '{folderName}' from template "
                   f"'{args.template}'?")
-        utils.initWorkingFolder(args.template, folderName=args.name,
+        utils.initWorkingFolder(args.template, folderName=folderName,
                                 force=args.force)
     elif args.command in ("run", "r"):
         adapt(args)

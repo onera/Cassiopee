@@ -3014,7 +3014,7 @@ class Part:
         OCC.freeHook(hook)
 
     # write point and part information in .runData.json
-    def writePoint(self, point):
+    def writePoint(self, point, bcDict=None):
         import json
         data = {"parameters": point}
         n = 0
@@ -3033,6 +3033,7 @@ class Part:
             nb = OCC.getNbFaces(s.hook)
             data[s.name] = [i+n for i in range(1, nb+1)]
             n += nb
+        data["bcDict"] = {} if bcDict is None else bcDict
         with open(".runData.json", "w", encoding="utf-8") as f:
             json.dump(data, f, indent=4)
 

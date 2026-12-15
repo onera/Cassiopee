@@ -14,6 +14,7 @@ def main():
     L = T1.Scalar('L')
     L.range = [0.1, 0.4, 0.01]
 
+    # Body
     P1 = T1.Point('P1', (0,0,0))
     P2 = T1.Point('P2', (0,0,0))
     T1.Eq(P2.x, R-R*val)
@@ -44,6 +45,13 @@ def main():
     surface1.reverse()
     surface2 = T1.Revolve('surface2', sketch2, center=(0,0,0), axis=(1,0,0), angle=360.)
 
+    # Define bcDict
+    bcDict = {
+        'sketch1': 'BCWallViscousAdiabatic',
+        'sketch2': 'BCWallViscousAdiabatic', # TODO
+        'farfield1': 'BCFarfield'
+    }
+
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')
     Reynolds = T1.Scalar('Reynolds')
@@ -62,7 +70,7 @@ def main():
 
     # Write parameters
     print("point =", point, flush=True)
-    T1.writePoint(point)
+    T1.writePoint(point, bcDict=bcDict)
 
 if __name__ == "__main__":
     main()

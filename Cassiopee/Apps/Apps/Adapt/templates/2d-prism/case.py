@@ -37,6 +37,12 @@ def main():
 
     farfield1 = T1.Sketch('farfield1', [line5,line6,line7])
 
+    # Define bcDict
+    bcDict = {
+        'wall1': 'BCWallViscousAdiabatic',
+        'farfield1': 'BCFarfield'
+    }
+
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')
     Reynolds = T1.Scalar('Reynolds')
@@ -55,7 +61,7 @@ def main():
 
     # Write parameters
     print("point =", point, flush=True)
-    T1.writePoint(point)
+    T1.writePoint(point, bcDict=bcDict)
 
 if __name__ == "__main__":
     main()

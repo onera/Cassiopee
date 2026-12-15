@@ -63,6 +63,7 @@ VARNAME2CGNS = {
 # Known CGNS BC types
 KNOWNBCS = [
     'BCWall', 'BCWallInviscid', 'BCWallViscous', 'BCWallViscousIsothermal',
+    'BCWallViscousAdiabatic', 'BCWallViscousHeatFlux',
     'BCFarfield', 'BCExtrapolate', 'BCPeriodic',
     'BCInflow', 'BCInflowSubsonic', 'BCInflowSupersonic',
     'BCOutflow', 'BCOutflowSubsonic', 'BCOutflowSupersonic',

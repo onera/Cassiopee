@@ -471,12 +471,10 @@ def cleanWorkingFolder(configDict=None):
     print("Done.", flush=True)
     return None
 
-def initWorkingFolder(templateName, folderName=None, force=False):
+def initWorkingFolder(templateName, folderName, force=False):
     """Copy a template into a new working folder"""
     installPath = Dist.getInstallPath()
     templatesDir = os.path.join(installPath, "Apps", "Adapt", "templates")
-    if folderName is None:
-        folderName = templateName
     wd = os.path.join(getWorkingDir(), folderName)
     try:
         os.makedirs(wd, exist_ok=force)

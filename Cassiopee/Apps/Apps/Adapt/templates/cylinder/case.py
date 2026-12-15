@@ -7,11 +7,11 @@ def main():
     R = T1.Scalar('R')
     R.range = [0., 10., 0.1]
 
-    # body
+    # Body
     circle1 = T1.Circle('circle1', (0,0,0), R)
     wall1 = T1.Sketch('wall1', [circle1])
 
-    # exterior
+    # Exterior
     dfar = 10
     P1 = T1.Point('P1', (-dfar,-dfar,0))
     P2 = T1.Point('P2', (dfar,-dfar,0))
@@ -23,6 +23,12 @@ def main():
     l4 = T1.Line('l4', P4, P1)
     farfield1 = T1.Sketch('farfield1', [l1,l2,l3,l4])
     farfield1.reverse()
+
+    # Define bcDict
+    bcDict = {
+        'wall1': 'BCWallViscousAdiabatic',
+        'farfield1': 'BCFarfield'
+    }
 
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')
@@ -41,7 +47,7 @@ def main():
 
     # Write parameters
     print("point =", point, flush=True)
-    T1.writePoint(point)
+    T1.writePoint(point, bcDict=bcDict)
 
 if __name__ == "__main__":
     main()
