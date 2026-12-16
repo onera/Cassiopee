@@ -14,7 +14,7 @@ t = C.newPyTree(['Base', a1, a2])
 t = X.connectNearMatch(t)
 test.testT(t, 1)
 
-# 3D raccord i = 1 partiel profil NACA
+# 3D match i = 1 partial NACA profile
 a = D.naca(12., 5001)
 a2 = D.line((1.,0.,0.),(2.,0.,0.),5001); a = T.join(a, a2)
 a2 = D.line((2.,0.,0.),(1.,0.,0.),5001); a = T.join(a2, a)
@@ -28,9 +28,9 @@ a2 = T.oneovern(a2,(2,2,1))
 t = C.newPyTree(['Base', a1, a2])
 # --- Equation state
 t[2][1] = C.addState(t[2][1], 'EquationDimension', 2)
-# --- champ aux centres
+# --- field at centers
 t = C.initVars(t, 'centers:Density', 1.)
-# --- champ aux noeuds
+# --- field at nodes
 t = C.initVars(t, 'cellN', 2.)
 t = X.connectNearMatch(t, dim=2)
 test.testT(t, 2)

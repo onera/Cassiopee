@@ -21,7 +21,7 @@ C._initVars(t,'Density',1.); C._initVars(t,'centers:cellN',1)
 t = X.setDoublyDefinedBC(t,depth=1)
 test.testT(t,1)
 #
-# 2e cas : la fente est chimere periodique
+# 2nd case: the gap is a periodic chimera
 #
 b = T.rotate(b,(0,0,0),(0,0,1),30.)
 import Converter.elsAProfile as CE

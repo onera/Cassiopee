@@ -4,7 +4,7 @@ import Connector.PyTree as X
 import Generator.PyTree as G
 import KCore.test as test
 
-# DONOR NON STRUCTURE NGon
+# DONOR UNSTRUCTURED NGon
 # Create a function
 def F(x, y, z):
     deg = 1  # hardcoded

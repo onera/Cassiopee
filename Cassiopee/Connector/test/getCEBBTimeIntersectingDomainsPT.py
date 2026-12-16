@@ -5,13 +5,13 @@ import Generator.PyTree as G
 import Converter.Internal as Internal
 from math import cos, sin
 
-# Coordonnees du centre de rotation dans le repere absolu
+# Coordinates of the rotation center in the absolute frame
 def centerAbs(t): return [t, 0, 0]
 
-# Coordonnees du centre de la rotation dans le repere entraine
+# Coordinates of the rotation center in the entrained frame
 def centerRel(t): return [5, 5, 0]
 
-# Matrice de rotation
+# Rotation matrix
 def rot(t):
     omega = 30.
     m = [[cos(omega*t), -sin(omega*t), 0],
@@ -25,12 +25,12 @@ def F(t): return (centerAbs(t), centerRel(t), rot(t))
 a = G.cylinder((0.,0.,0.), 0.5, 1., 360., 0., 2., (50,50,3))
 # --- CL
 a = C.addBC2Zone(a,'wall','BCWall','jmin')
-# --- champ aux noeuds
+# --- field at nodes
 t = C.newPyTree(['Cylindre', a])
 # --- Equation state
 t[2][1] = C.addState(t[2][1], 'EquationDimension', 3)
 b = G.cylinder((1.5,0.,0.), 0.5, 1., 360., 0., 4., (50,50,3))
-# --- champ aux centres
+# --- field at centers
 # --- CL
 b = C.addBC2Zone(b,'wall','BCWall','jmin')
 t[2][1][2].append(b); b[0]='cylinder2'

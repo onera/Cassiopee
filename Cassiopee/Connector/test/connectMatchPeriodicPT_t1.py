@@ -5,7 +5,7 @@ import Converter.PyTree as C
 import KCore.test as test
 import numpy
 
-# Un seul bloc
+# Single block
 a = G.cylinder((0.,0.,0.), 0.1, 1., 0., 90., 5., (11,11,11))
 C._initVars(a,'F',1.); C._initVars(a,'centers:G',2.)
 C._addBC2Zone(a,'wall','BCWall','jmin')
@@ -14,7 +14,7 @@ t = C.newPyTree(['Base', a])
 C._addState(t[2][1], 'EquationDimension', 3)
 t = X.connectMatchPeriodic(t, rotationCenter=[0.,0.,0.], rotationAngle=[0.,0.,90.])
 test.testT(t,1)
-# 2 blocs coincidents
+# 2 coincident blocks
 a = G.cylinder((0.,0.,0.), 0.1, 1., 0., 30., 5., (11,11,11))
 C._initVars(a,'F',1.); C._initVars(a,'centers:G',2.)
 C._addBC2Zone(a,'wall','BCWall','jmin')
@@ -36,7 +36,7 @@ t = C.newPyTree(['Base', a, b])
 C._addState(t[2][1], 'EquationDimension', 3)
 t = X.connectMatchPeriodic(t,translation=[0,0,5])
 test.testT(t,2)
-# sur une liste de zones
+# on a list of zones
 a = G.cylinder((0.,0.,0.), 0.1, 1., 0., 45., 5., (11,11,11))
 C._initVars(a,'F',1.); C._initVars(a,'centers:G',2.)
 C._addBC2Zone(a,'wall','BCWall','jmin')
@@ -51,7 +51,7 @@ C._addState(t[2][1], 'EquationDimension',3)
 t = C.newPyTree(['Base', a, b])
 test.testT(t,4)
 #
-# sur une base
+# on a base
 a = G.cylinder((0.,0.,0.), 0.1, 1., 0., 45., 5., (11,11,11))
 C._initVars(a,'F',1.); C._initVars(a,'centers:G',2.)
 C._addBC2Zone(a,'wall','BCWall','jmin')
@@ -66,7 +66,7 @@ t[2][1] = X.connectMatchPeriodic(t[2][1], rotationCenter=[0.,0.,0.], rotationAng
 t[2][1] = X.connectMatchPeriodic(t[2][1], translation=[0,0,5])
 test.testT(t,5)
 #
-# sur une base en radian
+# on a base in radians
 a = G.cylinder((0.,0.,0.), 0.1, 1., 0., 45., 5., (11,11,11))
 C._initVars(a,'F',1.); C._initVars(a,'centers:G',2.)
 C._addBC2Zone(a,'wall','BCWall','jmin')
@@ -81,7 +81,7 @@ t[2][1] = X.connectMatchPeriodic(t[2][1],rotationCenter=[0.,0.,0.],rotationAngle
 t[2][1] = X.connectMatchPeriodic(t[2][1],translation=[0,0,5])
 test.testT(t,6)
 #
-# sur une base en degres
+# on a base in degrees
 a = G.cylinder((0.,0.,0.), 0.1, 1., 0., 45., 5., (11,11,11))
 C._initVars(a,'F',1.); C._initVars(a,'centers:G',2.)
 C._addBC2Zone(a,'wall','BCWall','jmin')
@@ -94,7 +94,7 @@ t = C.newPyTree(['Base', a, b])
 C._addState(t[2][1], 'EquationDimension', 3)
 t[2][1] = X.connectMatchPeriodic(t[2][1],rotationCenter=[0.,0.,0.],rotationAngle=[0.,0.,90.],unitAngle='Degree')
 test.testT(t,7)
-# sur une base en radian (par defaut)
+# on a base in radians (default)
 a = G.cylinder((0.,0.,0.), 0.1, 1., 0., 45., 5., (11,11,11))
 C._initVars(a,'F',1.); C._initVars(a,'centers:G',2.)
 C._addBC2Zone(a,'wall','BCWall','jmin')

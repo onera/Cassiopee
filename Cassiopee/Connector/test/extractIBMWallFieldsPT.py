@@ -1,4 +1,4 @@
-# - extractionIBM a la paroi (pyTree) -
+# - extractionIBM at the wall (pyTree) -
 import Converter.PyTree as C
 import Generator.PyTree as G
 import Connector.PyTree as X
@@ -24,7 +24,7 @@ X._setHoleInterpolatedPoints(t,depth=-2)
 # Dist2Walls
 DTW._distance2Walls(t,[s],type='ortho',loc='centers',signed=1)
 t = C.center2Node(t,'centers:TurbulentDistance')
-# Gradient de distance localise en centres => normales
+# Localised distance gradient at centers => normals
 t = P.computeGrad(t, 'TurbulentDistance')
 C._initVars(t,"centers:Density",1.)
 C._initVars(t,"centers:VelocityX",0.2)
@@ -39,12 +39,12 @@ C._addState(tb, 'GoverningEquations', 'NSTurbulent')
 
 X._setIBCData(t, tc, loc='centers', storage='inverse', bcType=0)
 
-#test avec arbre tc compact
+#test with compact tc tree
 vars=['Density','VelocityX','VelocityY','VelocityZ','Temperature']
 
 zones = Internal.getNodesFromType2(t, 'Zone_t')
 X.miseAPlatDonorTree__(zones, tc, graph=None)
-# attention compact=0 car t n est pas compacte
+# note: compact=0 because t is not compact
 X._setInterpTransfers(t,tc, bcType=0,varType=2,variablesIBC=vars,compact=0,compactD=1)
 z = P_IBM.extractIBMWallFields(tc, tb=tb)
 C.convertPyTree2File(z,"out.cgns")

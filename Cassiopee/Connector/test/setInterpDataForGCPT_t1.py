@@ -18,22 +18,22 @@ Internal._addGhostCells(t,t,d,adaptBCs=1)
 t = C.initVars(t,'centers:F',0.)
 tc = C.node2Center(t)
 C._initVars(tc,'{F}={CoordinateX}*{CoordinateY}')
-# stockage direct
+# direct storage
 t1 = X.setInterpData(t, tc, storage='direct', loc='centers',itype='abutting')
 test.testT(t1,1)
-# stockage inverse
+# reversed storage
 tc1 = X.setInterpData(t, tc, storage='inverse', loc='centers',itype='abutting')
 test.testT(tc1,2)
 #---------
 # Nodes
 #---------
-# noeuds, stockage direct
+# nodes, direct storage
 C._rmVars(t,['centers:F'])
 C._initVars(t,'F', 0.)
 td = C.initVars(t,'{F}={CoordinateX}*{CoordinateY}')
 t1 = X.setInterpData(t, td, storage='direct', loc='nodes',itype='abutting')
 test.testT(t1,3)
 
-# noeuds, stockage inverse
+# nodes, reversed storage
 td1 = X.setInterpData(t, td, storage='inverse', loc='nodes',itype='abutting')
 test.testT(td1,4)

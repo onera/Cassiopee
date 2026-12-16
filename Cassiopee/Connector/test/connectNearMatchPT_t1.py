@@ -7,14 +7,14 @@ import Transform.PyTree as T
 import KCore.test as test
 
 a = G.cart((0.,0.,0.), (0.1, 0.1, 0.1), (11, 21, 1))
-# --- champ au centre
+# --- field at center
 a = C.initVars(a, 'centers:Density', 1.)
 # --- CL
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'jmin')
-# partiellement coincident
+# partially coincident
 a2 = G.cart((1., 0.4, 0.), (0.1, 0.1, 0.1), (11, 21, 1))
 a2 = T.oneovern(a2,(2,2,1))
-# --- champ au noeud
+# --- field at node
 a2 = C.initVars(a2, 'Density',1.)
 a2 = C.addBC2Zone(a2, 'overlap1', 'BCOverlap', 'imax')
 t = C.newPyTree(['Base',2, a, a2])

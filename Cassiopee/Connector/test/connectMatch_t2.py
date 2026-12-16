@@ -10,7 +10,7 @@ ca = C.array('cellN',10,20,1)
 ca = C.initVars(ca, 'cellN', 1.)
 a = C.addVars(a, 'cellN')
 
-# partiellement coincident
+# partially coincident
 a2 = G.cart((1., 0.5, 0.), (0.1, 0.1, 0.1), (11, 21, 2))
 ca2 = C.array('cellN',10,20,1)
 ca2 = C.initVars(ca2, 'cellN', 1.)
@@ -23,7 +23,7 @@ a3 = G.cart((1., 0., 0.), (0.1, 0.1, 0.1), (11, 21, 2))
 res = X.connectMatch(a, a3)
 test.testO(res,2)
 
-# raccord 1 sur 2
+# match 1 to 2
 a3 = T.oneovern(a3,(2,2,1))
 res = X.connectMatch(a, a3)
 test.testO(res,3)

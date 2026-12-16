@@ -1116,12 +1116,12 @@ def Ellipse(name=None, C=(0.,0.,0.), R1=1., R2=1., part=None):
     """Define parametric ellipse."""
     return Entity(name, [C, R1, R2], type="ellipse", part=part)
 
-# superellipse from parametric center and R1, R2
+# superellipse from parametric center C and R1, R2
 def SuperEllipse(name=None, C=(0.,0.,0.), R1=1., R2=1., N=4, samples=36, part=None):
     """Define parametric super ellipse."""
     return Entity(name, [C, R1, R2, N, samples], type="superellipse", part=part)
 
-# arc from 3 parametric points
+# arc from 3 parametric points P1, P2, P3
 def Arc(name=None, P1=(0.,0.,0.), P2=(0.,0.,0.), P3=(0.,0.,0.), part=None):
     """"Define parametric arc."""
     return Entity(name, [P1, P2, P3], type="arc", part=part)
@@ -1131,7 +1131,7 @@ def Naca(name=None, M=0., P=0., e=12., part=None):
     """Define parametric NACA profile."""
     return Entity(name, [M, P, e], type="naca4", part=part)
 
-# airfoil fo any type (no parametric)
+# airfoil fo any type (not parametric)
 def Airfoil(name=None, type='ONERA/ONERAOA213AIRFOIL', part=None):
     """Define non parametric airfoil."""
     return Entity(name, [type], type="airfoil", part=part)

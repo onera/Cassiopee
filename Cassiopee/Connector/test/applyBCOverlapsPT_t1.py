@@ -7,7 +7,7 @@ import KCore.test as test
 a = G.cylinder((0,0,0), 1., 1.5, 360., 0., 1., (30,30,10))
 # --- CL
 a = C.addBC2Zone(a, 'overlap1', 'BCOverlap', 'jmin')
-# --- champ aux noeuds
+# --- field at nodes
 C._initVars(a, 'Density', 1.)
 t = C.newPyTree(['Base',a])
 # --- Equation state

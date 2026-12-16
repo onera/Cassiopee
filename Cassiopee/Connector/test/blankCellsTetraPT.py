@@ -14,7 +14,7 @@ t = C.newPyTree(['Cart',a])
 C._initVars(t, 'centers:cellN', 1.)
 
 masks = [[mT4]]
-# Matrice de masquage (arbre d'assemblage)
+# Masking matrix (assembly tree)
 import numpy
 BM = numpy.array([[1]])
 

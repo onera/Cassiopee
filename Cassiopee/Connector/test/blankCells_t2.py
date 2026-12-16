@@ -1,6 +1,6 @@
 # - blankCells (array) -
 # test pierce points XRAY
-# cas surface 2D avec body en BAR
+# 2D surface case with body in BAR
 import Converter as C
 import Connector as X
 import Generator as G

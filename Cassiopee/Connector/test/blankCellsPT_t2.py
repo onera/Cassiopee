@@ -1,5 +1,5 @@
 # - blanCells (pyTree) -
-# - cas 2D -
+# - 2D case -
 import Converter.PyTree as C
 import Connector.PyTree as X
 import Generator.PyTree as G
@@ -17,7 +17,7 @@ C._addVars(t, 'Density')
 C._initVars(t, 'centers:cellN', 1.)
 bodies = [[surf]]
 criterions = ['cell_intersect', 'cell_intersect_opt', 'center_in']
-# Matrice de masquage (arbre d'assemblage)
+# Masking matrix (assembly tree)
 import numpy
 BM = numpy.array([[1]])
 c = 1

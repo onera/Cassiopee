@@ -1,5 +1,5 @@
 # - setInterpolations (pyTree)-
-# Cas double wall avec stockage inverse
+# Double wall case with reversed storage
 import Converter.PyTree as C
 import Connector.PyTree as X
 import Generator.PyTree as G

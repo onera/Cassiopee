@@ -28,7 +28,7 @@ info = X.setInterpTransfersD(tD, variables=['MomentumX'])
 test.testO(info,1)
 test.testA([info[0][1]],11)
 
-# Noeuds
+# Nodes
 tD = C.newPyTree(['Base',a])
 tR = C.newPyTree(['Base',b])
 C._fillEmptyBCWith(tD, 'nref', 'BCFarfield')

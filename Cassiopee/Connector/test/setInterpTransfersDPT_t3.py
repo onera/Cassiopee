@@ -22,7 +22,7 @@ X._setHoleInterpolatedPoints(t,depth=-2)
 # Dist2Walls
 DTW._distance2Walls(t,[s],type='ortho',loc='centers',signed=1)
 t = C.center2Node(t,'centers:TurbulentDistance')
-# Gradient de distance localise en centres => normales
+# Localised distance gradient at centers => normals
 t = P.computeGrad(t, 'TurbulentDistance')
 C._rmVars(t,['TurbulentDistance'])
 C._initVars(t,"centers:Density",1.)

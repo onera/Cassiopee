@@ -19,7 +19,7 @@ t = X.setHoleInterpolatedPoints(t, depth=-2)
 # Dist2Walls
 DTW._distance2Walls(t,[s],type='ortho',loc='centers',signed=1)
 t = C.center2Node(t,'centers:TurbulentDistance')
-# Gradient de distance localise en centres => normales
+# Localised distance gradient at centers => normals
 t = P.computeGrad(t, 'TurbulentDistance')
 t = X.setIBCData(t, t, loc='centers', storage='direct',hi=0.03)
 C.convertPyTree2File(t, "out.cgns")

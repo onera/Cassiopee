@@ -11,7 +11,7 @@ t = C.newPyTree(['Cart',a])
 C._initVars(t, 'centers:cellN', 1.)
 
 bodies = [[surf]]
-# Matrice de masquage (arbre d'assemblage)
+# Masking matrix (assembly tree)
 import numpy
 BM = numpy.array([ [ 1] ] )
 

@@ -6,11 +6,11 @@ import Transform as T
 import Connector as X
 import KCore.test as test
 #-------------------------------------------------------------
-# extrusion vers l exterieur : pas d intersection des facettes
+# extrusion outward: no intersection of facets
 #-------------------------------------------------------------
 d = C.array('d', 5, 1, 1)
 for i in range(1,d[2]+1): d[1][0,i-1] = 0.01*i
-# structure
+# structured
 s = D.sphere6((0,0,0), 1.,N=10)
 A = []; Ac = []
 for i in range(len(s)):
@@ -20,7 +20,7 @@ for i in range(len(s)):
 res = X.blankIntersectingCells(A, Ac, tol=1.e-8)
 test.testA(res,1)
 
-# non structure hexa
+# unstructured hexa
 sh = C.convertArray2Hexa(s)
 A = []; Ac = []
 for i in range(len(sh)):
@@ -30,7 +30,7 @@ for i in range(len(sh)):
 res = X.blankIntersectingCells(A, Ac, tol=1.e-8)
 test.testA(res,2)
 
-# non structure penta
+# unstructured penta
 st = C.convertArray2Tetra(s)
 A = []; Ac = []
 for i in range(len(st)):
@@ -41,13 +41,13 @@ res = X.blankIntersectingCells(A, Ac, tol=1.e-8)
 test.testA(res,3)
 
 #------------------------------------------
-# extrusion vers l interieur : intersection
+# extrusion inward: intersection
 #------------------------------------------
 d = C.array('d', 4, 1, 1)
 for i in range(1,d[2]+1):
     d[1][0,i-1] =-0.1*i
 
-# structure
+# structured
 s = D.sphere6((0,0,0), 1.,10)
 A = []; Ac = []
 for i in range(len(s)):
@@ -57,7 +57,7 @@ for i in range(len(s)):
 res = X.blankIntersectingCells(A, Ac, tol=1.e-8)
 test.testA(res,4)
 
-# non structure hexa
+# unstructured hexa
 sh = C.convertArray2Hexa(s)
 A = []; Ac = []
 for i in range(len(s)):
@@ -67,7 +67,7 @@ for i in range(len(s)):
 res = X.blankIntersectingCells(A, Ac, tol=1.e-8)
 test.testA(res,5)
 
-# non structure tetra
+# unstructured tetra
 st = C.convertArray2Tetra(s)
 A = []; Ac = []
 for i in range(len(s)):

@@ -38,7 +38,7 @@ DTW._distance2Walls(t,bodies=tb,loc='centers',type='ortho')
 t,tc=X_IBM.prepareIBMData_legacy(t,tb, DEPTH=2,frontType=2)
 test.testT(tc,13)
 
-# CAS 2D
+# 2D case
 N = 21
 a = G.cart((0,0,0),(1./(N-1),1./(N-1),1./(N-1)),(N,N,2)); a[0]='cart.4'
 body = D.circle((0.5,0,0),0.1)

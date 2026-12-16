@@ -9,8 +9,8 @@ import KCore.test as test
 def sphere(x,y,z):
     return (x*x + y*y + z*z >= 0.48**2).astype(float)
 
-# Cas structure
-# Champ cellN en noeud
+# Structured case
+# cellN field at nodes
 a = G.cart((-2.,-1.,-1.),(0.1,0.1,0.1), (21,21,21))
 b = T.translate(a,(2,0,0)); b[0] = 'cart2'
 t = C.newPyTree(['Cart', a, b])
@@ -32,7 +32,7 @@ t2 = X.setHoleInterpolatedPoints(tp, depth=3, dir=2, loc='nodes')
 test.testT(t2,3)
 
 #
-# Champ en centres
+# Field at centers
 #
 a = G.cart((-2.,-1.,-1.),(0.1,0.1,0.1), (21,21,21))
 b = T.translate(a,(2,0,0)); b[0] = 'cart2'

@@ -64,7 +64,7 @@ test.testT(t,3)
 # Tri mask
 m = D.sphere((0,0,0), 20., 50)
 m = C.convertArray2Tetra(m)
-m= G.close(m) ## IMPORTANT : sinon des triangles degeneres sont engendres aux poles
+m= G.close(m) ## IMPORTANT: otherwise degenerate triangles are generated at the poles
 #C.convertPyTree2File(m, 'before.mesh')
 #C.convertPyTree2File(m, 'after.mesh')
 #C.convertPyTree2File(m, 'm.plt')
@@ -83,7 +83,7 @@ test.testT(t,4)
 # Tet mask
 m = D.sphere((0,0,0), 20., 50)
 m = C.convertArray2Tetra(m)
-m= G.close(m) ## IMPORTANT : sinon des triangles degeneres sont engendres aux poles
+m= G.close(m) ## IMPORTANT: otherwise degenerate triangles are generated at the poles
 #C.convertPyTree2File(m, 'sph.plt')
 # Mesh to blank
 a = G.cart((-5.,-5.,-5.), (0.5,0.5,0.5), (100,100,100))

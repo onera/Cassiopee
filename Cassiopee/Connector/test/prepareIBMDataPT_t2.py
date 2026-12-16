@@ -15,7 +15,7 @@ C._addState(tb, 'EquationDimension', 3)
 C._addState(tb, 'GoverningEquations', 'NSTurbulent')
 t,tc=X_IBM.prepareIBMData_legacy(t, tb, DEPTH=2, frontType=0)
 test.testT(tc,1)
-# CAS 2D
+# 2D case
 N = 21
 a = G.cart((0,0,0),(1./(N-1),1./(N-1),1./(N-1)),(N,N,2))
 body = D.circle((0.5,0,0),0.1)

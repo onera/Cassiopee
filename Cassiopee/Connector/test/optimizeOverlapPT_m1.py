@@ -10,7 +10,7 @@ import KCore.test as test
 
 LOCAL = test.getLocal()
 
-# Cree le fichier test
+# Create the test file
 if Cmpi.rank == 0:
     Ni = 50; Nj = 50; Nk = 2
     a = G.cart((0,0,0),(1./(Ni-1), 1./(Nj-1),1), (Ni,Nj,Nk))
@@ -29,6 +29,6 @@ t = Cmpi.readZones(t, LOCAL+'/in.cgns', rank=Cmpi.rank)
 
 t2 = Xmpi.optimizeOverlap(t)
 if Cmpi.rank == 0: test.testT(t2, 1)
-# priorite sur Base2
+# priority on Base2
 #t2 = X.optimizeOverlap(t, priorities=['Base1',1,'Base2',0])
 #if Cmpi.rank == 0: test.testT(t2,2)

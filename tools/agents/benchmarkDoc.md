@@ -4,7 +4,7 @@
 
 Read @tools/agents/AGENTS_doc.md for generic instructions.
 Go to @Cassiopee/Generator/test and translate the french comments
-that are in the python scripts to english.
+that are in the python scripts to english. Do it by small batches.
 
 LLM tested:
-semia-small:
+qwen4-35b: OK

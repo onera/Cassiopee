@@ -4,7 +4,7 @@ import Connector.PyTree as X
 import Converter.PyTree as C
 import KCore.test as test
 
-# Un seul bloc
+# Single block
 a = G.cylinder((0.,0.,0.), 0.1, 1., 0., 90., 5., (11,11,11))
 a = C.convertArray2NGon(a)
 C._initVars(a,'F',1.); C._initVars(a,'centers:G',2.)
@@ -13,7 +13,7 @@ C._addState(t[2][1], 'EquationDimension', 3)
 t = X.connectMatchPeriodic(t,rotationCenter=[0.,0.,0.],rotationAngle=[0.,0.,90.],unitAngle=None)
 test.testT(t,1)
 
-# sur une base
+# on a base
 a = G.cylinder((0.,0.,0.), 0.1, 1., 0., 45., 5., (11,11,11))
 b = G.cylinder((0.,0.,0.), 0.1, 1., 45., 90., 5., (11,11,11)); b[0] = 'cyl2'
 a = C.convertArray2NGon(a)

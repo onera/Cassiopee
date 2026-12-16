@@ -18,7 +18,7 @@ C._addVars(t, 'Density')
 bodies = [[surf]]
 C._initVars(t, 'centers:cellN', 1.)
 
-# Matrice de masquage (arbre d'assemblage)
+# Masking matrix (assembly tree)
 BM = numpy.array([[1]])
 t2 = X.blankCells(t, bodies, BM)
 test.testT(t2, 1)
@@ -28,7 +28,7 @@ C._initVars(t2, 'centers:cellN', 1.)
 X._blankCells(t2, bodies, BM)
 test.testT(t2,1)
 
-# masque inverse
+# inverted mask
 BM = numpy.array([[-1]])
 t2 = X.blankCells(t, bodies, BM)
 test.testT(t2,2)

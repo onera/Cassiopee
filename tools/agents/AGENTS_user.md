@@ -253,7 +253,7 @@ internal functions end with `__`.
 When told to create a parametric geometry, 
 you must write a script that creates a parametric surface specified
 by the user. In this case, you must use only functions of 
-Driver, submodule of the Roms module (@Cassiopee/Roms/Driver.py). 
+Driver, submodule of the Roms module (@Cassiopee/Roms/Roms/Driver.py). 
 You can find an example in @Cassiopee/Roms/test/driver2.py.
 You must choose the pertinent parameters that are key parameters 
 to the shape and create Scalar accordingly. When setting

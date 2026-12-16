@@ -23,7 +23,7 @@ X._setHoleInterpolatedPoints(t, depth=-2)
 # Dist2Walls
 DTW._distance2Walls(t, [s], type='ortho', loc='centers', signed=1)
 t = C.center2Node(t, 'centers:TurbulentDistance')
-# Gradient de distance localise en centres => normales
+# Localised distance gradient at centers => normals
 t = P.computeGrad(t, 'TurbulentDistance')
 C._initVars(t, "centers:Density",1.)
 C._initVars(t, "centers:VelocityX",0.2)
@@ -34,9 +34,9 @@ C._addState(t, adim='adim1',MInf=0.2, GoverningEquations='Euler', EquationDimens
 tc = C.node2Center(t)
 X._setIBCData(t, tc, loc='centers', storage='inverse', bcType=100)
 
-#test avec arbre tc compact
+#test with compact tc tree
 X.miseAPlatDonorTree__(t, tc, graph=None)
-# attention compact=0 car t n est pas compacte
+# note: compact=0 because t is not compact
 vars=['Density','VelocityX','VelocityY','VelocityZ','Temperature']
 ZSR = Internal.getNodesFromType(tc, "ZoneSubRegion_t")
 for zsr in ZSR:

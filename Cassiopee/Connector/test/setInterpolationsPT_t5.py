@@ -13,13 +13,13 @@ a = C.addBC2Zone(a,'overlap','BCOverlap','imax')
 b = C.addBC2Zone(b,'overlap','BCOverlap','imin')
 b = C.addBC2Zone(b,'overlap','BCOverlap','kmax')
 
-# 1 seule base, pas d'extrapolation
+# single base, no extrapolation
 t = C.newPyTree(['Base']); t[2][1][2].append(a); t[2][1][2].append(b)
 t = X.applyBCOverlaps(t, depth=2)
 t = X.setInterpolations(t, loc='cell',storage='direct', sameBase=1)
 test.testT(t,1)
 
-# 1 seule base, extrapolations
+# single base, extrapolations
 a2 = T.rotate(a,(1.5,0.,0.), (0.,1.,0.), 15.)
 b2 = T.rotate(b,(1.5,0.,0.), (0.,1.,0.), -15.)
 t = C.newPyTree(['Base']); t[2][1][2].append(a2); t[2][1][2].append(b2)
@@ -27,13 +27,13 @@ t = X.applyBCOverlaps(t, depth=2)
 t = X.setInterpolations(t, loc='cell', storage='direct', sameBase=1)
 test.testT(t,2)
 
-# 2 bases differentes, pas d'extrapolation
+# two different bases, no extrapolation
 t = C.newPyTree(['Base1','Base2']); t[2][1][2].append(a); t[2][2][2].append(b)
 t = X.applyBCOverlaps(t, depth=2)
 t = X.setInterpolations(t, loc='cell', storage='direct', sameBase=1)
 test.testT(t,3)
 
-# 2 bases differentes, extrapolations
+# two different bases, extrapolations
 t = C.newPyTree(['Base1','Base2']); t[2][1][2].append(a2); t[2][2][2].append(b2)
 t = X.applyBCOverlaps(t, depth=2)
 t = X.setInterpolations(t, loc='cell', storage='direct', sameBase=1)

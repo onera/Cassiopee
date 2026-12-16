@@ -23,7 +23,7 @@ t = X.setHoleInterpolatedPoints(t, depth=-1)
 # Dist2Walls
 DTW._distance2Walls(t, [s], type='ortho', loc='centers', signed=1)
 t = C.center2Node(t, 'centers:TurbulentDistance')
-# Gradient de distance localise en centres => normales
+# Localised distance gradient at centers => normals
 t = P.computeGrad(t, 'TurbulentDistance')
 t2 = X.setIBCData(t, t, loc='centers', storage='direct', bcType=-1)
 test.testT(t2,1)
@@ -39,7 +39,7 @@ t = X.blankCells(t,bodies,BM,blankingType='node_in')
 t = X.setHoleInterpolatedPoints(t,depth=-1)
 # Dist2Walls
 DTW._distance2Walls(t, [s], type='ortho', loc='nodes', signed=1)
-# Gradient de distance localise en centres => normales
+# Localised distance gradient at centers => normals
 t = P.computeGrad(t, 'TurbulentDistance')
 t = C.center2Node(t, 'FlowSolution#Centers')
 t2 = X.setIBCData(t, t, loc='nodes', storage='direct',bcType=-1)
@@ -59,7 +59,7 @@ t = X.setHoleInterpolatedPoints(t,depth=2)
 # Dist2Walls
 DTW._distance2Walls(t,[s],type='ortho',loc='centers',signed=1)
 t = C.center2Node(t,'centers:TurbulentDistance')
-# Gradient de distance localise en centres => normales
+# Localised distance gradient at centers => normals
 t = P.computeGrad(t, 'TurbulentDistance')
 t2 = X.setIBCData(t, t, loc='centers', storage='direct',hi=0.,he=0.1*1.4,bcType=-1)
 test.testT(t2,5)

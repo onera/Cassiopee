@@ -16,6 +16,6 @@ cb = C.node2Center(b); cb =  C.initVars(cb, 'cellN', 1.)
 # critere de volume
 res = X.optimizeOverlap(a,ca,b,cb)
 test.testA(res,1)
-# priorites
+# priorities
 res = X.optimizeOverlap(a, ca, b, cb, prio1=0, prio2=0)
 test.testA(res,2)

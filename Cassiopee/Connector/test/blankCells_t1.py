@@ -6,7 +6,7 @@ import Transform as T
 import Connector as X
 import KCore.test as test
 
-# cas 3D masque sphere
+# 3D case, sphere mask
 surf = D.sphere((0,0,0), 0.5, 20)
 surf = T.rotate(surf,(0.,0.,0.),(0.,1.,0.), 90.)
 

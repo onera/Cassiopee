@@ -4,7 +4,7 @@ import Connector.PyTree as X
 import Generator.PyTree as G
 import KCore.test as test
 
-# 3D non structure cellN en centres
+# 3D unstructured cellN at centers
 a = G.cartHexa((0,0,0),(1,1,1),(10,10,10))
 C._initVars(a, 'centers:cellN', 0)
 t1 = C.newPyTree(['Base',a])
@@ -20,7 +20,7 @@ t2[2][1] = C.addState(t2[2][1], 'EquationDimension', 3)
 test.testT(t1,1)
 test.testT(t2,2)
 #
-# 2D non structure cellN en noeuds
+# 2D unstructured cellN at nodes
 #
 a = G.cartHexa((0,0,0),(1,1,1),(10,10,1))
 C._initVars(a, 'centers:cellN', 0)

@@ -1,4 +1,4 @@
-# - extractionIBM a la paroi (pyTree) -
+# - extractionIBM at the wall (pyTree) -
 import Converter.PyTree as C
 import Generator.PyTree as G
 import Connector.PyTree as X
@@ -37,7 +37,7 @@ t = C.newPyTree(['Base', a])
 
 # Dist2Walls
 DTW._distance2Walls(t, tb, type='ortho', loc='centers')
-# Gradient de distance localise en centres => normales
+# Localised distance gradient at centers => normals
 t = P.computeGrad(t, 'centers:TurbulentDistance')
 I._initConst(t, MInf=0.2, loc='centers')
 t,tc=X_IBM.prepareIBMData_legacy(t, tb, DEPTH=2, frontType=1)

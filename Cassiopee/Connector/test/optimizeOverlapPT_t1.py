@@ -21,7 +21,7 @@ t = C.addVars(t,'Density'); t = C.addVars(t,'centers:Pressure')
 t2 = X.optimizeOverlap(t)
 test.testT(t2)
 #
-# priorite sur Base2
+# priority on Base2
 #
 t2 = X.optimizeOverlap(t, priorities=['Base1',1,'Base2',0])
 test.testT(t2,2)

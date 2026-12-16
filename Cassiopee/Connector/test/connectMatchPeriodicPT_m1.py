@@ -9,7 +9,7 @@ import Converter.Filter    as Filter
 import KCore.test          as test
 LOCAL = test.getLocal()
 
-# Cree le fichier test
+# Create the test file
 if Cmpi.rank == 0:
     a = G.cylinder((0.,0.,0.), 0.1, 1., 0., 90., 5., (11,11,11))
     C._initVars(a,'F',1.); C._initVars(a,'centers:G',2.)

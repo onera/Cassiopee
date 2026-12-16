@@ -11,10 +11,10 @@ c = G.cart((0.75,0.,0.),(0.1,0.1,0.1),(10,10,10)); c[0] = 'cart3'
 # --- CL
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'jmin')
 a = C.addBC2Zone(a, 'overlap1', 'BCOverlap', 'jmax')
-# --- champ aux centres
+# --- field at centers
 a = C.initVars(a, 'centers:Density', 1.)
 a = C.initVars(a, 'cellN', 2.)
-# --- champ aux noeuds
+# --- field at nodes
 b = C.initVars(b, 'cellN', 1.)
 
 t = C.newPyTree(['Cart'])

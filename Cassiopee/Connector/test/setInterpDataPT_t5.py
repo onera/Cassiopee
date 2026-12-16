@@ -1,5 +1,5 @@
 # - setInterpData (pyTree)-
-# cas structure double wall
+# structured double wall case
 import Converter.PyTree as C
 import Connector.PyTree as X
 import Generator.PyTree as G

@@ -9,8 +9,8 @@ import Converter.Internal as Internal
 def sphere(x,y,z):
     return (x*x + y*y + z*z >= 0.48**2).astype(float)
 
-# Cas NGON
-# Champ cellN en noeud
+# NGON case
+# cellN field at nodes
 a = G.cartNGon((-2.,-1.,-1.), (0.1,0.1,0.1), (21,21,21))
 b = T.translate(a, (2,0,0)); b[0] = 'cart2'
 t = C.newPyTree(['Cart', a, b])
@@ -22,7 +22,7 @@ for d in [-2, -1, 0, 1, 2, 5]:
     t2 = X.addLayers(tp, depth=d, cellNName='cellN')
     test.testT(t2, nod); nod += 1
 
-# Champ en centres
+# Field at centers
 a = G.cartNGon((-2.,-1.,-1.), (0.1,0.1,0.1), (21,21,21))
 b = T.translate(a, (2,0,0)); b[0] = 'cart2'
 t = C.newPyTree(['Cart', a, b])

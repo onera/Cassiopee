@@ -18,9 +18,9 @@ t = C.newPyTree(['Cart'])
 # --- Equation state
 t[2][1] = C.addState(t[2][1], 'EquationDimension', 2)
 t[2][1][2] += [a, b, c]
-# --- champ aux centres
+# --- field at centers
 C._initVars(t, 'centers:cellN', 1.)
-# --- champ aux noeuds
+# --- field at nodes
 C._initVars(t, 'F', 2.)
 bases = Internal.getBases(t)
 base = bases[0]

@@ -24,7 +24,7 @@ t = X.applyBCOverlaps(t, depth=1)
 t = X.setInterpolations(t,double_wall=1,storage='direct',prefixFile=LOCAL+'/chm')
 #C.convertPyTree2File(t, "out.cgns")
 test.testT(t,1)
-# test avec Chimere periodique
+# test with periodic Chimera
 NK = 51
 a = G.cylinder( (0,0,0), 1, 2, 10, 130, 4., (60, 20, NK)); a[0] = 'cyl1'
 b = G.cart((0.4,1.2,-0.3),(0.04,0.04,0.1),(11,11,21))

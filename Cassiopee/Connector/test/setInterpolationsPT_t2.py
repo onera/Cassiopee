@@ -1,5 +1,5 @@
 # - setInterpolations (pyTree) -
-# test stockage inverse
+# test reversed storage
 import Converter.PyTree as C
 import Generator.PyTree as G
 import Connector.PyTree as X

@@ -4,15 +4,15 @@ import Converter.PyTree as C
 import Connector.PyTree as X
 import KCore.test as test
 
-# liste de zones
+# list of zones
 a = G.cart((0.,0.,0.), (0.1, 0.1, 0.1), (11, 21, 1)); a[0] = 'cart1'
-# --- champ au centre
+# --- field at center
 C._initVars(a, 'centers:Density', 1.)
 # --- CL
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'jmin')
-# partiellement coincident
+# partially coincident
 a2 = G.cart((1., 0.5, 0.), (0.1, 0.1, 0.1), (11, 21, 1)); a2[0] = 'cart2'
-# --- champ au noeud
+# --- field at node
 C._initVars(a2, 'Density',1.)
 a2 = C.addBC2Zone(a2, 'wall1', 'BCOverlap', 'imax')
 t = C.newPyTree(['Base',2,a,a2])

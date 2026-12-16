@@ -13,7 +13,6 @@ Write all scripts and artifacts to directory @/tools/sandbox/circles.
 | semia-large | ✅ | | | |
 | glm4.7-flash-30b | ✅ | | | Took 4 min |
 | gemma4-9b | ✅ | | | |
-| ripple-preview-65b |  | | | |
 | qwen4-35b | ✅ | | | |
 | nemotron-3.5-super-vl | ✅ | 133.1k | 11/12/26 | |
 
@@ -94,6 +93,32 @@ Write all script and artifacts to @/tools/sandbox/star.
 | semia-small |  | | | |
 | semia-large | ❌ | | | The trigo trick |
 | gemma4-26b | ❌ | | | |
+| qwen4-35b | ✅ | | 14/12/2026 | |
+
+## 1.7 parametric 2D batman logo
+
+Read @tools/agents/AGENTS_user.md for generic instructions.
+Write a python script that creates 
+a 2D parametric sketch of the shape of the batman logo. 
+Choose 3 parameters that are key parameters to the shape.
+Write all script and artifacts to @/tools/sandbox/batman.
+
+| LLM Model | Result | Tokens | Date | Notes |
+|:----------|:------:|-------:|:----:|:------|
+| qwen4-35b | ✅ | | 14/12/2026 | |
+
+## 1.8 parametric 2D batman logo from image
+
+Read @tools/agents/AGENTS_user.md for generic instructions.
++ image tools/sandbox/batman2/logo.png.
+Write a python script that creates 
+a 2D parametric sketch of the shape of the batman logo you see in the image. 
+Choose 3 parameters that are key parameters to the shape.
+Write all script and artifacts to @/tools/sandbox/batman2.
+
+| LLM Model | Result | Tokens | Date | Notes |
+|:----------|:------:|-------:|:----:|:------|
+| qwen4-35b | ✅ | | 15/12/2026 | |
 
 ## 2.1 parametric 3D two cubes
 
@@ -113,7 +138,7 @@ Write all scripts and artifacts to directory @/tools/sandbox/cubes.
 
 Read @tools/agents/AGENTS_user.md for generic instructions.
 Write a python script that creates 
-a 3D parametric surface made of an airplane fuselage.
+a 3D parametric surface of an airplane fuselage.
 The surface will be made by lofting a set of superellipses.
 Choose the parameters to have 3 parameters that are key parameters to the shape.
 Write all scripts and artifacts to directory @/tools/sandbox/fuselage.

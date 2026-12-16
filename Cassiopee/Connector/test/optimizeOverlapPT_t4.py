@@ -20,7 +20,7 @@ test.testT(t1,4)
 # First test:
 t = X.optimizeOverlap(t)
 test.testT(t,1)
-# Periodicite par rotation
+# Periodicity by rotation
 H = 1.; NK = 4*int(H)+1
 a = G.cylinder((0.,0.,0.), 0.1, 1., 0., 90., H, (11,11,NK))
 t = C.newPyTree(['Base','Base2']); t[2][1][2] += [a]
@@ -38,7 +38,7 @@ t = X.optimizeOverlap(t)
 test.testT(t,2)
 
 
-# cas double wall
+# double wall case
 a = G.cylinder( (0,0,0), 1, 2, 0, 360, 1, (60, 20, 2) )
 b = G.cylinder( (0,0,0), 1, 2, 3, 160, 1, (30, 20, 2) )
 C._addBC2Zone(a, 'wall', 'BCWall', 'jmin')

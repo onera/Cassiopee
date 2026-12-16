@@ -44,7 +44,7 @@ t[2][1] = C.initVars(t[2][1],'centers:F',0.)
 t[2][1] = X.setInterpTransfers(t[2][1],t[2][2],variables=['F'])
 test.testT(t,2)
 
-# 2nd order, nodes, direct storage, sans variables en entree
+# 2nd order, nodes, direct storage, no input variables
 t = C.newPyTree(['Rcv','Dnr']); t[2][1][2] = [a]; t[2][2][2] = [m]
 t[2][1] = C.initVars(t[2][1], 'cellN',2)
 t[2][1] = X.setInterpData(t[2][1],t[2][2],loc='nodes',storage='direct')
