@@ -6,7 +6,7 @@ import Geom.PyTree as D
 import Connector.PyTree as X
 import numpy
 import KCore.test as test
-# Bloc cartesien
+# Cartesian block
 a = G.cart((0.,0.,0.),(0.1,0.1,0.1),(128,128,1))
 C._initVars(a,'cellN', 1)
 

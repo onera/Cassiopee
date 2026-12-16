@@ -6,7 +6,7 @@ import Geom as D
 import Connector as X
 import KCore.test as test
 
-# Bloc cartesien
+# Cartesian block
 N = 512
 N = 128
 h = 2./N

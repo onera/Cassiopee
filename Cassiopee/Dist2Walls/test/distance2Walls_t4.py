@@ -1,5 +1,5 @@
 # - distance2Walls (array) -
-# test : array structure, bodies non structures
+# test : structured array, unstructured bodies
 import Dist2Walls
 import Generator as G
 import KCore.test as test

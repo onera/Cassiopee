@@ -1,5 +1,5 @@
 # - distance2Walls (array) -
-# test : array structure, bodies structures, celln avec des 0 et des 2
+# test : structured array, structured bodies, cellN with values 0 and 2
 import Dist2Walls
 import Generator as G
 import KCore.test as test
@@ -8,7 +8,7 @@ import Converter as C
 
 a = G.cart((0.,0.,0.),(0.1,0.1,0.1),(11,11,11))
 sphere = D.sphere((0.5,0.5,0.5),0.2,30)
-# pas de points masques
+# no masked points
 cellns = C.initVars(sphere, 'cellnf', 1.)
 c = 1
 for signed in [0,1]:
@@ -17,7 +17,7 @@ for signed in [0,1]:
             dist = Dist2Walls.distance2Walls(a, [sphere], cellnbodies=[cellns], loc=loc,type=type,signed=signed, dim=3)
             test.testA([dist],c)
             c += 1
-# la moitie de la sphere est masquee
+# half of the sphere is masked
 def cellN0__(x):
     return (x >= 0.5).astype(float)
 
@@ -30,7 +30,7 @@ for signed in [0,1]:
             test.testA([dist],c)
             c+=1
 
-# la moitie de la sphere est interpolee
+# half of the sphere is interpolated
 def cellN2__(x):
     return (x < 0.5).astype(float) + 1
 

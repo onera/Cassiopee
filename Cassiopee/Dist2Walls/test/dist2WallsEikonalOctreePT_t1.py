@@ -26,7 +26,7 @@ X._setHoleInterpolatedPoints(t,depth=1,loc='nodes')
 C._initVars(t,'{flag}=({cellN}>1.)')
 t = DTW.distance2WallsEikonal(t,body,tc=tc,DEPTH=DEPTH,nitmax=10)
 test.testT(t,1)
-# aux centres
+# at centers
 t = C.newPyTree(['Base']); t[2][1][2] = res
 Internal._rmNodesFromName(t,"FlowSolution")
 # Mark solid and fluid points

@@ -10,7 +10,7 @@ import Transform.PyTree as T
 
 NIT = 10
 DEPTH = 2
-# Bloc cartesien
+# Cartesian block
 N = 128; h = 0.1
 a = G.cart((0.,0.,0.),(h,h,h),(N,N,1))
 # Init wall
