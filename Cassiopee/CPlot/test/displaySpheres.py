@@ -1,5 +1,5 @@
 # - display (pyTree) -
-# Affichage du shader sphere
+# Display of sphere shader
 import Geom.PyTree as D
 import CPlot.PyTree as CPlot
 import Converter.PyTree as C

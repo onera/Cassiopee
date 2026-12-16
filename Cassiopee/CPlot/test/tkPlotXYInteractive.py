@@ -11,7 +11,7 @@ desktop, win = tkPlotXY.createTkDesktop()
 desktop.setData(a)
 
 graph0 = desktop.createGraph('graph', '1:1')
-# La localisation des champs dans Curve doit etre homogene
+# The field locations in Curve must be homogeneous
 curve0 = tkPlotXY.Curve(zone=['Base/cart'], varx='CoordinateX',
                         vary='F@FlowSolution', line_color='#7f00ff',
                         marker_face_color='#7f00ff',

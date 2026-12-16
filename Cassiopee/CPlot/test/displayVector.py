@@ -1,5 +1,5 @@
 # - display (pyTree) -
-# Affichage du shader vector (mode solid)
+# Display of vector shader (solid mode)
 import Geom.PyTree as D
 import CPlot.PyTree as CPlot
 import Converter.PyTree as C

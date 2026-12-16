@@ -1,5 +1,5 @@
 # - display (pyTree) -
-# Affichage des shaders (mode solid)
+# Display of shaders (solid mode)
 import Geom.PyTree as D
 import CPlot.PyTree as CPlot
 import Transform.PyTree as T
@@ -41,16 +41,16 @@ h = CPlot.addRender2Zone(h, material='Solid', color='Iso:centers:F')
 
 t = C.newPyTree(['Base',a,b,c,d,e,f,g,h,i])
 
-# Tests des shaders
-CPlot.display(t, mode=2) # mode=2 active les shaders
+# Shader tests
+CPlot.display(t, mode=2) # mode=2 activates shaders
 time.sleep(2)
 
-# Ajout du overlay mesh
+# Addition of overlay mesh
 CPlot._addRender2Zone(t, meshOverlay=1)
 CPlot.display(t, mode=2)
 time.sleep(2)
 
-# Ajout du blending
+# Addition of blending
 CPlot._addRender2Zone(t, meshOverlay=0)
 for i in range(30):
     CPlot._addRender2Zone(t, blending=1.-i*1./30.)

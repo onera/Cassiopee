@@ -1,5 +1,5 @@
 # - display (pyTree) -
-# Affichage du shader smoke (mode solid)
+# Display of smoke shader (solid mode)
 import Geom.PyTree as D
 import CPlot.PyTree as CPlot
 import Converter.PyTree as C

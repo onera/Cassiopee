@@ -25,7 +25,7 @@ CPlot.display360(a, mode=0, stereo=2, offscreen=7, exportResolution='1024x512', 
 CPlot.finalizeExport(7)
 if Cmpi.rank == 0: test.testF(LOCAL+'/out3.png', 3)
 
-# 360 ODS - trop lent
+# 360 ODS - too slow
 #CPlot.display360(a, mode=0, stereo=1, offscreen=7, exportResolution='256x128', export=LOCAL+'/out2.png')
 #CPlot.finalizeExport(7)
 #if Cmpi.rank == 0: test.testF(LOCAL+'/out2.png', 2)

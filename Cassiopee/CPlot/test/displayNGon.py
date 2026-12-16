@@ -1,5 +1,5 @@
 # - display (array) -
-# Pour les NGons
+# For NGons
 import CPlot
 import Generator as G
 import Converter as C
