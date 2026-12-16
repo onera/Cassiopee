@@ -124,7 +124,6 @@ deactivate
 Using the Cassiopee `venv` environment
 ```sh
 source $HOME/.virtualenvs/cassiopee/bin/activate
-export CASSIOPEE=<path to git repo>
 ```
 
 See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubuntu-venv.yml)
@@ -134,7 +133,13 @@ See also: [GitHub Actions workflow that tests this install](/.github/workflows/t
 ### Installation from source using `pyenv`
 
 ```sh
-sudo apt update && sudo apt install tk-dev
+sudo apt update
+sudo apt install -y \
+  tk-dev \
+  libncursesw5-dev \
+  libreadline-dev \
+  libsqlite3-dev \
+  liblzma-dev
 sudo apt install pyenv  # Ubuntu 26.04
 curl -fsSL https://pyenv.run | bash # Ubuntu 24.04
 
@@ -166,7 +171,6 @@ export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
 eval "$(pyenv init - bash)"
 pyenv activate cassiopee-3.12.16
-export CASSIOPEE=<path to git repo>
 ```
 
 See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubuntu-pyenv.yml)
@@ -201,7 +205,6 @@ Using the Cassiopee `conda` environment
 ```sh
 eval "$(conda shell.bash hook)"
 conda activate cassiopee
-export CASSIOPEE=<path to git repo>
 ```
 
 See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubuntu-conda.yml)
@@ -236,7 +239,6 @@ Using the Cassiopee `mamba` environment
 ```sh
 eval "$(mamba shell hook --shell bash)"
 mamba activate cassiopee
-export CASSIOPEE=<path to git repo>
 ```
 
 See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubuntu-mamba.yml)
@@ -287,7 +289,13 @@ source $HOME/.virtualenvs/cassiopee/bin/activate
 ### Installation from binaries using `pyenv`
 
 ```sh
-sudo apt update && sudo apt install tk-dev
+sudo apt update
+sudo apt install -y \
+  tk-dev \
+  libncursesw5-dev \
+  libreadline-dev \
+  libsqlite3-dev \
+  liblzma-dev
 sudo apt install pyenv  # Ubuntu 26.04
 curl -fsSL https://pyenv.run | bash # Ubuntu 24.04
 
