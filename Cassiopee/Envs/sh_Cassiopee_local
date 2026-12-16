@@ -118,8 +118,6 @@ if [ "$MAC" = "ld" ]; then
     ncpu=$((ncpu + 1))
     export OMP_NUM_THREADS=$ncpu
     export XMODIFIERS="@im=none"
-    export ASAN_OPTIONS=verify_asan_link_order=false:handle_abort=1
-    export LSAN_OPTIONS=suppressions="$INSTALLPATH/$ELSAPROD"/asan.supp:print_suppressions=0
     export ASAN_LIB=/opt/tools/gcc/10.2.0-gnu831/lib64/libasan.so
 
 elif [ "$MAC" = "ld_coda" ]; then
@@ -156,8 +154,6 @@ elif [ "$MAC" = "ld_coda" ]; then
     ncpu=$((ncpu + 1))
     export OMP_NUM_THREADS=$ncpu
     export XMODIFIERS="@im=none"
-    export ASAN_OPTIONS=verify_asan_link_order=false:handle_abort=1
-    export LSAN_OPTIONS=suppressions="$INSTALLPATH/$ELSAPROD"/asan.supp:print_suppressions=0
     export ASAN_LIB=/opt/tools/gcc/10.2.0-gnu831/lib64/libasan.so
 
 elif [ "$MAC" = "ld-clang" ]; then
@@ -232,8 +228,6 @@ elif [ "$MAC" = "ubuntu" ]; then
     export PRODMODE=1
     export PIP_DISABLE_PIP_VERSION_CHECK=1
     export XMODIFIERS="@im=none"
-    export ASAN_OPTIONS=verify_asan_link_order=false:handle_abort=1
-    export LSAN_OPTIONS=suppressions="$INSTALLPATH/$ELSAPROD"/asan.supp:print_suppressions=0
     export ASAN_LIB=/usr/lib/gcc/x86_64-linux-gnu/13/libasan.so
     ulimit -s 8192 # for ASAN
 
@@ -246,8 +240,6 @@ elif [ "$MAC" = "ubuntu_conda" ]; then
     export PRODMODE=1
     export PIP_DISABLE_PIP_VERSION_CHECK=1
     export XMODIFIERS="@im=none"
-    export ASAN_OPTIONS=verify_asan_link_order=false:handle_abort=1
-    export LSAN_OPTIONS=suppressions="$INSTALLPATH/$ELSAPROD"/asan.supp:print_suppressions=0
     export ASAN_LIB=/usr/lib/gcc/x86_64-linux-gnu/13/libasan.so
     ulimit -s 8192 # for ASAN
 
@@ -260,8 +252,6 @@ elif [ "$MAC" = "ubuntu-jax" ]; then
     export PRODMODE=0
     export PIP_DISABLE_PIP_VERSION_CHECK=1
     export XMODIFIERS="@im=none"
-    export ASAN_OPTIONS=verify_asan_link_order=false:handle_abort=1
-    export LSAN_OPTIONS=suppressions="$INSTALLPATH/$ELSAPROD"/asan.supp:print_suppressions=0
     export ASAN_LIB=/usr/lib/gcc/x86_64-linux-gnu/13/libasan.so
     ulimit -s 8192 # for ASAN
     source $CASSIOPEE/../JSolve/jax-env/bin/activate # all must be pip installed
@@ -449,8 +439,6 @@ elif [ "$MAC" = "juno_gcc" ]; then
     export PRODMODE=3
     export PIP_DISABLE_PIP_VERSION_CHECK=1
     export XMODIFIERS="@im=none"
-    export ASAN_OPTIONS=verify_asan_link_order=false:handle_abort=1
-    export LSAN_OPTIONS=suppressions="$INSTALLPATH/$ELSAPROD"/asan.supp:print_suppressions=0
     export ASAN_LIB=/opt/tools/gcc/12.1.0-gnu850/lib64/libasan.so
     unset $(env | grep SLURM | cut -d'=' -f 1)
     export SLURM_CONF_SERVER=10.33.131.11:6817
@@ -520,8 +508,6 @@ elif [ "$MAC" = "juno_coda2" ]; then
     export PRODMODE=3
     export PIP_DISABLE_PIP_VERSION_CHECK=1
     export XMODIFIERS="@im=none"
-    export ASAN_OPTIONS=verify_asan_link_order=false:handle_abort=1
-    export LSAN_OPTIONS=suppressions="$INSTALLPATH/$ELSAPROD"/asan.supp:print_suppressions=0
     export ASAN_LIB=/opt/tools/gcc/12.1.0-gnu850/lib64/libasan.so
     unset $(env | grep SLURM | cut -d'=' -f 1)
     export SLURM_CONF_SERVER=10.33.131.11:6817
@@ -553,8 +539,6 @@ elif [ "$MAC" = "juno_coda" ]; then
     export PRODMODE=3
     export PIP_DISABLE_PIP_VERSION_CHECK=1
     export XMODIFIERS="@im=none"
-    export ASAN_OPTIONS=verify_asan_link_order=false:handle_abort=1
-    export LSAN_OPTIONS=suppressions="$INSTALLPATH/$ELSAPROD"/asan.supp:print_suppressions=0
     export ASAN_LIB=/opt/tools/gcc/12.1.0-gnu850/lib64/libasan.so
     unset $(env | grep SLURM | cut -d'=' -f 1)
     export SLURM_CONF_SERVER=10.33.131.11:6817
@@ -696,8 +680,6 @@ elif [ "$MAC" = "sator_gcc" ]; then
     export PRODMODE=3
     export PIP_DISABLE_PIP_VERSION_CHECK=1
     export XMODIFIERS="@im=none"
-    export ASAN_OPTIONS=verify_asan_link_order=false:handle_abort=1
-    export LSAN_OPTIONS=suppressions="$INSTALLPATH/$ELSAPROD"/asan.supp:print_suppressions=0
     export ASAN_LIB=/opt/tools/gcc/12.1.0-gnu831/lib64/libasan.so
 
 elif [ "$MAC" = "sator_coda" ]; then
@@ -728,8 +710,6 @@ elif [ "$MAC" = "sator_coda" ]; then
     export PRODMODE=3
     export PIP_DISABLE_PIP_VERSION_CHECK=1
     export XMODIFIERS="@im=none"
-    export ASAN_OPTIONS=verify_asan_link_order=false:handle_abort=1
-    export LSAN_OPTIONS=suppressions="$INSTALLPATH/$ELSAPROD"/asan.supp:print_suppressions=0
     export ASAN_LIB=/opt/tools/gcc/12.1.0-gnu831/lib64/libasan.so
 
 elif [ "$MAC" = "sator_coda2" ]; then
@@ -762,8 +742,6 @@ elif [ "$MAC" = "sator_coda2" ]; then
     export PRODMODE=3
     export PIP_DISABLE_PIP_VERSION_CHECK=1
     export XMODIFIERS="@im=none"
-    export ASAN_OPTIONS=verify_asan_link_order=false:handle_abort=1
-    export LSAN_OPTIONS=suppressions="$INSTALLPATH/$ELSAPROD"/asan.supp:print_suppressions=0
     export ASAN_LIB=/opt/tools/gcc/12.1.0-gnu831/lib64/libasan.so
 
 elif [ "$MAC" = "adastra" ]; then
@@ -932,5 +910,11 @@ LD_LIBRARY_PATH=$(cleanPath "$LD_LIBRARY_PATH")
 LD_LIBRARY_PATHL=$(cleanPath "$LD_LIBRARY_PATHL")
 PYTHONPATH=$(cleanPath "$PYTHONPATH")
 PYTHONPATHL=$(cleanPath "$PYTHONPATHL")
+
+# ASAN / LSAN
+if [ -n "$ASAN_LIB" ]; then
+    export ASAN_OPTIONS=verify_asan_link_order=false:handle_abort=1
+    export LSAN_OPTIONS=suppressions="$INSTALLPATH"/asan.supp:print_suppressions=0
+fi
 
 echo '>> Hello from '$MAC', '$ELSAPROD' production is set.'
