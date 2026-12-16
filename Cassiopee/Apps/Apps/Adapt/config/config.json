@@ -8,8 +8,7 @@
     "mesh": "start.h5",
     "geom": "back.cgns",
     "outputFolder": "output",
-    "outputFilename": "CODA_DG",
-    "remesh": "_remesh"
+    "outputFilename": "CODA_DG"
   },
   "initialMesh": {
     "splitAngle": 30.0,

@@ -187,7 +187,6 @@ def adapt(args):
     outputFolder = configDict["files"]["outputFolder"]
     os.makedirs(outputFolder, exist_ok=True)
     outputFile = configDict["files"]["outputFilename"]
-    suffix = configDict["files"]["remesh"]
     polynomialOrder = configDict["solver"]["polynomialOrder"]
     complexities = cycleParams["complexity"]
     nsubcycles = cycleParams["nsubcycles"]
@@ -268,12 +267,12 @@ def adapt(args):
                     # Final remeshed output of previous complexity
                     inputFilename = (
                         f"{outputFile}_{complexities[ic-1]//1000}K_"
-                        f"{nsubcycles[ic-1]-1}{suffix}.h5"
+                        f"{nsubcycles[ic-1]-1}_remesh.h5"
                     )
                     inputFilename = os.path.join(outputFolder, inputFilename)
             else:
                 # Previous remeshed output of current complexity
-                inputFilename = f"{prefix}_{jsc-1}{suffix}.h5"
+                inputFilename = f"{prefix}_{jsc-1}_remesh.h5"
                 inputFilename = os.path.join(outputFolder, inputFilename)
 
             # Build argument lists
@@ -292,11 +291,11 @@ def adapt(args):
 
             remeshLogfile = os.path.join(
                 outputFolder,
-                f"{prefix}_{jsc}{suffix}.txt"
+                f"{prefix}_{jsc}_remesh.txt"
             )
             remeshArgs = [
                 "-i", os.path.join(outputFolder, f"{prefix}_{jsc}.h5"),
-                "-o", os.path.join(outputFolder, f"{prefix}_{jsc}{suffix}.h5"),
+                "-o", os.path.join(outputFolder, f"{prefix}_{jsc}_remesh.h5"),
                 "-n", str(complexity),
                 "--complexity-index", str(ic),
                 "--subcycle-index", str(jsc),
@@ -310,8 +309,8 @@ def adapt(args):
             )
             interpArgs = [
                 "-i", os.path.join(outputFolder, f"{prefix}_{jsc}.h5"),
-                "-t", os.path.join(outputFolder, f"{prefix}_{jsc}{suffix}.h5"),
-                "-o", os.path.join(outputFolder, f"{prefix}_{jsc}{suffix}.h5"),
+                "-t", os.path.join(outputFolder, f"{prefix}_{jsc}_remesh.h5"),
+                "-o", os.path.join(outputFolder, f"{prefix}_{jsc}_remesh.h5"),
                 "--p_in", str(polynomialOrder),
                 "--p_out", str(polynomialOrder),
                 "--complexity-index", str(ic),

@@ -10,7 +10,6 @@ files:
   # Output names
   outputFolder: output
   outputFilename: CODA_DG
-  remesh: _remesh
 
 initialMesh:
   splitAngle: 30.0
