@@ -11,8 +11,8 @@ print(f"Original data size : {n.size*4}")
 comp = Co.compressNGonIndices(n)
 print(comp)
 print(f"Compressed data size : {comp[1].size}")
-print(f"Ratio de compression : {comp[1].size/(n.size*4.)}")
+print(f"Compression ratio : {comp[1].size/(n.size*4.)}")
 n2 = Co.uncompressNGonIndices(comp)[0]
 diff = n - n2
 err = numpy.max(numpy.abs(diff))
-print(f"Erreur max faite sur les indices : {err}")
+print(f"Max error on the indices : {err}")

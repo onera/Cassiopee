@@ -9,8 +9,8 @@ n = Internal.getNodeFromName(a, "ElementConnectivity")[1]
 print(f"Original data size : {n.size*4}")
 comp = Co.compressIndices((8,n))
 print(f"Compressed data size : {comp[2].size}")
-print(f"Ratio de compression : {comp[2].size/(n.size*4.)}")
+print(f"Compression ratio : {comp[2].size/(n.size*4.)}")
 n2 = Co.uncompressIndices(comp)[0]
 diff = n - n2
 err = numpy.max(numpy.abs(diff))
-print(f"Erreur max faite sur les indices : {err}")
+print(f"Max error on the indices : {err}")
