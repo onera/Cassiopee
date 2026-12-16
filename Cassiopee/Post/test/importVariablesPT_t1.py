@@ -5,7 +5,7 @@ import Post.PyTree as P
 import Converter.Internal as Internal
 import KCore.test as test
 
-# z2 sans solutions
+# z2 without solutions
 z1 = G.cart((0.,0.,0.),(0.1,0.1,0.1),(3,3,3))
 C._addBC2Zone(z1,'overlap','BCOverlap','imin')
 C._fillEmptyBCWith(z1, 'nref','BCFarfield')
@@ -18,24 +18,24 @@ C._addState(t2[2][1], 'Mach', 0.6)
 t2 = P.importVariables(t1,t2)
 test.testT(t2,1)
 
-# z2 avec cellN = 0
+# z2 with cellN = 0
 C._initVars(t2,'centers:cellN',0.)
 t2 = P.importVariables(t1,t2)
 test.testT(t2,2)
 
-# z1 en centres avec z2 sans solution
+# z1 at centers with z2 without solution
 Internal._rmNodesByType(t2,'FlowSolution_t')
 t1 = C.node2Center(t1)
 t2 = P.importVariables(t1,t2)
 test.testT(t2,3)
 
-# test t1 en centres/ t2 en noeuds
+# test t1 at centers / t2 at nodes
 Internal._rmNodesByType(t2,'FlowSolution_t')
 C._initVars(t2,'centers:cellN',0.)
 t2 = P.importVariables(t1,t2)
 test.testT(t2,4)
 
-# EXTRA GRID : pas de meme nom-memes dimensions
+# EXTRA GRID : different names - same dimensions
 z11 = G.cart((0.,0.,0.),(0.1,0.1,0.1),(3,3,3))
 z12 = G.cart((10.,0.,0.),(0.1,0.1,0.1),(3,3,3))
 z21 = G.cart((20.,0.,0.),(0.1,0.1,0.1),(3,3,3))
@@ -47,7 +47,7 @@ C._initVars(t1,'centers:cellN',1.)
 t2 = P.importVariables(t1, t2)
 test.testT(t2,5)
 
-# EXTRA GRID : pas de meme nom-dims en centres de t1 correspondent aux noeuds de t2
+# EXTRA GRID : different names - center dims of t1 correspond to nodes of t2
 z11 = G.cart((0.,0.,0.),(0.1,0.1,0.1),(2,2,2))
 z12 = G.cart((10.,0.,0.),(0.1,0.1,0.1),(2,2,2))
 z21 = G.cart((20.,0.,0.),(0.1,0.1,0.1),(3,3,3))

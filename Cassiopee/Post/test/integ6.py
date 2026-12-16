@@ -7,7 +7,7 @@ from math import *
 # Basic test case 1
 #=============================================================================
 ni = 30; nj = 40
-# premier maillage
+# first mesh
 m = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,1))
 m1 = C.addVar(m, 'ro'); del m
 

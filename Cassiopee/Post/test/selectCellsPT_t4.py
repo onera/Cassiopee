@@ -41,7 +41,7 @@ C._initVars(a,'{var3}={centers:CoordinateX}+2.*{centers:CoordinateY}+{centers:Co
 a = P.selectCells(a, '{var3}>10.', strict=1)
 test.testT(a,4)
 
-# Non struct
+# unstructured
 a = G.cart((0,0,0), (1,1,1), (11,11,11) )
 a = C.convertArray2Hexa(a)
 C._initVars(a,'{Density}={CoordinateX}')

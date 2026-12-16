@@ -4,7 +4,7 @@ import Post as P
 import Transform as T
 import numpy
 
-# Lit le fichier et le met dans arrays
+# Reads the file and puts it into arrays
 arrays = []
 
 ar = C.convertFile2Arrays("cyl01.tp", "fmt_tp")
@@ -31,7 +31,7 @@ for a in arrays :
     print(ni, nj, nk)
     dens = numpy.ones( (1, (ni-1) * (nj-1) * (nk-1)), numpy.float64 )
 #    dens = numpy.ones( (3, (ni-1) * (nj-1) * (nk-1)), numpy.float64 )
-    densa = ['t', dens, (ni-1), (nj-1), (nk-1)]  # en centres
+    densa = ['t', dens, (ni-1), (nj-1), (nk-1)]  # at centers
     ac = T.subzone(a,(1,1,1),(ni,nj,1))
     data.append(densa)
     A.append(ac)

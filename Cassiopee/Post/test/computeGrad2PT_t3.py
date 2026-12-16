@@ -7,7 +7,7 @@ import Transform.PyTree   as T
 import Connector.PyTree   as X
 import KCore.test         as test
 
-# Cas 3D avec raccord match
+# 3D case with matching junction
 # =========================
 ni = 30
 nj = 30

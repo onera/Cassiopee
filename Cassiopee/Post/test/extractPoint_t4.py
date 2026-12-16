@@ -1,10 +1,10 @@
-# - extractPoint : maillage cartesien -
+# - extractPoint : cartesian mesh -
 import Converter as C
 import Generator as G
 import Post as P
 #
 # extrapolation
-# Maillage en noeuds
+# Mesh at nodes
 ni = 11; nj = 11; nk = 11;
 a = G.cart((0,0,0), (1./(ni-1),1./(nj-1),1./(nk-1)), (ni,nj,nk))
 

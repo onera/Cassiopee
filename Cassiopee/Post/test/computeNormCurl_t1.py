@@ -29,6 +29,6 @@ m2 = C.initVars(m,'w',0.)
 p2 = P.computeNormCurl(m2,['u','v','w']) # defined on centers
 test.testA([p2], 2)
 
-# test sur une liste
+# test on a list
 P = P.computeNormCurl([m1,m2],['u','v','w']) # defined on centers
 test.testA(P, 3)

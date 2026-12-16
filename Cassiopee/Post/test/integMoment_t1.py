@@ -11,7 +11,7 @@ def f1(x,y):
 def f2(x,y) :
     return 3*x*y + 4
 
-# point d integration des moments
+# integration points of the moments
 xm = 5.; ym = 1.; zm =  0.
 
 # STRUCT 2D NODE / CENTER

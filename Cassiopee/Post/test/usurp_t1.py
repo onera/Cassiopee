@@ -6,7 +6,7 @@ import Transform as T
 import KCore.test as test
 
 cyln = []
-# Creation des cylindres
+# Creation of the cylinders
 a1 = G.cylinder((0,0,0), 0, 2, 360, 0, 1., (100,2,10))
 a1 = T.subzone(a1, (1,2,1), (a1[2],2,a1[4]))
 cyln.append(a1)

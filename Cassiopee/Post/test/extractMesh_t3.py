@@ -1,4 +1,4 @@
-# - extractMesh  sur maillage cylindrique -
+# - extractMesh  on cylindrical mesh -
 import Converter as C
 import Post as P
 import Generator as G
@@ -16,7 +16,7 @@ def F(x,y,z):
     elif deg == 4 : return x*x*x*x + 2.*y*y*y*y +z*z
     else : return 2*x*x*x*x*x + 2.*y*y*z + z*z
 
-# Maillage en noeuds
+# Mesh at nodes
 ni = 101; nj = 101; nk = 11
 m = G.cylinder((0,0,0), 1., 10.,45., 145., 1., (ni,nj,nk))
 m = T.reorder(m, (-1,2,3))
@@ -24,18 +24,18 @@ ast = []; ast.append(m)
 # init by function
 m = C.initVars(m, 'F', F, ['x','y','z'], isVectorized=True)
 
-# Cree un maillage d'extraction
+# Create an extraction mesh
 ni2 = 30; nj2 = 30
 a = G.cart( (-1.,2.,0.4), (1./(ni2-1),1./(nj2-1),0.1), (ni2,nj2,2))
 ast.append(a)
 #
-# solution exacte :
+# exact solution :
 c = C.initVars(a, 'F', F, ['x','y','z'], isVectorized=True)
 
-# sur une liste - ordre 2 seulement
+# on a list - order 2 only
 a2 = P.extractMesh([m],[a])
 test.testA(a2,1)
-# Extrait la solution sur le maillage d'extraction
+# Extracts the solution on the extraction mesh
 cnt = 0
 for i in [2,3]:
     print('Computing order %d...'%i)

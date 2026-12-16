@@ -1,5 +1,5 @@
 # - selectCells2 (pyTree) -
-# Cas test avec un tag en noeuds
+# Test case with a tag at nodes
 import Converter.PyTree   as C
 import Converter.Internal as Internal
 import Generator.PyTree   as G
@@ -10,7 +10,7 @@ import Intersector.PyTree as XOR
 def F(x, y, z):
     return x + 2*y + z > 20.
 
-# Test tag aux noeuds - sans champ en centre
+# Test tag at nodes - without field at center
 a = G.cartNGon( (0,0,0), (1,1,1), (21,11,11) )
 
 a = Internal.createElsaHybrid(a,method=1,methodPE=1)
@@ -21,7 +21,7 @@ b = P.selectCells2(a, 'tag')
 test.testT(a,1)
 
 
-# Test tag aux noeuds - avec champ en centre
+# Test tag at nodes - with field at center
 a = G.cartNGon( (0,0,0), (1,1,1), (21,11,11) )
 
 a = Internal.createElsaHybrid(a,method=1,methodPE=1)
@@ -33,7 +33,7 @@ b = P.selectCells2(a, 'tag')
 test.testT(a,2)
 
 
-# Test tag aux centres - sans champ en centre
+# Test tag at centers - without field at center
 a = G.cartNGon( (0,0,0), (1,1,1), (21,11,11) )
 
 a = Internal.createElsaHybrid(a,method=1,methodPE=1)
@@ -44,7 +44,7 @@ b = P.selectCells2(a, 'centers:tag')
 test.testT(a,3)
 
 
-# Test tag aux centres - avec champ en centre
+# Test tag at centers - with field at center
 a = G.cartNGon( (0,0,0), (1,1,1), (21,11,11) )
 
 a = Internal.createElsaHybrid(a,method=1,methodPE=1)

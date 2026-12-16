@@ -4,7 +4,7 @@ import Generator.PyTree as G
 import Post.PyTree as P
 import KCore.test as test
 
-# Maillage en noeuds
+# Mesh at nodes
 ni = 10; nj = 10; nk = 10;
 a = G.cart((0,0,0), (1./(ni-1),1./(nj-1),1./(nk-1)), (ni,nj,nk))
 
@@ -42,7 +42,7 @@ for i in range(len(val)):
         print('DIFF: reference: '+str(ref[i])+'.')
         print('DIFF: courant: '+str(val[i])+'.')
 
-# Liste de points
+# List of points
 val = P.extractPoint(a, [(0.55, 0.38, 0.12), (0.3,0.3,0.3)], 2)
 ref = [[0.15309556470050301, 1.0], [0.15505766397398768, 1.0000000000000002]]
 print("Test4... done.")

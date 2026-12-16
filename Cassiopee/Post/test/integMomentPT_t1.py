@@ -26,7 +26,7 @@ C._initVars(m2,'vz', 1.)
 res = P.integMoment(m2,center=(5.,5.,1.),vector=['vx','vy','vz'])
 test.testO(res,2)
 
-# ARBRE
+# TREE
 t = C.newPyTree(['Base',2,'Base2',2])
 t[2][1] = C.addState(t[2][1], 'Mach', 0.6); t[2][1][2].append(m)
 t[2][2] = C.addState(t[2][2], 'Mach', 0.6); t[2][2][2].append(m2)

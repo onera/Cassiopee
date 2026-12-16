@@ -6,7 +6,7 @@ import Transform.PyTree as T
 import Geom.PyTree as D
 import KCore.test as test
 
-# 1D structure
+# 1D structured
 a = G.cylinder((0.,0.,0.), 0.5, 1., 360., 0., 10., (50,1,1))
 a = C.initVars(a,'P',1.); a = C.initVars(a,'centers:Q',2.)
 vector=[0.,1.,0.]

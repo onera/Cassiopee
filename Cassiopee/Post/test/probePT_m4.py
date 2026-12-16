@@ -1,5 +1,5 @@
 # - Probe (pyTree) -
-# Exemple de probe mode=2 (empilement de surfaces avec champs en noeuds)
+# Example of probe mode=2 (stacking of surfaces with fields at nodes)
 import Post.Probe as Probe
 import Converter.PyTree as C
 import Transform.PyTree as T

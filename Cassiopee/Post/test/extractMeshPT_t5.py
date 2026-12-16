@@ -1,5 +1,5 @@
 # - extractMesh (PyTree) -
-# Tests pour mode=accurate
+# Tests for mode=accurate
 import Converter.PyTree as C
 import Post.PyTree as P
 import Generator.PyTree as G

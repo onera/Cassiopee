@@ -1,5 +1,5 @@
 # - computeDiff (array) -
-# ne marche pas car les connectivite + champ en noeud ne fonctionne pas
+# does not work because connectivity + field at nodes does not work
 import Converter as C
 import Post as P
 import Generator as G

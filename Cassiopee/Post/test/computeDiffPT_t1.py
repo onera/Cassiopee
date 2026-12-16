@@ -15,7 +15,7 @@ def celln(y):
     return (y > 5.)
 
 #---------------------
-# noeuds 2D structure
+# nodes 2D structured
 #---------------------
 ni = 30; nj = 40; nk = 1
 m = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,nk))
@@ -23,14 +23,14 @@ m = C.initVars(m, 'Density', F, ['CoordinateX'], isVectorized=True)
 m = P.computeDiff(m, 'Density')
 test.testT(m,1)
 #
-# Prise en compte du cellN
+# Taking cellN into account
 #
 m = C.initVars(m, 'cellN', celln, ['CoordinateY'], isVectorized=True)
 m = P.computeDiff(m,'Density')
 test.testT(m,2)
 
 #
-# Prise en compte des raccords pour les champs aux centres des cellules
+# Taking into account the junctions for the fields at cell centers
 #
 m1 = G.cart((0.,0.,0.), (10./(ni-1),10./(nj-1),1), (ni,nj,nk))
 m2 = G.cart((10.,0.,0.), (10./(ni-1),10./(nj-1),1), (ni,nj,nk))
@@ -46,7 +46,7 @@ t = P.computeDiff(t,'centers:Density')
 test.testT(t,21)
 
 #------------------------
-# 3D structure aux noeuds
+# 3D structured at nodes
 #------------------------
 ni = 30; nj = 40; nk = 11
 m = G.cart((0,0,0), (10./(ni-1),10./(nj-1),10./(nk-1)), (ni,nj,nk))
@@ -54,14 +54,14 @@ m = C.initVars(m, 'Density', F, ['CoordinateX'], isVectorized=True)
 m = P.computeDiff(m,'Density')
 test.testT(m,3)
 #
-# Prise en compte du cellN
+# Taking cellN into account
 #
 m = C.initVars(m, 'cellN', celln, ['CoordinateY'], isVectorized=True)
 m = P.computeDiff(m,'Density')
 test.testT(m,4)
 
 #
-# Prise en compte des raccords pour les champs aux centres des cellules
+# Taking into account the junctions for the fields at cell centers
 #
 m1 = G.cart((0,0,0), (10./(ni-1),10./(nj-1),10./(nk-1)), (ni,nj,nk))
 m2 = G.cart((10.,0,0), (10./(ni-1),10./(nj-1),10./(nk-1)), (ni,nj,nk))

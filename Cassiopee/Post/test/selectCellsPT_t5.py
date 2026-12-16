@@ -10,7 +10,7 @@ def F(x, y, z):
     else: return False
 
 
-# CAS 1 : tag au noeud - existance champs aux centres et aux noeuds
+# CASE 1 : tag at node - existence of fields at centers and at nodes
 # =================================================================
 a = G.cartNGon( (0,0,0), (1,1,1), (21,11,11) )
 C._initVars(a,'{Density}={CoordinateX}')
@@ -25,7 +25,7 @@ a = P.selectCells(a, '{CoordinateX}+{CoordinateZ}<3.',strict=1)
 test.testT(a,1)
 
 
-# CAS 2 : Idem que 1 + 'reverse' pour certaines faces
+# CASE 2 : Same as 1 + 'reverse' for some faces
 # ===================================================
 a = G.cartNGon( (0,0,0), (1,1,1), (11,11,11) )
 C._initVars(a,'{Density}={CoordinateX}')
@@ -42,7 +42,7 @@ a = P.selectCells(a, '{CoordinateY}>1.5',strict=0)
 test.testT(a,2)
 
 
-# CAS 3 : tag au noeud + uniquement des champs aux centres
+# CASE 3 : tag at node + only fields at centers
 # =========================================================
 a = G.cartNGon( (0,0,0), (1,1,1), (11,11,11) )
 C._initVars(a,'{centers:var1}=1.')
@@ -56,7 +56,7 @@ a = P.selectCells(a, '({CoordinateX}-5.)**2+({CoordinateY}-5.)**2+({CoordinateZ}
 test.testT(a,3)
 
 
-# CAS 4 : tag au noeud + uniquement des champs aux noeuds
+# CASE 4 : tag at node + only fields at nodes
 # =======================================================
 a = G.cartNGon( (0,0,0), (1,1,1), (11,11,11) )
 C._initVars(a,'{var1}=1.')

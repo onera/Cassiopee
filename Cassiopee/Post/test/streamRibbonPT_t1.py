@@ -8,7 +8,7 @@ import KCore.test as test
 ni = 30; nj = 40
 def F(x): return numpy.cos(x)
 
-# Maillage en noeuds
+# Mesh at nodes
 # 3D
 m1 = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,2))
 m2 = G.cart((5.5,0,0), (9./(ni-1),9./(nj-1),1), (ni,nj,2))

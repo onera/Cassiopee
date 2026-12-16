@@ -31,6 +31,6 @@ m2 = C.initVars(m,'w',0.)
 p2 = P.computeCurl(m2,['u','v','w']) # defined on centers
 test.testA([p2], 2)
 
-# test sur une liste
+# test on a list
 P = P.computeCurl([m1,m2],['u','v','w']) # defined on centers
 test.testA(P, 3)

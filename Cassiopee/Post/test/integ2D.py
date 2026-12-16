@@ -7,10 +7,10 @@ import Post as P
 from math import *
 
 #=============================================================================
-# Integration coord noeuds, F centres, surfaces planes
+# Integration nodal coordinates, F at centers, planar surfaces
 #=============================================================================
 ni = 30; nj = 40
-# premier maillage (k=1)
+# first mesh (k=1)
 m = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,1))
 m = C.addVars(m, 'ro')
 c = C.array('vx,vy,vz', ni-1, nj-1, 1)
@@ -20,7 +20,7 @@ print('integ scal:', res1)
 resn1 = P.integNorm([m], [c], [])
 print('integ norm:', resn1)
 
-# Deuxieme maillage (j=1)
+# Second mesh (j=1)
 m = G.cart((0,0,0), (10./(ni-1),1,10./(nj-1)), (ni,1,nj))
 c = C.array('vx,vy,vz', ni-1, 1, nj-1)
 c = C.initVars(c, 'vx,vy,vz', 1.)
@@ -29,7 +29,7 @@ print('integ scal:', res2)
 resn2 = P.integNorm([m], [c], [])
 print('integ norm:', resn2)
 
-# Troisieme maillage (i=1)
+# Third mesh (i=1)
 m3 = G.cart((0,0,0), (1, 10./(ni-1),10./(nj-1)), (1,ni,nj))
 c = C.array('vx,vy,vz', 1, ni-1, nj-1)
 c3 = C.initVars(c, 'vx,vy,vz', 1.); del c
@@ -39,7 +39,7 @@ resn3 = P.integNorm([m3], [c3], [])
 print('integ norm:', resn3)
 
 #=============================================================================
-# Integration coord noeuds, F centres, surfaces courbes
+# Integration nodal coordinates, F at centers, curved surfaces
 #=============================================================================
 ni = 30; nk = 40
 m = G.cylinder((0.,0.,0.), 0.5, 1., 360., 0., 10., (ni,2,nk))

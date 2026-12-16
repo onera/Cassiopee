@@ -1,5 +1,5 @@
 # - probe (pyTree) -
-# Exemple de probe mode=3 (surface permeable)
+# Example of probe mode=3 (permeable surface)
 import Converter.PyTree as C
 import Generator.PyTree as G
 import Converter.Internal as Internal
@@ -12,18 +12,18 @@ import KCore.test as test
 LOCAL = test.getLocal()
 
 if Cmpi.rank == 0:
-    # Domaine donneur
+    # Donor domain
     a = G.cart((0,0,0),(0.1,0.1,0.1),(51,51,51))
     C._initVars(a, "{F}={CoordinateX}*{CoordinateY}")
     C._initVars(a, 'cellN', 1.)
     C.convertPyTree2File(a, LOCAL+'/tc.cgns')
 
-    # Surface de probe permeable
+    # Permeable probe surface
     s = D.sphere((2.5,2.5,2.5), 1.)
     C.convertPyTree2File(s, LOCAL+'/ts.cgns')
 Cmpi.barrier()
 
-# Prepare la probe
+# Prepare the probe
 h = Filter.Handle(LOCAL+'/ts.cgns')
 ts = h.loadAndSplit()
 h = Filter.Handle(LOCAL+'/tc.cgns')

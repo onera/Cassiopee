@@ -6,7 +6,7 @@ import Transform.PyTree as T
 import Geom.PyTree as D
 import KCore.test as test
 
-# liste de zones 2D structurees
+# list of 2D structured zones
 a1 = G.cart((0.,0.,0.),(1.5,1.,1.),(2,2,1))
 a1 = C.addBC2Zone(a1,'wall','BCWall','jmin')
 a1 = C.addBC2Zone(a1,'overlap','BCOverlap','jmax')
@@ -15,19 +15,19 @@ A = [a1,a2]; A = C.initVars(A,'P',1.); A = C.initVars(A,'centers:Q',2.)
 res = P.sharpEdges(A,alphaRef=45.)
 test.testT(res,1)
 
-# liste de zones QUAD
+# list of QUAD zones
 A = C.convertArray2Hexa(A)
 A = C.initVars(A,'P',1.); A = C.initVars(A,'centers:Q',2.)
 res = P.sharpEdges(A,alphaRef=45.)
 test.testT(res,2)
 
-# liste de zones TRI
+# list of TRI zones
 A = C.convertArray2Tetra(A)
 A = C.initVars(A,'P',1.); A = C.initVars(A,'centers:Q',2.)
 res = P.sharpEdges(A,alphaRef=45.)
 test.testT(res,3)
 
-# 1D structure
+# 1D structured
 l1 = D.line((0.,0.,0.),(1.,0.,0.))
 l2 = D.line((0.,0.,0.),(0.,1.,0.))
 A = [l1,l2]; A = C.initVars(A,'P',1.); A = C.initVars(A,'centers:Q',2.)

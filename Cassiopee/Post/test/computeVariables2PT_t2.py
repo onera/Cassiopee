@@ -7,13 +7,13 @@ import KCore.test        as test
 ni = 30; nj = 40
 z1 = G.cartHexa((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,2))
 
-# Variables a calculer
+# Variables to compute
 # --------------------
 vars = ['centers:Pressure','VelocityX','VelocityZ','VelocityMagnitude',
         'Temperature','Entropy','centers:Enthalpy','Mach','ViscosityMolecular',
         'PressureStagnation','centers:TemperatureStagnation']
 
-# Variables conservatives
+# Conservative variables
 # -----------------------
 z1 = C.initVars(z1, 'Density', 1.)
 z1 = C.initVars(z1, 'MomentumX', 1.)
@@ -28,14 +28,14 @@ z1 = C.initVars(z1, 'centers:MomentumY', 3.)
 z1 = C.initVars(z1, 'centers:MomentumZ', 2.)
 z1 = C.initVars(z1, 'centers:EnergyStagnationDensity', 2.e5)
 
-# computeVariables2 sur une zone
+# computeVariables2 on a zone
 # ------------------------------
 #C.convertPyTree2File(z1,'z0.cgns')
 z1 = P.computeVariables2(z1, vars)
 #C.convertPyTree2File(z1,'z1.cgns')
 test.testT(z1,1)
 
-# computeVariables2 sur un PyTree
+# computeVariables2 on a PyTree
 # -------------------------------
 t1 = C.newPyTree(['Base', z1])
 t1 = C.addState(t1, 'Gamma', 5.9)
@@ -43,7 +43,7 @@ t1 = P.computeVariables2(t1, vars)
 
 test.testT(t1,2)
 
-# # Variables primitives
+# # Primitive variables
 # # ---------------------
 z2 = G.cartHexa((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,2))
 
@@ -59,12 +59,12 @@ z2 = C.initVars(z2, 'centers:VelocityY', 0.)
 z2 = C.initVars(z2, 'centers:VelocityZ', 0.)
 z2 = C.initVars(z2, 'centers:Temperature', 1.)
 
-# computeVariables2 sur une zone
+# computeVariables2 on a zone
 # ------------------------------
 P._computeVariables2(z2, vars)
 test.testT(z2,3)
 
-# # computeVariables2 sur un PyTree
+# # computeVariables2 on a PyTree
 # # -------------------------------
 t2 = C.newPyTree(['Base', z2])
 t2 = C.addState(t2, 'Cv', 10.9/0.4)

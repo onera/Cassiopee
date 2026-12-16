@@ -9,7 +9,7 @@ res1 = numpy.pi*10.
 res1c = (numpy.pi-numpy.pi/25.)*10.
 res2 = 2.
 res2c = 1.62
-# Lit le fichier et le met dans arrays
+# Reads the file and puts it into arrays
 a = G.cylinder((0.,0.,0.), 0.5, 1., 360., 0., 10., (50,2,30))
 a2 = T.subzone(a, (1,1,1), (50,1,30))
 #C.convertArrays2File([a], "new.plt", "bin_tp")

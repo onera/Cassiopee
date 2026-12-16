@@ -10,7 +10,7 @@ def F(x, y, z):
     else: return False
 
 
-# CAS 1 : tag au centre - existance champs aux centres et aux noeuds
+# CASE 1 : tag at center - existence of fields at centers and at nodes
 # ==================================================================
 a = G.cartNGon( (0,0,0), (1,1,1), (21,11,11) )
 C._initVars(a,'{Density}={CoordinateX}')
@@ -25,7 +25,7 @@ a = P.selectCells(a, '{centers:var1}<3.',strict=1)
 test.testT(a,1)
 
 
-# CAS 2 : tag au centre - existance champ aux noeuds uniquement
+# CASE 2 : tag at center - existence of field at nodes only
 # =============================================================
 a = G.cartNGon( (0,0,0), (1,1,1), (21,11,11) )
 C._initVars(a,'{Density}={CoordinateX}')

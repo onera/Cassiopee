@@ -11,7 +11,7 @@ def celln(y):
     return (y > 5.)
 
 #--------------
-# 2D structure
+# 2D structured
 #--------------
 ni = 30; nj = 40; nk = 1
 m = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,nk))
@@ -24,7 +24,7 @@ p = P.computeDiff(m,'ro')
 test.testA([p],2)
 
 #--------------
-# 3D structure
+# 3D structured
 #--------------
 ni = 30; nj = 40; nk = 11
 m = G.cart((0,0,0), (10./(ni-1),10./(nj-1),10./(nk-1)), (ni,nj,nk))

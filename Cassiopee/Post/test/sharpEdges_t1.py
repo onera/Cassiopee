@@ -6,7 +6,7 @@ import Transform as T
 import Geom as D
 import KCore.test as test
 
-# structure
+# structured
 a1 = G.cart((0.,0.,0.),(1.5,1.,1.),(2,2,1))
 a2 = T.rotate(a1,(0.,0.,0.),(0.,1.,0.),100.)
 A = [a1,a2]; A = C.initVars(A,'v',0.)
@@ -23,7 +23,7 @@ A = C.convertArray2Tetra([a1,a2]); A = C.initVars(A,'v',0.)
 res = P.sharpEdges(A, alphaRef=45.)
 test.testA(res,3)
 
-# 1D structure
+# 1D structured
 l1 = D.line((0.,0.,0.),(1.,0.,0.))
 l2 = D.line((0.,0.,0.),(0.,1.,0.))
 res =  P.sharpEdges([l1,l2],alphaRef=45.)

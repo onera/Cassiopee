@@ -3,14 +3,14 @@ import Post as P
 import Converter as C
 import Transform as T
 #
-# extraction seulement des blocs aube + moyeu + conge
+# extraction of blade + hub + conge blocks only
 #
 a = C.convertFile2Arrays("conge_complet.plt", "bin_tp")
 arrays = [a[2], a[12],a[14],a[15]]
 C.convertArrays2File(arrays, "out.plt", "bin_tp")
 
-# Met cellN = 1 sur la fontiere (points normaux car on a supprime
-# le domaine recouvert)
+# Sets cellN = 1 on the boundary (normal points since we removed
+# the covered domain)
 b = arrays[3]
 s = T.subzone(b, (1,1,1), (b[2],1,b[4]))
 s = C.initVars(s, 'cellN', 1)

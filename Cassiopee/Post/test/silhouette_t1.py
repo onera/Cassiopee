@@ -6,7 +6,7 @@ import Geom as D
 import KCore.test as test
 
 
-# structure
+# structured
 # 1D
 a = G.cylinder((0.,0.,0.), 0.5, 1., 360., 0., 10., (50,1,1))
 vector=[0.,1.,0.]

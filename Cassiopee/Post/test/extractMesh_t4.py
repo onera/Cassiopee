@@ -1,11 +1,11 @@
 # - extractMesh
-#  maillage d extraction non structure -
+#  unstructured extraction mesh -
 import Converter as C
 import Post as P
 import Generator as G
 import KCore.test as test
 
-# Maillage en noeuds
+# Mesh at nodes
 ni = 30; nj = 40; nk = 10
 m = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,nk))
 
@@ -18,15 +18,15 @@ c = C.initVars(c, 'roe', 1.)
 c = C.initVars(c, 'cellN', 1)
 m = C.addVars([m,c])
 
-# Cree un maillage d'extraction non structure
+# Create an unstructured extraction mesh
 a = G.cart( (0.,0.,0.), (1., 0.1, 0.1), (20, 20, 1))
 a = C.convertArray2Tetra(a)
 
-# sur une liste - ordre 2 seulement
+# on a list - order 2 only
 a2 = P.extractMesh([m], [a])
 test.testA(a2,1)
 
-# Extrait la solution sur le maillage d'extraction
+# Extracts the solution on the extraction mesh
 for i in [2,3,5]:
     print('Computing order %d...'%i)
     a2 = P.extractMesh([m], a, i)

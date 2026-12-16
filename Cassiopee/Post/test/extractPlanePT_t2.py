@@ -6,7 +6,7 @@ import KCore.test as test
 
 def f(u,v,w): return 3*u*v + 2*w
 
-# test structure
+# test structured
 m = G.cylinder((0.,0.,0.), 0., 1., 0, 360, 1., (50,20,2))
 m = C.addBC2Zone(m,'overlap','BCOverlap','imin')
 m = C.fillEmptyBCWith(m, 'nref','BCFarfield')
@@ -18,7 +18,7 @@ t[2][1][2].append(m)
 t2 = P.extractPlane(t,(0.,0.,1.,-0.5))
 test.testT(t2,1)
 
-# test non structure tetra
+# test unstructured tetra
 m2 = C.convertArray2Tetra(m)
 m2 = C.initVars(m2, 'F', f, ['CoordinateX','CoordinateY','CoordinateZ'], isVectorized=True)
 m2 = C.initVars(m2, 'centers:G', 3.)
@@ -27,7 +27,7 @@ t[2][1][2].append(m2)
 t2 = P.extractPlane(t,(0.,0.,1.,-0.5))
 test.testT(t2,2)
 
-# test non structure hexa
+# test unstructured hexa
 m2 = C.convertArray2Hexa(m)
 m2 = C.initVars(m2, 'F', f, ['CoordinateX','CoordinateY','CoordinateZ'], isVectorized=True)
 m2 = C.initVars(m2, 'centers:G', 3.)

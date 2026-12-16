@@ -10,7 +10,7 @@ def F(x):
 def DF(x):
     return 12.*x*2
 
-# Maillage en noeuds 3d
+# Mesh at nodes 3D
 m0 = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,nk))
 m = C.addVars(m0,'F')
 m = C.initVars(m,'F',F,['x'], isVectorized=True)
@@ -23,9 +23,9 @@ c = C.initVars(c,'DF',DF,['x'], isVectorized=True)
 c = C.addVars([c,p])
 C.convertArrays2File([c],"out1.plt","bin_tp")
 #
-# CAS 2D
+# CASE 2D
 import Transform as T
-# Maillage en noeuds
+# Mesh at nodes
 m0 = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1.), (ni,nj,nk))
 m = C.addVars(m0,'F')
 m = C.initVars(m,'F',F,['x'], isVectorized=True)

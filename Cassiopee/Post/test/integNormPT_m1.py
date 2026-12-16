@@ -16,7 +16,7 @@ m = C.initVars(m,'vy', f2, ['CoordinateX','CoordinateY'], isVectorized=True)
 res = Pmpi.integNorm(m, Internal.__FlowSolutionNodes__)
 test.testO(res[0],1)
 
-# Test avec des []
+# Test with []
 t = C.newPyTree(['Base'])
 if Cmpi.rank == 0:
     m = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,1))

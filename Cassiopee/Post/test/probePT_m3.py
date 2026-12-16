@@ -1,5 +1,5 @@
 # - Probe (pyTree) -
-# Exemple de probe mode=0
+# Example of probe mode=0
 import Post.Probe as Probe
 import Converter.PyTree as C
 import Transform.PyTree as T

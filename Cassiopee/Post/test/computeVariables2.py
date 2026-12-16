@@ -3,7 +3,7 @@ import Converter as C
 import Post as P
 import Generator as G
 
-# test sur un array
+# test on an array
 ni = 30; nj = 40
 m = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,2))
 

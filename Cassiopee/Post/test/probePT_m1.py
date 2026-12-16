@@ -1,5 +1,5 @@
 # - Probe (pyTree) -
-# probe tous les modes
+# probe all modes
 import Post.Probe as Probe
 import Converter.PyTree as C
 import Transform.PyTree as T

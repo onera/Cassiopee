@@ -4,13 +4,13 @@ import Post as P
 import Generator as G
 import KCore.test as test
 
-# Variables a calculer
+# Variables to compute
 # --------------------
 vars = ['Pressure','VelocityX','VelocityZ','VelocityMagnitude',
         'Temperature','Entropy','Enthalpy','Mach','ViscosityMolecular',
         'PressureStagnation','TemperatureStagnation']
 
-# test sur un array avec variables conservatives
+# test on an array with conservative variables
 # ----------------------------------------------
 ni = 30; nj = 40
 m  = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,2))
@@ -26,7 +26,7 @@ a1 = C.addVars([m,c1])
 P._computeVariables2(a1,vars,rgp=12.5)
 test.testA([a1], 1)
 
-# test sur un array avec variables primitives
+# test on an array with primitive variables
 # -------------------------------------------
 c2 = C.array('ro,u,v,w,T', ni, nj, 2)
 c2 = C.initVars(c2, 'ro', 1.)

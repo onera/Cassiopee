@@ -5,7 +5,7 @@ import Post as P
 import KCore.test as test
 import numpy
 
-# Tests sur maillage cartesien
+# Tests on cartesian mesh
 ni = 10; nj = 10; nk = 10;
 a = G.cart((0,0,0), (1./(ni-1),1./(nj-1),1./(nk-1)), (ni,nj,nk))
 
@@ -21,7 +21,7 @@ def F(x,y,z):
 deg = 3
 a = C.initVars(a, 'F', F, ['x','y','z'], isVectorized=True)
 
-# Interpole 1 point a l'ordre 2
+# Interpolates 1 point at order 2
 val = P.extractPoint([a], (0.55, 0.38, 0.12), 2)
 ref = [0.5918312757201647]
 print("Test1... done.")
@@ -30,7 +30,7 @@ for i in range(len(val)):
         print('DIFF: reference: '+str(ref[i])+'.')
         print('DIFF: courant: '+str(val[i])+'.')
 
-# Interpole 1 point a l'ordre 3
+# Interpolates 1 point at order 3
 val = P.extractPoint([a], (0.55, 0.38, 0.12), 3)
 ref = [0.58564300411522652]
 print("Test2... done.")
@@ -39,7 +39,7 @@ for i in range(len(val)):
         print('DIFF: reference: '+str(ref[i])+'.')
         print('DIFF: courant: '+str(val[i])+'.')
 
-# Interpole 1 point a l'ordre 5
+# Interpolates 1 point at order 5
 val = P.extractPoint([a], (0.55, 0.38, 0.12), 5)
 ref = [0.58469400000224414]
 print("Test3... done.")
@@ -48,13 +48,13 @@ for i in range(len(val)):
         print('DIFF: reference: '+str(ref[i])+'.')
         print('DIFF: courant: '+str(val[i])+'.')
 
-# En dehors
+# Outside
 val = P.extractPoint([a], (2,0,0), 2)
 
-# Interpole une liste de points
+# Interpolates a list of points
 val = P.extractPoint([a], [(0.1,0.1,0.1), (0.2,0.2,0.3)], 2)
 
-# Maillage en noeuds
+# Mesh at nodes
 ni = 11; nj = 11; nk = 11;
 a = G.cart((0,0,0), (1./(ni-1),1./(nj-1),1./(nk-1)), (ni,nj,nk))
 

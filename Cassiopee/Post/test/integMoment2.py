@@ -4,7 +4,7 @@ import Transform as T
 import Post as P
 import numpy
 
-# Lit le fichier et le met dans arrays
+# Reads the file and puts it into arrays
 arrays = []
 
 ar = C.convertFile2Arrays("cyl01.tp", "fmt_tp")

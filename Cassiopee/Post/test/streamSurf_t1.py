@@ -10,7 +10,7 @@ ni = 30; nj = 40; nk = 5
 
 def F(x): return numpy.cos(x)
 
-# Maillage en noeuds
+# Mesh at nodes
 # 3D
 m1 = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,nk))
 m2 = G.cart((5.5,0,0), (9./(ni-1),9./(nj-1),1), (ni,nj,nk))
@@ -30,22 +30,22 @@ C._addVars(b,'row')
 p = P.streamSurf(m, b,['rou','rov','row'])
 test.testA([p], 1)
 
-# 3D non struct TETRA
+# 3D unstructured TETRA
 m2 = C.convertArray2Tetra(m)
 p = P.streamSurf(m2,b,['rou','rov','row'])
 test.testA([p], 2)
 
-# 4e test : mixte
+# 4th test : mixed
 p = P.streamSurf([m[0],m2[1]], b,['rou','rov','row'])
 test.testA([p], 3)
 
 
-# 3D non struct HEXA
+# 3D unstructured HEXA
 m2 = C.convertArray2Hexa(m)
 p = P.streamSurf(m2,b,['rou','rov','row'])
 test.testA([p], 2)
 
-# 3D non struct NGon
+# 3D unstructured NGon
 m2 = C.convertArray2NGon(m)
 p = P.streamSurf(m2,b,['rou','rov','row'])
 test.testA([p], 4)

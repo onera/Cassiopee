@@ -8,7 +8,7 @@ import KCore.test as test
 ni = 30; nj = 40
 def F(x): return numpy.cos(x)
 
-# Maillage en noeuds
+# Mesh at nodes
 # 3D
 m1 = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,2))
 m2 = G.cart((5.5,0,0), (9./(ni-1),9./(nj-1),1), (ni,nj,2))
@@ -35,16 +35,16 @@ x0 = 5.; y0 = 5.; z0 = 0.
 p = P.streamLine(s, (x0,y0,z0),['rou','rov','row'], N=200)
 test.testA([p], 2)
 
-# 3D non struct
+# 3D unstructured
 m2 = C.convertArray2Tetra(m)
 p = P.streamLine(m2,(x0,y0,z0),['rou','rov','row'])
 test.testA([p], 3)
 
-# 2D non struct
+# 2D unstructured
 s2 = C.convertArray2Tetra(s)
 p = P.streamLine(s2, (x0,y0,z0),['rou','rov','row'])
 test.testA([p], 4)
 
-# 4e test : mixte
+# 4th test : mixed
 p = P.streamLine([m[0],m2[1]],(x0,y0,z0),['rou','rov','row'])
 test.testA([p], 5)

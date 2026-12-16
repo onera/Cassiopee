@@ -1,5 +1,5 @@
 # - selectCells2 (pyTree) -
-# Cas test avec un tag en noeuds
+# Test case with a tag at nodes
 import Converter.PyTree  as C
 import Generator.PyTree  as G
 import Post.PyTree       as P
@@ -8,7 +8,7 @@ import KCore.test as test
 def F(x, y, z):
     return x + 2*y + z > 20.
 
-# test sur une zone - tag aux noeuds - sans champ en centre
+# test on a zone - tag at nodes - without field at center
 a = G.cart((0,0,0),(1,1,1),(11,11,11))
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'imin')
 a = C.addBC2Zone(a, 'overlap1', 'BCOverlap', 'jmin')

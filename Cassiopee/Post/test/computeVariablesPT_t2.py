@@ -60,7 +60,7 @@ t[2][1] = C.addState(t[2][1], 'Mach', 0.6)
 t = P.computeVariables(t, ['Mach', 'Pressure'])
 test.testT(t,3)
 #
-# calcul des variables aux centres
+# computation of variables at centers
 #
 ni = 30; nj = 40
 m = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,2))

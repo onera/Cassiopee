@@ -11,7 +11,7 @@ def celln(y):
     return (y > 5.)
 
 #-------------------------------
-# 2D structure + raccords match
+# 2D structured + matching junctions
 #-------------------------------
 ni = 10; nj = 10; nk = 1
 a = G.cart((0,0,0), (1,1,1), (ni,nj,nk))

@@ -4,7 +4,7 @@ import Generator.PyTree as G
 import Post.PyTree as P
 import KCore.test as test
 
-# Maillage en noeuds
+# Mesh at nodes
 ni = 11; nj = 11; nk = 1
 a = G.cart((0,0,0), (1./(ni-1),1./(nj-1),1.), (ni,nj,nk))
 a = C.addBC2Zone(a,'overlap','BCOverlap','imin')
@@ -19,7 +19,7 @@ a = C.initVars(a, 'F', F, ['CoordinateX','CoordinateY','CoordinateZ'], isVectori
 val = P.extractPoint(a, (0.55, 0.38, 0.))
 test.testO(val)
 
-# sur un arbre
+# on a tree
 t = C.newPyTree(['Base',2]); t[2][1] = C.addState(t[2][1], 'Mach', 0.6)
 t[2][1][2].append(a)
 t = C.initVars(t, 'F', F, ['CoordinateX','CoordinateY','CoordinateZ'], isVectorized=True)
@@ -27,7 +27,7 @@ t = C.initVars(t, 'centers:G', 3.)
 val = P.extractPoint(t, (0.55, 0.38, 0.))
 test.testO(val,2)
 
-# non structure
+# unstructured
 a = C.convertArray2Tetra(a)
 t = C.newPyTree(['Base',2]); t[2][1] = C.addState(t[2][1], 'Mach', 0.6)
 t[2][1][2].append(a)

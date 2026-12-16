@@ -9,7 +9,7 @@ def Fy(x,y,z): return 4.*(y-3)
 def Fz(x,y,z): return (x-10)*(y-2)+z*z
 
 #-------------------------------
-# 2D structure + raccords match
+# 2D structured + matching junctions
 #-------------------------------
 ni = 10; nj = 10; nk = 1
 a = G.cart((0,0,0), (1,1,1), (ni,nj,nk))

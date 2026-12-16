@@ -10,11 +10,11 @@ octree = G.octree([s], [snear], dfar=10.,balancing=1)
 npts = len(octree[1][0])
 indicVal = G.getVolumeMap(octree)
 
-# test sans bodies
+# test without bodies
 indicator, valInf, valSup = P.computeIndicatorField(octree, indicVal)
 test.testA([indicator],1)
 
-# test avec bodies
+# test with bodies
 indicator, valInf, valSup = P.computeIndicatorField(
     octree, indicVal, nbTargetPts=2.*npts, bodies=[s])
 test.testA([indicator],2)

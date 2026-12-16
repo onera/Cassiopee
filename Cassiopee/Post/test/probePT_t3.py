@@ -1,6 +1,6 @@
 # - Probe (pyTree) -
-# Relecture probe mode 2 pour donner un numpy qui concatene toute la solution
-# a tous les instants
+# Rereading probe mode 2 to give a numpy array that concatenates the whole solution
+# at all time instants
 import Converter.PyTree as C
 import Generator.PyTree as G
 import Geom.PyTree as D
@@ -24,7 +24,7 @@ for i in range(40):
     probe.extract(s, time)
 probe.flush()
 
-# Relecture par containers
+# Rereading by containers
 p2 = Probe.Probe(LOCAL+'/probe.cgns')
 
 out = p2.readCont2(0, 'centers:F', [])

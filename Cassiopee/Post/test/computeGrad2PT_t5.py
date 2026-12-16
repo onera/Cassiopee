@@ -4,7 +4,7 @@ import Post.PyTree        as P
 import Generator.PyTree   as G
 import KCore.test         as test
 
-# Cas 3D NGon avec volume calcule
+# 3D NGon case with computed volume
 # ===============================
 ni = 30
 nj = 30

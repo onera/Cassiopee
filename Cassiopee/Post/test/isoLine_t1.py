@@ -6,7 +6,7 @@ import KCore.test as test
 
 def F(x, y): return x*x+y*y
 
-# Test sur un array
+# Test on an array
 a = G.cartTetra( (0,0,0), (1,1,1), (10,10,1))
 a = C.initVars(a, 'field', F, ['x','y'], isVectorized=True)
 isos = []
@@ -20,7 +20,7 @@ for v in range(20):
     except: pass
 test.testA(isos, 1)
 
-# Test sur une liste d'arrays
+# Test on a list of arrays
 b = G.cartTetra((12,0,0), (1,1,1), (10,10,1))
 b = C.initVars(b, 'field', F, ['x','y'], isVectorized=True)
 isos = []
@@ -34,7 +34,7 @@ for v in range(20):
     except: pass
 test.testA(isos, 2)
 
-# Essai sur des BARs
+# Test on BARs
 a = G.cartTetra((0,0,0), (1,1,1), (10,1,1))
 a = C.initVars(a, 'field', F, ['x','y'], isVectorized=True)
 isos = []

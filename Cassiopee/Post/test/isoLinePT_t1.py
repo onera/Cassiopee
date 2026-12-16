@@ -6,13 +6,13 @@ import KCore.test as test
 
 def F(x, y): return x*x+y*y
 
-# Test sur un champ en noeuds
+# Test on a field at nodes
 a = G.cartTetra( (0,0,0), (1,1,1), (10,10,1))
 a = C.initVars(a, 'field', F, ['CoordinateX','CoordinateY'], isVectorized=True)
 iso = P.isoLine(a, 'field', 15.)
 test.testT(iso, 1)
 
-# Test sur un champ en centres
+# Test on a field at centers
 b = G.cartTetra( (0,0,0), (1,1,1), (10,10,1))
 b = C.node2Center(b, ['CoordinateX', 'CoordinateY'])
 b = C.initVars(b, 'centers:field', F, ['centers:CoordinateX','centers:CoordinateY'], isVectorized=True)

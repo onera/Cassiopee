@@ -5,7 +5,7 @@ import Geom.PyTree as D
 import Post.PyTree as P
 
 #----------------------
-# indicateur en centres
+# indicator at centers
 #----------------------
 s = D.circle((0,0,0), 1., N=100); snear = 0.1
 o = G.octree([s], [snear], dfar=10., balancing=1)

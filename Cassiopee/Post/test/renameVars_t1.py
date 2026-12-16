@@ -12,7 +12,7 @@ m = C.initVars(m, 'roE', 1.)
 m2 = P.renameVars(m, ['ro','rou'],['Density','MomentumX'])
 test.testA([m2],1)
 
-# sur une liste de zones - variables differentes
+# on a list of zones - different variables
 m2 = G.cart((10,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,2))
 C._addVars(m2, ['ro','rou','rov','roE'])
 A = [m,m2]
