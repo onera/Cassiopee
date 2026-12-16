@@ -320,7 +320,7 @@ def printConfig(configDict):
     print("\n" + "#"*lenline + "\n", flush=True)
     return None
 
-def loadIndicatorPresets(filename="indicatorPresets.json"):
+def loadIndicatorPresets(filename="indicatorPresets.yaml"):
     """Load the indicator preset data and drop the reference."""
     if not os.access(filename, os.R_OK):
         installPath = Dist.getInstallPath()
