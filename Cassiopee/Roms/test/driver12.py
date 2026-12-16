@@ -16,7 +16,7 @@ M.range = [0., 5., 1.]
 P = T1.Scalar('P')
 P.range = [0., 5., 1.]
 
-# Contrainte
+# Constraint
 T1.Le(M, P)
 
 # Create points for exterior domain

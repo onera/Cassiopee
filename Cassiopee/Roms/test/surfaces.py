@@ -21,7 +21,7 @@ P4 = T1.Point('P4', (0,0,0))
 T1.Eq(P4.y, v1*0.5)
 
 if TEST == 'loft1':
-    # loft continue avec un seul edge
+    # continuous loft with a single edge
     superellipse1 = T1.SuperEllipse('superellipse1', P2, v1, 1.)
     sketch1 = T1.Sketch('sketch1', [superellipse1])
 
@@ -43,7 +43,7 @@ if TEST == 'loft1':
     surface2.set(position=(3,0,0))
 
 elif TEST == 'loft2':
-    # loft continue avec un sketch de 4 edges
+    # continuous loft with a sketch of 4 edges
     #line1 = T1.Line('line1', P1, P2)
     #line2 = T1.Line('line2', P2, P3)
     #line3 = T1.Line('line3', P3, P4)
@@ -64,7 +64,7 @@ elif TEST == 'loft2':
     surface1 = T1.Loft('surface1', [sketch1,sketch2,sketch3])
 
 elif TEST == 'loft3':
-    # loft continue deux sketchs avec 1 edge
+    # continuous loft of two sketches with 1 edge
     superellipse1 = T1.SuperEllipse('superellipse1', P2, v1, 1.)
     sketch1 = T1.Sketch('sketch1', [superellipse1])
 
@@ -74,7 +74,7 @@ elif TEST == 'loft3':
     surface1 = T1.Loft('surface1', [sketch1,sketch2])
 
 elif TEST == 'loft4':
-    # loft continue deux sketchs avec 4 edges
+    # continuous loft of two sketches with 4 edges
     line1 = T1.Line('line1', P1, P2)
     line2 = T1.Line('line2', P2, P3)
     line3 = T1.Line('line3', P3, P4)
@@ -87,7 +87,7 @@ elif TEST == 'loft4':
     surface1 = T1.Loft('surface1', [sketch1,sketch2])
 
 elif TEST == 'loft5':
-    # loft continue deux sketchs avec 2 edges
+    # continuous loft of two sketches with 2 edges
     spline1 = T1.Spline1('spline1', [P1,P2,P3,P4])
     spline2 = spline1.Symm(center=(0,0,0), plane='yz')
     sketch1 = T1.Sketch('sketch1', [spline1,spline2])
@@ -98,7 +98,7 @@ elif TEST == 'loft5':
     surface1 = T1.Loft('surface1', [sketch1,sketch2])
 
 elif TEST == 'loft6':
-    # loft continue deux sketchs avec 1 circle
+    # continuous loft of two sketches with 1 circle
     circle1 = T1.Circle('circle1', (0,0,0), v1)
     sketch1 = T1.Sketch('sketch1', [circle1])
 
@@ -108,7 +108,7 @@ elif TEST == 'loft6':
     surface1 = T1.Loft('surface1', [sketch1,sketch2])
 
 elif TEST == 'loft7':
-    # loft linear 3 sketchs avec 1 circle
+    # linear loft of 3 sketches with 1 circle
     circle1 = T1.Circle('circle1', (0,0,0), v1)
     sketch1 = T1.Sketch('sketch1', [circle1])
 
@@ -121,7 +121,7 @@ elif TEST == 'loft7':
     surface1 = T1.LoftSet('surface1', [sketch1,sketch2,sketch3])
 
 elif TEST == 'loft8':
-    # loft linear 3 sketchs non isomorphe
+    # linear loft of 3 non-isomorphic sketches
     line1 = T1.Line('line1', P1, P2)
     line2 = T1.Line('line2', P2, P3)
     line3 = T1.Line('line3', P3, P4)
