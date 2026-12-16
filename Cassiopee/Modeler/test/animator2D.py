@@ -1,11 +1,11 @@
 # - Animator2D -
-# Animation billboards d'un personnage
+# Animation of character billboards
 
 import Modeler.Animator2D as Animator2D
 import time
 import random
 
-state = 0 # sourire
+state = 0 # smile
 
 def cligne():
     a.erase('yeux1', render=False)

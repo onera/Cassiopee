@@ -2,7 +2,7 @@
 import Converter as C
 import Modeler.Models as Models
 
-# Panneau avec un pied
+# Panel with a foot
 a = Models.panel("Bonjour", h=5)
 
 # Frame

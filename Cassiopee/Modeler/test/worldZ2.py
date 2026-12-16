@@ -17,33 +17,33 @@ zmap = World.initGround(zmap, type=0)
 ground = C.copy(zmap)
 allObjects += [ground]
 
-# mur du bas
+# bottom wall
 l = D.line((0,0,0), (49,0,0))
 box = Models.wall(l, 2,1,1,5,0.08)
 box = World.placeObject(zmap,box,0,0,impact=1)
 staticZMap.append(box)
-# mur du haut
+# top wall
 l = D.line((0,0,0), (49,0,0))
 box = Models.wall(l, 2,1,1,5,0.08)
 box = World.placeObject(zmap,box,0,49,impact=1)
 staticZMap.append(box)
-# mur de droite
+# right wall
 l = D.line((0,0,0), (0,49,0))
 box = Models.wall(l, 2,1,1,5,0.08)
 box = World.placeObject(zmap,box,49,0,impact=1)
 staticZMap.append(box)
-# demi mur de gauche
+# left half-wall
 l = D.line((0,0,0), (0,20,0))
 box = Models.wall(l, 2,1,1,5,0.08)
 box = World.placeObject(zmap,box,0,0,impact=1)
 staticZMap.append(box)
-# demi mur de gauche
+# left half-wall
 l = D.line((0,0,0), (0,20,0))
 box = Models.wall(l, 2,1,1,5,0.08)
 box = World.placeObject(zmap,box,0,40,impact=1)
 staticZMap.append(box)
 
-# couloir d'entree
+# entrance corridor
 l = D.line((0,0,0), (10,0,0))
 box = Models.wall(l, 2,1,1,5,0.08)
 box = World.placeObject(zmap,box,0,20,impact=1)
@@ -53,7 +53,7 @@ box = Models.wall(l, 2,1,1,5,0.08)
 box = World.placeObject(zmap,box,0,28,impact=1)
 staticZMap.append(box)
 
-# mur du fond (secret)
+# back wall (secret)
 l = D.line((0,0,0), (24,0,0))
 box = Models.wall(l, 2,1,1,5,0.08)
 box = World.placeObject(zmap,box,0,4,impact=1)
@@ -67,7 +67,7 @@ box = Models.wall(l, 2,1,1,5,0.08)
 box = World.placeObject(zmap,box,5,8,impact=1)
 staticZMap.append(box)
 
-# mur vertical d'access
+# vertical access wall
 l = D.line((0,0,0), (0,8,0))
 box = Models.wall(l, 2,1,1,5,0.08)
 box = World.placeObject(zmap,box,5,8,impact=1)
@@ -81,7 +81,7 @@ box = T.rotate(box, (0,0,0), (0,0,1), 90.)
 box = World.placeObject(zmap,box,33.5,5,impact=1)
 staticZMap.append(box)
 
-# Paneau du milieu
+# Middle panel
 box = Models.panel(text='Trouve 2\netoiles',h=0.2)
 box = T.rotate(box, (0,0,0), (0,0,1), -90.)
 box = World.placeObject(zmap,box,30.,20,impact=1)
@@ -104,7 +104,7 @@ staticNeutral.append(st)
 
 allObjects += staticZMap+staticNeutral
 
-# position du viewer (posCam, posEye, Height of viewer, deltaZ, speed)
+# viewer position (posCam, posEye, Height of viewer, deltaZ, speed)
 #pos = [(zmap[2]/2,zmap[3]/2,0), (zmap[2]/2+1,zmap[2]/2,0), 1., 1., 0]
 pos = [(0,25,0), (1,25,0),1,0.3,0]
 pos = World.placeViewer(zmap, pos)

@@ -36,7 +36,7 @@ box = Models.box((0,0,0), (1,1,1), chamfer=0.02)
 box = World.placeObject(zmap,box,139.5,119.5,impact=1)
 allObjects.append(box)
 
-# position du viewer (posCam, posEye, Height of viewer, deltaZ)
+# viewer position (posCam, posEye, Height of viewer, deltaZ)
 pos = World.placeViewerAtCenter(zmap)
 CPlot.display(allObjects, displayInfo=0, bgColor=1, shadow=0, posCam=pos[0],
               posEye=pos[1], meshStyle=3) #, stereo=2, stereoDist=0.3)

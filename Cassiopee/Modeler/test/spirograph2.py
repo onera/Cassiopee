@@ -2,10 +2,10 @@
 import Modeler.Models as Models
 import CPlot
 
-# k dans [0,1]: grandeur du cercle interieur
-# l dans [0,1] : grandeur du pt A
-# Ns: nbre de courbes
-# N: nbre de pts sur chaque courbe
+# k in [0,1]: size of the inner circle
+# l in [0,1] : size of point A
+# Ns: number of curves
+# N: number of points on each curve
 for i in range(100):
     for j in range(100):
         k = 0.01+i*0.01; l = j*0.01

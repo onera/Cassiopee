@@ -1,15 +1,15 @@
 # - Animator2D -
-# Permet de visualiser les differents billboards dans une image
+# Displays the different billboards in an image
 # z: zoom, s: dezoom, arrows: move
 import Modeler.Animator2D as Animator2D
 import time
 import CPlot
 
-# Fichier image
+# Image file
 FILE = 'Images/monstres.png'
-# Nbre de colonnes
+# Number of columns
 Ni = 1
-# Nbre de lignes
+# Number of rows
 Nj = 3
 
 a = Animator2D.Animator2D()
@@ -40,7 +40,7 @@ while 1 != 2:
         time.sleep(0.01); l = CPlot.getKeyboard();
     CPlot.resetKeyboard()
     v = ord(l[0])
-    if v == 3: # droite
+    if v == 3: # right
         posCam = (posCam[0]-dep,posCam[1],posCam[2])
         posEye = (posEye[0]-dep,posEye[1],posEye[2])
         CPlot.setState(posCam=posCam, posEye=posEye)

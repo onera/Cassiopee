@@ -1,5 +1,5 @@
 # - Animator2D -
-# Animation billboard avec plusieurs billboards dans une image
+# Billboard animation with several billboards in one image
 import Modeler.Animator2D as Animator2D
 import time
 

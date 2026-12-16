@@ -3,10 +3,10 @@ import Modeler.Models as Models
 import Converter as C
 import Transform as T
 
-# k dans [0,1]: grandeur du cercle interieur
-# l dans [0,1] : grandeur du pt A
-# Ns: nbre de courbes
-# N: nbre de pts sur chaque courbe
+# k in [0,1]: size of the inner circle
+# l in [0,1] : size of point A
+# Ns: number of curves
+# N: number of points on each curve
 a = Models.spirograph(0.3, 0.6, Ns=10, N=100)
 b = Models.spirograph(0.3, 0.99, Ns=10, N=100)
 b = T.translate(b, (2,0,0))

@@ -43,7 +43,7 @@ for i in range(nstars):
     staticNeutral.append(st)
 allObjects += staticNeutral
 
-# position du viewer (posCam, posEye, Height of viewer, deltaZ, speed)
+# viewer position (posCam, posEye, Height of viewer, deltaZ, speed)
 pos = [(zmap[2]/2,zmap[3]/2,0), (zmap[2]/2+1,zmap[2]/2,0), 1., 1., 0.]
 pos = World.placeViewer(zmap, pos)
 CPlot.display(allObjects, displayInfo=0, bgColor=1, shadow=0, posCam=pos[0],
@@ -72,7 +72,7 @@ while 1 != 2:
     time.sleep(0.05)
     t += 1
 
-    # petit jeu de chasse au tresor
+    # small treasure hunt game
     for i in range(5):
         tg = targetCoords[i]
         if abs(pos[0][0]-tg[0])<3 and abs(pos[0][1]-tg[1])<3:

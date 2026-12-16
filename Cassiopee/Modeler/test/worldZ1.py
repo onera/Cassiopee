@@ -54,7 +54,7 @@ staticZMap.append(box)
 #    staticZMap.append(World.placeRandomObject(zmap,column,impact=1,zshift=-0.5))
 allObjects += staticZMap
 
-# position du viewer (posCam, posEye, Height of viewer, deltaZ, speed)
+# viewer position (posCam, posEye, Height of viewer, deltaZ, speed)
 pos = [(zmap[2]/2,zmap[3]/2,0), (zmap[2]/2+1,zmap[2]/2,0), 1., 1.5, 0.]
 pos = World.placeViewer(zmap, pos)
 CPlot.display(allObjects, displayInfo=0, bgColor=1, shadow=0, posCam=pos[0],
