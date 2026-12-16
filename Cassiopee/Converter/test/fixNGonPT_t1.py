@@ -3,13 +3,13 @@ import Generator.PyTree as G
 import Converter.Internal as Internal
 import KCore.test as test
 
-# NGon avec PE sans NFace
+# NGon with PE without NFace
 a = G.cartNGon((0,0,0), (1,1,1), (10,10,10))
 Internal._adaptNFace2PE(a)
 Internal._fixNGon(a)
 test.testT(a, 1)
 
-# NGon avec PE decale du nombre de faces
+# NGon with PE shifted by the number of faces
 a = G.cartNGon((0,0,0), (1,1,1), (10,10,10))
 Internal._adaptNFace2PE(a, remove=False)
 cFE = Internal.getNodeFromName2(a, 'ParentElements')

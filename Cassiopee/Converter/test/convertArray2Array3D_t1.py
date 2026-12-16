@@ -1,4 +1,4 @@
-# Test des fonctions :
+# Test of the functions:
 # - convertArrays2Arrays3D
 
 import Generator as G

@@ -23,7 +23,7 @@ Cmpi.barrier()
 h = Filter.Handle(LOCAL+'/case.cgns')
 a = h.loadAndDistribute()
 
-# # Ajout XZones
+# # Add XZones
 Cmpi._addMXZones(a)
 
 # Test

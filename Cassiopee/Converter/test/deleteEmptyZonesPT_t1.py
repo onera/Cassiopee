@@ -7,11 +7,11 @@ import KCore.test as test
 a = G.cart((0,0,0), (1,1,1), (3,3,3))
 b = P.selectCells(a, '{CoordinateX} > 12')
 
-# Sur un pyTree
+# On a pyTree
 tp = C.newPyTree(['Base',a,b])
 tp = C.deleteEmptyZones(tp)
 test.testT(tp, 1)
 
-# Sur une liste de zones
+# On a list of zones
 l = C.deleteEmptyZones([a,b])
 test.testT(l, 2)

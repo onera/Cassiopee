@@ -13,7 +13,7 @@ a = G.cart((0.,0.,0.), (0.1, 0.1, 0.1), (11, 21,nk))
 C._initVars(a, '{centers:Density}={centers:CoordinateX}')
 C._initVars(a, '{F}={CoordinateY}*{CoordinateX}')
 C._addBC2Zone(a, 'wall1', 'BCWall', 'jmin')
-# partiellement coincident
+# partially coincident
 a2 = G.cart((1.,y0, 0.), (0.1, 0.1, 0.1), (11, 21,nk))
 a2 = T.oneovern(a2,(2,2,1))
 C._initVars(a2, '{centers:Density}={centers:CoordinateX}')

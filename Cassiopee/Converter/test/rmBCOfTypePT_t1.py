@@ -3,7 +3,7 @@ import Converter.PyTree as C
 import Generator.PyTree as G
 import KCore.test as test
 
-# Sur une zone
+# On a zone
 a = G.cylinder((0,0,0), 1., 1.5, 0., 360., 1., (80,30,2))
 a = C.initVars(a,'F',1.); a = C.initVars(a,'centers:G',2.)
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'jmin')
@@ -12,7 +12,7 @@ a = C.rmBCOfType(a, 'BCWall')
 t = C.newPyTree(['Base',a])
 test.testT(t,1)
 
-# sur un arbre
+# on a tree
 a = G.cylinder((0,0,0), 1., 1.5, 0., 360., 1., (80,30,2))
 a = C.initVars(a,'F',1.); a = C.initVars(a,'centers:G',2.)
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'jmin')
@@ -23,7 +23,7 @@ t = C.newPyTree(['Base',a,b])
 t = C.rmBCOfType(t, 'BCWall')
 test.testT(t,2)
 
-# Sur une liste de zones
+# On a list of zones
 a = G.cylinder((0,0,0), 1., 1.5, 0., 360., 1., (80,30,2))
 a = C.initVars(a,'F',1.); a = C.initVars(a,'centers:G',2.)
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'jmin')
@@ -34,7 +34,7 @@ A = C.rmBCOfType([a,b], 'BCWall')
 t = C.newPyTree(['Base']); t[2][1][2] += A
 test.testT(t,3)
 
-# BC referencees par des familles
+# BCs referenced by families
 a = G.cart((0.,0.,0), (0.01,0.01,1.), (20,20,2))
 a = C.addBC2Zone(a, 'walla', 'FamilySpecified:CARTER', 'imin')
 a = C.addBC2Zone(a, 'nref', 'FamilySpecified:LOIN', 'imax')
@@ -44,7 +44,7 @@ t[2][1] = C.addFamily2Base(t[2][1], 'LOIN', bndType='BCFarfield')
 t = C.rmBCOfType(t, 'BCWall')
 test.testT(t,4)
 
-# Rm de familles
+# Remove families
 a = G.cart((0.,0.,0), (0.01,0.01,1.), (20,20,2))
 a = C.addBC2Zone(a, 'walla', 'FamilySpecified:CARTER', 'imin')
 a = C.addBC2Zone(a, 'nref', 'FamilySpecified:LOIN', 'imax')

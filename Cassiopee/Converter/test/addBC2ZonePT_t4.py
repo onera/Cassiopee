@@ -3,16 +3,16 @@ import Converter.PyTree as C
 import Generator.PyTree as G
 import KCore.test as test
 
-# - Non structure a elements basiques -
+# - Unstructured with basic elements -
 
-# Ajoute la connectivite BC + la BC par element range
+# Adds the BC connectivity + the BC by element range
 a = G.cartHexa((2,0,0), (0.1,0.1,1), (10,10,10))
 b = G.cartHexa((2,0,0), (0.1,0.1,1), (10,10,1))
 a = C.mergeConnectivity(a, b, boundary=1)
 C._addBC2Zone(a, 'wall', 'BCWall', elementRange=[730,810])
 test.testT(a, 1)
 
-# Ajout par une subzone
+# Add via a subzone
 a = G.cartHexa((2,0,0), (0.1,0.1,1), (10,10,10))
 b = G.cartHexa((2,0,0), (0.1,0.1,1), (10,10,1))
 a = C.addBC2Zone(a, 'wall', 'BCWall', subzone=b)
@@ -28,7 +28,7 @@ a2 = C.addBC2Zone(a2, 'match', 'BCMatch', elementRange=[1001,1100],zoneDonor=a, 
 t = C.newPyTree(['Base',a,a2])
 test.testT(t, 3)
 
-# Match : par subzone
+# Match: via subzone
 a1 = G.cartHexa((0,0,0), (0.1,0.1,0.1), (11,11,11))
 a2 = G.cartHexa((1,0,0), (0.1,0.1,0.1), (11,11,11))
 sz = G.cartHexa((1,0,0), (0.1,0.1,0.1), (1,11,11))
@@ -38,7 +38,7 @@ a1 = C.addBC2Zone(a1, 'match', 'BCMatch', subzone=sz,zoneDonor=a2)
 a2 = C.addBC2Zone(a2, 'match', 'BCMatch', subzone=sz,zoneDonor=a1)
 t = C.newPyTree(['Base',a1,a2])
 test.testT(t, 4)
-# Match : par subzone sans mergeConnectivity prealable
+# Match: via subzone without prior mergeConnectivity
 a1 = G.cartHexa((0,0,0), (0.1,0.1,0.1), (11,11,11))
 a2 = G.cartHexa((1,0,0), (0.1,0.1,0.1), (11,11,11))
 sz = G.cartHexa((1,0,0), (0.1,0.1,0.1), (1,11,11))
@@ -48,7 +48,7 @@ t = C.newPyTree(['Base',a1,a2])
 test.testT(t, 5)
 
 
-# ajout par une subzone
+# add via a subzone
 a = G.cartHexa((2,0,0), (0.1,0.1,1), (10,10,10))
 b = G.cartHexa((2,0,0), (0.1,0.1,1), (10,10,1))
 a = C.addBC2Zone(a, 'stage', 'BCStage', subzone=b)

@@ -1,5 +1,5 @@
-# - convertFile2Arrays : bin_tp non structure -
-# - convertArrays2File : bin_tp non structure -
+# - convertFile2Arrays : bin_tp unstructured -
+# - convertArrays2File : bin_tp unstructured -
 import Converter as C
 
 unstArrays = C.convertFile2Arrays("Data/unstr.plt", "bin_tp")

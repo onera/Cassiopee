@@ -6,7 +6,7 @@ import Transform.PyTree as T
 import Connector.PyTree as X
 import KCore.test as test
 
-# Cas 2D
+# 2D case
 # ======
 a = G.cart((1,1,1), (1.,1.,1.), (4,10,1)); a[0]='cart1'
 b = G.cart((4,2,1), (1.,1.,1.), (5, 8,1)); b[0]='cart2'

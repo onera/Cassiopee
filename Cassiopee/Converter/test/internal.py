@@ -32,10 +32,10 @@ res = I.getNodesFromName(t[2][1][2][6], 'ZoneBC'); #print(res)
 # getParentOfNode
 p = I.getParentOfNode(t[2][1][2][6], res[0]); #print(p)
 
-# eltNo2EltName et eltName2EltNo
+# eltNo2EltName and eltName2EltNo
 print(I.eltNo2EltName(20)); print(I.eltName2EltNo('MIXED'))
 
-# Retourne le nom CGNS des variables
+# Returns the CGNS name of the variables
 print(I.getCGNSName('x'))
 
 # createZoneNode from array nodes + array centers

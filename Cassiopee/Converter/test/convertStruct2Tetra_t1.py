@@ -9,7 +9,7 @@ a = C.initVars(a, '{F}={x}+{y}')
 a = C.convertArray2Tetra(a)
 test.testA([a], 11)
 
-# 2D : TRI + champ
+# 2D: TRI + field
 a = G.cart((0.,0.,0.), (0.1,0.1,0.2), (10,10,1))
 a = C.addVars(a, 'F')
 a = C.convertArray2Tetra(a)

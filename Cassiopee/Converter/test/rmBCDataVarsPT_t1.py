@@ -3,7 +3,7 @@ import Converter.PyTree as C
 import Generator.PyTree as G
 import KCore.test as test
 
-# Sur une zone
+# On a zone
 a = G.cart((0,0,0), (1,1,1), (10,10,10))
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'jmin')
 a = C.addBC2Zone(a, 'wall2', 'BCWall', 'jmax')
@@ -16,7 +16,7 @@ a = C.rmBCDataVars(a, ['var2','var3'])
 t = C.newPyTree(['Base', a])
 test.testT(t, 1)
 
-# Sur un arbre
+# On a tree
 a = G.cart((0,0,0), (1,1,1), (10,10,10))
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'jmin')
 a = C.addBC2Zone(a, 'wall2', 'BCWall', 'jmax')
@@ -36,7 +36,7 @@ t = C.rmBCDataVars(t, ['var2','var3'])
 
 test.testT(t, 2)
 
-# Sur une liste de zones
+# On a list of zones
 A = C.rmBCDataVars([a,b], 'var1')
 t = C.newPyTree(['Base']); t[2][1][2] += A
 test.testT(t, 3)

@@ -9,7 +9,7 @@ b = T.translate(a,(0.15,0.,0.))
 f = P.exteriorFaces(b)
 
 hook = C.createHook(a, function='nodes')
-# Indices des noeuds de a les plus proches des noeuds de f
-# et distance correspondante
+# Indices of nodes of a closest to nodes of f
+# and corresponding distance
 nodes,dist = C.nearestNodes(hook, f)
 print(nodes, dist)

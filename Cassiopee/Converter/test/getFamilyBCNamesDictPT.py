@@ -12,6 +12,6 @@ t = C.newPyTree(['Base',a,b])
 
 C._addFamily2Base(t[2][1], 'CARTER', bndType='BCWall')
 
-# Toutes les familyBCs
+# All familyBCs
 dict = C.getFamilyBCNamesDict(t); print(dict)
 #>> {'CARTER': 'BCWall'}

@@ -6,7 +6,7 @@ import Converter.Internal as Internal
 import Converter.converter
 import Connector.PyTree as X
 
-# Extrait les champs vertex d'une condition aux limites
+# Extracts the vertex fields of a boundary condition
 a = G.cart((0,0,0), (1,1,1), (10,10,1))
 C._addBC2Zone(a, 'wall','BCWall', 'jmin')
 n = Internal.getNodeFromName(a, 'PointRange')[1]
@@ -26,13 +26,13 @@ C._initVars(b, '{uz}=1')
 t = C.newPyTree(['Base',a,b])
 t = X.connectMatch(t, dim=2)
 
-# Recupere un raccord
+# Retrieve an overlap
 r = Internal.getNodeFromType(a, 'GridConnectivity1to1_t')
 n = Internal.getNodeFromName1(r, 'PointRange')[1]
 nd = Internal.getNodeFromName1(r, 'PointRangeDonor')[1]
 trf = Internal.getNodeFromName1(r, 'Transform')[1]
 
-# Recupere les indices des raccords
+# Retrieve the overlap indices
 inds, donors = Converter.converter.PR2VL(n, 10, 10, 1, nd, trf, 10, 10, 1)
 print(inds)
 print(donors)
@@ -40,7 +40,7 @@ print(donors)
 array1 = C.getFields('nodes', a, vars=['ux'], api=2)[0]
 array2 = C.getFields('nodes', b, vars=['ux'], api=2)[0]
 
-# Recupere les champs correspondant aux indices
+# Retrieve the fields corresponding to the indices
 sub1 = Converter.converter.extractFields(array1, inds)
 sub2 = Converter.converter.extractFields(array2, donors)
 #print(sub2)

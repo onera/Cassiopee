@@ -1,9 +1,9 @@
 # - nearestFaces (array) -
-# doit etre exact
+# must be exact
 import Converter as C
 import Generator as G
 N = 50
-# structure
+# structured
 a = G.cart((100000,0,0), (1,1.e-8,1), (N,N,N))
 b = G.cart((100000,0,0), (1,1.e-8,1), (N//2,N//2,N//2))
 hook = C.createHook(a, function='faceCenters')

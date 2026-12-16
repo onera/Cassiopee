@@ -12,4 +12,4 @@ f = D.point((13,3,3))
 nodes = C.identifyNodes(hook, f)
 ind = nodes[0]
 print('Le premier point de f a pour indice', ind-offset[indir[ind]], 'sur la zone', indir[ind])
-#>> Le premier point de f a pour indice 332 sur la zone 1
+#>> The first point of f has index 332 on zone 1

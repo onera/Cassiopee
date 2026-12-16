@@ -1,7 +1,7 @@
 # - convertFile2Arrays (binaire tecplot) -
 # - convertArrays2File (binaire tecplot) -
-# Extrait certaines variables d'un fichier
-# Ecrit un nouveau fichier tecplot
+# Extracts some variables from a file
+# Write a new tecplot file
 import Converter as C
 import numpy
 

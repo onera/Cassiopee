@@ -8,13 +8,13 @@ import Transform.PyTree as T
 import numpy
 
 #-----------------------------------------------------------------------------
-# PARAMETRES
-R0 = 1. # rayon du cylindre
+# PARAMETERS
+R0 = 1. # radius of the cylinder
 R1 = 3.
 ni = 201
-DEPTH = 0 # Grilles recouvrantes ou non ?
-vmin = 11 # nb de pts minimum par grille cartesienne
-dhov = 1.e-1 # taille de maille pres des raccords chimere grilles de corps
+DEPTH = 0 # Overlapping grids or not ?
+vmin = 11 # minimum number of pts per cartesian grid
+dhov = 1.e-1 # cell size near chimera overlaps of body grids
 #-----------------------------------------------------------------------------
 a = G.cylinder((0,0,0),R0,R1,360,0,1,(ni,10,1)); a[0] = 'cylindre1'
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'jmin')
@@ -26,27 +26,27 @@ t = X.connectMatch(t,dim=2)
 #---------------------------
 # Octree mesh generation
 #---------------------------
-# frontieres exterieures des grilles de corps : surfaces de reference pour l ocrtree
+# external boundaries of body grids: reference surfaces for the octree
 extFaces = C.extractBCOfType(t,'BCOverlap')
-# Taille de maille de l octree pres des surfaces de reference
+# Octree cell size near the reference surfaces
 dho = dhov*(vmin-1)
 snears = [dho]*len(extFaces)
-# generation de l octree
+# generation of the octree
 o = G.octree(extFaces, snears, dfar=10., balancing=1)
 o = G.expandLayer(o)
-# conversion en grilles cartesiennes patch grids
+# conversion to cartesian patch grids
 if DEPTH == 0: ext = 0
-else: ext = DEPTH+1 # si Chimere
+else: ext = DEPTH+1 # if Chimera
 res = G.octree2Struct(o, vmin=11, ext=ext, optimized=1, merged=1)
 res = C.fillEmptyBCWith(res,'nref','BCFarfield',dim=2)
 #
-# Ajout de la base cartesienne
+# Add the cartesian base
 t = C.addBase2PyTree(t,'CARTESIAN'); t[2][2][2] = res
-# ajout d un plan en k
+# add a plane in k
 t = T.addkplane(t)
 #
 #---------------------------
-# Assemblage Chimere
+# Chimera assembly
 #---------------------------
 DEPTH = 2
 # bodies description
@@ -65,9 +65,9 @@ t = X.optimizeOverlap(t, priorities=['Cylindre1',0,'CARTESIAN',1])
 t = X.maximizeBlankedCells(t, depth=DEPTH)
 t = X.setInterpolations(t, loc='cell')
 
-# Arbre a la Cassiopee
+# Cassiopee-style tree
 C.convertPyTree2File(t, 'out_cassiopee.cgns')
 
-# Arbre a la elsA
+# elsA-style tree
 t = CE.convert2elsAxdt(t)
 C.convertPyTree2File(t, 'out_elsa.cgns')

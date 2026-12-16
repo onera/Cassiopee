@@ -17,7 +17,7 @@ c = T.reorder(c, (3,1,2))
 # Physical BC (here BCWall)
 C._addBC2Zone(a, 'wall1', 'BCWall', 'jmin')
 
-# Chimere
+# Chimera
 #-----------------------------
 # initialisation cellNatureField
 C._initVars(a, 'centers:cellN', 1.)

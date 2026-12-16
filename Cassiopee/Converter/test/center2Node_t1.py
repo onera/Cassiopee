@@ -17,7 +17,7 @@ a = C.initVars(a, 'cellN',  H, ['x','y'], isVectorized=True)
 an = C.center2Node(a)
 test.testA([an], 1)
 
-# Test sur des listes
+# Test on lists
 ni = 20; nj = 10; nk = 5
 b = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,nk))
 b = C.initVars(b, 'ro',  F, ['x','y'], isVectorized=True)

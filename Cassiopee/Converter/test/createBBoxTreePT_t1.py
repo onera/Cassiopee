@@ -7,7 +7,7 @@ import KCore.test as test
 
 LOCAL = test.getLocal()
 
-# Cree le fichier test
+# Create the test file
 if Cmpi.rank == 0:
     a = G.cart((0,0,0), (1,1,1), (10,10,10))
     b = G.cart((12,0,0), (1,1,1), (10,10,10))
@@ -15,16 +15,16 @@ if Cmpi.rank == 0:
     C.convertPyTree2File(t, LOCAL+'/in.cgns')
 Cmpi.barrier()
 
-# Relit des zones par procs
+# Read zones per procs
 t = Cmpi.convertFile2SkeletonTree(LOCAL+'/in.cgns')
 (t, dic) = Distributor2.distribute(t, NProc=Cmpi.size, algorithm='fast')
 t = Cmpi.readZones(t, LOCAL+'/in.cgns', rank=Cmpi.rank)
 
-# Cree le bbox tree a partir du squelette charge
+# Create the bbox tree from the loaded skeleton
 tb = Cmpi.createBBoxTree(t)
 if Cmpi.rank == 0: test.testT(tb, 1)
 
-# Cree le bbox a partir d'un arbre partiel
+# Create the bbox from a partial tree
 t = Cmpi.convert2PartialTree(t)
 tb = Cmpi.createBBoxTree(t)
 if Cmpi.rank == 0: test.testT(tb, 2)

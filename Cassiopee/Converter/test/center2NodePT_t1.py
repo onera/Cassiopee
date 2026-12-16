@@ -8,7 +8,7 @@ def F(x,y): return 2*x+y
 def H(x,y):
     return (x+y <= 5).astype(float)
 
-# center2Node: cree une nouvelle zone (structure)
+# center2Node: creates a new zone (structured)
 ni = 30; nj = 40; nk = 2
 a = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,nk))
 C._initVars(a,'centers:F',1.)
@@ -18,7 +18,7 @@ b = C.center2Node(a); b[0] = a[0]+'_nodes'
 t = C.newPyTree(['Base1',3,b])
 test.testT(t, 1)
 
-# center2Node: modifie une variable (structure)
+# center2Node: modifies a variable (structured)
 ni = 30; nj = 40; nk = 2
 a = G.cart((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,nk))
 a = C.node2Center(a, 'GridCoordinates')
@@ -29,7 +29,7 @@ b = C.center2Node(a, 'centers:cellN'); b[0] = a[0]+'_nodes'
 t = C.newPyTree(['Base1',3,b])
 test.testT(t, 2)
 
-# center2Node: cree une nouvelle zone (non structure)
+# center2Node: creates a new zone (unstructured)
 ni = 30; nj = 40; nk = 2
 a = G.cartTetra((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,nk))
 C._initVars(a, 'centers:F', 1.)
@@ -39,7 +39,7 @@ b = C.center2Node(a,'centers:F'); b[0] = a[0]+'_nodes'
 t = C.newPyTree(['Base1',3,b])
 test.testT(t, 3)
 
-# center2Node: modifie une variable (non structure)
+# center2Node: modifies a variable (unstructured)
 ni = 30; nj = 40; nk = 2
 a = G.cartTetra((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,nk))
 a = C.node2Center(a, 'GridCoordinates')
@@ -50,7 +50,7 @@ b = C.center2Node(a, 'centers:cellN'); b[0] = a[0]+'_nodes'
 t = C.newPyTree(['Base1',3,b])
 test.testT(t, 4)
 
-# center2Node: cree une nouvelle zone (non structure)
+# center2Node: creates a new zone (unstructured)
 ni = 30; nj = 40; nk = 2
 a = G.cartNGon((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,nk))
 C._initVars(a, 'centers:F', 1.)
@@ -60,7 +60,7 @@ b = C.center2Node(a,'centers:F'); b[0] = a[0]+'_nodes'
 t = C.newPyTree(['Base1',3,b])
 test.testT(t,5)
 
-# center2Node: modifie une variable (non structure)
+# center2Node: modifies a variable (unstructured)
 ni = 30; nj = 40; nk = 2
 a = G.cartNGon((0,0,0), (10./(ni-1),10./(nj-1),1), (ni,nj,nk))
 a = C.node2Center(a, 'GridCoordinates')

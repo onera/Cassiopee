@@ -2,8 +2,8 @@
 # - convertArrays2File (formatted tecplot) -
 import Converter as C
 
-# Lit le fichier in.plt dans arrays
+# Reads the file in.plt into arrays
 arrays = C.convertFile2Arrays("in.plt")
 
-# Sauvegarde la liste au format fmt_tp
+# Save the list in fmt_tp format
 C.convertArrays2File(arrays, "out.tp", "fmt_tp")

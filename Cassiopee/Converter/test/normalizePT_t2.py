@@ -1,5 +1,5 @@
 # - normalize (pyTree) -
-# aux centres
+# at centers
 import Converter.PyTree as C
 import Geom.PyTree as D
 import KCore.test as test
@@ -15,7 +15,7 @@ a = C.initVars(a, 'centers:sz', f1, ['CoordinateX','CoordinateY','CoordinateZ'],
 a = C.normalize(a, ['centers:sx','centers:sy','centers:sz'])
 test.testT(a, 1)
 
-# Non structure
+# Unstructured
 a = D.sphere( (0,0,0), 1., 50 )
 a = C.convertArray2Hexa(a)
 a = C.node2Center(a, 'GridCoordinates')
@@ -34,7 +34,7 @@ b = C.initVars(b, 'centers:sz', f1, ['CoordinateX','CoordinateY','CoordinateZ'],
 b = C.normalize(b,['centers:sx','centers:sy','centers:sz'])
 test.testT(a,3)
 
-# arbre
+# tree
 t = C.newPyTree(['Base1',2,'Base2',2])
 t[2][1][2].append(b); t[2][2][2].append(b)
 t = C.normalize(t,['centers:sx','centers:sy','centers:sz'])

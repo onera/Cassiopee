@@ -13,6 +13,6 @@ t = C.newPyTree(['Base', b])
 t = X.connectMatch(t)
 C._fillEmptyBCWith(t, 'wall', 'BCWall', dim=3)
 Internal._adaptNFace2PE(t, remove=False)
-# Test avec deux couches
-t = GC.adapt2FastP(t, nlayers=2)       # creation ParentElements du NGon
+# Test with two layers
+t = GC.adapt2FastP(t, nlayers=2)       # creation of ParentElements of the NGon
 test.testT(t, 1)

@@ -89,7 +89,7 @@ C.convertArrays2File([l2], LOCAL+'/out.svg', 'fmt_svg')
 A = C.convertFile2Arrays(LOCAL+'/out.svg', 'fmt_svg')
 test.testA(A, 12)
 
-# fmt_svg avec densite
+# fmt_svg with density
 #C.convertArrays2File([l2], LOCAL+'/out.svg', 'fmt_svg')
 #A = C.convertFile2Arrays(LOCAL+'/out.svg', 'fmt_svg', density=2.)
 #test.testA(A, 13)

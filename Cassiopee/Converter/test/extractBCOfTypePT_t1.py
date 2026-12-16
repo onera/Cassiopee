@@ -4,7 +4,7 @@ import Generator.PyTree as G
 import Converter.Internal as Internal
 import KCore.test as test
 
-# Sur une zone structure + champ en noeuds + champ en centres
+# On a structured zone + node field + centered field
 a = G.cylinder((0,0,0), 1., 1.5, 360., 0., 1., (100,30,10))
 a = C.initVars(a,'F',1.); a = C.initVars(a,'centers:G',2.)
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'jmin')
@@ -13,7 +13,7 @@ t = C.newPyTree(['Base',3,'Skin',2])
 t[2][1][2].append(a); t[2][2][2] += Z
 test.testT(t,1)
 
-# Sur un arbre de zones structurees
+# On a tree of structured zones
 a = G.cylinder((0,0,0), 1., 1.5, 360., 0., 1., (100,30,10))
 a = C.addBC2Zone(a,'wall','BCWall','imin')
 a = C.initVars(a,'F',1.); a = C.initVars(a,'centers:G',2.)
@@ -26,7 +26,7 @@ Z = C.extractBCOfType(t, 'BCWall')
 t = C.newPyTree(['Skin',2]); t[2][1][2] += Z
 test.testT(t, 2)
 
-# Sur une liste de zones structurees
+# On a list of structured zones
 a = G.cylinder((0,0,0), 1., 1.5, 360., 0., 1., (100,30,10))
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'jmin')
 b = G.cart((0,0,0), (0.1,0.1,0.1), (10,30,10))
@@ -35,7 +35,7 @@ Z = C.extractBCOfType([a,b], 'BCWall')
 t = C.newPyTree(['Skin',2]); t[2][1][2] += Z
 test.testT(t, 3)
 
-# BC referencees par des familles
+# BCs referenced by families
 a = G.cart((0.,0.,0), (0.01,0.01,1.), (20,20,2))
 a = C.addBC2Zone(a, 'walla', 'FamilySpecified:CARTER', 'imin')
 a = C.addBC2Zone(a, 'nref', 'FamilySpecified:LOIN', 'imax')
@@ -46,7 +46,7 @@ zones = C.extractBCOfType(t, 'BCWall')
 t = C.newPyTree(['Base']); t[2][1][2] += zones
 test.testT(t, 4)
 
-# BC sur un NGON
+# BC on an NGON
 a = G.cartNGon( (0,0,0), (1,1,1), (10,10,10) )
 subzone = G.cartNGon( (0,0,0), (1,1,1), (10,10,1) )
 hook = C.createHook(a, function='faceCenters')
@@ -55,7 +55,7 @@ C._addBC2Zone(a, 'wall', 'BCWall', faceList=ids)
 ext = C.extractBCOfType(a, 'BCWall')
 test.testT(ext, 5)
 
-# BC sur un basic elements
+# BC on a basic elements
 a = G.cartHexa( (0,0,0), (1,1,1), (5,5,5) )
 subzone = G.cartHexa( (0,0,0), (1,1,1), (5,5,1) )
 hook = C.createHook(a, function='faceCenters')
@@ -64,7 +64,7 @@ a = C.addBC2Zone(a, 'wall', 'BCWall', faceList=ids)
 ext = C.extractBCOfType(a, 'BCWall')
 test.testT(ext, 6)
 
-# BC sur un BE + connectivite QUAD de boundary
+# BC on a BE + QUAD connectivity of boundary
 a = G.cartHexa((0,0,0), (1,1,1), (10,10,10))
 b = G.cartHexa((0,0,0), (1,1,1), (10,10,1))
 C._addBC2Zone(a, 'wall', 'BCWall', subzone=b)
@@ -84,7 +84,7 @@ bc[2].append([Internal.__FACELIST__, r, [], 'IndexArray_t'])
 ext = C.extractBCOfType(a, 'BCWall')
 test.testT(ext, 7)
 
-# BC sur un basic elements avec une pointList
+# BC on a basic elements with a pointList
 a = G.cartHexa((0,0,0), (1,1,1), (10,10,10))
 pointList = [i for i in range(1,100+1)]
 C._addBC2Zone(a, 'wall', 'BCWall', pointList=pointList)

@@ -1,5 +1,5 @@
 # - fillEmptyBC (pyTree) -
-# avec des raccords partiels
+# with partial overlaps
 import Converter.PyTree as C
 import Generator.PyTree as G
 import KCore.test as test

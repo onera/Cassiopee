@@ -1,12 +1,12 @@
 # - nearestFaces (array) -
-# doit etre exact
+# must be exact
 import Converter as C
 import Generator as G
 import numpy
 
 eps = 1.e-30
 N = 10
-# structure
+# structured
 a = G.cart((1E8,0,0), (1E-6,1.e-6,1), (N,N,N))
 b = G.cart((1E8,0,0), (1E-6,1.e-6,1), (N,N,N))
 pert_x = 1.E-7*numpy.random.random((N*N*N))

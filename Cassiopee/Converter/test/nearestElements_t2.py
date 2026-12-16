@@ -1,11 +1,11 @@
 # - nearestElements (array) -
-# doit etre exact
+# must be exact
 import Converter as C
 import Generator as G
 import Transform as T
 
 N = 50
-# structure
+# structured
 a = G.cart((100000,0,0), (1,1.e-8,1), (N,N,N))
 b = T.subzone(a, (1,1,1), (N,N//2,N//2))
 hook = C.createHook(a, function='elementCenters')
@@ -13,7 +13,7 @@ faces,d = C.nearestElements(hook,b)
 ret = d.sum()
 if ret != 0.: print('1. nearestElements (structured) FAILED: FPU is not correct [STRUCT/ELTS]. Check compilation options.')
 
-# structure
+# structured
 a = G.cart((100000,0,0), (1,1.e-8,1), (N,N,N))
 b = T.subzone(a, (1,1,1), (N,N//2,1))
 hook = C.createHook(a, function='faceCenters')

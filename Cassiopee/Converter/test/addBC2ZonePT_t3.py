@@ -5,17 +5,17 @@ import KCore.test as test
 
 # - NGons -
 
-# Ajout par une faceList
+# Add via a faceList
 a = G.cartNGon((2,0,0), (0.1,0.1,1), (10,10,2))
 a = C.addBC2Zone(a, 'wall', 'BCWall', faceList=[1,2])
 test.testT(a, 1)
 
-# ajout par une subzone
+# add via a subzone
 b = G.cartNGon((2,0,0), (0.1,0.1,1), (10,1,2))
 a = C.addBC2Zone(a, 'wall', 'BCWall', subzone=b)
 test.testT(a, 2)
 
-# raccords match - ajout par une subzone
+# matched overlaps - add via a subzone
 a = G.cartNGon((0,0,0), (0.1,0.1,1), (11,11,2))
 faceMatch = G.cartNGon((1,0,0), (0.1,0.1,1), (1,11,2))
 b = G.cartNGon((1,0,0), (0.1,0.1,1), (11,11,2))
@@ -24,7 +24,7 @@ b = C.addBC2Zone(b, 'match', 'BCMatch', subzone=faceMatch, zoneDonor=a)
 t = C.newPyTree(['Base',a,b,faceMatch])
 test.testT(t, 3)
 
-# raccords match - ajout par une faceList
+# matched overlaps - add via a faceList
 a = G.cartNGon((0,0,0), (0.1,0.1,1), (11,11,2))
 b = G.cartNGon((1,0,0), (0.1,0.1,1), (11,11,2))
 faceLista = [11,22,33,44,55,66,77,88,99,110]
@@ -34,7 +34,7 @@ b = C.addBC2Zone(b, 'match', 'BCMatch', faceList=faceListb, zoneDonor=a, faceLis
 t = C.newPyTree(['Base',a,b])
 test.testT(t,4)
 
-# ajout par une subzone
+# add via a subzone
 a = G.cartNGon((2,0,0), (0.1,0.1,1), (10,10,10))
 b = G.cartNGon((2,0,0), (0.1,0.1,1), (10,10,1))
 a = C.addBC2Zone(a, 'stage', 'BCStage', subzone=b)

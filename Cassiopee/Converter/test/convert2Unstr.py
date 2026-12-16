@@ -1,9 +1,9 @@
 # - convertFile2Arrays (bin_tp unstructured) -
 import Converter as C
 
-# lit un fichier non structure
-# le met dans un array
-# et le remet dans un fichier non structure
+# reads an unstructured file
+# puts it in an array
+# and writes it back to an unstructured file
 uarrays = C.convertFile2Arrays("Data/unstr.plt")
 
 arrays = C.convertFile2Arrays("dauphin.plt")

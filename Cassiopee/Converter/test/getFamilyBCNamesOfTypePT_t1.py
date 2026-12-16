@@ -16,9 +16,9 @@ t = C.newPyTree(['Base',a,b])
 t[2][1] = C.addFamily2Base(t[2][1], 'CARTER', bndType='BCWall')
 t[2][1] = C.addFamily2Base(t[2][1], 'LOIN', bndType='BCFarfield')
 
-# Toutes les familyBCs de type BCwall
+# All familyBCs of type BCwall
 names1 = Internal.getFamilyBCNamesOfType(t, 'BCWall')
-# Toutes les familyBCs de l'arbre
+# All familyBCs of the tree
 names2 = Internal.getFamilyBCNamesOfType(t)
 names1.sort(); names2.sort()
 test.testO([names1, names2], 1)

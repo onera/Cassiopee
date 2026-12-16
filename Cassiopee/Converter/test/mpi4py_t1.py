@@ -1,4 +1,4 @@
-# - test de base sur mpi4py -
+# - basic test on mpi4py -
 import KCore.test as test
 try: from mpi4py import MPI
 except: raise ImportError('FAILED to import mpi4py')

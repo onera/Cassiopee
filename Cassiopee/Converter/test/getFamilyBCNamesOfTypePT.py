@@ -13,9 +13,9 @@ t = C.newPyTree(['Base',a,b])
 
 C._addFamily2Base(t[2][1], 'CARTER', bndType='BCWall')
 
-# Toutes les familyBCs de type BCwall
+# All familyBCs of type BCwall
 names = Internal.getFamilyBCNamesOfType(t, 'BCWall'); print(names)
 #>> ['CARTER']
-# Toutes les familyBCs de l'arbre
+# All familyBCs of the tree
 names = Internal.getFamilyBCNamesOfType(t); print(names)
 #>> ['CARTER']

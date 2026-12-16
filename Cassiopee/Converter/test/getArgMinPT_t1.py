@@ -4,7 +4,7 @@ import Generator.PyTree as G
 import Transform.PyTree as T
 import KCore.test as test
 
-# test sur une zone
+# test on a zone
 a = G.cart( (0,0,0), (1.,1.,1.), (10,10,10) )
 a = C.initVars(a,'F',1.); a = C.initVars(a,'centers:G',2.)
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'imin')
@@ -14,7 +14,7 @@ a = T.rotate(a, (0,0,0), (0,1,0), 5.)
 argmin = C.getArgMin(a, 'CoordinateX')
 test.testO(argmin)
 
-# Sur un arbre
+# On a tree
 b = G.cart((1., 0.2, 0.), (0.1, 0.1, 0.1), (11, 21, 2))
 b = C.addBC2Zone(b, 'wall1', 'BCWall', 'imax')
 t = C.newPyTree(['Base']); t[2][1][2] += [a,b]

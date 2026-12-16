@@ -12,7 +12,7 @@ LOCAL = test.getLocal()
 # Case
 N = 11
 
-# Cas test
+# Test case
 t = C.newPyTree(['Base'])
 off = 0
 for i in range(N):
@@ -30,14 +30,14 @@ for i in graph:
     for k in graph[i]: graph[i][k].sort()
 if Cmpi.rank == 0: test.testO(graph, 1)
 
-# skel (doit etre identique)
+# skel (must be identical)
 t = Cmpi.convertFile2SkeletonTree(LOCAL+'/in.cgns')
 graph = Cmpi.computeGraph(t, type='match')
 for i in graph:
     for k in graph[i]: graph[i][k].sort()
 if Cmpi.rank == 0: test.testO(graph, 2)
 
-# load skel (doit etre identique)
+# load skel (must be identical)
 t = Cmpi.convertFile2SkeletonTree(LOCAL+'/in.cgns')
 t = Cmpi.readZones(t, LOCAL+'/in.cgns', rank=Cmpi.rank)
 graph = Cmpi.computeGraph(t, type='match')
@@ -45,13 +45,13 @@ for i in graph:
     for k in graph[i]: graph[i][k].sort()
 if Cmpi.rank == 0: test.testO(graph, 3)
 
-# partial (doit etre identique)
+# partial (must be identical)
 t = Cmpi.convertFile2SkeletonTree(LOCAL+'/in.cgns')
 procDict = D2.getProcDict(t)
 t = Cmpi.readZones(t, LOCAL+'/in.cgns', rank=Cmpi.rank)
 t = Cmpi.convert2PartialTree(t)
-# procDict est requis pour les arbres partiels
-# Le graph est correct uniquement quand on lance sur 5 procs
+# procDict is required for partial trees
+# The graph is correct only when running on 5 procs
 graph = Cmpi.computeGraph(t, type='match', procDict=procDict)
 for i in graph:
     for k in graph[i]: graph[i][k].sort()

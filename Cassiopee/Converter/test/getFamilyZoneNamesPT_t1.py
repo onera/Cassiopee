@@ -11,6 +11,6 @@ C._tagWithFamily(b, 'CARTER')
 t = C.newPyTree(['Base',a,b])
 C._addFamily2Base(t[2][1], 'CARTER')
 
-# Toutes les family zone names de l'arbre
+# All family zone names of the tree
 names = C.getFamilyZoneNames(t)
 test.testO(names, 1)

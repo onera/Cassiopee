@@ -36,7 +36,7 @@ a = C.addBC2Zone(a, 'nearmatch1', 'BCNearMatch', 'imax', a, 'imin', [1])
 t = C.newPyTree(['Base', 1, a])
 test.testT(t, 3)
 
-# Sur un arbre
+# On a tree
 a = G.cart((-0.1,0.9,0), (0.01,0.01,1.), (20,20,2))
 b = G.cart((5,0.9,0), (0.01,0.01,1.), (20,20,2)); b[0] = 'cart2'
 a = C.initVars(a,'F1',1.); a = C.initVars(a,'centers:G1',2.)
@@ -46,7 +46,7 @@ t[2][1] = C.addState(t[2][1], 'Mach', 0.6)
 t = C.addBC2Zone(t, 'wall', 'BCWall', 'imin')
 test.testT(t, 4)
 
-# Sur une liste de zones
+# On a list of zones
 a = G.cart((-0.1,0.9,0), (0.01,0.01,1.), (20,20,2))
 b = G.cart((5,0.9,0), (0.01,0.01,1.), (20,20,2)); b[0] = 'cart2'
 a = C.initVars(a,'F1',1.); a = C.initVars(a,'centers:G1',2.)
@@ -55,7 +55,7 @@ A = C.addBC2Zone([a,b], 'wall', 'BCWall', 'imin')
 t = C.newPyTree(['Base', A])
 test.testT(t,5)
 
-# doubly defined par une famille
+# doubly defined by a family
 a = G.cart((0,0,0),(1,1,1),(10,10,10))
 b = G.cart((2.5,2.5,-2.5),(0.5,0.5,0.5),(10,10,30)); b[0] = 'fente'
 C._addBC2Zone(a, 'overlap1', 'BCOverlap', 'kmin',zoneDonor=['FamilySpecified:FENTE'],rangeDonor='doubly_defined')

@@ -24,7 +24,7 @@ t = C.newPyTree(['Base',a])
 t = Internal.addGhostCells(t,t,2,adaptBCs=1,fillCorner=1)
 test.testT(t,1)
 
-# cas periodicite par rotation
+# case of periodicity by rotation
 ni = 91; nj = 21; nk = 1
 alpha = 90.
 a = G.cylinder((0,0,0), 0.5, 1., 0., alpha, 1., (ni,nj,nk))

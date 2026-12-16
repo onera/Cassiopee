@@ -3,7 +3,7 @@ import Converter.PyTree as C
 import Generator.PyTree as G
 import KCore.test as test
 
-# Sur une zone structuree 3D + champ noeuds + champ en centres
+# On a 3D structured zone + node field + cell-centered field
 a = G.cart((0.,0.,0.), (0.1,0.1,0.2), (10,10,5))
 a = C.initVars(a, '{F}={CoordinateX}')
 a = C.initVars(a, '{centers:G}={centers:CoordinateY}')
@@ -12,7 +12,7 @@ a = C.convertArray2Tetra(a)
 t = C.newPyTree(['Base',a])
 test.testT(t, 1)
 
-# Sur un arbre
+# On a tree
 a = G.cart((0.,0.,0.), (0.1,0.1,0.2), (10,10,5))
 b = G.cart((10,0.,0.), (0.1,0.1,0.2), (10,10,5))
 a = C.initVars(a,'F',1.); a = C.initVars(a,'centers:G',2.)
@@ -21,7 +21,7 @@ t = C.newPyTree(['Base',a,b])
 t = C.convertArray2Tetra(t)
 test.testT(t, 2)
 
-# Sur une liste de zones
+# On a list of zones
 a = G.cart((0.,0.,0.), (0.1,0.1,0.2), (10,10,5))
 b = G.cart((10,0.,0.), (0.1,0.1,0.2), (10,10,5))
 a = C.initVars(a,'F',1.); a = C.initVars(a,'centers:G',2.)
@@ -30,7 +30,7 @@ A = C.convertArray2Tetra([a,b])
 t = C.newPyTree(['Base']); t[2][1][2] = t[2][1][2] + A
 test.testT(t, 3)
 
-# Sur un HEXA
+# On a HEXA
 a = G.cartHexa((0.,0.,0.), (0.1,0.1,0.2), (10,10,5))
 a = C.initVars(a, '{F}={CoordinateX}')
 a = C.initVars(a, '{centers:G}={centers:CoordinateY}')
@@ -38,7 +38,7 @@ a = C.convertArray2Tetra(a)
 t = C.newPyTree(['Base',a])
 test.testT(t, 4)
 
-# Sur un QUAD
+# On a QUAD
 a = G.cartHexa((0.,0.,0.), (0.1,0.1,0.2), (10,10,1))
 a = C.initVars(a, '{F}={CoordinateX}')
 a = C.initVars(a, '{centers:G}={centers:CoordinateY}')

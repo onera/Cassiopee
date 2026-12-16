@@ -21,19 +21,19 @@ t = X.connectMatch(t)
 if Cmpi.rank == 0: C.convertPyTree2File(t, LOCAL+'/in.cgns')
 Cmpi.barrier()
 
-# lecture du squelette
+# reading of the skeleton
 sk = Cmpi.convertFile2SkeletonTree(LOCAL+'/in.cgns')
 
 # equilibrage
 (sk, dic) = Distributor2.distribute(sk, NProc=Cmpi.size, algorithm='gradient0',
                                     useCom='match')
 
-# load des zones locales dans le squelette
+# load local zones into the skeleton
 a = Cmpi.readZones(sk, LOCAL+'/in.cgns', rank=Cmpi.rank)
 
 # center2Node
 a = Cmpi.center2Node(a, 'centers:Density')
-# a est maintenant un arbre partiel
+# a is now a partial tree
 a = C.rmVars(a, 'centers:Density')
 
 if Cmpi.rank == 0: test.testT(a, 1)

@@ -14,7 +14,7 @@ t = C.newPyTree(['Base',a,b])
 t[2][1] = C.addState(t[2][1], 'Mach', 0.6)
 C.convertPyTree2File(t, LOCAL+'/in.cgns')
 
-# ADF ecrit la date dans les fichiers, on ne peut donc pas comparer byte a byte
+# ADF writes the date in the files, so we cannot compare byte by byte
 #test.testF('in.cgns',1)
 t = C.convertFile2PyTree(LOCAL+'/in.cgns')
 test.testT(t, 1)

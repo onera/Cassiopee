@@ -16,11 +16,11 @@ C.convertPyTree2File(t, LOCAL+'/out.hdf')
 
 h = Filter.Handle(LOCAL+'/out.hdf')
 
-# Interface sur arbre (mais a doit etre mis dans t)
+# Interface on tree (but a must be put into t)
 t[2][1][2] = [a,b]
 h.writeZones(t, znp='Base/cart')
 
-# Interface sur zones
+# Interface on zones
 h.writeZones(a, znp='Base/cart')
 h.writeZones([a,b], znp=['Base/cart','Base/cart.0'])
 

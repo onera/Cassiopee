@@ -3,7 +3,7 @@ import Converter.PyTree as C
 import Generator.PyTree as G
 import KCore.test as test
 
-# Connectivite sur une zone
+# Connectivity on a zone
 a1 = G.cart((0.,0.,0.),(0.1,0.1,0.1),(11,11,11))
 a1 = C.initVars(a1,'F',1.); a1 = C.initVars(a1,'centers:G',2.)
 a1 = C.addBC2Zone(a1,'nearmatch1','BCNearMatch','imax',a1,'imin',[1,2,3])
@@ -16,7 +16,7 @@ a1 = C.addBC2Zone(a1,'overlap1','BCOverlap','imax')
 a1 = C.rmBCOfType(a1,'BCOverlap')
 test.testT(a1,3)
 
-# sur un arbre
+# on a tree
 a1 = G.cart((0.,0.,0.),(0.1,0.1,0.1),(11,11,11)); a1[0] = 'cart1'
 a2 = G.cart((1.,0.,0.),(0.2,0.2,0.2),(6,6,6)); a2[0] = 'cart2'
 a1 = C.addBC2Zone(a1,'nearmatch1','BCNearMatch','imax',a2,'imin',[1,2,3])

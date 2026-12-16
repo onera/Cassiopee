@@ -1,5 +1,5 @@
 # - addVars (pyTree) -
-# cas ou les variables existent deja dans une zone de l'arbre
+# case where the variables already exist in a zone of the tree
 import Converter.PyTree as C
 import Generator.PyTree as G
 import KCore.test as test

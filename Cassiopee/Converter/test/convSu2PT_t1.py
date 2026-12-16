@@ -12,7 +12,7 @@ C._fillEmptyBCWith(a, 'wall', 'BCWall')
 # write file
 C.convertPyTree2File(a, LOCAL+"/out.su2", "fmt_su2")
 
-# Reread file - pour l'instant les BCs ne sont pas relues
+# Reread file - for now the BCs are not reread
 a = C.convertFile2PyTree(LOCAL+"/out.su2", "fmt_su2")
 
 #C.convertPyTree2File(a, 'out.cgns')

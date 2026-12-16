@@ -75,7 +75,7 @@ a = D.triangle((0,0,0), (1,0,0), (1,1,0))
 a = C.convertLO2HO(a, 1, 4)
 test.testA(a, 12)
 
-# QUAD -> QUAD_P4_16 ######## SE PLANTE DANS GETFROMARRAY ????
+# QUAD -> QUAD_P4_16 ######## CRASHES INSIDE GETFROMARRAY ????
 #a = D.quadrangle((0,0,0), (1,0,0), (1,1,0), (0,1,0))
 #a = C.convertLO2HO(a, 0, 4)
 #test.testA(a, 13)

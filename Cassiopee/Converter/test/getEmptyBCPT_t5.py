@@ -5,7 +5,7 @@ import Converter.Internal as Internal
 import Generator.PyTree as G
 import KCore.test as test
 
-# Sur une zone
+# On a zone
 a = G.cartHexa((0.,0.,0.), (0.1, 0.1, 0.1), (11, 21, 1))
 a = C.initVars(a,'F',1.); a = C.initVars(a,'centers:G',2.)
 wins = C.getEmptyBC(a, dim=2)
@@ -14,12 +14,12 @@ a = C.addBC2Zone(a, 'wall1', 'BCWall', faceList=wins)
 wins = C.getEmptyBC(a, dim=2)
 test.testO(wins, 2)
 
-# Sur une liste de zones
+# On a list of zones
 b = G.cartTetra((1., 0.2, 0.), (0.1, 0.1, 0.1), (11, 21, 1))
 wins = C.getEmptyBC([a, b], dim=2)
 test.testO(wins, 3)
 
-# Sur un arbre
+# On a tree
 t = C.newPyTree(['Base']); t[2][1][2] += [a, b]
 t = C.initVars(t,'F',1.); t = C.initVars(t,'centers:G',2.)
 t[2][1] = C.addState(t[2][1], 'Mach', 0.6)
@@ -31,7 +31,7 @@ for i, z in enumerate(zones):
         C._addBC2Zone(z, f'inlet{i+1:d}', 'BCFarfield', faceList=wins[i])
 test.testT(t, 41)
 
-# Sur un arbre apres appel a fillEmptyBCWith
+# On a tree after call to fillEmptyBCWith
 b = G.cartTetra((1., 0.2, 0.), (0.1, 0.1, 0.1), (11, 21, 1))
 t = C.newPyTree(['Base']); t[2][1][2] += [a, b]
 t = C.initVars(t,'F',1.); t = C.initVars(t,'centers:G',2.)

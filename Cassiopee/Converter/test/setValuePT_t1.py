@@ -13,7 +13,7 @@ C.setValue(a, 'GridCoordinates', (11,1,1), [0.3,0.2,0.1])
 t = C.newPyTree(['Base',a])
 test.testT(t, 1)
 
-# Array non structure
+# Array unstructured
 Ni = 40; Nj = 50; Nk = 20
 a = G.cartTetra((0,0,0), (1./(Ni-1), 0.5/(Nj-1),1./(Nk-1)), (Ni,Nj,Nk))
 a = C.initVars(a, 'centers:Density', 1)

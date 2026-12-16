@@ -29,7 +29,7 @@ C._rmBCOfType(a, 'BCWall')
 C._recoverBCs(a, (BCs,BCNames,BCTypes))
 test.testT(a, 3)
 
-# on ne detruit pas les matches ou BC existantes
+# existing matches or BCs are not destroyed
 a = G.cart((0,0,0),(1,1,1),(20,10,10))
 C._addBC2Zone(a, 'wall', 'BCWall', 'imin')
 C._addBC2Zone(a, 'overlap', 'BCOverlap', 'imax')

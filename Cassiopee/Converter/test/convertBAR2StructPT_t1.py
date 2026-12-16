@@ -6,7 +6,7 @@ import Transform.PyTree as T
 import Post.PyTree as P
 import KCore.test as test
 
-# cas simple
+# simple case
 a = D.circle((0.,0.,0.), 1.)
 a = C.convertArray2Hexa(a); a = G.close(a)
 a = C.initVars(a, '{F}=3*{CoordinateX}+4*{CoordinateY}')
@@ -15,7 +15,7 @@ b = C.convertBAR2Struct(a)
 t = C.newPyTree(['Base',1,b])
 test.testT(t, 1)
 #
-# cas ou la bar n'est pas ordonnee - pas de boucle
+# case where the bar is not sorted - no loop
 #
 a1 = G.cart((0.,0.,0.),(0.1,0.1,0.1),(11,11,1))
 a2 = G.cart((0.,1.,0.),(0.1,0.1,0.1),(11,1,11))

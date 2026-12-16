@@ -4,7 +4,7 @@ import Generator.PyTree as G
 import Post.PyTree as P
 import KCore.test as test
 
-# structured
+# structuredd
 a = G.cart((0,0,0), (1,0,0), (10,1,1))
 f = P.exteriorElts(a)
 hook = C.createHook(a, function='elementCenters')

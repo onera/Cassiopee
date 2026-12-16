@@ -3,7 +3,7 @@ import Converter.PyTree as C
 import Generator.PyTree as G
 import KCore.test as test
 
-# cas non structures
+# unstructured cases
 # 2D: tri->quad
 a = G.cartTetra((0.,0.,0.), (0.1,0.1,0.2), (3,3,1))
 C._initVars(a, '{F}={CoordinateX}')
@@ -28,7 +28,7 @@ a = C.convertArray2Hexa(a)
 t = C.newPyTree(['Base',3,a])
 test.testT(t,3)
 
-# Sur un arbre
+# On a tree
 a = G.cartTetra((0.,0.,0.), (0.1,0.1,0.2), (10,10,10))
 b = G.cartPenta((10.,0.,0.), (0.1,0.1,0.2), (10,10,10))
 t = C.newPyTree(['Base', 3, a, b])
@@ -37,6 +37,6 @@ t[2][1] = C.addState(t[2][1], 'Mach', 0.6)
 t = C.convertArray2Hexa(t)
 test.testT(t,4)
 
-# Sur une liste de zones
+# On a list of zones
 A = C.convertArray2Hexa([a,b])
 test.testT(A,5)

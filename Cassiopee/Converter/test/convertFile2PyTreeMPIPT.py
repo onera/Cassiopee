@@ -9,7 +9,7 @@ if Cmpi.rank == 0:
     t = C.newPyTree(['Base',a])
     C.convertPyTree2File(t, 'in.cgns')
 Cmpi.barrier()
-# Identique sur tous les procs
+# Identical on all procs
 t1 = Cmpi.convertFile2PyTree('in.cgns')
 if Cmpi.rank == 1 or Cmpi.rank == 0:
     Internal.printTree(t1)

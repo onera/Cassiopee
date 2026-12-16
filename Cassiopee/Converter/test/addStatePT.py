@@ -6,7 +6,7 @@ import Converter.Internal as Internal
 a = G.cylinder((0,0,0), 1., 1.5, 0., 360., 1., (80,30,2))
 t = C.newPyTree(['Base',a])
 
-# Specifie des valeurs
+# Specifies values
 b = Internal.getNodeFromName1(t, 'Base')
 C._addState(b, 'EquationDimension', 2)
 C._addState(b, 'GoverningEquations', 'Euler')

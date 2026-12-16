@@ -84,7 +84,7 @@ C.convertPyTree2File(m, LOCAL+'/out.h5')
 t = C.convertFile2PyTree(LOCAL+'/out.h5')
 test.testT(t, 1)
 
-# passage en NGON
+# conversion to NGON
 zones = Internal.getZones(m)
 for z in zones:
     C._convertArray2NGon(z, recoverBC=True, api=3)
