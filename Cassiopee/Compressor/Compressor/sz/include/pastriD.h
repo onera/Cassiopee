@@ -42,7 +42,7 @@ static inline void pastri_double_PatternMatch(double*data,pastri_params* p,pastr
   double patternExt=data[extIdx];
   bp->binSize=2*p->usedEb;
   
-  ////if(DEBUG){printf("Extremum  : data[%d] = %.6e\n",extIdx,patternExt);} //DEBUG
+  ////if(DEBUG){printf("Extremum: data[%d] = %.6e\n",extIdx,patternExt);} //DEBUG
   ////if(DEBUG){printf("patternIdx: %d\n",patternIdx);} //DEBUG
   
   ////if(DEBUG){for(i=0;i<p->sbSize;i++){printf("pattern[%d]=data[%d]=%.6e Quantized:%d\n",i,patternIdx+i,data[patternIdx+i],pastri_double_quantize(data[patternIdx+i]/binSize)  );}   }//DEBUG

@@ -32,7 +32,7 @@ def getBCMatchs(z, donorName=None):
     return bcs
 
 #=====================================================================
-# Retourne les datas d'un BCMatch : oppBlockName, range, donorRange, trf
+# Retourne les datas d'un BCMatch: oppBlockName, range, donorRange, trf
 #=====================================================================
 def getBCMatchData(bc):
     oppBlock = Internal.getValue(bc)

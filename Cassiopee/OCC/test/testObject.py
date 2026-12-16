@@ -4,10 +4,10 @@ import Converter.PyTree as C
 import Generator.PyTree as G
 import Geom.PyTree as D
 
-# cree et lit la CAD
+# create and read the CAD
 cad = OCC.CAD('cube.step', 'fmt_step')
 
-# Liste des objets faces et edges de la CAD
+# List of face and edge objects of the CAD
 faces = cad.faces
 edges = cad.edges
 
@@ -30,32 +30,32 @@ m = faces[0].valueAt(d)
 m = faces[0].valueAt((0.5,0.5))
 #C.convertPyTree2File(m, 'out.cgns')
 
-# test de projection sur toutes les faces
+# test projection on all faces
 z = G.cart((-27,-17,-33), (1,1,1), (1,10,10))
 cad._project(z)
 
-# test de projection sur une liste de faces
+# test projection on a list of faces
 cad._project(z, [1,2,3,4,5,6])
 
-# test de projection de point
+# test projection of a point
 pt = D.point((20,-5,26))
 cad._project(pt)
 #C.convertPyTree2File(pt, 'out.cgns')
 
-# test de projection de ligne
+# test projection of a line
 line = D.line((20,-5,26),(-10, 20, 0))
 cad._project(line)
 #C.convertPyTree2File(line, 'out.cgns')
 
-# test des mailleurs, mesh all faces
+# test of meshers, mesh all faces
 m = cad.mesh('STRUCT', N=11)
 C.convertPyTree2File(m, 'struct.cgns')
 
-# test de l'association maillage/CAD
+# test of mesh/CAD association
 for z in m:
     face = cad.getLinkFace(z); print(face.number)
 
-# test des autres mailleurs
+# test of the other meshers
 m = cad.mesh('TRI', N=11)
 C.convertPyTree2File(m, 'tri.cgns')
 

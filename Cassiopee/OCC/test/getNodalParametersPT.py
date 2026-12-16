@@ -42,17 +42,17 @@ t = XOR.extrudeSurf(t, layer_height=height, nlayers=nlays, strategy=1)
 C._recoverBCs(t, (BCs, BCNames, BCTypes), tol=1.e-6)
 
 
-# Initialisation hx, hy, hz, ncadid
+# Initialization hx, hy, hz, ncadid
 Internal.__FlowSolutionNodes__ = 'CADData'
 t = C.initVars(t, 'hx', sys.float_info.max)
 t = C.initVars(t, 'hy', sys.float_info.max)
 t = C.initVars(t, 'hz', sys.float_info.max)
 t = C.initVars(t, 'ncadid', -1)
-# Initialisation u, v
+# Initialization u, v
 t = C.initVars(t, 'u', sys.float_info.max)
 t = C.initVars(t, 'v', sys.float_info.max)
 
-# Initialisation fcadid
+# Initialization fcadid
 fcadid = numpy.empty((XOR.nb_faces(t)), dtype=numpy.int32)
 fcadid[:] = -1
 
@@ -78,7 +78,7 @@ wall_face_ids = XOR.getBCPtListOfType(z, WALLBCS)
 
 occ.getNodalParameters( c, wall_face_ids, hook, u, v, hx, hy, hz, ncadid)
 
-# Mettre a jour des variables
+# Update variables
 t = C.setFields(hx,t, 'nodes')
 t = C.setFields(hy,t, 'nodes')
 t = C.setFields(hz,t, 'nodes')
@@ -145,7 +145,7 @@ v = C.getFields('CADData', C.extractVars(z, ['v']), api=1)
 occ.getNodalParameters( c, wall_face_ids, hook, u, v, hx, hy, hz, ncadid)
 
 
-# Mettre a jour des variables
+# Update variables
 t = C.setFields(hx,t, 'nodes')
 t = C.setFields(hy,t, 'nodes')
 t = C.setFields(hz,t, 'nodes')
@@ -176,7 +176,7 @@ C._initVars(wall, '{zn} = {hz} + {CoordinateZ}')
 
 C.convertPyTree2File(wall, 'deform.dat')
 
-# Parametres de la deformation de maillage
+# Mesh deformation parameters
 DeformationArgs={"Approach"          :  "Quaternions",
                  "Epsilon"           :  0.15,
                  "Leafsize"          :  4,

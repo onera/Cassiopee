@@ -511,7 +511,7 @@ def intersectObstacleMesh(t, surf_detail,list_bcs):
     x = T.splitManifold(x)
 
     xzs = Internal.getZones(x)
-    result = T.join(xzs[0], xzs[2]) # warning : cas-dependant !
+    result = T.join(xzs[0], xzs[2]) # warning: case dependant !
 
     return result
 

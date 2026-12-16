@@ -137,7 +137,7 @@ def finalize(t, t_out=None, it0=None, time0=None, format='single', compress=0):
         FastC.save(t, t_out, split=format, compress=compress)
 
 #=====================================================================================
-# IN: t_in : nom du fichier t input ou arbre input
+# IN: t_in: nom du fichier t input ou arbre input
 # IN: tc_in: nom du fichier tc input ou arbre tc
 # IN: t_out, tc_out: noms de fichiers ou arbres de sortie
 # IN: numb, numz: les data numeriques

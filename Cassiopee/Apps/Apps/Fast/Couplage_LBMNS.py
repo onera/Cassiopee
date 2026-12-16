@@ -20,13 +20,13 @@ def prepare(t_case, t_out, tc_out, solvertype=None, translation=[0.,0.,0.], NP=0
     return ret
 
 def prepare0(t_case, t_out, tc_out, solvertype=None, translation=[0.,0.,0.], NP=0, format='single',NG=2):
-    #Cas ou l'on specifie un fichier .cgns pour le t_case
+    # Cas ou l'on specifie un fichier .cgns pour le t_case
     if isinstance(t_case, str): t = C.convertFile2PyTree(t_case)
     else: t = t_case
 
     TX = translation[0]; TY = translation[1]; TZ = translation[2]
 
-    #Recupere la dimension. Si non specifiee : dim = 3
+    # Recupere la dimension. Si non specifiee: dim = 3
     dim = 3
     node = Internal.getNodeFromName(t, 'EquationDimension')
     if node is not None: dim = Internal.getValue(node)

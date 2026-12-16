@@ -89,11 +89,11 @@ class KIM:
 
         Parameters
         ----------
-        mesh_file : file
+        mesh_file: file
         File object to write in
-        x : nd.array
+        x: nd.array
         Numpy array to be written in the the file
-        type_size : int
+        type_size: int
         Size of the vector element
         '''
         tmp = type_size * len(vector)

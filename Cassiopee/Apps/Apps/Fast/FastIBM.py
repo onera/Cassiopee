@@ -44,9 +44,9 @@ def tauFunction__(mach, gamma=1.4):
 
     Parameters
     ----------
-    mach : array_like
+    mach: array_like
         Value of Mach number :math:`M`
-    gamma : float
+    gamma: float
         Specific heat ratio :math:`\\gamma`
     """
     return 1. + 0.5*(gamma - 1.)*mach**2
@@ -56,9 +56,9 @@ def sigmaFunction__(mach, gamma=1.4):
 
     Parameters
     ----------
-    mach : array_like
+    mach: array_like
         Value of Mach number :math:`M`
-    gamma : float
+    gamma: float
         Specific heat ratio :math:`\\gamma`
     """
     return ( 2./(gamma + 1.) + (gamma - 1.)/(gamma + 1.) * mach**2 )**(0.5*(gamma + 1.)/(gamma - 1.)) / mach
@@ -68,9 +68,9 @@ def sigmaFunctionDerivate__(mach, gamma=1.4):
 
     Parameters
     ----------
-    mach : array_like
+    mach: array_like
         Value of Mach number :math:`M`
-    gamma : float
+    gamma: float
         Specific heat ratio :math:`\\gamma`
     """
     return ( 2./(gamma + 1.) + (gamma - 1.)/(gamma + 1.) * mach**2 )**(0.5*(gamma + 1.)/(gamma - 1.)) \

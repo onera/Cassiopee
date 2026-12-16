@@ -172,7 +172,7 @@ def extractIJSurface(t_sol, t_pts, XC=(0.,0.,0.), AXIS=(1.,0.,0.), loc='centers'
     ThetaMin = C.getMinValue(intersectedZones,'CoordinateZ')
     del intersectedZones
     print(' RMin = %g %g , XMin = %g %g '%(RMin,RMax,XMin,XMax))
-    print(' ThetaMin/Mean/Max : ', ThetaMin, ThetaMean, ThetaMax)
+    print(' ThetaMin/Mean/Max: ', ThetaMin, ThetaMean, ThetaMax)
 
     # EXTRUSION DE LA LIGNE
     res1 = T.translate(res,(0,0,-ThetaMean))

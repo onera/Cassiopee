@@ -7,13 +7,13 @@ hook = OCC.readCAD("cube.step", "fmt_step")
 
 out = []
 for i in range(6):
-    # edges de la face i
+    # edges of face i
     edges = OCC.occ.meshEdgesByFace(hook, i+1, 10, -1.)
-    # edges dans espace uv
+    # edges in uv space
     edges = OCC.switch2UV(edges)
-    # TFI dans espace uv
+    # TFI in uv space
     a = G.TFI(edges)
-    # evaluation sur la CAD
+    # evaluation on the CAD
     o = OCC.occ.evalFace(hook, a, i+1)
     out.append(o)
 

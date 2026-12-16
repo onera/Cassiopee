@@ -7,6 +7,6 @@ faceNo = 1
 t = Cmpi.convertFile2PyTree("cube.cgns")
 pos = OCC.getAllPos(t)
 
-# Retourne la face de faceNo (numero global CAD)
+# Returns face faceNo (global CAD number)
 face1 = OCC.getFace(t, pos, faceNo)
 test.testT(face1,1)

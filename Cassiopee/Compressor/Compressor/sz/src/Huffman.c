@@ -202,7 +202,7 @@ void encode(HuffmanTree *huffmanTree, int *s, size_t length, unsigned char *out,
 		state = s[i];
 		bitSize = huffmanTree->cout[state];	
 		
-		//printf("%d %d : %d %u\n",i, state, bitSize, (code[state])[0] >> (64-cout[state])); 
+		//printf("%d %d: %d %u\n",i, state, bitSize, (code[state])[0] >> (64-cout[state])); 
 		//debug: compute the average bitSize and the count that is over 32... 	
 		/*if(bitSize>=21)
 			bitSize21++;
@@ -212,7 +212,7 @@ void encode(HuffmanTree *huffmanTree, int *s, size_t length, unsigned char *out,
 			maxBitSize = bitSize;
 		totalBitSize+=bitSize;*/
 
-		if(lackBits==0)
+		if (lackBits == 0)
 		{
 			byteSize = bitSize%8==0 ? bitSize/8 : bitSize/8+1; //it's equal to the number of bytes involved (for *outSize)
 			byteSizep = bitSize/8; //it's used to move the pointer p for next data

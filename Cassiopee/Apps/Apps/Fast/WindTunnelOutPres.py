@@ -15,9 +15,9 @@ def tauFunction__(mach, gamma=GAMMA):
 
     Parameters
     ----------
-    mach : array_like
+    mach: array_like
         Value of Mach number :math:`M`
-    gamma : float
+    gamma: float
         Specific heat ratio :math:`\\gamma`
     """
     return 1. + 0.5*(gamma - 1.)*mach**2
@@ -28,9 +28,9 @@ def sigmaFunction__(mach, gamma=GAMMA):
 
     Parameters
     ----------
-    mach : array_like
+    mach: array_like
         Value of Mach number :math:`M`
-    gamma : float
+    gamma: float
         Specific heat ratio :math:`\\gamma`
     """
     return ( 2./(gamma + 1.) + (gamma - 1.)/(gamma + 1.) * mach**2 )**(0.5*(gamma + 1.)/(gamma - 1.)) / mach
@@ -41,9 +41,9 @@ def sigmaFunctionDerivate__(mach, gamma=GAMMA):
 
     Parameters
     ----------
-    mach : array_like
+    mach: array_like
         Value of Mach number :math:`M`
-    gamma : float
+    gamma: float
         Specific heat ratio :math:`\\gamma`
     """
     return ( 2./(gamma + 1.) + (gamma - 1.)/(gamma + 1.) * mach**2 )**(0.5*(gamma + 1.)/(gamma - 1.)) \
@@ -70,11 +70,11 @@ def sigmaFunctionInv__(s, gamma=1.4, range='subsonic'):
 
     Parameters
     ----------
-    s : array_like
+    s: array_like
         Value of :math:`\\Sigma`
-    gamma : float
+    gamma: float
         Specific heat ratio :math:`\\gamma`
-    range : ['subsonic', 'supersonic']
+    range: ['subsonic', 'supersonic']
         Range over which the inverse is to be looked for
     """
     with numpy.nditer([s, None],

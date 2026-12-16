@@ -7,6 +7,6 @@ edgeNo = 1
 t = Cmpi.convertFile2PyTree("cube.cgns")
 pos = OCC.getAllPos(t)
 
-# Retourne l'edge a partir de edgeNo (numero global CAD)
+# Returns the edge from edgeNo (global CAD number)
 edge1 = OCC.getEdge(t, pos, edgeNo)
 test.testT(edge1,1)
