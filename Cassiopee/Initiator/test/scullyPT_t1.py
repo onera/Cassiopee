@@ -4,7 +4,7 @@ import Generator.PyTree as G
 import Initiator.PyTree as I
 import KCore.test as test
 
-# Pas de variables conservatives dans l'arbre
+# No conservative variables in the tree
 NI = 200; NJ = 200
 HI = 1./(NI-1); HJ = 1./(NJ-1)
 a = G.cart((0.,0.,0.), (HI,HJ,1.), (NI,NJ,2))

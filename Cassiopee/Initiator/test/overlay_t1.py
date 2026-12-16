@@ -3,7 +3,7 @@ import Generator as G
 import Initiator as I
 import KCore.test as test
 
-# Structure
+# Structured
 NI = 100; NJ = 100
 HI = 50./(NI-1); HJ = 50./(NJ-1)
 MachInf = 0.8
@@ -13,7 +13,7 @@ ac2 = I.initVisbal(a, (20.,3.), 2., MachInf)
 an = I.overlayField(ac, ac2, MachInf)
 test.testA([an],1)
 
-# Non structure
+# Unstructured
 NI = 100; NJ = 100
 HI = 50./(NI-1); HJ = 50./(NJ-1)
 MachInf = 0.8
