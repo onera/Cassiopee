@@ -13,14 +13,14 @@ for x in list:
 
     count = count+1
     countName = '%(#)d'%{"#": count}
-    at = C.convertFile2Arrays(x,"fmt_tp")
+    at = C.convertFile2Arrays(x, "fmt_tp")
     a = at[0]
 
     ac = I.initScully(a, (-10.,-0.25), 0.2536, 0.162, Mach, 0)
 
-    at = C.convertFile2Arrays("field.plt","bin_tp")
+    at = C.convertFile2Arrays("field.plt")
     a2 = at[count-1]
 
     an = I.overlayField(ac, a2, Mach)
     file = 'newL'+countName+'.plt'
-    C.convertArrays2File([an],file,"bin_tp")
+    C.convertArrays2File(an, file)

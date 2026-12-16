@@ -21,7 +21,7 @@ c = C.addVars(c,'DF')
 c = C.initVars(c,'DF',DF,['x'], isVectorized=True)
 
 c = C.addVars([c,p])
-C.convertArrays2File([c],"out1.plt","bin_tp")
+C.convertArrays2File([c], "out1.plt")
 #
 # CASE 2D
 import Transform as T
@@ -36,4 +36,4 @@ c = C.addVars(c,'DF')
 c = C.initVars(c,'DF',DF,['x'], isVectorized=True)
 
 c = C.addVars([c,p])
-C.convertArrays2File([c],"out2.plt","bin_tp")
+C.convertArrays2File([c], "out2.plt")

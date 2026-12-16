@@ -6,7 +6,7 @@
 import Converter as C
 
 # Read file 'in.plt' to arrays
-arrays = C.convertFile2Arrays("in.plt", "bin_tp")
+arrays = C.convertFile2Arrays("in.plt")
 n = len(arrays)
 print('number of blocks in file: ', n)
 

@@ -23,7 +23,7 @@ b1 = D.getCurvilinearAbscissa( a1 )
 t = C.newPyTree(['Base',1]); t[2][1][2].append(b1)
 test.testT(t, 2)
 
-# test non structure BAR
+# test unstructured BAR
 a2 = C.convertArray2Tetra(a1)
 b2 = D.getCurvilinearAbscissa( a2 )
 t = C.newPyTree(['Base',1]); t[2][1][2].append(b2)

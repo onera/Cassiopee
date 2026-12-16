@@ -33,7 +33,7 @@ if numpy.fabs(res[0]) > 1.e-1:
 ##############################################################
 a = G.cart( (0,0,0), (0.1, 0.2, 1.), (11, 11, 2))
 a2 = T.subzone(a, (1,1,1), (11,11,1))
-#C.convertArrays2File([a],'out.plt','bin_tp')
+#C.convertArrays2File(a, 'out.plt')
 
 # integNorm node2center, nk = 1
 
@@ -64,7 +64,7 @@ if numpy.fabs(res[2]-res2) > 1.e-1:
 #######################################################
 a = G.cart( (0,0,0), (1., 0.2, 0.1), (2, 11, 11))
 a2 = T.subzone(a, (1,1,1), (1,11,11))
-#C.convertArrays2File([a],'out.plt','bin_tp')
+#C.convertArrays2File(a, 'out.plt')
 
 # integNorm node2center, ni = 1
 ni = a[2]-1

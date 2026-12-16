@@ -3,12 +3,12 @@ import Geom as D
 import Transform as T
 import KCore.test as test
 
-# ligne : courbure infinie
+# line: infinite curvature
 a = D.line((0,0,0), (1,0,0), 3)
 rad = D.getCurvatureRadius(a)
 test.testA([rad],1)
 
-# cercle
+# circle
 a = D.circle((0,0,0), 1, 10, 0, 10)
 rad = D.getCurvatureRadius(a)
 test.testA([rad],2)
@@ -20,7 +20,7 @@ a = D.bezier( pts, 100 )
 rad = D.getCurvatureRadius(a)
 test.testA([rad],3)
 
-# cercle pas dans le plan
+# circle not in the plane
 a = D.circle((0,0,0), 1, 10, 0, 10)
 a = T.rotate(a, (0,0,0), (1,0,0), 32.)
 rad = D.getCurvatureRadius(a)

@@ -6,4 +6,4 @@ import Converter as C
 arrays = C.convertFile2Arrays("out.dat", "bin_plot3d")
 
 # Write arrays to file
-C.convertArrays2File(arrays, "out.plt", "bin_tp")
+C.convertArrays2File(arrays, "out.plt")

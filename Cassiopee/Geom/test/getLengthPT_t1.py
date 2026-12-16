@@ -13,16 +13,16 @@ a2 = C.convertArray2Tetra(a)
 l = D.getLength(a2)
 test.testO(l, 2)
 
-# test getLength par lots structure
+# test getLength by batches, structured
 b = D.line((10,0,0), (1,0,0))
 l = D.getLength([a,b])
 test.testO(l, 3)
 
-# test getLength par lots non structure
+# test getLength by batches, unstructured
 b2 = C.convertArray2Tetra(b)
 l = D.getLength([a2,b2])
 test.testO(l, 4)
 
-# test getLength par lots mixte
+# test getLength by batches, mixed
 l = D.getLength([a,b2])
 test.testO(l, 5)

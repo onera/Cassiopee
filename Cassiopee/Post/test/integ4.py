@@ -20,7 +20,7 @@ arrays.append(ar[0])
 ar = C.convertFile2Arrays("cyl06.tp", "fmt_tp")
 arrays.append(ar[0])
 
-#C.convertFile(arrays,"mesh6Blocks.plt","bin_tp")
+#C.convertFile(arrays, "mesh6Blocks.plt")
 n = len(arrays)
 a = range(0, n)
 data = []

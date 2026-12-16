@@ -5,9 +5,9 @@ import Transform as T
 #
 # extraction of blade + hub + conge blocks only
 #
-a = C.convertFile2Arrays("conge_complet.plt", "bin_tp")
+a = C.convertFile2Arrays("conge_complet.plt")
 arrays = [a[2], a[12],a[14],a[15]]
-C.convertArrays2File(arrays, "out.plt", "bin_tp")
+C.convertArrays2File(arrays, "out.plt")
 
 # Sets cellN = 1 on the boundary (normal points since we removed
 # the covered domain)
@@ -19,4 +19,4 @@ arrays[3] = b
 
 # zipping
 array = P.zipper(arrays, [])
-C.convertArrays2File([array], "out2.plt","bin_tp")
+C.convertArrays2File(array, "out2.plt")

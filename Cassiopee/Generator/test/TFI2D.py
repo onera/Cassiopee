@@ -30,7 +30,7 @@ x[3 ] = 6.; y[ 3 ] = 5.
 x[4 ] = 5.; y[ 4 ] = 7.
 b2 = D.bezier( pts )
 
-C.convertArrays2File([d1, d2, b1, b2], "geom.plt", "bin_tp")
+C.convertArrays2File([d1, d2, b1, b2], "geom.plt")
 
 # Regular discretisation of each line
 Ni = 20
@@ -45,4 +45,4 @@ r4 = G.map(b2, q)
 # TFI
 r = [r1,r2,r3,r4]
 m = G.TFI(r)
-C.convertArrays2File(r+[m], 'out.plt', 'bin_tp')
+C.convertArrays2File(r+[m], 'out.plt')

@@ -21,7 +21,7 @@ a1 = D.curve(f)
 b1 = D.getDistribution(a1)
 test.testA([b1],1)
 
-# Test sur une liste
+# Test on a list
 a = D.circle( (0,0,0), 1, N=100)
 b = T.subzone(a, (1,1,1), (50,1,1) )
 c = T.subzone(a, (50,1,1), (100,1,1) )

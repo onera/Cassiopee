@@ -24,10 +24,10 @@ def fly(a, bb, posCam, posEye, dirCam, step):
     posCam[2] = yp
     return posCam
 
-#a = C.convertFile2Arrays('fontaine.plt', 'bin_tp')
-a = C.convertFile2Arrays('dauphin2.plt', 'bin_tp')
-#a = C.convertFile2Arrays('interceptor.plt', 'bin_tp')
-#a = C.convertFile2Arrays('tiep.plt', 'bin_tp')
+#a = C.convertFile2Arrays('fontaine.plt')
+a = C.convertFile2Arrays('dauphin2.plt')
+#a = C.convertFile2Arrays('interceptor.plt')
+#a = C.convertFile2Arrays('tiep.plt')
 #a = T.rotate(a, (0,0,0),(1,0,0),-90.)
 CPlot.display(a, win=(700,500), displayBB=0, displayInfo=0,
               mode=1, solidStyle=0)

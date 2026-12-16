@@ -38,6 +38,6 @@ a5 = G.close(a5)
 b5 = D.getCurvatureHeight( a5 )
 test.testA([b5],5)
 
-# liste d arrays
+# list of arrays
 b = D.getCurvatureHeight([a1,a2,a3])
 test.testA(b, 6)

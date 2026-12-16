@@ -22,4 +22,4 @@ fjmin = T.reorder(fjmin,(1,3,2))
 fjmax = T.translate(fjmin, (0.,1.,0.))
 r = [fimin, fimax, fjmin, fjmax, fkmin, fkmax]
 m = G.TFI(r)
-C.convertArrays2File(r+[m],"out.plt","bin_tp")
+C.convertArrays2File(r+[m], "out.plt")

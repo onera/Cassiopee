@@ -38,7 +38,7 @@ m3 = C.addVar(m3, 'ro')
 c3 = C.array('cellN', ni-1, nj-1, 1)
 c3 = C.initVars(c3, 'cellN', 1)
 
-C.convertArrays2File([m,m3], "out.plt", "bin_tp")
+C.convertArrays2File([m,m3], "out.plt")
 
 r = P.usurp([m,m3], [c,c3]); print(r)
 
@@ -48,4 +48,4 @@ m3 = T.addkplane(m3)
 centers = C.node2Center([m,m3])
 res1 = C.addVars([centers[0], r[0]])
 res2 = C.addVars([centers[1], r[1]])
-C.convertArrays2File([res1,res2], "centers.plt", "bin_tp")
+C.convertArrays2File([res1,res2], "centers.plt")

@@ -10,7 +10,7 @@ b = D.line((0,0,0), (0,0.,1.))
 c = D.lineDrive(a, b)
 test.testA([c], 1)
 
-# 1D structure + champ
+# 1D structure + field
 a = D.circle((0,0,0), 1)
 a = C.addVars(a, 'var')
 b = D.line((0,0,0), (0,0.,1.))

@@ -44,7 +44,7 @@ print('integ norm:', resn3)
 ni = 30; nk = 40
 m = G.cylinder((0.,0.,0.), 0.5, 1., 360., 0., 10., (ni,2,nk))
 m1 = T.subzone(m, (1,2,1), (ni,2,nk))
-#C.convertArrays2File( [m1], "out.plt", "bin_tp")
+#C.convertArrays2File(m1, "out.plt")
 c = C.array('vx,vy,vz', ni-1, 1, nk-1)
 c1 = C.initVars(c, 'vx,vy,vz', 1.); del c
 res1 = P.integ([m1], [c1], [])

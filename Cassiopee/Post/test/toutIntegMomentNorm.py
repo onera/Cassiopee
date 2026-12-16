@@ -4,7 +4,6 @@ import Converter as C
 import Transform as T
 import Post as P
 import numpy
-import numpy
 
 res1 = numpy.pi*10.
 res1c = (numpy.pi-numpy.pi/25.)*10.
@@ -13,7 +12,7 @@ res2c = 1.62
 # Reads the file and puts it into arrays
 a = G.cylinder((0.,0.,0.), 0.5, 1., 360., 0., 10., (50,2,30))
 a2 = T.subzone(a, (1,1,1), (50,1,30))
-C.convertArrays2File([a], "new.plt", "bin_tp")
+C.convertArrays2File(a, "new.plt")
 
 # integMoment node2center, nj = 1
 ni = a[2]-1; nj = a[3]-1; nk = a[4]-1
@@ -41,7 +40,7 @@ del res, a, a2, dens, densa
 ##############################################################
 a = G.cart( (0,0,0), (0.1, 0.2, 1.), (11, 11, 2))
 a2 = T.subzone(a, (1,1,1), (11,11,1))
-C.convertArrays2File([a2],'out.plt','bin_tp')
+C.convertArrays2File(a2, 'out.plt')
 
 # integMoment node2center, nk = 1
 
@@ -75,7 +74,7 @@ del res, a, a2, dens, densa
 #######################################################
 a = G.cart( (0,0,0), (1., 0.2, 0.1), (2, 11, 11))
 a2 = T.subzone(a, (1,1,1), (1,11,11))
-C.convertArrays2File([a2],'out.plt','bin_tp')
+C.convertArrays2File(a2, 'out.plt')
 
 # integMoment node2center, ni = 1
 ni = a[2]-1

@@ -41,7 +41,7 @@ m3 = C.addVar(mp, 'ro'); del mp
 c = C.array('cellN', ni-1, nj-1, 1)
 c3 = C.initVars(c, 'cellN', 1); del c
 
-C.convertArrays2File([m1,m3], "out.plt", "bin_tp")
+C.convertArrays2File([m1,m3], "out.plt")
 
 r = P.usurp([m1,m3], [c1,c3])
 print(r)
@@ -53,4 +53,4 @@ c1 = P.node2Center(m4)
 c2 = P.node2Center(m5)
 res1 = C.addVars([c1, r[0]])
 res2 = C.addVars([c2, r[1]])
-C.convertArrays2File([res1,res2], "centers.plt", "bin_tp")
+C.convertArrays2File([res1,res2], "centers.plt")

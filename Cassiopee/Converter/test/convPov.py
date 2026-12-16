@@ -1,7 +1,7 @@
 # - convertArrays2File (fmt_pov) -
 import Converter as C
 
-a = C.convertFile2Arrays("dauphin_skin.plt", "bin_tp")
+a = C.convertFile2Arrays("dauphin_skin.plt")
 
 # fmt_pov only supports triangle meshes
 b = C.convertArray2Tetra(a)
@@ -12,7 +12,7 @@ C.convertArrays2File(b, "out.pov", "fmt_pov", ['colormap',1])
 
 # Reread this file
 a = C.convertFile2Arrays("out.pov", "fmt_pov")
-C.convertArrays2File(a, "out.plt", "bin_tp")
+C.convertArrays2File(a, "out.plt")
 
 # Execute povray
 import subprocess

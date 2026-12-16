@@ -6,14 +6,14 @@ import KCore.test as test
 
 def F(x): return x
 
-# test 1D structure (i-array) + variable en noeuds
+# test 1D structure (i-array) + nodal variable
 a = D.circle((0,0,0), 1., 20., 60.)
 C._addVars(a, 'F'); C._initVars(a, 'F', F, ['CoordinateY'], isVectorized=True)
 a = D.axisym(a, (0,0,0), (0,1,0), 360., 50)
 t = C.newPyTree(['Base', 2, a])
 test.testT(t, 1)
 
-# test 2D structure (i,j-array) + variable en centres
+# test 2D structure (i,j-array) + cell-centered variable
 a = G.cart((0.,0.,0.), (0.1,0.1,0.2),(10,10,1))
 a = C.addVars(a, 'centers:F')
 a = D.axisym(a,(1.,0.,0.),(0.,1.,0.),30.,20)

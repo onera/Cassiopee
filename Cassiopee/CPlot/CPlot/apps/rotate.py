@@ -10,7 +10,7 @@ def rotate(a):
         CPlot.display(a)
     return a
 
-a = C.convertFile2Arrays('dauphin2.plt', 'bin_tp')
+a = C.convertFile2Arrays('dauphin2.plt')
 
 CPlot.display(a, win=(700,500), displayBB=0, mode=0, meshStyle=0)
 a = rotate(a)

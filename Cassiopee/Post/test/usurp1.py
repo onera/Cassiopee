@@ -9,7 +9,7 @@ m = C.addVar(m, 'ro')
 c = C.array('cellN', ni-1, nj-1, 1)
 c = C.initVars(c, 'cellN', 1)
 
-C.convertArrays2File([m], "out.plt", "bin_tp")
+C.convertArrays2File(m, "out.plt")
 
 # Basic test case
 import Post as P

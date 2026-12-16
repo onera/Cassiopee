@@ -10,4 +10,4 @@ a[1,0] = 0.1
 a[0,1] = 2.
 a[1,1] = -0.1
 arrays = [['x,y', a, 10, 1, 1]]
-C.convertArrays2File(arrays, "out.plt", "bin_tp")
+C.convertArrays2File(arrays, "out.plt")

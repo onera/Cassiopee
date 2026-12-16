@@ -22,7 +22,7 @@ c = G.cart((0,0,0),(1./(N-1),1,1),(N,1,1))
 c = G.enforceX(c, 0.5, 0.01, (2, 5))
 b2 = G.map(b2, c)
 
-C.convertArrays2File([imin,b2,diag], 'contours.plt', 'bin_tp')
+C.convertArrays2File([imin,b2,diag], 'contours.plt')
 
 tri = G.TFI([imin, b2, diag])
-C.convertArrays2File([tri], "out.plt", "bin_tp")
+C.convertArrays2File(tri, "out.plt")

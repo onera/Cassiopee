@@ -23,13 +23,13 @@ b1 = D.getCurvilinearAbscissa(a1)
 b1 = C.addVars([a1, b1])
 test.testA([b1],1)
 
-# test non structure BAR
+# test unstructured BAR
 a2 = C.convertArray2Tetra(a1)
 b2 = D.getCurvilinearAbscissa(a2)
 b2 = C.addVars([a2, b2])
 test.testA([b2],2)
 
-# Test sur une liste
+# Test on a list
 a = D.circle( (0,0,0), 1, N=100)
 b = T.subzone(a, (1,1,1), (50,1,1) )
 c = T.subzone(a, (50,1,1), (100,1,1) )

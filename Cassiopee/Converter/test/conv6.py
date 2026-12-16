@@ -3,7 +3,7 @@
 import Converter as C
 
 # Read a file into arrays
-arrays = C.convertFile2Arrays("in360.plt", "bin_tp")
+arrays = C.convertFile2Arrays("in360.plt")
 
 # Write a binary file
 C.convertArrays2File(arrays, "out.dat.gbin,out.dat.qbin",

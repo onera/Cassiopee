@@ -2,7 +2,7 @@
 # Write each block to a separate file with bin_v3d format
 import Converter as C
 
-arrays = C.convertFile2Arrays("output.plt", "bin_tp")
+arrays = C.convertFile2Arrays("output.plt")
 
 i = 1
 for ar in arrays:

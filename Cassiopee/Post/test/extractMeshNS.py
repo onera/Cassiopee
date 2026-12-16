@@ -24,4 +24,4 @@ a = C.convertArray2Tetra(a)
 
 # Extracts the solution on the extraction mesh
 a2 = P.extractMesh([m], a)
-C.convertArrays2File([m,a2], "out.plt", "bin_tp")
+C.convertArrays2File([m,a2], "out.plt")

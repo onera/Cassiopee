@@ -3,7 +3,7 @@ import Converter as C
 import Generator as G
 
 a = C.convertFile2Arrays('test.svg', 'fmt_svg', nptsCurve=130)
-C.convertArrays2File(a, 'out.plt', 'bin_tp')
+C.convertArrays2File(a, 'out.plt')
 C.convertArrays2File(a, 'out.svg', 'fmt_svg')
 
 a = G.cart( (0,0,0), (1.,1.,1.), (10, 10, 1) )
