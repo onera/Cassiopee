@@ -11,7 +11,7 @@ LOCAL = test.getLocal()
 
 N = 11
 
-# Cas test
+# Test case
 t = C.newPyTree(['Base'])
 off = 0
 for i in range(N):
@@ -22,14 +22,14 @@ t = X.connectMatch(t)
 if Cmpi.rank == 0: C.convertPyTree2File(t, LOCAL+'/in.cgns')
 Cmpi.barrier()
 
-# arbre complet
+# full tree
 t, stats = D2.distribute(t, NProc=Cmpi.size, algorithm='gradient', useCom='overlap')
 
 if Cmpi.rank == 0:
     print('full:', stats)
     test.testT(t, 1)
 
-# arbre squelette charge (doit etre identique)
+# loaded skeleton tree (must be identical)
 t = Cmpi.convertFile2SkeletonTree(LOCAL+'/in.cgns')
 t, stats = D2.distribute(t, NProc=Cmpi.size, algorithm='fast', useCom=0)
 t = Cmpi.readZones(t, LOCAL+'/in.cgns', rank=Cmpi.rank)

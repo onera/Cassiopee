@@ -1,4 +1,4 @@
-# - evalPositionM1 pour motion 3 (pyTree) -
+# - evalPositionM1 for motion 3 (pyTree) -
 # Motion defined by a constant rotation and translation speed
 import RigidMotion.PyTree as R
 import Geom.PyTree as D

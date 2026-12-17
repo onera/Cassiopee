@@ -3,7 +3,7 @@ import Generator as G
 import Distributor2 as D2
 import KCore.test as test
 
-# Premier cas pas trop gros
+# First case, not too big
 N = 11
 arrays = []; off = 0
 for i in range(N):
@@ -20,7 +20,7 @@ test.testO(out['distrib'], 2)
 out = D2.distribute(arrays, NProc=5, algorithm='fast')
 test.testO(out['distrib'], 3)
 
-# Deuxieme cas plus gros
+# Second case, bigger
 N = 11
 arrays = []; offj = 0
 for j in range(N):

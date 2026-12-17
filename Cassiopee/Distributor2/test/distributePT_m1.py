@@ -10,7 +10,7 @@ import Converter.Mpi as Cmpi
 LOCAL = test.getLocal()
 N = 11
 
-# Cas test
+# Test case
 t = C.newPyTree(['Base'])
 off = 0
 for i in range(N):
@@ -21,21 +21,21 @@ t = X.connectMatch(t)
 if Cmpi.rank == 0: C.convertPyTree2File(t, LOCAL+'/in.cgns')
 Cmpi.barrier()
 
-# arbre complet (reference)
+# full tree (reference)
 if Cmpi.rank == 0:
     t, stats = D2.distribute(t, NProc=Cmpi.size, algorithm='gradient', useCom='match')
     print ('full:', stats)
     test.testT(t, 1)
 Cmpi.barrier()
 
-# distribution sur arbre squelette
+# distribution on skeleton tree
 t = Cmpi.convertFile2SkeletonTree(LOCAL+'/in.cgns')
 t, stats = D2.distribute(t, NProc=Cmpi.size, algorithm='gradient', useCom='match')
 if Cmpi.rank == 0:
     print('skel:', stats)
     test.testT(t, 2)
 
-# distribution sur arbre squelette charge
+# distribution on loaded skeleton tree
 t = Cmpi.convertFile2SkeletonTree(LOCAL+'/in.cgns')
 t, stats = D2.distribute(t, NProc=Cmpi.size, algorithm='fast', useCom=0)
 t = Cmpi.readZones(t, LOCAL+'/in.cgns', rank=Cmpi.rank)

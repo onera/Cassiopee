@@ -7,7 +7,7 @@ import KCore.test as test
 
 N = 11
 
-# Test raccords matchs
+# Test matching junctions
 t = C.newPyTree(['Base'])
 off = 0
 for i in range(N):
@@ -25,7 +25,7 @@ test.testT(t, 2)
 t, stats = D2.distribute(t, NProc=5, algorithm='fast')
 test.testT(t, 3)
 
-# avec overlap
+# with overlap
 t = C.newPyTree(['Base'])
 off = 0
 for i in range(N):
@@ -44,7 +44,7 @@ test.testT(t, 5)
 t, stats = D2.distribute(t, NProc=5, algorithm='fast')
 test.testT(t, 6)
 
-# Avec zones qui se recouvrent
+# With overlapping zones
 t = C.newPyTree(['Base'])
 off = 0
 for i in range(N):
@@ -55,7 +55,7 @@ for i in range(N):
 t, stats = D2.distribute(t, NProc=5, algorithm='gradient', useCom='bbox')
 test.testT(t, 7)
 
-# Avec des poids
+# With weights
 t = C.newPyTree(['Base'])
 off = 0
 weightDict={}

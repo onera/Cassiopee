@@ -4,7 +4,7 @@ import RigidMotion.PyTree as R
 import Converter.PyTree as C
 import Generator.PyTree as G
 
-# Mime une pale suivant x, quart avant
+# Mimics a blade along x, quarter-chord ahead
 a = G.cart((0.2,-0.075,0), (0.01,0.01,0.1), (131,11,1))
 RotorMotion={'Motion_Blade1':{'initial_angles' : [0.,0], #PSI0,PSI0_b
                               'alp0': -12.013,'alp_pnt' : [0.,0.,0.], 'alp_vct':[0.,1.,0.],

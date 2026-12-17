@@ -22,16 +22,16 @@ t = X.connectMatch(t)
 if Cmpi.rank == 0: C.convertPyTree2File(t, LOCAL+'/in.cgns')
 Cmpi.barrier()
 
-# lecture du squelette
+# read the skeleton
 a = Cmpi.convertFile2SkeletonTree(LOCAL+'/in.cgns')
 
-# equilibrage 1
+# balancing 1
 (a, dic) = D2.distribute(a, NProc=Cmpi.size, algorithm='fast', useCom=0)
 
-# load des zones locales dans le squelette
+# load local zones into the skeleton
 a = Cmpi.readZones(a, LOCAL+'/in.cgns', rank=Cmpi.rank)
 
-# equilibrage 2 (a partir d'un squelette charge)
+# balancing 2 (from a loaded skeleton)
 (a, dic) = D2.distribute(a, NProc=Cmpi.size, algorithm='gradient1',
                          useCom='match')
 Cmpi._convert2PartialTree(a)
@@ -40,7 +40,7 @@ Internal._sortByName(a)
 
 if Cmpi.rank == 0: test.testT(a, 1)
 
-# force toutes les zones sur 0
+# force all zones onto proc 0
 zones = Internal.getZones(a)
 for z in zones:
     node = Internal.getNodeFromName2(z, 'proc')
