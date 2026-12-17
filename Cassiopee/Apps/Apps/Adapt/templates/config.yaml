@@ -9,8 +9,7 @@ files:
   geom: back.cgns
   # Output names
   outputFolder: output
-  out: CODA_DG_p1_BR2
-  remesh: _remesh
+  outputFilename: CODA_DG
 
 initialMesh:
   splitAngle: 30.0

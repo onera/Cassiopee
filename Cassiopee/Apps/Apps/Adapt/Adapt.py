@@ -186,8 +186,7 @@ def adapt(args):
     # Shorthands and restart mechanism
     outputFolder = configDict["files"]["outputFolder"]
     os.makedirs(outputFolder, exist_ok=True)
-    outfile = configDict["files"]["out"]
-    suffix = configDict["files"]["remesh"]
+    outputFile = configDict["files"]["outputFilename"]
     polynomialOrder = configDict["solver"]["polynomialOrder"]
     complexities = cycleParams["complexity"]
     nsubcycles = cycleParams["nsubcycles"]
@@ -246,7 +245,7 @@ def adapt(args):
     startTime = time.perf_counter()
     for i, complexity in enumerate(complexities[c0:]):
         ic = c0 + i
-        prefix = f"{complexity//1000}K_{outfile}"
+        prefix = f"{outputFile}_{complexity//1000}K"
 
         if ic == 0 and sc0 == 0:
             # First run
@@ -267,13 +266,13 @@ def adapt(args):
                 else:
                     # Final remeshed output of previous complexity
                     inputFilename = (
-                        f"{complexities[ic-1]//1000}K_{outfile}_"
-                        f"{nsubcycles[ic-1]-1}{suffix}.h5"
+                        f"{outputFile}_{complexities[ic-1]//1000}K_"
+                        f"{nsubcycles[ic-1]-1}_remesh.h5"
                     )
                     inputFilename = os.path.join(outputFolder, inputFilename)
             else:
                 # Previous remeshed output of current complexity
-                inputFilename = f"{prefix}_{jsc-1}{suffix}.h5"
+                inputFilename = f"{prefix}_{jsc-1}_remesh.h5"
                 inputFilename = os.path.join(outputFolder, inputFilename)
 
             # Build argument lists
@@ -284,18 +283,22 @@ def adapt(args):
                 "-l", os.path.join(outputFolder, f"{prefix}_{jsc}.dat"),
                 "-p", str(polynomialOrder),
                 "--AV", str(artificialViscosity),
+                "--complexity-index", str(ic),
+                "--subcycle-index", str(jsc),
             ]
             if ic > 0 or jsc > 0:
                 solverArgs.append("-r")
 
             remeshLogfile = os.path.join(
                 outputFolder,
-                f"{prefix}_{jsc}{suffix}.txt"
+                f"{prefix}_{jsc}_remesh.txt"
             )
             remeshArgs = [
                 "-i", os.path.join(outputFolder, f"{prefix}_{jsc}.h5"),
-                "-o", os.path.join(outputFolder, f"{prefix}_{jsc}{suffix}.h5"),
+                "-o", os.path.join(outputFolder, f"{prefix}_{jsc}_remesh.h5"),
                 "-n", str(complexity),
+                "--complexity-index", str(ic),
+                "--subcycle-index", str(jsc),
             ]
             if remeshingParameters["l2proj"]:
                 remeshArgs.append("--l2proj")
@@ -306,10 +309,12 @@ def adapt(args):
             )
             interpArgs = [
                 "-i", os.path.join(outputFolder, f"{prefix}_{jsc}.h5"),
-                "-t", os.path.join(outputFolder, f"{prefix}_{jsc}{suffix}.h5"),
-                "-o", os.path.join(outputFolder, f"{prefix}_{jsc}{suffix}.h5"),
+                "-t", os.path.join(outputFolder, f"{prefix}_{jsc}_remesh.h5"),
+                "-o", os.path.join(outputFolder, f"{prefix}_{jsc}_remesh.h5"),
                 "--p_in", str(polynomialOrder),
                 "--p_out", str(polynomialOrder),
+                "--complexity-index", str(ic),
+                "--subcycle-index", str(jsc),
             ]
 
             # Run all 3 stages

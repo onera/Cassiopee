@@ -308,7 +308,7 @@ def printConfig(configDict):
     print(f"# {'Mesh Adaptation prototype for CODA':^84.84} #")
     print("#"*lenline + "\n")
     print(f"{'initial mesh filename':<39}: {configDict['files']['mesh']}")
-    print(f"{'outfile':<39}: {configDict['files']['out']}")
+    print(f"{'output filename':<39}: {configDict['files']['outputFilename']}")
     print(f"{'complexities':<39}: {' '.join(complexities)}")
     print(f"{'max iterations per complexity':<39}: {' '.join(map(str, cycleParams['nsubcycles']))}")
     print(f"{'hmin':<39}: {meshingParams['hmin']}")
@@ -320,7 +320,7 @@ def printConfig(configDict):
     print("\n" + "#"*lenline + "\n", flush=True)
     return None
 
-def loadIndicatorPresets(filename="indicatorPresets.json"):
+def loadIndicatorPresets(filename="indicatorPresets.yaml"):
     """Load the indicator preset data and drop the reference."""
     if not os.access(filename, os.R_OK):
         installPath = Dist.getInstallPath()
@@ -348,24 +348,26 @@ def getWorkingDir():
     dir = "."
     return dir
 
-def getMaxComplexity(stage="CODA", configDict=None):
+def getMaxComplexity(configDict=None):
     """Return the maximum complexity as obtained from .plt files present in the
     working directory."""
     outputFolder = outputFolder = os.path.join(
         getWorkingDir(),
         configDict["files"]["outputFolder"]
     )
-    files = glob.glob(
-        f"{outputFolder}/*K_{stage}_DG_p1_BR2_*.plt"
-    )
+    outputFile = configDict["files"]["outputFilename"]
+    files = glob.glob(f"{outputFolder}/{outputFile}_*K_*.plt")
     if not files:
         return None
-    complexities = [int(os.path.basename(f).split("K_", 1)[0]) for f in files]
+    complexities = [
+        int(os.path.basename(f).split("K_", 1)[0].rsplit("_", 1)[1])
+        for f in files
+    ]
     maxComp = max(complexities)
     print(f"Info: found max complexity = {maxComp}")
     return maxComp
 
-def getMaxSubcycle(complexity, stage="CODA", configDict=None):
+def getMaxSubcycle(complexity, configDict=None):
     """Return the maximum subcycle for a given complexity as obtained from .plt
     files present in the working directory."""
     if configDict is None:
@@ -374,9 +376,8 @@ def getMaxSubcycle(complexity, stage="CODA", configDict=None):
         getWorkingDir(),
         configDict["files"]["outputFolder"]
     )
-    files = glob.glob(
-        f"{outputFolder}/{complexity}K_{stage}_DG_p1_BR2_*.plt"
-    )
+    outputFile = configDict["files"]["outputFilename"]
+    files = glob.glob(f"{outputFolder}/{outputFile}_{complexity}K_*.plt")
     if not files:
         return None
     subcycles = [
@@ -387,7 +388,7 @@ def getMaxSubcycle(complexity, stage="CODA", configDict=None):
     print(f"Info: found subcycle = {maxSubcycle}")
     return maxSubcycle
 
-def getComplexityList(stage="CODA", configDict=None):
+def getComplexityList(configDict=None):
     """Return the complexity list and maximum subcycles per complexity as
     obtained from .plt files present in the working directory."""
     if configDict is None:
@@ -396,15 +397,14 @@ def getComplexityList(stage="CODA", configDict=None):
         getWorkingDir(),
         configDict["files"]["outputFolder"]
     )
-    files = glob.glob(
-        f"{outputFolder}/*K_{stage}_DG_p1_BR2_*.plt"
-    )
+    outputFile = configDict["files"]["outputFilename"]
+    files = glob.glob(f"{outputFolder}/{outputFile}_*K_*.plt")
     if not files:
         return None, None
     dc = {}
     for f in files:
         filename = os.path.basename(f)
-        complexity = int(filename.split("K_", 1)[0])
+        complexity = int(filename.split("K_", 1)[0].rsplit("_", 1)[1])
         subcycle = int(os.path.splitext(filename)[0].rsplit("_", 1)[-1])
         dc[complexity] = max(dc.get(complexity, 0), subcycle)
 
@@ -412,12 +412,13 @@ def getComplexityList(stage="CODA", configDict=None):
     subcycle = [dc[c] for c in complexity]
     return complexity, subcycle
 
-def getFilename(complexity, subcycle, ftype, stage="CODA", configDict=None):
+def getFilename(complexity, subcycle, ftype, configDict=None):
     """Return the formatted filename corresponding to a given complexity,
     subcycle, file type, and stage."""
     if configDict is None:
         configDict = loadConfig()
-    prefix = f"{complexity}K_{stage}_DG_p1_BR2_{subcycle}"
+    outputFile = configDict["files"]["outputFilename"]
+    outputFile = f"{outputFile}_{complexity}K_{subcycle}"
     suffixes = {
         "volsol": ".h5",
         "bndsol": ".plt",
@@ -429,7 +430,7 @@ def getFilename(complexity, subcycle, ftype, stage="CODA", configDict=None):
     filename = os.path.join(
         getWorkingDir(),
         configDict["files"]["outputFolder"],
-        f"{prefix}{suffixes[ftype]}"
+        f"{outputFile}{suffixes[ftype]}"
     )
     return filename
 
