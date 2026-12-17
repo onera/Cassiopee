@@ -55,7 +55,7 @@ ppf = Dist.createFortranFiles(env, srcs)
 
 # Optimisation en -O1 pour les fichiers de stream2
 cppOpts = Dist.getCppArgs()
-if Cppcompiler.find('icc') == 0 or Cppcompiler.find('icpc') == 0:
+if Cppcompiler.startswith('icc') or Cppcompiler.startswith('icpc') or Cppcompiler.startswith('icx'):
     flags = ''
     for i in cppOpts:
         if i[0:2] != '-O' and i[0:9] != '-fp-model': flags += i+' '
@@ -64,8 +64,8 @@ if Cppcompiler.find('icc') == 0 or Cppcompiler.find('icpc') == 0:
        	if 'Stream2/' in v:
            #print('altering', v, flags)
            srcs.cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
-elif Cppcompiler.find('clang') == 0 or Cppcompiler.find('clang++') == 0 or \
-    Cppcompiler.find('gcc') == 0 or Cppcompiler.find('g++') == 0 or Cppcompiler == 'x86_64-w64-mingw32-gcc':
+elif Cppcompiler.startswith('clang') or Cppcompiler.startswith('clang++') or \
+    Cppcompiler.startswith('gcc') or Cppcompiler.startswith('g++') or Cppcompiler == 'x86_64-w64-mingw32-gcc':
     # gcc/clang: disable FMA contraction (breaks exact predicates on ARM64)
     flags = ''
     for i in cppOpts:

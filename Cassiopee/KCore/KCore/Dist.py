@@ -751,14 +751,15 @@ def getSimdOptions():
         if i[0:6] == '-DSIMD':
             simd = i[7:]; break
     opts = []
-    if Cppcompiler.find("icpc") == 0 or Cppcompiler.find("icc") == 0 or Cppcompiler.find("icx") == 0:
+    if Cppcompiler.startswith("icpc") or Cppcompiler.startswith("icc") or Cppcompiler.startswith("icx"):
         if   simd == 'SSE4.2'  : opts += ['-xSSE4.2']
         elif simd == 'AVX2'    : opts += ['-xCORE-AVX2']
         elif simd == 'AVX512'  : opts += ['-xCORE-AVX512']
         elif simd == 'MIC'     : opts += ['-xMIC-AVX512']
         elif simd == 'AVX2P512': opts += ['-axCORE-AVX2,CORE-AVX512']
         elif simd == 'XHOST'   : opts += ['-xHost']
-    elif Cppcompiler.find("gcc") == 0 or Cppcompiler.find("g++") == 0:
+    elif Cppcompiler.startswith("gcc") or Cppcompiler.startswith("g++") or \
+        Cppcompiler.startswith("clang") or Cppcompiler.startswith("clang++"):
         if   simd == 'SSE4.2'  : opts += ['-msse4.2']
         elif simd == 'AVX2'    : opts += ['-mavx2']
         elif simd == 'AVX512'  : opts += ['-mavx512f']
@@ -970,7 +971,7 @@ def getCArgs():
         else: options += ['-fPIC']
         options += simdOptions
         return options
-    elif Cppcompiler.find("gcc") == 0 or Cppcompiler.find("g++") == 0:
+    elif Cppcompiler.startswith("gcc") or Cppcompiler.startswith("g++"):
         if DEBUG():
             options += ['-g', '-O0', '-Wall', '-pedantic', '-D_GLIBCXX_DEBUG_PEDANTIC']
             options += ['-ggdb']
@@ -2250,7 +2251,7 @@ def checkCppLibs():
     paths += additionalLibPaths
 
     # gcc (stdc++, gomp)
-    if Cppcompiler.find('gcc') == 0 or Cppcompiler.find('g++') == 0:
+    if Cppcompiler.startswith('gcc') or Cppcompiler.startswith('g++'):
         os.environ['CC'] = 'gcc'
         os.environ['CXX'] = 'g++'
         cflags = sysconfig.get_config_var('CFLAGS')
@@ -2274,7 +2275,7 @@ def checkCppLibs():
             else: ret = False
 
     # clang (c++, stdc++, omp)
-    if Cppcompiler.find('clang') == 0 or Cppcompiler.find('clang++') == 0:
+    if Cppcompiler.startswith('clang') or Cppcompiler.startswith('clang++'):
         os.environ['CC'] = 'clang'
         os.environ['CXX'] = 'clang++'
         sysconfig._config_vars['CFLAGS'] = '' # kill setup flags for CC
@@ -2307,7 +2308,7 @@ def checkCppLibs():
             else: ret = False
 
     # icc (stdc++, guide ou iomp5)
-    if Cppcompiler.find('icc') == 0 or Cppcompiler.find('icpc') == 0:
+    if Cppcompiler.startswith('icc') or Cppcompiler.startswith('icpc'):
         os.environ['CC'] = 'icc' # forced to overide setup.cfg
         os.environ['CXX'] = 'icpc'
         cflags = sysconfig.get_config_var('CFLAGS')
