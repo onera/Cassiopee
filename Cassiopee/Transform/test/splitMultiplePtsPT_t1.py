@@ -30,16 +30,16 @@ t = C.initVars(t,'F',1.); t = C.initVars(t,'centers:G',2.)
 t2 = T.splitMultiplePts(t,dim=3)
 test.testT(t2,2)
 
-# Sur une liste de bases
+# On a list of bases
 t2[2][1:] = T.splitMultiplePts(t[2][1:])
 test.testT(t2,3)
-# Sur une base
+# On a base
 t2[2][1] = T.splitMultiplePts(t[2][1])
 test.testT(t2,4)
-# Sur une liste de zones
+# On a list of zones
 t2[2][1][2] = T.splitMultiplePts(t[2][1][2])
 test.testT(t2,5)
-# Sur une zone
+# On a zone
 zones = T.splitMultiplePts(t[2][1][2][0])
 t2 = C.newPyTree(['SplitZones']); t2[2][1][2] = zones
 test.testT(t2,6)

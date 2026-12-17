@@ -1,11 +1,11 @@
 # - addkplane (pyTree) -
-# traitement par arbre
+# tree-based processing
 import Generator.PyTree as G
 import Transform.PyTree as T
 import Converter.PyTree as C
 import KCore.test as test
 
-# 3D structure + champs en noeuds + [champs en centres] + CL
+# 3D structure + fields at nodes + [fields at centers] + CL
 a = G.cart((0.,0.,0.),(0.1,0.1,1.),(11,10,2))
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'imin')
 a = C.addBC2Zone(a, 'overlap1', 'BCOverlap', 'jmin')
@@ -17,7 +17,7 @@ t[2][1] = C.addState(t[2][1], 'EquationDimension', 2)
 t = T.addkplane(t)
 test.testT(t, 1)
 
-# 2D structure + champs en noeuds + [champs en centres] + CL
+# 2D structure + fields at nodes + [fields at centers] + CL
 a = G.cart((0.,0.,0.),(0.1,0.1,1.),(11,10,1))
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'imin')
 a = C.addBC2Zone(a, 'overlap1', 'BCOverlap', 'jmin')

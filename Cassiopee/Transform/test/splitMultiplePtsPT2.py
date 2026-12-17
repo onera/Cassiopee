@@ -1,4 +1,4 @@
-# split des blocs en raccord multiple 2D
+# split of blocks with multiple 2D interfaces
 import Generator.PyTree as G
 import Transform.PyTree as T
 import Converter.PyTree as C

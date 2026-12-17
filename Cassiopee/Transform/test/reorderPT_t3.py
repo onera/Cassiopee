@@ -17,15 +17,15 @@ b = C.addBC2Zone(b, 'match', 'BCMatch', [1,1,1,11,1,11], zoneDonor=a, rangeDonor
 t = C.newPyTree(['Base']); t[2][1][2] += [a,b]
 t[2][1] = C.addState(t[2][1], 'EquationDimension', 3)
 #
-# reorder l arbre
+# reorder the tree
 t2 = T.reorder(t,(-1,2,3))
 test.testT(t2,1)
 #
-# reorder une zone et ne rend pas coherent le reste de l arbre
+# reorder a zone without making the rest of the tree coherent
 t[2][1][2][0] = T.reorder(t[2][1][2][0],(-1,-2,3))
 test.testT(t,2)
 
-# reorder une zone et rend coherent le reste de l'arbre
+# reorder a zone and make the rest of the tree coherent
 a = G.cylinder((0.,0.,0.), 0.1, 1., 0., 45., 5., (11,11,11))
 C._initVars(a,'F',1.); C._initVars(a,'centers:G',2.)
 a = C.addBC2Zone(a,'wall','BCWall','jmin')
@@ -41,7 +41,7 @@ t[2][1] = C.addState(t[2][1], 'EquationDimension', 3)
 t[2][1][2][0] = T.reorder(t[2][1][2][0],(-1,-2,3),t)
 test.testT(t,3)
 
-# reorder sur la base  et rend coherent le reste de l'arbre
+# reorder on the base and make the rest of the tree coherent
 a = G.cylinder((0.,0.,0.), 0.1, 1., 0., 45., 5., (11,11,11))
 C._initVars(a,'F',1.); C._initVars(a,'centers:G',2.)
 a = C.addBC2Zone(a,'wall','BCWall','jmin')
@@ -57,7 +57,7 @@ t[2][1] = C.addState(t[2][1], 'EquationDimension', 3)
 t[2][1] = T.reorder(t[2][1],(-1,-2,3),t)
 test.testT(t,4)
 
-# reorder sur la base  et rend coherent le reste de l arbre
+# reorder on the base and make the rest of the tree coherent
 a = G.cylinder((0.,0.,0.), 0.1, 1., 0., 45., 5., (11,11,11))
 C._initVars(a,'F',1.); C._initVars(a,'centers:G',2.)
 a = C.addBC2Zone(a,'wall','BCWall','jmin')

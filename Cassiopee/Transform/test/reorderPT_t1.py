@@ -6,7 +6,7 @@ import KCore.test as test
 import Post.PyTree as P
 import Geom.PyTree as D
 
-# tests sur une zone de l'arbre
+# tests on a zone of the tree
 # reorder a Cartesian structured mesh
 a = G.cart((0,0,0), (1,1,1), (8,9,20))
 C._initVars(a, '{Density}={CoordinateX}**2+2*{CoordinateY}')

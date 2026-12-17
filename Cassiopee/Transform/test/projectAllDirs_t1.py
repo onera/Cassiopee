@@ -15,7 +15,7 @@ b = C.initVars(b, 'F', 1)
 c = T.projectAllDirs([b], [a], ['sx','sy','sz'])
 test.testA(c, 1)
 
-# Non structure
+# Unstructured
 a = D.sphere((0,0,0), 1., 20)
 a = C.initVars(a, 'F', 1)
 b = G.cartTetra((1.1,-0.1,-0.1),(0.1,0.1,0.1), (1,5,5))

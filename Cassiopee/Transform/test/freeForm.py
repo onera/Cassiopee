@@ -9,7 +9,7 @@ a = D.circle((0,0,0), 1., N=50)
 # create control points
 b = T.controlPoints(a, (2,2,1))
 b[1][3,0] = -0.2; b[1][4,0] = -0.2 # deformation
-#b[1][3,:] = 0.2 # translation globale
+#b[1][3,:] = 0.2 # global translation
 
 # free form
 a = T.freeForm(a, b)

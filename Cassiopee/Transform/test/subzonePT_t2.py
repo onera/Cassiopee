@@ -1,5 +1,5 @@
 # - subzone (pyTree)-
-# Maillages structures / non structure + frontieres
+# structured / unstructured meshes + boundaries
 import Converter.PyTree as C
 import Transform.PyTree as T
 import Generator.PyTree as G
@@ -31,7 +31,7 @@ t[2][1] = C.addState(t[2][1], 'EquationDimension', 2)
 t = T.subzone(t, (3,1,1), (7,8,1))
 test.testT(t,2)
 
-# 3d non structure
+# 3D unstructured
 a = G.cartTetra((0,0,0), (1,1,1), (10,20,10))
 C._initVars(a, 'centers:celln',1.)
 C._initVars(a,'{centers:G}={centers:CoordinateX}')
@@ -41,7 +41,7 @@ t[2][1] = C.addState(t[2][1], 'EquationDimension', 3)
 t = T.subzone(t, [10,19,20,220])
 test.testT(t,3)
 
-# 2D non structure
+# 2D unstructured
 a = G.cartTetra((0,0,0), (1,1,1), (10,20,1))
 C._initVars(a, 'centers:G',2.)
 C._initVars(a,'{F}=3*{CoordinateX}*{CoordinateY}')

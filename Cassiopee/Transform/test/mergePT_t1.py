@@ -26,7 +26,7 @@ b = T.merge(t, alphaRef=45.)
 t2 = C.newPyTree(['Surface', 2, b])
 test.testT(t2,2)
 #
-# cas d'angles vifs
+# case of sharp angles
 #
 a1 = G.cart((0,0,0), (1,1,1), (11,11,1))
 a3 = G.cart((10,0,0), (1,1,1), (11,11,1))

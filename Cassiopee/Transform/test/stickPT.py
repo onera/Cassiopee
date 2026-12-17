@@ -5,7 +5,7 @@ import Converter.PyTree as C
 import Generator.PyTree as G
 import Converter.Internal as Internal
 
-# Pale
+# Blade
 naca = D.naca(12.)
 naca = T.reorder(naca, (-1,2,3))
 line = D.line((0,0,0), (0,0,5))

@@ -5,7 +5,7 @@ import Converter.PyTree as C
 import Connector.PyTree as X
 import KCore.test as test
 
-# Structure + Champs + CL
+# Structure + fields + CL
 a = G.cart((0,0,0),(1,1,1),(50,20,10))
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'imin')
 a = C.addBC2Zone(a, 'overlap1', 'BCOverlap', 'jmin')
@@ -15,7 +15,7 @@ t = T.splitSize(t, 1000)
 t = X.connectMatch(t)
 test.testT(t, 1)
 
-# 2D Structure + Champs + CL
+# 2D Structure + fields + CL
 a = G.cart((0,0,0),(1,1,1),(50,20,2))
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'imin')
 a = C.addBC2Zone(a, 'overlap1', 'BCOverlap', 'jmin')

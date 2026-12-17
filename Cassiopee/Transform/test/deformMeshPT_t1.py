@@ -1,5 +1,5 @@
 # - deformMesh (pyTree) -
-# tests en structure
+# tests on structure
 import Generator.PyTree as G
 import Transform.PyTree as T
 import Converter.PyTree as C
@@ -23,7 +23,7 @@ a1 = C.setFields(deltax, a1, 'nodes')
 a1 = C.setFields(deltay, a1, 'nodes')
 a1 = C.setFields(deltaz, a1, 'nodes')
 
-# 2D paroi
+# 2D wall
 m = D.sphere6((0,0,0), 1, N=18)
 m = T.deformMesh(m, a1)
 test.testT(m, 1)

@@ -1,5 +1,5 @@
 # - subzone (pyTree) -
-# Maillages structures interieurs
+# interior structured meshes
 import Converter.PyTree as C
 import Transform.PyTree as T
 import Generator.PyTree as G
@@ -8,9 +8,9 @@ import KCore.test as test
 def dens(x,y): return 3*x*y
 
 #---------------
-# sur une zone
+# on a zone
 #---------------
-# structure 3D + CL + champs sur une zone
+# 3D structure + CL + fields on a zone
 a = G.cart((0,0,0), (1,1,1), (10,20,10))
 C._initVars(a, 'Density', dens, ['CoordinateX','CoordinateY'], isVectorized=True)
 C._initVars(a,'centers:cellN',1)
@@ -33,9 +33,9 @@ t = C.newPyTree(['Base',2,a])
 test.testT(t, 2)
 
 #---------------
-# sur un arbre
+# on a tree
 #---------------
-# structure 3D + CL + champs sur une zone
+# 3D structure + CL + fields on a zone
 a = G.cart((0,0,0), (1,1,1), (10,20,10))
 C._initVars(a,'Density',dens,['CoordinateX','CoordinateY'], isVectorized=True)
 C._initVars(a,'centers:cellN',1)
@@ -59,7 +59,7 @@ t[2][1] = C.addState(t[2][1], 'EquationDimension', 3)
 t = T.subzone(t, (3,3,1), (7,8,1))
 test.testT(t, 4)
 
-# Indices negatifs
+# Negative indices
 a = G.cart((0,0,0), (1,1,1), (10,20,10))
 C._initVars(a, 'Density', dens, ['CoordinateX','CoordinateY'], isVectorized=True)
 C._initVars(a,'centers:cellN',1)

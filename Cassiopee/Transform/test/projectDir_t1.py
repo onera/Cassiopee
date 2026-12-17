@@ -13,7 +13,7 @@ b = C.initVars(b, 'F', 1)
 c = T.projectDir([b], [a], (1.,0,0))
 test.testA([a,b]+c, 1)
 
-# Non structure
+# Unstructured
 a = D.sphere((0,0,0), 1., 20)
 a = C.initVars(a, 'F', 1)
 b = G.cartTetra((1.1,-0.1,-0.1),(0.1,0.1,0.1), (1,5,5))
@@ -27,7 +27,7 @@ b = C.initVars(b, 'F', 1)
 c = T.projectDir([b], [a], (1.,0,0))
 test.testA([a,b]+c, 3)
 
-# Structure smoothe
+# Smoothed structure
 a = D.sphere((0,0,0), 1., 20)
 a = C.initVars(a, 'F', 1)
 b = G.cart((1.1,-0.1,-0.1),(0.1,0.1,0.1), (1,5,5))

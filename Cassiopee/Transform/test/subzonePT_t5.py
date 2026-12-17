@@ -6,7 +6,7 @@ import KCore.test as test
 
 # type=nodes, with different output dimensions
 
-# 3D non structure
+# 3D unstructured
 # TETRA -> TRI
 a = G.cartTetra((0,0,0), (1,1,1), (10,20,10))
 C._initVars(a,'{Density}=3*{CoordinateX}*{CoordinateY}')
@@ -23,7 +23,7 @@ t[2][1] = C.addState(t[2][1], 'EquationDimension', 0)
 t = T.subzone(t, [1, 2, 11, 12, 201, 202, 211], dimOut=0)
 test.testT(t,2)
 
-# 2D non structure
+# 2D unstructured
 # TRI -> BAR
 a = G.cartTetra((0,0,0), (1,1,1), (10,20,1))
 C._initVars(a,'{F}=3*{CoordinateX}*{CoordinateY}')
@@ -40,7 +40,7 @@ t[2][1] = C.addState(t[2][1], 'EquationDimension', 0)
 t = T.subzone(t, [1, 2, 3, 4, 11, 12, 13, 14, 15], dimOut=0)
 test.testT(t,4)
 
-# 1D non structure
+# 1D unstructured
 # BAR -> NODE
 a = G.cartTetra((0,0,0), (1,1,1), (10,1,1))
 C._initVars(a,'{F}=3*{CoordinateX}*{CoordinateY}')

@@ -8,7 +8,7 @@ import numpy
 
 def dens(x,y): return 3*x*y
 
-# cas 2D
+# 2D case
 c1 = G.cart((0,0,0), (0.01,0.01,1), (201,101,2))
 c1 = C.addBC2Zone(c1,'wall1','BCWall','imin')
 c1 = C.addBC2Zone(c1,'match1','BCMatch','imax',c1,'imin',[1,2,3])
@@ -23,10 +23,10 @@ c2 = C.addBC2Zone(c2,'wall1','BCWall','imin')
 c2 = C.addBC2Zone(c2,'overlap1','BCOverlap','imax')
 c2 = C.initVars(c2, 'centers:celln',1.)
 c2 = C.initVars(c2,'Density',dens,['CoordinateX','CoordinateY'], isVectorized=True)
-# indice a partir duquel la zone est patchee
-im1 = 51; jm1 = 81; km1 = 2   # dimensions de la zone patchee
-im2 = 201; jm2 = 101; km2 = 2 # dimensions de la zone a patcher
-# nodes: tableau des noeuds globaux correspondant au patch sur c1 en (1,1,1)
+# index from which the zone is patched
+im1 = 51; jm1 = 81; km1 = 2   # dimensions of the patched zone
+im2 = 201; jm2 = 101; km2 = 2 # dimensions of the zone to be patched
+# nodes: array of global nodes corresponding to the patch on c1 at (1,1,1)
 ip = 1; jp = 1; kp = 1
 indp = (kp-1)*im2*jm2 + (jp-1)*im2 + ip-1
 nodes = numpy.arange((im1*jm1*km1), dtype=Internal.E_NpyInt)
@@ -40,7 +40,7 @@ a = T.patch(c1, c2, nodes=nodes)
 t = C.newPyTree(['Base',3, a])
 test.testT(a, 1)
 
-# cas 3D
+# 3D case
 c1 = G.cart((0,0,0), (0.01,0.01,1), (201,101,20))
 c1 = C.addBC2Zone(c1,'wall1','BCWall','imin')
 c1 = C.addBC2Zone(c1,'match1','BCMatch','imax',c1,'imin',[1,2,3])
@@ -54,10 +54,10 @@ c2 = C.addBC2Zone(c2,'wall1','BCWall','imin')
 c2 = C.addBC2Zone(c2,'overlap1','BCOverlap','imax')
 c2 = C.initVars(c2, 'centers:celln',1.)
 c2 = C.initVars(c2, 'Density', dens, ['CoordinateX','CoordinateY'], isVectorized=True)
-# indice a partir duquel la zone est patchee
-im1 = 51; jm1 = 81; km1 = 20   # dimensions de la zone patchee
-im2 = 201; jm2 = 101; km2 = 20 # dimensions de la zone a patcher
-# nodes: tableau des noeuds globaux correspondant au patch sur c1 en (1,1,1)
+# index from which the zone is patched
+im1 = 51; jm1 = 81; km1 = 20   # dimensions of the patched zone
+im2 = 201; jm2 = 101; km2 = 20 # dimensions of the zone to be patched
+# nodes: array of global nodes corresponding to the patch on c1 at (1,1,1)
 ip = 1; jp = 1; kp = 1
 indp = (kp-1)*im2*jm2 + (jp-1)*im2 + ip-1
 nodes = numpy.arange((im1*jm1*km1),dtype=Internal.E_NpyInt)

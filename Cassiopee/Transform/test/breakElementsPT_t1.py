@@ -13,20 +13,20 @@ a7 = G.cartPenta((-0.4,1.4,0),(0.1,0.1,0.1),(5,5,5)) # 3D
 A = [a1,a6,a7]
 A = C.convertArray2NGon(A); a = T.join(A)
 C._initVars(a,'{F}={CoordinateX}+{CoordinateY}**2')
-# sur une zone
+# on a zone
 res = T.breakElements(a)
 t = C.newPyTree(['Base', res]); t[2][1][2]+=res
 test.testT(t,1)
-# sur une liste de zones
+# on a list of zones
 res = T.breakElements([a])
 t = C.newPyTree(['Base']); t[2][1][2]+=res
 test.testT(t,2)
-# sur une base
+# on a base
 t = C.newPyTree(['Base']); t[2][1][2]+=[a]
 res = T.breakElements(t[2][1])
 t = C.newPyTree(['Base']); t[2][1][2]+=res
 test.testT(t,3)
-# sur un arbre
+# on a tree
 t = C.newPyTree(['Base']); t[2][1][2]+=[a]
 res = T.breakElements(t)
 t = C.newPyTree(['Base']); t[2][1][2]+=res

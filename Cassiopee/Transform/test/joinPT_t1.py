@@ -53,7 +53,7 @@ t = C.newPyTree(['Base',2])
 a = T.join(a1, a2); t[2][1][2].append(a)
 test.testT(t, 3)
 
-# Join 1 STRUCT et 1 NON-STRUCT QUAD
+# Join 1 STRUCT and 1 NON-STRUCT QUAD
 a1 = G.cart((13.,0.,0.), (1.,1.,1), (11,11,1))
 a1 = C.addBC2Zone(a1,'wall','BCWall','imin')
 a1 = C.addBC2Zone(a1,'ov','BCOverlap','imax')
@@ -87,7 +87,7 @@ t = C.newPyTree(['Base',1])
 a = T.join(a1, a2); t[2][1][2].append(a)
 test.testT(t, 6)
 
-# Join 1 BAR et 1 i-array
+# Join 1 BAR and 1 i-array
 a1 = D.line((0.,0.,0.), (1.,0.,0), 100)
 a1 = C.addBC2Zone(a1,'wall','BCWall','imin')
 a1 = C.addBC2Zone(a1,'ov','BCOverlap','imax')

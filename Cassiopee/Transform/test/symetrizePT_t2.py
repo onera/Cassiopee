@@ -1,5 +1,5 @@
 # - symmetrize (pyTree) -
-# traitement sur des zones
+# processing on zones
 import Transform.PyTree as T
 import Generator.PyTree as G
 import Converter.PyTree as C

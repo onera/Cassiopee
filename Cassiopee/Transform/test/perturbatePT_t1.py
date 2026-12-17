@@ -4,7 +4,7 @@ import Generator.PyTree as G
 import Converter.PyTree as C
 import KCore.test as test
 
-# Traitements sur une zone
+# processing on a zone
 # Structure 3D
 a = G.cart( (0,0,0), (1,1,1), (10,10,10))
 C._addVars(a,'Density'); C._initVars(a,'centers:cellN',1.)
@@ -22,7 +22,7 @@ a = C.addBC2Zone(a, 'overlap','BCOverlap','jmin')
 a = T.perturbate(a, 0.1)
 test.testT(a,2)
 
-# Traitements sur un arbre
+# processing on a tree
 # Structure 3D
 a = G.cart( (0,0,0), (1,1,1), (10,10,10))
 C._addVars(a,'Density'); C._initVars(a,'centers:cellN',1.)

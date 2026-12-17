@@ -4,7 +4,7 @@ import Transform.PyTree as T
 import Converter.PyTree as C
 import KCore.test as test
 
-# zone structuree 2d
+# structured 2D zone
 a = G.cart((0,0,0), (1,1,1), (10,10,2))
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'imin')
 a = C.addBC2Zone(a, 'overlap1', 'BCOverlap', 'jmin')
@@ -13,7 +13,7 @@ C._addVars(a, 'F'); C._addVars(a, 'centers:G')
 a = T.deformPoint(a, (0,0,0), (0.1,0.1,0.), 0.5, 0.4)
 test.testT(a, 1)
 
-# zone structuree 3d
+# structured 3D zone
 a = G.cart((0,0,0), (1,1,1), (10,10,10))
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'imin')
 a = C.addBC2Zone(a, 'overlap1', 'BCOverlap', 'jmin')
@@ -22,7 +22,7 @@ C._addVars(a, 'F'); C._addVars(a, 'centers:G')
 a = T.deformPoint(a, (0,0,0), (0.1,0.1,0.), 0.5, 0.4)
 test.testT(a,2)
 
-# traitement sur l'arbre
+# processing on the tree
 a = G.cart((0,0,0), (1,1,1), (10,10,2))
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'imin')
 a = C.addBC2Zone(a, 'overlap1', 'BCOverlap', 'jmin')

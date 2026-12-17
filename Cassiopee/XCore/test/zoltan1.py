@@ -1,5 +1,5 @@
 # - zoltan1 -
-# test 1 de zoltan
+# zoltan test 1
 
 import XCore
 

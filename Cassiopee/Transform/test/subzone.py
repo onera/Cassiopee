@@ -7,24 +7,24 @@ import Generator as G
 a = G.cart((0,0,0), (1,1,1), (10,20,10))
 a = T.subzone(a, (3,3,3), (7,8,5))
 
-# Structure avec indices negatif
+# Structure with negative indices
 e = G.cart((0,0,0), (1,1,1), (10,20,10))
 e = T.subzone(e, (1,1,1), (-1,-1,-2)) # imax,jmax,kmax-1
 
-# Non structure. Indices de noeuds -> retourne elts
+# Unstructured. Node indices -> returns elts
 b = G.cartTetra((0,0,0), (1,1,1), (2,2,2))
 b = T.subzone(b, [2,6,8,5])
 
-# Non structure. Indices d'elements -> Retourne elts
-# Les indices d'elements commencent a 0
+# Unstructured. Element indices -> returns elts
+# Element indices start at 0
 c = G.cartTetra((0,0,0), (1,1,1), (5,5,5))
 c = T.subzone(c, [0,1], type='elements')
 
-# Non structure. Indices de faces:
-# Pour les maillages BAR, TRI, TETRA... indFace=indElt*nbreFaces+noFace
-# les noFace commence a 1
-# Pour les NGONS... indices des faces
-# -> Retourne les faces
+# Unstructured. Face indices:
+# For BAR, TRI, TETRA meshes... indFace=indElt*nbreFaces+noFace
+# noFace starts at 1
+# For NGONs... face indices
+# -> Returns the faces
 d = G.cartTetra((0,0,0), (1,1,1), (2,2,2))
 d = T.subzone(d, [1,2,3], type='faces')
 

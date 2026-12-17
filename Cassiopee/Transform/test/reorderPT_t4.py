@@ -1,6 +1,6 @@
 # - reorder (pyTree) -
-# reorder une zone non carree avec topTree : les BCMatch doivent etre
-# identiques a celles de connectMatch sur l'arbre reordonne
+# reorder a non-square zone with topTree: the BCMatch must be
+# identical to those of connectMatch on the reordered tree
 import Connector.PyTree as X
 import Converter.Internal as Internal
 import Converter.PyTree as C
@@ -35,7 +35,7 @@ def case(dim, n, order):
         print(f"FAILED: reorder {order} on {n}")
     return t
 
-# 2D, rotation de 90 degres
+# 2D, rotation of 90 degrees
 t = case(2, (5, 9, 1), (2, -1, 3))
 test.testT(t, 1)
 # 3D, rotations

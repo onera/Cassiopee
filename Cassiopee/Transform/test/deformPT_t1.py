@@ -4,7 +4,7 @@ import Generator.PyTree as G
 import Transform.PyTree as T
 import KCore.test as test
 
-# Zone structuree
+# Structured zone
 a = G.cart((0.,0.,0.),(1.,1.,1.),(10,10,2))
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'imin')
 a = C.addBC2Zone(a, 'overlap1', 'BCOverlap', 'jmin')
@@ -15,7 +15,7 @@ C._initVars(a, 'hx', 10.)
 a = T.deform(a, vect)
 test.testT(a, 1)
 
-# Zone non structuree
+# Unstructured zone
 a = G.cartTetra((0.,0.,0.),(1.,1.,1.),(10,10,2))
 C._addVars(a, 'F'); C._addVars(a, 'centers:G')
 vect = ['hx','hy','hz']; C._addVars(a, vect)
@@ -23,7 +23,7 @@ C._initVars(a, 'hx', 10.)
 a = T.deform(a, vect)
 test.testT(a, 2)
 
-# Arbre
+# Tree
 a = G.cart((0.,0.,0.),(1.,1.,1.),(10,10,1))
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'imin')
 a = C.addBC2Zone(a, 'overlap1', 'BCOverlap', 'jmin')

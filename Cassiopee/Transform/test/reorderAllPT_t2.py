@@ -13,7 +13,7 @@ a = C.initVars(a, 'Density', F, ['CoordinateX','CoordinateY'], isVectorized=True
 a = C.addBC2Zone(a,'wall1','BCWall','imax')
 a = C.addBC2Zone(a,'overlap1','BCOverlap','jmax')
 #-------------------------------------------------
-# test 1 : blocs recouvrants pareillement orientes
+# test 1: overlapping blocks with the same orientation
 #-------------------------------------------------
 b = T.rotate(a, (0.2,0.2,0.), (0.,0.,1.), 15.); b[0] = 'cart2'
 t = C.newPyTree(['Base',2]); t[2][1][2] += [a,b]
@@ -22,7 +22,7 @@ t = T.reorderAll(t,1)
 test.testT(t, 1)
 
 #-------------------------------------------------
-# test 2 : blocs recouvrants orientes differemment
+# test 2: overlapping blocks with different orientations
 #-------------------------------------------------
 b = T.reorder(b,(-1,2,3))
 t = C.newPyTree(['Base',2]); t[2][1][2] += [a,b]
@@ -31,7 +31,7 @@ t = T.reorderAll(t,1)
 test.testT(t, 2)
 
 #---------------------------------
-# test 3: blocs sans intersection
+# test 3: blocks without intersection
 #---------------------------------
 b = T.translate(a, (0.,12,0.))
 t = C.newPyTree(['Base',2]); t[2][1][2] += [a,b]

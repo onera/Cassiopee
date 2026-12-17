@@ -5,7 +5,7 @@ import Geom.PyTree as D
 import Generator.PyTree as G
 import KCore.test as test
 
-# NGON 2D ne contenant pas de faces externes
+# 2D NGON not containing exterior faces
 a = D.sphere((0,0,0), 1., 15)
 a = C.convertArray2NGon(a)
 a = C.initVars(a,'F',1.); a = C.initVars(a,'centers:G',1.);
@@ -13,7 +13,7 @@ res = T.dual(a)
 t = C.newPyTree(['Base']); t[2][1][2]+=[res]
 test.testT(t)
 
-# NGON 2D contenant des faces externes
+# 2D NGON containing exterior faces
 a = D.sphere((0,0,0), 1., 15)
 a = T.subzone(a,(1,1,1),(15,15,1))
 a = C.convertArray2NGon(a)

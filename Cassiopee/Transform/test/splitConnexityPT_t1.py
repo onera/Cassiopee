@@ -4,7 +4,7 @@ import Transform.PyTree as T
 import Geom.PyTree as D
 import Converter.PyTree as C
 
-# Non structure + champs
+# Unstructured + fields
 a = D.text2D("CASSIOPEE", font='text1')
 C._addVars(a, 'Density'); C._initVars(a, 'centers:cellN', 1)
 B = T.splitConnexity(a)

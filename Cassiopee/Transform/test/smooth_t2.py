@@ -4,7 +4,7 @@ import Generator as G
 import Post as P
 import KCore.test as test
 
-# Avec contraintes
+# With constraints
 
 # TRI
 a = G.cartTetra((0.,0.,0.), (1,1,1), (10,10,1))

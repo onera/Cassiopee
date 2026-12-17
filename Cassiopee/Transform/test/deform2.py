@@ -4,7 +4,7 @@ import Generator as G
 import Transform as T
 import time
 
-# Cas 1
+# Case 1
 # a = G.cartNGon((0,0,0), (1,1,1), (5,5,1))
 # C.convertArrays2File([a], 'out1.plt')
 # #n = G.getNormalMap(a)
@@ -19,26 +19,26 @@ import time
 # b = G.close(b)
 # C.convertArrays2File([a,b], 'out.plt')
 
-# Morceau de sphere
+# Piece of sphere
 #A = D.sphereYinYang((0,0,0), 1., N=20)
 #a = A[0]
 
-# Sphere a probleme
+# Sphere with problem
 #a = D.sphere((0,0,0), 1., N=20)
 #a = C.convertArray2Hexa(a)
 #a = G.close(a)
 
-# Sphere6 sans probleme
+# Sphere6 without problem
 #a = D.sphere6((0,0,0), 1., N=20)
 #a = C.convertArray2Hexa(a)
 #a = T.join(a); a = G.close(a)
 
-# Le cube
+# The cube
 #a = G.cart((0,0,0), (1,1,1), (10,10,10))
 #a = C.convertArray2Hexa(a)
 #a = P.exteriorFaces(a)
 
-# Le toit
+# The roof
 a = G.cart((0,0,0), (1,1,1), (10,10,1))
 b = T.rotate(a, (0,0,0), (0,1,0), 120.)
 b = T.translate(b, (9,0,0))

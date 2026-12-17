@@ -16,7 +16,7 @@ c = T.projectAllDirs(b, a, ['sx','sy','sz']); c[0] = 'projection'
 t = C.newPyTree(['Base',2,c])
 test.testT(t,1)
 
-# Non structure sur structure
+# Unstructured on structured
 a = D.sphere((0,0,0), 1., 20)
 a = C.addBC2Zone(a, 'wall1', 'BCWall', 'imin')
 a = C.addBC2Zone(a, 'match1', 'BCMatch', 'jmin',a,'jmax',[1,2])
@@ -27,7 +27,7 @@ c = T.projectAllDirs(b, a, ['sx','sy','sz']); c[0] = 'projection'
 t = C.newPyTree(['Base',2,c])
 test.testT(t,2)
 
-# Structure sur NS
+# Structure on NS
 a = D.sphere((0,0,0), 1., 20)
 a = C.convertArray2Tetra(a)
 b = G.cart((1.1,-0.1,-0.1),(0.1,0.1,0.1), (1,5,5))
@@ -47,7 +47,7 @@ c = T.projectAllDirs(b, a, ['sx','sy','sz']); c[0] = 'projection'
 t = C.newPyTree(['Base',2]); t[2][1][2] += [c, b]
 test.testT(t,4)
 
-# sur un arbre
+# on a tree
 t = C.newPyTree(['Base',2,a])
 tp = C.newPyTree(['Proj',2,b])
 t = G.getNormalMap(t)

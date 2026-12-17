@@ -7,7 +7,7 @@ import KCore.test as test
 
 def dens(x,y): return 3*x*y
 
-# cas 2D
+# 2D case
 c1 = G.cart((0,0,0), (0.01,0.01,1), (201,101,2))
 C._addBC2Zone(c1,'wall1','BCWall','imin')
 C._addBC2Zone(c1,'match1','BCMatch','imax',c1,'imin',[1,2,3])
@@ -25,7 +25,7 @@ a = T.patch(c1, c2,(1,1,1))
 t = C.newPyTree(['Base',3,a])
 test.testT(t, 1)
 
-# cas 3D
+# 3D case
 c1 = G.cart((0,0,0), (0.01,0.01,1), (201,101,20))
 C._addBC2Zone(c1,'wall1','BCWall','imin')
 C._addBC2Zone(c1,'match1','BCMatch','imax',c1,'imin',[1,2,3])
