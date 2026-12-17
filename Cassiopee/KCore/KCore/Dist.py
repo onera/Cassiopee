@@ -759,7 +759,7 @@ def getSimdOptions():
         elif simd == 'AVX2P512': opts += ['-axCORE-AVX2,CORE-AVX512']
         elif simd == 'XHOST'   : opts += ['-xHost']
     elif Cppcompiler.startswith("gcc") or Cppcompiler.startswith("g++") or \
-        Cppcompiler.startswith("clang") or Cppcompiler.startswith("clang++"):
+            Cppcompiler.startswith("clang") or Cppcompiler.startswith("clang++"):
         if   simd == 'SSE4.2'  : opts += ['-msse4.2']
         elif simd == 'AVX2'    : opts += ['-mavx2']
         elif simd == 'AVX512'  : opts += ['-mavx512f']
