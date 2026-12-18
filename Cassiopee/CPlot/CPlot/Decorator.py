@@ -297,7 +297,7 @@ def createInsetPlot(fig, ax, img='.decorator.png', xlim=[], ylim=[], size=0.3, l
     insetWidth = size
     insetHeight = size*insetScale
     insetPosition = [0.05, 0.05]
-    
+
     if 'upper' in loc: insetPosition[1] = (bbox_to_anchor[1]+bbox_to_anchor[3])-insetHeight
     elif 'lower' in loc: insetPosition[1] = bbox_to_anchor[1]
     else: insetPosition[1] = (2*bbox_to_anchor[1]+bbox_to_anchor[3])/2 - insetHeight/2.
