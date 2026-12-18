@@ -796,9 +796,9 @@ class Entity:
             OCC._addSpline(self.hook, n, 1, 3)
 
         elif self.type == "spline3": # by free form control points + mesh
-            
+
             # self.P[0] is a Grid, mesh is an array
-            
+
             # rebuild control points from grid
             import Generator, Transform
             grid = self.P[0]

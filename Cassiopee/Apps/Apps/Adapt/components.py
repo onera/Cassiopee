@@ -82,7 +82,7 @@ def _buildComponent(configDict):
             out[0] = k
             mp.append(out)
             c += 1
-            
+
         if dim == 2:
             bcDict["sym2d"] = {
                 "treatment type": "BCSymmetryPlane",
