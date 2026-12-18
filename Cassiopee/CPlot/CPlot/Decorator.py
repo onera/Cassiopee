@@ -280,7 +280,8 @@ def _adjustFigureForInset__(fig, ax, ins, pad=0.01):
 
     return None
 
-def createInsetPlot(fig, ax, img='.decorator.png', xlim=[], ylim=[], size=0.3, loc='upper right', indicateZoom=True, adjustSubplot=True, **kwargs):
+def createInsetPlot(fig, ax, img='.decorator.png', xlim=[], ylim=[], size='30%', loc='upper right', indicateZoom=True, adjustSubplot=True, **kwargs):
+    """Create an inset in the active subplot."""
     if isinstance(img, str): img = getImage(img)
 
     # kwargs arguments
@@ -294,6 +295,9 @@ def createInsetPlot(fig, ax, img='.decorator.png', xlim=[], ylim=[], size=0.3, l
 
     # inset axes within the parent axes
     insetScale = (ylim[1]-ylim[0])/(xlim[1]-xlim[0])
+    if isinstance(size, str):
+        if '%' in size: size = float(size.replace('%', ''))/100.
+        else: size = float(size)
     insetWidth = size
     insetHeight = size*insetScale
     insetPosition = [0.05, 0.05]
