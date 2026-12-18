@@ -745,6 +745,8 @@ class Entity:
                 self.P.append(P)
             elif isinstance(P, str):
                 self.P.append(P)
+            elif P is None:
+                pass # dummy argument
             else:
                 raise(ValueError, "Wrong argument.")
             c += 1
@@ -753,6 +755,14 @@ class Entity:
         # register
         self.part = part
         if part is not None: part.registerEdge(self)
+
+        # special cases
+        if type == "spline3" and listP[0] is None and mesh is not None: # create a default grid
+            print("creating default grid")
+            import Generator
+            bbox = Generator.bbox(self.mesh)
+            grid1 = Grid(None, bbox[0:3], bbox[3:], N=(2,2,1), part=self.part)
+            self.P.append(grid1)
 
     # Destructor: free CAD hook
     def __del__(self):
@@ -764,30 +774,31 @@ class Entity:
         if self.hook is not None: OCC.occ.freeHook(self.hook)
         self.hook = OCC.createEmptyCAD()
 
-        if self.type == "line":
+        if self.type == "line": # from two parametric points
             OCC._addLine(self.hook, self.P[0].v(), self.P[1].v())
 
-        elif self.type == "polyline":
+        elif self.type == "polyline": # from a list of parametric points
             s = len(self.P)
             n = numpy.zeros((3,s), dtype=numpy.float64)
             for c, p in enumerate(self.P): n[:,c] = p.v()
             OCC._addSpline(self.hook, n, 0, 1)
 
-        elif self.type == "spline1": # by control points
+        elif self.type == "spline1": # from a list of parametric control points
             s = len(self.P)
             n = numpy.zeros((3,s), dtype=numpy.float64)
             for c, p in enumerate(self.P): n[:,c] = p.v()
             OCC._addSpline(self.hook, n, 0, 3)
 
-        elif self.type == "spline2": # by approximated points
+        elif self.type == "spline2": # from a list of approximated points
             s = len(self.P)
             n = numpy.zeros((3,s), dtype=numpy.float64)
             for c, p in enumerate(self.P): n[:,c] = p.v()
             OCC._addSpline(self.hook, n, 1, 3)
 
         elif self.type == "spline3": # by free form control points + mesh
+            
             # self.P[0] is a Grid, mesh is an array
-
+            
             # rebuild control points from grid
             import Generator, Transform
             grid = self.P[0]

@@ -45,7 +45,7 @@ def main():
 
     # Force a given point
     point = {'pos': 5., 'H': 2., 'L': 2.,
-             'Mach': 0.3, 'AoA': 0., 'Reynolds': 5.e6}
+             'Mach': 0.9, 'AoA': 0., 'Reynolds': 5.e6}
     T1.instantiate(point)
 
     # Write CAD

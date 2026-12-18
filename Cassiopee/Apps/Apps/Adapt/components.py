@@ -57,45 +57,106 @@ def _buildComponent(configDict):
 
     # Reformat boundary data
     bcDict = data["bcDict"]
-    c = 1
-    for k in data:
-        if k in ("parameters", "bcDict"): continue
-        if k not in bcDict:
-            raise KeyError(f"CAD boundary name '{k}' not listed in bcDict.")
-        if isinstance(bcDict[k], str):
-            bcDict[k] = {
-                "treatment type": bcDict[k],
-                "boundary markers": [c]
+
+    METHOD = 0 # method of tag
+
+    # one marker per sketch
+    if METHOD == 0:
+        c = 1; mp = []
+        for k in data:
+            if k in ("parameters", "bcDict"): continue
+            if k not in bcDict:
+                raise KeyError(f"CAD boundary name '{k}' not listed in bcDict.")
+            if isinstance(bcDict[k], str):
+                bcDict[k] = {
+                    "treatment type": bcDict[k],
+                    "boundary markers": [c]
+                }
+            else:
+                bcDict[k]["treatment type"] = bcDict[k].pop("type")
+                bcDict[k]["boundary markers"] = [c]
+            faces = data[k]
+            out = []
+            for f in faces: out.append(zones[f-1])
+            out = T.join(out)
+            out[0] = k
+            mp.append(out)
+            c += 1
+            
+        if dim == 2:
+            bcDict["sym2d"] = {
+                "treatment type": "BCSymmetryPlane",
+                "boundary markers": list(range(c, c+2))
             }
-        else:
-            bcDict[k]["treatment type"] = bcDict[k].pop("type")
-            bcDict[k]["boundary markers"] = [c]
-        c += 1
 
-    if dim == 2:
-        bcDict["sym2d"] = {
-            "treatment type": "BCSymmetryPlane",
-            "boundary markers": list(range(c, c+2))
-        }
+    # one marker per edge / face
+    if METHOD == 1:
+        c = 1; mp = []
+        for k in data: # all sketches.surfaces
+            if k in ("parameters", "bcDict"): continue
+            if k not in bcDict:
+                raise KeyError(f"CAD boundary name '{k}' not listed in bcDict.")
+            for f in data[k]: # all edges/faces
+                name = f'face{c}'
+                if isinstance(bcDict[k], str):
+                    bcDict[name] = {
+                        "treatment type": bcDict[k],
+                        "boundary markers": [c]
+                    }
+                else:
+                    bcDict[name] = bcDict[k].copy()
+                    bcDict[name]["treatment type"] = bcDict[name].pop("type")
+                    bcDict[name]["boundary markers"] = [c]
+                zf = zones[f-1]
+                zf[0] = name
+                mp.append(zf)
+                c += 1
+            bcDict.pop(k, None)
+        if dim == 2:
+            bcDict["sym2d"] = {
+                "treatment type": "BCSymmetryPlane",
+                "boundary markers": list(range(c, c+2))
+            }
 
-    # split back by face
-    #mp = []
-    #nface = C.getMaxValue(z, "centers:__tag__")
-    #for i in range(int(nface)+1):
-    #    zp = P.selectCells(z, "{centers:__tag__} == %d"%i)
-    #    mp.append(zp)
+    # one marker per edge / face, possible split
+    if METHOD == 2:
+        c = 1; mp = []
+        for k in data:
+            if k in ("parameters", "bcDict"): continue
+            if k not in bcDict:
+                raise KeyError(f"CAD boundary name '{k}' not listed in bcDict.")
+            for f in data[k]:
+                name = f'face{c}'
+                zf = zones[f-1]
+                splitAngle = configDict['initialMesh']['splitAngle']
+                if splitAngle > 0.:
+                    out = T.splitSharpEdges(zf, splitAngle)
+                    for i, o in enumerate(out):
+                        o[0] = f"{name}#{i}"
+                else:
+                    out = [zf]
+                    out[0][0] = f"{name}#0"
+                mp += out
 
-    # Reidentify BCs
-    # Join faces by BCs (sketches or surfaces)
-    mp = []
-    for k in data:
-        if k in ("parameters", "bcDict"): continue
-        faces = data[k]
-        out = []
-        for f in faces: out.append(zones[f-1])
-        out = T.join(out)
-        out[0] = k
-        mp.append(out)
+                for i, o in enumerate(out):
+                    name2 = f"{name}#{i}"
+                    if isinstance(bcDict[k], str):
+                        bcDict[name2] = {
+                            "treatment type": bcDict[k],
+                            "boundary markers": [c]
+                        }
+                    else:
+                        bcDict[name2] = bcDict[k].copy()
+                        bcDict[name2]["treatment type"] = bcDict[name2].pop("type")
+                        bcDict[name2]["boundary markers"] = [c]
+                    c += 1
+            bcDict.pop(k)
+
+            if dim == 2:
+                bcDict["sym2d"] = {
+                    "treatment type": "BCSymmetryPlane",
+                    "boundary markers": list(range(c, c+2))
+                }
 
     # Get borders
     borders = z
@@ -165,16 +226,46 @@ def _buildComponent(configDict):
     #T._reorder(z, (-1,))
 
     # Reidentify BCs
-    # Join faces by BCs (sketches or surfaces)
-    mp = []
-    for k in data:
-        if k in ("parameters", "bcDict"): continue
-        faces = data[k]
-        out = []
-        for f in faces: out.append(zones[f-1])
-        out = T.join(out)
-        out[0] = k
-        mp.append(out)
+    if METHOD == 0:
+        mp = []
+        for k in data:
+            if k in ("parameters", "bcDict"): continue
+            faces = data[k]
+            out = []
+            for f in faces: out.append(zones[f-1])
+            out = T.join(out)
+            out[0] = k
+            mp.append(out)
+
+    if METHOD == 1:
+        c = 1; mp = []
+        for k in data:
+            if k in ("parameters", "bcDict"): continue
+            for f in data[k]: # all edges/faces
+                name = f'face{c}'
+                zf = zones[f-1]
+                zf[0] = name
+                mp.append(zf)
+                c += 1
+
+    if METHOD == 2:
+        mp = []; c = 1
+        for k in data:
+            if k in ("parameters", "bcDict"): continue
+            for f in data[k]: # all edges/faces
+                name = f'face{c}'
+                zf = zones[f-1]
+                zf[0] = name
+                splitAngle = configDict['initialMesh']['splitAngle']
+                if splitAngle > 0.:
+                    out = T.splitSharpEdges(zf, splitAngle)
+                    for i, o in enumerate(out):
+                        o[0] = f"{name}#{i}"
+                else:
+                    out = [zf]
+                    out[0][0] = f"{name}#0"
+                mp += out
+                c += 1
 
     zsav = Internal.copyTree(mp[0])
     z = mp[0]

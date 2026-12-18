@@ -558,13 +558,6 @@ elif [ "$MAC" = "juno_coda3" ]; then
     module use /stck/rhea/socle_juno_ompi4_gcc12_py312_np2/modules/linux-rocky8-x86_64_v3
     module load scons/4.9.1-gnu12.1.0
     source /tmp_user/juno/rhea/coda_modules/expose_modules.sh 2026.09
-    #module load fsdm
-    #module load fsoversetblanking
-    #module load coda
-    #module load fsui-coda
-    #module load fszoltanintegration
-    #module load fsui-coda-plugin-coda-coupling
-    #module load fsgridvelocity
     
     export CODAL=/stck/benoit/CODA/Dist
     export CODA_HOME=$CODAL/coda
