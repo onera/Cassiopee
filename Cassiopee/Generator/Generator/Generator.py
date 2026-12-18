@@ -365,6 +365,7 @@ def enforceCurvature(arrayD, arrayC, power=0.5):
 # alpha is the factor of stretch for point of maximum curvature
 #--------------------------------------------------------------
 def enforceCurvature2(arrayD, arrayC, alpha=1.e-2):
+    """Enforce a 1D distribution on arrayD wrt the curvature radius of the contour arrayC."""
     try: import Geom as D; import KCore
     except: raise ImportError("enforceCurvature2: requires Converter and Geom modules.")
 
@@ -485,6 +486,7 @@ def map1d(array, d):
 
 # map by lines in the direction dir
 def map1dpl(array, d, dir, h1, h2, isAvg, pnts):
+    """Map a 1D distribution d by lines along the direction dir of the structured array."""
     try: import Transform as T
     except:
         raise ImportError("map: requires Transform and Converter modules.")
@@ -543,6 +545,7 @@ def map1dpl(array, d, dir, h1, h2, isAvg, pnts):
     return a
 
 def d_local(m,j,k,ni,h1,h2,N):
+    """Build the 1D distribution along line j of the structured array m, with local edge ratios h1/h2."""
     import Transform as T
     import Geom as D
     import Geom.MapEdge as MapE
@@ -562,6 +565,7 @@ def d_local(m,j,k,ni,h1,h2,N):
 
 # map on a surface
 def map2d(array, d):
+    """Map a 1D distribution d on a structured surface array (i and j directions)."""
     try: import Transform as T
     except:
         raise ImportError("map: requires Transform and Converter modules.")
@@ -711,6 +715,7 @@ def refinePerDir__(a, power, dir):
     else: return aout
 
 def defineSizeMapForMMGs(array, hmax, sizeConstraints):
+    """Define a sizemap variable on array for MMGs, based on hmax and sizeConstraints."""
     import KCore; import Transform
     if hmax > 0: array = C.initVars(array, 'sizemap=%f'%hmax)
     else:
@@ -1068,6 +1073,7 @@ def getSmoothNormalMap(array, niter=2, eps=0.4, cellN=None, algo=0):
 
 # same as getSmoothNormalMap but using smoothField
 def getSmoothNormalMap2(array, niter=2, eps=0.4, algo=0):
+    """Return the smoothed normal map of array using smoothField (T._smoothField)."""
     try: import Transform as T
     except: raise ImportError("getSmoothNormalMap: requires Converter, Transform module.")
     n = getNormalMap(array)
@@ -1241,7 +1247,7 @@ def addNormalLayers(surface, distrib, check=0,
     If niter=0, the normal are not smoothed; else niter is the number of
     smoothing iterations applied to normals.
     Usage: addNormalLayers(surface, distrib, check, niter)"""
-    if isinstance(surface[0], list): # liste d'arrays
+    if isinstance(surface[0], list): # list of arrays
         if len(surface[0]) == 5: type = 0 # structured
         else: type = 1 # unstructured
         for i in range(1,len(surface)):
@@ -1281,6 +1287,7 @@ def gencartmb(bodies, h, Dfar, nlvl):
     # IN: level: refinement level (1 = coarsest)
     # IN: ref: composite grid
     def createBlock( pmin, pmax, level, ref):
+        """Create one cartesian block of the composite grid between index bounds pmin/pmax."""
         Href = ref[1][0,1] - ref[1][0,0]
         xmin = ref[1][0,0] + (pmin[0]-1)*Href
         ymin = ref[1][1,0] + (pmin[1]-1)*Href
@@ -1299,6 +1306,7 @@ def gencartmb(bodies, h, Dfar, nlvl):
     # IN: level: level of the level
     # IN/OUT: ref: composite grid
     def createLevel(nb, level, ref):
+        """Create the list of blocks forming one level of the composite cartesian grid."""
         out = []
         pmin = (1,1,1)
         pmax = (ref[2], ref[3], nb)
@@ -1390,7 +1398,7 @@ def mapSplit(array, dist, splitCrit=100., densMax=1000):
     else:
         raise TypeError("mapSplit: requires a i-array.")
 
-# mapSplit pour un i-array structure
+# mapSplit for a structured i-array
 def mapSplitStruct__(array, dist, splitCrit, densMax):
     import KCore
     try:
@@ -1567,17 +1575,17 @@ def front2Hexa(a, surf, h, hf, hext, density=50):
     try: import Transform as T
     except: raise ImportError("front2Hexa: requires Transform module.")
 
-    # projection de a sur la surface ortho
-    b = T.projectOrtho(a, [surf]) # projection sur la surface: quad surf
+    # orthogonal projection of a onto the surface
+    b = T.projectOrtho(a, [surf]) # projection onto the surface: quad surf
 
-    # Distribution dans la direction k
+    # Distribution along the k direction
     npts = a[1][0].shape[0]; h0 = 0.
     a1 = a[1]; b1 = b[1]
     for ind in range(npts):
         dx=a1[0,ind]-b1[0,ind]; dy=a1[1,ind]-b1[1,ind]; dz=a1[2,ind]-b1[2,ind]
         h0 = max(h0, dx*dx+dy*dy+dz*dz)
     h0 = numpy.sqrt(h0)
-    h0 = max(h, h0) # hauteur max du maillage (sans extension)
+    h0 = max(h, h0) # maximum height of the mesh (without extension)
     nk = int(h0*density)+1; nk = max(nk,5)
     distrib = cart((0.,0.,0.),(1./nk,1.,1.),(nk+1,1,1))
     supp = nk-1; add = 10
@@ -1758,6 +1766,7 @@ def octree2Struct(a, vmin=15, ext=0, optimized=1, merged=1, AMR=0,
 # Cuts an octant (octant)
 # N multiple of 4 (2D) or 8 (3D)
 def cutOctant(octant, N, ind, dim=3):
+    """Cut the sub-box of index ind from an octant (or quadtree box) split into N cells."""
     if dim == 2:
         M = N**0.5
         dx = octant[2]-octant[0]
@@ -1806,6 +1815,7 @@ def balanceOctree__(octree, ratio=2, corners=0):
     return generator.balanceOctree(octree, ratio, corners)
 
 def extendCartGrids(A, ext=0, optimized=0, extBnd=0, tol=1.e-6):
+    """Extend a list of cartesian grids by ext cells; returns the grids and their ranges."""
     A, rinds = generator.extendCartGrids(A, ext, optimized, extBnd, tol)
     return A, rinds
 
@@ -1845,12 +1855,14 @@ def expandLayer(octreeHexa, level=0, corners=0, balancing=0):
     return adaptOctree(octreeHexa, indic, balancing)
 
 def forceMatch(a1, a2, tol=1.):
+    """Force the points of a copy of a1 to match those of a2 within tol; returns the copy."""
     b1 = C.copy(a1)
     _forceMatch(b1, a2, tol)
     return b1
 
 # find the best of two numpys
 def findBest(diff, bary):
+    """Return the index minimizing both the length difference and the barycenter distance."""
     ind1 = numpy.argmin(diff)
     ind2 = numpy.argmin(bary)
     if ind1 == ind2: return ind1
@@ -1869,9 +1881,10 @@ def findBest(diff, bary):
 # if P0 and P1: point of ext of a1, used to find the
 # piece of ext that must match
 
-# Match l'exterieur de a1 sur l'exterieur de a2 si la distance est
-# inferieure a tol
+# Match the exterior of a1 to the exterior of a2 if the distance is
+# lower than tol
 def _forceMatch1(a1, a2, tol):
+    """Force the exterior boundary of a1 (TRI surfaces) to match that of a2 in place."""
     import Post; import KCore
 
     # exterior of a1
@@ -1893,15 +1906,15 @@ def _forceMatch1(a1, a2, tol):
     vol2 = getVolumeMap(ext2)
     vol2 = C.center2Node(vol2)[1]
 
-    # identifie ext1 sur a1
+    # identify ext1 within a1
     hook = C.createHook(a1, function='nodes')
     indices1 = C.identifyNodes(hook, ext1)
 
-    # identifie ext2 sur a2
+    # identify ext2 within a2
     hook = C.createHook(a2, function='nodes')
     indices2 = C.identifyNodes(hook, ext2)
 
-    # match ext1 sur ext2
+    # match ext1 to ext2
     hook = C.createHook(ext2, function='nodes')
     nodes,dist = C.nearestNodes(hook, ext1)
     npts = C.getNPts(ext1)
@@ -1916,7 +1929,7 @@ def _forceMatch1(a1, a2, tol):
             a1[1][posy1,ind1] = ext2[1][posy2,ind2]
             a1[1][posz1,ind1] = ext2[1][posz2,ind2]
 
-    # match ext2 sur ext1
+    # match ext2 to ext1
     hook = C.createHook(ext1, function='nodes')
     nodes,dist = C.nearestNodes(hook, ext2)
     npts = C.getNPts(ext2)
@@ -1929,8 +1942,9 @@ def _forceMatch1(a1, a2, tol):
             a2[1][posz2,ind2] = ext1[1][posz1,ind1]
     return None
 
-# Force match sur la bande delimitee par P1-P2
+# Force match on the band delimited by P1-P2
 def _forceMatch2(a1, a2, P1, P2):
+    """Force the exterior of a1 to match that of a2 on the band delimited by points P1 and P2."""
     import Post; import Geom; import Transform
 
     # exterior of a1
@@ -1953,8 +1967,8 @@ def _forceMatch2(a1, a2, P1, P2):
     ext1 = Transform.splitBAR(ext1, ind1s1, ind2s1)
     ext2 = Transform.splitBAR(ext2, ind1s2, ind2s2)
     C.convertArrays2File(ext1+ext2, 'exts.plt')
-    # on garde ceux qui ont a peu pres la meme longeur
-    # et un barycentre semblable
+    # keep those with approximately the same length
+    # and a similar barycenter
     n1 = len(ext1); n2 = len(ext2)
     diff = numpy.empty(n1+n2, dtype=numpy.float64)
     bary = numpy.empty(n1+n2, dtype=numpy.float64)
@@ -1974,8 +1988,9 @@ def _forceMatch2(a1, a2, P1, P2):
     _forceMatch3(a1, a2, ext1, ext2)
     return None
 
-# force match avec deux courbes en entree
+# force match with two input curves
 def _forceMatch3(a1, a2, ext1, ext2):
+    """Force the given exterior curve ext1 of a1 to match the curve ext2 of a2, in place."""
     import KCore
 
     # Get pos
@@ -1986,15 +2001,15 @@ def _forceMatch3(a1, a2, ext1, ext2):
     posy2 = KCore.isCoordinateYPresent(a2)
     posz2 = KCore.isCoordinateZPresent(a2)
 
-    # identifie ext1 sur a1
+    # identify ext1 within a1
     hook = C.createHook(a1, function='nodes')
     indices1 = C.identifyNodes(hook, ext1)
 
-    # identifie ext2 sur a2
+    # identify ext2 within a2
     hook = C.createHook(a2, function='nodes')
     indices2 = C.identifyNodes(hook, ext2)
 
-    # match ext1 sur ext2
+    # match ext1 to ext2
     hook = C.createHook(ext2, function='nodes')
     nodes, _ = C.nearestNodes(hook, ext1)
 
@@ -2005,7 +2020,7 @@ def _forceMatch3(a1, a2, ext1, ext2):
     a1[1][posy1,indices1[:]-1] = ext2[1][posy2,nodes[:]-1]
     a1[1][posz1,indices1[:]-1] = ext2[1][posz2,nodes[:]-1]
 
-    # match ext2 sur new ext1
+    # match ext2 to new ext1
     hook = C.createHook(ext1, function='nodes')
     nodes, _ = C.nearestNodes(hook, ext2)
     a2[1][posx2,indices2[:]-1] = ext1[1][posx1,nodes[:]-1]
@@ -2014,12 +2029,14 @@ def _forceMatch3(a1, a2, ext1, ext2):
 
     return None
 
-# Pour contour interne a a
+# For an internal contour of a
 def _forceMatch4(a, ext1, ext2):
+    """Force the internal contour ext1 of array a to match the curve ext2, in place."""
     _forceMatch3(a, a, ext1, ext2)
     return None
 
 def _forceMatch(a1, a2=None, P1=None, P2=None, C1=None, C2=None, tol=-1):
+    """Dispatch to the appropriate in-place force-match routine according to the arguments."""
     if a2 is not None and P1 is not None and P2 is not None:
         _forceMatch2(a1, a2, P1, P2)
     elif a2 is not None and C1 is not None and C2 is not None:
@@ -2030,7 +2047,7 @@ def _forceMatch(a1, a2=None, P1=None, P2=None, C1=None, C2=None, tol=-1):
         _forceMatch1(a1, a2, tol)
     return None
 
-# addnormalLayers pour une liste d'arrays structures
+# addNormalLayers for a list of structured arrays
 def addNormalLayersStruct__(surfaces, distrib, check=0, niterType=0, niter=0, niterK=[],
                             smoothType=0, eps=0.4, nitLocal=3,
                             kappaType=0, kappaS=[0.2,1.6], blanking=False, cellNs=[],
@@ -2066,39 +2083,39 @@ def addNormalLayersStruct__(surfaces, distrib, check=0, niterType=0, niter=0, ni
     hmax = distrib[1][0,kmax-1]-distrib[1][0,kmax-2]
     hmean = (distrib[1][0,kmax-1]-distrib[1][0,0])/(kmax-1)
 
-    # determination de kb1,kb2
+    # determination of kb1,kb2
     kb1 = -1; kb2 = -1
     for k1 in range(kmax-1):
         if distrib[1][0,k1+1] >= 0.1*hmean and kb1 == -1: kb1 = k1
         elif distrib[1][0,k1+1] >= 1.*hmean and kb2 == -1: kb2 = k1
     kb2 = max(kb2, kb1+2)
     imax = surfu[1].shape[1]
-    coordsloc = C.array(surfu[0],imax,2,1) # pour le check
+    coordsloc = C.array(surfu[0],imax,2,1) # for the check
     coordsloc[1][0,0:imax] = surfu[1][0,0:imax]
     coordsloc[1][1,0:imax] = surfu[1][1,0:imax]
     coordsloc[1][2,0:imax] = surfu[1][2,0:imax]
     k1 = 0
     stop = 0
-    epsl = None # champ pour le lissage defini sur surfu
-    cellNp = [None]*nzones # champ de blanking
-    for i in range(nzones): cellNs.append(None) # Champ complet de blanking
-    cellNu = None # champ de cellN defini sur surfu
+    epsl = None # field for the smoothing defined on surfu
+    cellNp = [None]*nzones # blanking field
+    for i in range(nzones): cellNs.append(None) # Full blanking field
+    cellNu = None # cellN field defined on surfu
     if blanking:
         cellNu = C.array('cellN', surfu[1].shape[1], 1, 1)
         cellNu = C.initVars(cellNu, 'cellN', 1.)
 
     while k1 < kmax-1 and stop == 0:
         hloc = distrib[1][0,k1+1]-distrib[1][0,k1]
-        if algo == 0: # algo=0, lissage partout, hauteur 1
+        if algo == 0: # algo=0, smoothing everywhere, height 1
             if niter == 0:
                 n = getNormalMap(surfu)
                 n = C.normalize(n, vect)
                 n = C.center2Node(n)
                 n = C.normalize(n, vect)
                 n, epsl = modifyNormalWithMetric(surfu, n, algo=0, eps=eps)
-            else: # lissage
-                if hmin < 0.01*hmean: # presence de couche limite
-                    if k1 < kb1: # pas de lissage ds la couche limite
+            else: # smoothing
+                if hmin < 0.01*hmean: # presence of boundary layer
+                    if k1 < kb1: # no smoothing in the boundary layer
                         n = getSmoothNormalMap(surfu, niter=0, eps=eps)
                         np, epsl = modifyNormalWithMetric(surfu, n, algo=0, eps=eps)
                         n[1] = np[1]
@@ -2109,19 +2126,19 @@ def addNormalLayersStruct__(surfaces, distrib, check=0, niterType=0, niter=0, ni
                         n = getSmoothNormalMap(surfu, niter=niter, eps=eps)
                         np, epsl = modifyNormalWithMetric(surfu, n, algo=0, eps=eps)
                         n[1] = (1-beta0)*n0[1] + beta0*np[1]
-                    else: # lissage a fond
+                    else: # full smoothing
                         n = getSmoothNormalMap(surfu, niter=niter, eps=eps)
                         np, epsl = modifyNormalWithMetric(surfu, n, algo=0, eps=eps)
                         beta0 = float((kmax-2-k1))/float(kmax-2)
                         beta0 = beta0*beta0
                         n[1] = (1-beta0)*n[1] + beta0*np[1]
-                else: # pas de couche limite
+                else: # no boundary layer
                     n = getSmoothNormalMap(surfu, niter=niter, eps=eps)
                     np, epsl = modifyNormalWithMetric(surfu, n, algo=0, eps=eps)
                     if kmax == 2: beta0 = 0.1
                     else: beta0 = float((kmax-2-k1))/float(kmax-2); beta0 = beta0*beta0
                     n[1] = (1-beta0)*n[1] + beta0*np[1]
-        else: # algo=1, lissage ponctuel, hauteur 2
+        else: # algo=1, local smoothing, height 2
             if k1 == 0 and kappaType == 2:
                 vol0 = getVolumeMap(surfu)
                 vol0 = C.center2Node(vol0)
@@ -2173,7 +2190,7 @@ def addNormalLayersStruct__(surfaces, distrib, check=0, niterType=0, niter=0, ni
 
         n[1] = hloc*n[1]
 
-        # modification eventuelle de la hauteur globale
+        # possible modification of the global height
         if KCore.isNamePresent(surfu, 'hsize') != -1:
             hsize = C.extractVars(surfu,['hsize'])
             n[1][0,:] = n[1][0,:] * hsize[1][0,:]
@@ -2197,7 +2214,7 @@ def addNormalLayersStruct__(surfaces, distrib, check=0, niterType=0, niter=0, ni
             listOfCoords[noz] = coords
 
             if blanking:
-                # Cree et propage un cellN aux centres
+                # Create and propagate a cellN at the centers
                 subc = T.subzone(coords,(1,1,k1+1),(ni,nj,k1+2))
                 vol = getVolumeMap(subc)
                 cellN = C.array('cellN',vol[2],vol[3],vol[4])
@@ -2210,7 +2227,7 @@ def addNormalLayersStruct__(surfaces, distrib, check=0, niterType=0, niter=0, ni
                 if cellNs[noz] is None: cellNs[noz] = C.copy(cellN)
                 else:
                     cellNs[noz] = stack(cellNs[noz], cellN)
-                # modification du lissage pour les points masques
+                # modification of the smoothing for masked points
                 ni1 = ni-1
                 ni2 = max(ni-2,0)
                 nj2 = max(nj-2,0)
@@ -2275,7 +2292,7 @@ def addNormalLayersUnstr__(surface, distrib, check=0, niterType=0, niter=0, nite
     for k1 in range(kmax-1):
         #print("Generating layer %d"%k1)
         hloc = distrib[1][0,k1+1]-distrib[1][0,k1]
-        if algo == 0: # algo=0, lissage partout, hauteur 1
+        if algo == 0: # algo=0, smoothing everywhere, height 1
             if niter == 0:
                 n = getNormalMap(surf)
                 n = C.normalize(n, vect)
@@ -2283,9 +2300,9 @@ def addNormalLayersUnstr__(surface, distrib, check=0, niterType=0, niter=0, nite
                 n = C.normalize(n, vect)
                 n, epsl = modifyNormalWithMetric(surf, n, algo=0, eps=eps)
             else:
-                # ancienne version
-                if hmin < 0.01*hmean: # presence de couche limite
-                    if k1 < kb1: # pas de lissage ds la couche limite
+                # old version
+                if hmin < 0.01*hmean: # presence of boundary layer
+                    if k1 < kb1: # no smoothing in the boundary layer
                         n = getSmoothNormalMap(surf, niter=0, eps=eps)
                         np, epsl = modifyNormalWithMetric(surf, n, algo=0, eps=eps)
                         n[1] = np[1]
@@ -2296,19 +2313,19 @@ def addNormalLayersUnstr__(surface, distrib, check=0, niterType=0, niter=0, nite
                         n = getSmoothNormalMap(surf, niter=niter, eps=eps)
                         np, epsl = modifyNormalWithMetric(surf, n, algo=0, eps=eps)
                         n[1] = (1-beta0)*n0[1] + beta0*np[1]
-                    else: # lissage a fond
+                    else: # full smoothing
                         n = getSmoothNormalMap(surf, niter=niter, eps=eps)
                         np, epsl = modifyNormalWithMetric(surf, n, algo=0, eps=eps)
                         beta0 = float((kmax-2-k1))/float(kmax-2)
                         beta0 = beta0*beta0
                         n[1] = (1-beta0)*n[1] + beta0 *np[1]
-                else: # pas de couche limite
+                else: # no boundary layer
                     n = getSmoothNormalMap(surf, niter=niter, eps=eps)
                     np, epsl = modifyNormalWithMetric(surf, n, algo=0, eps=eps)
                     if kmax == 2: beta0 = 0.1
                     else: beta0 = float((kmax-2-k1))/float(kmax-2); beta0 = beta0*beta0
                     n[1] = (1-beta0)*n[1] + beta0 *np[1]
-        else: # algo=1 (nouvelle version)
+        else: # algo=1 (new version)
             if k1 == 0 and kappaType == 2: vol = getVolumeMap(surf)
             if niter == 0:
                 n = getNormalMap(surf)
@@ -2366,7 +2383,7 @@ def addNormalLayersUnstr__(surface, distrib, check=0, niterType=0, niter=0, nite
                 else: raise ValueError("addNormalLayers: no layer created.")
 
         if blanking:
-            # Cree un cellN aux centres sur la layer a
+            # Create a cellN at the centers on the layer a
             if cellN is None:
                 cellN = C.node2Center(a)
                 cellN = C.initVars(cellN, 'cellN=1.')
@@ -2454,8 +2471,8 @@ def getNonOrthogonalityMap(array, normalized=False):
     else:
         return generator.getNonOrthogonalityMap(array, normalized)
 
-# Fonction retournant la carte de qualite d'une maillage TRI
-# (0. pour un triangle degenere. pour un triangle equilateral)
+# Function returning the quality map of a TRI mesh
+# (0. for a degenerated triangle, 1. for an equilateral triangle)
 def getTriQualityMap(array):
     """Return a TRI quality measure map in an array.
     Usage: getTriQualityMap(array)"""
@@ -2467,8 +2484,8 @@ def getTriQualityMap(array):
     else:
         return generator.getTriQualityMap(array)
 
-# Fonction retournant les qualites min, max et mean d'un maillage TRI
-# (0. pour un triangle degenere, 1. pour un triangle equilateral)
+# Function returning the min, max and mean qualities of a TRI mesh
+# (0. for a degenerated triangle, 1. for an equilateral triangle)
 def getTriQualityStat(array):
     """Return the orthogonality stats (min, max and mean) in aTRI mesh.
     Usage: getTriQualityStat(array)"""
@@ -2479,7 +2496,7 @@ def getTriQualityStat(array):
     return (meanv10, meanv, meanv90)
 
 #------------------------------------------------------------------------------
-# Genere des pyramides ayant pour base les QUAD d'une surface donnee
+# Generates pyramids having the QUADs of a given surface as their base
 #------------------------------------------------------------------------------
 def quad2Pyra(array, hratio=1.):
     """Create a set of pyramids from a set of quads.

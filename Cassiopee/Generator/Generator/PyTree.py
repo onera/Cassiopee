@@ -364,6 +364,7 @@ def _expandLayer(o, level=0, corners=0, balancing=0):
     return None
 
 def _forceMatch(z1, z2=None, P1=None, P2=None, C1=None, C2=None, tol=-1):
+    """Force the points of zones z1 (and z2) to match the curves/surfaces C1/C2, in place."""
     a1 = C.getFields(Internal.__GridCoordinates__, z1, api=1)[0]; a2 = None
     if z2 is not None: a2 = C.getFields(Internal.__GridCoordinates__, z2, api=1)[0]
     if C1 is not None: C1 = C.getFields(Internal.__GridCoordinates__, C1, api=1)[0]
@@ -687,6 +688,7 @@ def _getVolumeMap(t, method=0):
     return C._TZGC3(t, 'centers', False, Generator.getVolumeMap, method)
 
 def getFaceCentersAndAreas(t):
+    """Return lists of face centers and face areas for each NGON zone of a mesh."""
     fcenters = []
     fareas = []
     zones = Internal.getZones(t)
@@ -709,6 +711,7 @@ def getFaceCentersAndAreas(t):
     return fcenters, fareas
 
 def getCellCenters(t, fc, fa, own=None, nei=None):
+    """Compute cell centers of a NGON mesh given face centers (fc) and areas (fa)."""
     zones = Internal.getZones(t)
     nzones = len(zones)
     centers = []
@@ -978,6 +981,7 @@ def _close(t, tol=1.e-12, rmOverlappingPts=True, rmOrphanPts=True,
            rmDuplicatedFaces=True, rmDuplicatedElts=True,
            rmDegeneratedFaces=True, rmDegeneratedElts=True,
            indices=None, status=None):
+    """Merge/close vertices and remove duplicated/orphan entities in place (internal close)."""
     fields = C.getAllFields(t, 'nodes', api=3)
     fieldsc = C.getAllFields(t, 'centers', api=3)
     fields = Generator.close(
