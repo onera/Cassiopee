@@ -317,7 +317,7 @@ def checkOutput(cmd, path='.', env=None, stderr=None):
         else: timeout = 3600.
         stdout, stderr = PROCESS.communicate(None, timeout=timeout)
 
-        returnCode = PROCESS.wait() 
+        returnCode = PROCESS.wait()
         if returnCode != 0:
             stderr += b'\nError: process FAILED (Segmentation Fault or floating point exception).'
         PROCESS = None # done!
