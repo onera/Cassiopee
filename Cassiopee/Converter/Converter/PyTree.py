@@ -6413,6 +6413,7 @@ def computeBCMatchTNC(zoneA, zoneB, gcA, gcB, varList):
 
     hook = createHook(zoneA, function='faceCenters')
     indR = identifyFaces(hook, surfA) # indice des faces dans le maillage vol.
+    freeHook(hook)
     indR = indR-1 # shift
 
     ancA, ancB, weight, isMatch = XOR.superMesh2(surfA, clipB, tol=-1.e-4, proj_on_first=True)
@@ -7937,6 +7938,7 @@ def _mergeConnectivity(z1, z2=None, boundary=0, shared=False):
 
         # we identify z2 connectivity nodes in zn
         ids = identifyNodes(hook, z2)
+        freeHook(hook)
         # We add z2 connectivities
         nodes = Internal.getNodesFromType1(z2, 'Elements_t')
         for n in nodes:
@@ -7993,11 +7995,11 @@ def _mergeConnectivity(z1, z2=None, boundary=0, shared=False):
         # Sort connectivities
         Internal._sortNodesInZone(z1)
 
-
     else: # added connectivity=boundary (subzone)
         # we identify z2 nodes in z1
         hook = createHook(z1, 'nodes')
         ids = identifyNodes(hook, z2)
+        freeHook(hook)
         z1[1] = numpy.copy(z1[1])
         #z1[1][0,2] += neb # must be suppressed to pass cgnscheck
 
@@ -8108,6 +8110,7 @@ def _mergeConnectivities(zones, boundary=0, shared=False):
                 n = Internal.createUniqueChild(zbc1, bc[0], 'BC_t', value=bc[1])
                 Internal.createUniqueChild(n, rn[0], rn[3], value=[[r0,r1]])
 
+        freeHook(hook)
         # Sort connectivities
         Internal._sortNodesInZone(z0)
 
@@ -8160,6 +8163,7 @@ def _mergeConnectivities(zones, boundary=0, shared=False):
             newc[:] = ids[oldc[:]-1]
             Internal.createUniqueChild(node, 'ElementConnectivity', 'DataArray_t',
                                        value=newc)
+        freeHook(hook)
     return None
 
 # -- mergeByEltType

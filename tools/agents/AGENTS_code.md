@@ -142,6 +142,10 @@ buildArray3.
 ### Function modification (optimization)
 You must modify the function.cpp or module.py to complete the described task.
 
+### Find cause of leaks
+Inspects proposed code to find potential leaks. Use asan if available.
+
+### 
 
 ## Installation
 To install a module, you should go in the module directory and simply type "install".
