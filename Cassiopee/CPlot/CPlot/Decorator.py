@@ -7,13 +7,35 @@ import matplotlib.pyplot as plt
 import matplotlib
 import numpy
 
-#==========================================================
+#==================================================================
+# Set the matplotlib backend to batch (Agg, no X server) or interactive (TkAgg) mode.
+#
+# IN:
+#   batch (boolean): True for batch mode, False for interactive mode
+# OUT:
+#   None
+#==================================================================
 def setBatch(batch=True):
     """Set batch mode for matplotlib."""
     if batch: matplotlib.use('Agg') # sans serveur X
     else: matplotlib.use('TkAgg') # avec serveur X
 
-#==========================================================
+#==================================================================
+# Compute the camera state and export resolution for a 2D display of a plane.
+# The view must be in the X-Y plane.
+#
+# IN:
+#   xlim (list of 2 floats): x bounds of the 2D window
+#   ylim (list of 2 floats): y bounds of the 2D window
+#   zplane (float): z position of the 2D plane
+#   ppw (int): image width in pixels
+# OUT:
+#   posCam (tuple): camera position
+#   posEye (tuple): eye position
+#   dirCam (tuple): camera direction
+#   viewAngle (float): camera vertical angle of view in degrees
+#   exportResolution (str): image resolution as "ppwxpph"
+#==================================================================
 def getInfo2DMode(xlim, ylim, zplane, ppw):
     """Toggle 2D mode for CPlot display."""
     xmin, xmax = xlim
@@ -35,9 +57,22 @@ def getInfo2DMode(xlim, ylim, zplane, ppw):
 
     return posCam, posEye, dirCam, viewAngle, exportResolution
 
-#==========================================================
+#==================================================================
+# Create a matplotlib colormap.
+#
+# IN:
+#   ctype (str): colormap type ('Blue2Red', 'Jet', 'Magma', 'Inferno', 'Viridis',
+#       'Plasma', 'Diverging', 'Greys', 'Greens', 'NiceBlue', 'BiColor', 'TriColor', 'MultiColor')
+#   colormapC1 (str or list, optional): first color for 'BiColor'/'TriColor' colormaps
+#   colormapC2 (str or list, optional): second color for 'BiColor'/'TriColor' colormaps
+#   colormapC3 (str or list, optional): third color for 'TriColor' colormaps
+#   colormapC (list, optional): list of colors for 'MultiColor' colormaps
+#   colors (list, optional): explicit list of (position, RGB) colors (overridden by ctype)
+# OUT:
+#   cmap (matplotlib colormap): the colormap
+#==================================================================
 def createColormap(ctype='Blue2Red', colormapC1=None, colormapC2=None, colormapC3=None, colormapC=None, colors=None):
-    """Create colormap."""
+    """Create a matplotlib colormap."""
 
     if ctype in ['Jet', 'Magma', 'Inferno', 'Viridis', 'Plasma', 'Diverging', 'Greys', 'Greens']:
         colors = ColorMaps.export2MatplotLib2(ColorMaps.cmapDict[ctype])
@@ -73,17 +108,37 @@ def createColormap(ctype='Blue2Red', colormapC1=None, colormapC2=None, colormapC
     cmap = matplotlib.colors.LinearSegmentedColormap.from_list(ctype, colors)
     return cmap
 
-#==========================================================
-# IN: fig: the figure
-# IN: xmin,xmax, ymin, ymax
-# IN: levels: list or numpy of levels
-# IN: cmap: color map
-# IN: levels: level of colormaps
-# IN: title: color bar title
-# IN: discrete: True if discrete color map
-#==========================================================
+#==================================================================
+# Create a color bar on an existing figure.
+#
+# IN:
+#   fig (matplotlib figure): the figure
+#   ax (matplotlib axes): the axes
+#   levels (list of 3 int/float, optional): [nlevels, vmin, vmax] of the color scale
+#       (default: current CPlot isoScale state)
+#   title (str, optional): color bar title
+#   cmap (int, str, list or None): matplotlib colormap
+#       None (current CPlot state), colormap name (str) or list of colors
+#   discrete (boolean): True for a discrete color map
+#   location (str): 'right', 'left', 'top' or 'bottom'
+#   size (str): size of the color bar (e.g. '3%')
+#   pad (float): pad between the axes and the color bar
+#   **kwargs:
+#       colormapC1 (str, optional): first color (default '#000000')
+#       colormapC2 (str, optional): second color (default '#FFFFFF')
+#       colormapC3 (str, optional): third color (default '#777777')
+#       extend (str, optional): 'neither', 'both', 'min' or 'max' (default 'neither')
+#       extendrect (boolean, optional): draw extensions as rectangles (default True)
+#       fontsize (int, optional): title font size (default 12)
+#       labelsize (int, optional): tick label size (default 10)
+#       titlepad (int, optional): title pad (default 12)
+#       labelFormat (str, optional): tick label format (default '%.2f')
+#       nticks (int, optional): number of ticks (default 5)
+# OUT:
+#   cbar (matplotlib colorbar): the color bar
+#==================================================================
 def createColorBar(fig, ax, levels=None, title=None, cmap=None, discrete=False, location='right', size='3%', pad=0.5, **kwargs):
-    """Create a color bar."""
+    """Create a color bar and add it to the existing figure."""
 
     ctype = 'Blue2Red'
     colormapC = None
@@ -165,19 +220,47 @@ def createColorBar(fig, ax, levels=None, title=None, cmap=None, discrete=False, 
     fig.subplots_adjust(wspace=0.)
     return cbar
 
-#==========================================================
-# Return a numpy image from a file
-#==========================================================
+#==================================================================
+# Read an image file and return it as a numpy array.
+#
+# IN:
+#   fileName (str): image file name
+# OUT:
+#   img (numpy array): the image
+#==================================================================
 def getImage(fileName):
     """Read image from file."""
     img = plt.imread(fileName)
     return img
 
-#==========================================================
-# Create subplot with image in it
-# IN: img: image or image file name
-# OUT: fig, ax: figure and axes
-#==========================================================
+#==================================================================
+# Create a subplot with an image in it.
+#
+# IN:
+#   img (str or numpy array): image or image file name
+#   figsize (tuple, optional): figure size in inches (default: automatic from image ratio)
+#   dpi (float, optional): figure dpi (default: automatic from image size)
+#   title (str, optional): subplot title
+#   box (boolean): True to draw axes/labels/spines, False to hide the axes
+#   xlim (list of 2 floats): x bounds (default: image extent in pixels)
+#   ylim (list of 2 floats): y bounds (default: image extent in pixels)
+#   **kwargs:
+#       fontsize (float, optional): title/label font size (default 12)
+#       labelsize (float, optional): tick label size (default 10)
+#       interpolation (str, optional): imshow interpolation (default 'none')
+#       titlepad (float, optional): title pad (default 12)
+#       xlabel (str, optional): x label (default 'x')
+#       xlabelpad (float, optional): x label pad (default 11)
+#       xticks (list, optional): x ticks (default automatic set by matplotlib)
+#       ylabel (str, optional): y label (default 'y')
+#       ylabelpad (float, optional): y label pad (default 11)
+#       yticks (list, optional): y ticks (default automatic set by matplotlib)
+#       boxColor (str, optional): axis spine color (default 'black')
+#       boxLineWidth (float, optional): axis spine line width (default 1)
+# OUT:
+#   fig (matplotlib figure): the figure
+#   ax (matplotlib axes): the axes
+#==================================================================
 def createSubPlot(img='.decorator.png', figsize=None, dpi=None, title=None, box=False, xlim=[], ylim=[], **kwargs):
     """Create a subplot figure."""
     if isinstance(img, str): img = getImage(img)
@@ -199,6 +282,8 @@ def createSubPlot(img='.decorator.png', figsize=None, dpi=None, title=None, box=
         dpi = winx/figsize[0] # automatic dpi setting based on the image actual size
 
     fig, ax = plt.subplots(figsize=figsize, dpi=dpi)
+
+    # apsect = 1: aspect ratio always respected
     ax.imshow(img, animated=True, aspect=1., extent=extent, interpolation=interpolation)
     if extent is not None: ax.set(xlim=xlim, ylim=ylim)
 
@@ -206,13 +291,16 @@ def createSubPlot(img='.decorator.png', figsize=None, dpi=None, title=None, box=
         if extent is not None: # xlim and ylim are defined
             xlabel = kwargs.get('xlabel', 'x')
             xlabelpad = kwargs.get('xlabelpad', 11.)
+            xticks = kwargs.get('xticks', None)
             ax.set_xlabel(xlabel, fontsize=fontsize, labelpad=xlabelpad)
+            if xticks is not None: ax.set_xticks(xticks)
 
             ylabel = kwargs.get('ylabel', 'y')
             ylabelpad = kwargs.get('ylabelpad', 11.)
+            yticks = kwargs.get('yticks', None)
             ax.set_ylabel(ylabel, fontsize=fontsize, labelpad=ylabelpad)
-
             ax.tick_params(which='major', labelsize=labelsize)
+            if yticks is not None: ax.set_yticks(yticks)
         else:
             boxColor = kwargs.get('boxColor', 'black')
             boxLineWidth = kwargs.get('boxLineWidth', 1.)
@@ -229,9 +317,144 @@ def createSubPlot(img='.decorator.png', figsize=None, dpi=None, title=None, box=
 
     return fig, ax
 
-#==========================================================
-# Create a text
-#==========================================================
+
+#==================================================================
+# Create an inset (zoom) in an existing subplot.
+#
+# IN:
+#   fig (matplotlib figure): the figure
+#   ax (matplotlib axes): the parent axes
+#   img (str or numpy array): image or image file name displayed in the inset
+#   xlim (list of 2 floats): x bounds of the zoomed region (default: image extent in pixels)
+#   ylim (list of 2 floats): y bounds of the zoomed region (default: image extent in pixels)
+#   size (str or float): inset width relative to the parent axes (e.g. '30%')
+#   loc (str): inset location ('upper right', 'upper left', 'lower right', 'lower left', 'center', ...)
+#   indicateZoom (boolean): True to draw the zoom indication lines
+#   adjustSubplot (boolean): True to adjust the parent subplot to entirely display the inset zoom
+#   **kwargs:
+#       interpolation (str, optional): imshow interpolation (default 'none')
+#       insetLineWidth (float, optional): inset spine and zoom (rectangle and indication lines) line width (default 1)
+#       insetColor (str, optional): inset spine and zoom color (rectangle and indication lines) (default 'k')
+#       bbox_to_anchor (tuple, optional): (x, y, width, height) anchor box in axes units (default (0.05, 0.05, 0.9, 0.9))
+#       pad (float, optional): margin used when adjustSubplot is True (default 0.05)
+# OUT:
+#   ins (matplotlib axes): the inset axes
+#==================================================================
+def _adjustFigureForInset__(fig, ax, ins, pad=0.01):
+    # Required for accurate bbox computations
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+
+    # Get fig info
+    dpi = fig.dpi
+    w, h = fig.get_size_inches()
+
+    # Inset bbox in figure units
+    bboxInset = ins.get_tightbbox(renderer)
+    xminInset, xmaxInset = bboxInset.x0/(dpi*w), bboxInset.x1/(dpi*w)
+    yminInset, ymaxInset = bboxInset.y0/(dpi*h), bboxInset.y1/(dpi*h)
+
+    # Parent ax bbox in figure units
+    bboxParent = ax.get_position()
+    xminParent, xmaxParent = bboxParent.x0, bboxParent.x1
+    yminParent, ymaxParent = bboxParent.y0, bboxParent.y1
+
+    # Relative positions of the inset within the parent
+    overLeft = (xminInset - xminParent)/(xmaxParent - xminParent)
+    overRight = (xmaxInset - xminParent)/(xmaxParent - xminParent)
+    overBottom = (yminInset - yminParent)/(ymaxParent - yminParent)
+    overTop = (ymaxInset - yminParent)/(ymaxParent - yminParent)
+
+    # Initial positions of the subplot
+    left, right = xminParent, xmaxParent
+    bottom, top = yminParent, ymaxParent
+
+    # Adjust positions with inset
+    if xminInset < pad and overLeft < 0:
+        left += (pad - xminInset)/(1 - overLeft)
+    if xmaxInset > 1 - pad and overRight > 1:
+        right -= (xmaxInset - 1 + pad)/overRight
+    if yminInset < pad and overBottom < 0:
+        bottom += (pad - yminInset)/(1 - overBottom)
+    if ymaxInset > 1 - pad and overTop > 1:
+        top -= (ymaxInset - 1 + pad)/overTop
+
+    fig.subplots_adjust(left=left, right=right, bottom=bottom, top=top)
+
+    return None
+
+def createInsetPlot(fig, ax, img='.decorator.png', xlim=[], ylim=[], size='30%', loc='upper right', indicateZoom=True, adjustSubplot=True, **kwargs):
+    """Create an inset in the active subplot."""
+    if isinstance(img, str): img = getImage(img)
+    sh = img.shape
+    winx, winy = sh[1], sh[0]
+
+    # kwargs arguments
+    interpolation = kwargs.get('interpolation', 'none')
+    insetLineWidth = kwargs.get('insetLineWidth', 1.)
+    insetColor = kwargs.get('insetColor', 'k')
+    bbox_to_anchor = kwargs.get('bbox_to_anchor', (0.05, 0.05, 0.9, 0.9)) # (x, y, width, height)
+    pad = kwargs.get('pad', 0.05)
+
+    extent = None
+    if xlim != [] and ylim != []:
+        extent = xlim+ylim
+        insetScale = (ylim[1]-ylim[0])/(xlim[1]-xlim[0]) # zoomed region aspect ratio
+    else:
+        insetScale = winy/winx # image aspect ratio
+
+    # inset axes within the parent axes
+    if isinstance(size, str):
+        if '%' in size: size = float(size.replace('%', ''))/100.
+        else: size = float(size)
+    insetWidth = size
+    insetHeight = size*insetScale
+    insetPosition = [0., 0.]
+
+    if 'upper' in loc: insetPosition[1] = (bbox_to_anchor[1]+bbox_to_anchor[3])-insetHeight
+    elif 'lower' in loc: insetPosition[1] = bbox_to_anchor[1]
+    else: insetPosition[1] = (2*bbox_to_anchor[1]+bbox_to_anchor[3])/2 - insetHeight/2.
+
+    if 'right' in loc: insetPosition[0] = (bbox_to_anchor[0]+bbox_to_anchor[2])-insetWidth
+    elif 'left' in loc: insetPosition[0] = bbox_to_anchor[0]
+    else: insetPosition[0] = (2*bbox_to_anchor[0]+bbox_to_anchor[2])/2 - insetWidth/2.
+
+    bounds = [insetPosition[0], insetPosition[1], insetWidth, insetHeight]
+    ins = ax.inset_axes(bounds)
+
+    # apsect = 1: aspect ratio always respected
+    ins.imshow(img, animated=True, aspect=1., extent=extent, interpolation=interpolation)
+    if extent is not None: ins.set(xlim=xlim, ylim=ylim)
+    ins.set(xticks=[], yticks=[])
+    for spine in ins.spines.values():
+        spine.set_linewidth(insetLineWidth)
+        spine.set_color(insetColor)
+
+    if indicateZoom and extent:
+        _, connectors = ax.indicate_inset_zoom(ins, edgecolor=insetColor, linewidth=insetLineWidth, alpha=1.)
+        for connector in connectors: connector.set_linewidth(insetLineWidth)
+
+    if adjustSubplot: _adjustFigureForInset__(fig, ax, ins, pad=pad)
+
+    return ins
+
+#==================================================================
+# Create a text in an axes (position in axes fraction coordinates).
+#
+# IN:
+#   ax (matplotlib axes): the axes
+#   posx (float): x position (axes fraction)
+#   posy (float): y position (axes fraction)
+#   text (str): the text
+#   size (float): font size
+#   color (str): text color
+#   box (boolean): True to draw a box around the text
+#   boxColor (str): box edge color
+#   boxBackColor (str): box background color
+#   **kwargs: additional ax.text arguments
+# OUT:
+#   ax (matplotlib axes): the axes
+#==================================================================
 def createText(ax, posx=0, posy=0, text='', size=20, color="black",
                box=False, boxColor="black", boxBackColor="white", **kwargs):
     """Create text."""
@@ -242,31 +465,53 @@ def createText(ax, posx=0, posy=0, text='', size=20, color="black",
                 bbox=dict(boxstyle="round, pad=0.2, rounding_size=0.02", ec=boxColor, fc=boxBackColor), **kwargs)
     return ax
 
-#==========================================================
-# Save current figure to fileName
-#==========================================================
-def savefig(fileName, pad=0., dpi='figure', **kwargs):
+#==================================================================
+# Save the current figure to a file.
+#
+# IN:
+#   fileName (str): output file name
+#   dpi (str or float): figure dpi (default 'figure')
+#   **kwargs:
+#       bbox_inches (str or None, optional): bbox_inches passed to plt.savefig
+#       pad (float, optional): pad_inches passed to plt.savefig (default 0)
+#       other keyword arguments are passed to plt.savefig
+# OUT:
+#   None
+#==================================================================
+def savefig(fileName, dpi='figure', **kwargs):
     """Save current figure in a file."""
+    bbox_inches = kwargs.get('bbox_inches', None)
+    pad = kwargs.get('pad', 0.)
     print("Write %s"%fileName)
-    plt.savefig(fileName, dpi=dpi, bbox_inches='tight', pad_inches=pad, **kwargs)
+    plt.savefig(fileName, dpi=dpi, bbox_inches=bbox_inches, pad_inches=pad, **kwargs)
 
-#==========================================================
-# Show current fig
-#==========================================================
+#==================================================================
+# Show the current figure (interactive matplotlib window).
+#==================================================================
 def show():
     """Show current figure."""
     plt.show()
 
-#==========================================================
-# Close all figures
-#==========================================================
+#==================================================================
+# Close all matplotlib figures.
+#==================================================================
 def closeAll():
     """Close all figures."""
     plt.close('all')
 
-#==============================================================
-# Change xyz (3D) to image position (written by Luis Bernardos)
-#==============================================================
+#==================================================================
+# Transform 3D coordinates to image pixel coordinates (written by Luis Bernardos).
+#
+# IN:
+#   points (list): list of 3D points
+#   win (list of 2 ints): window size in pixels (width, height)
+#   posCam (tuple): camera position
+#   posEye (tuple): eye position
+#   dirCam (tuple): camera direction
+#   viewAngle (float): camera vertical angle of view in degrees
+# OUT:
+#   pixels (list): list of [px, py] pixel positions
+#==================================================================
 def xyz2Pixel__(points, win, posCam, posEye, dirCam, viewAngle):
     """Return the two-component image-pixel positions of a set of points located in the 3D world of CPlot."""
 
@@ -334,6 +579,14 @@ def xyz2Pixel__(points, win, posCam, posEye, dirCam, viewAngle):
         pixels += [[pxP_w, pxP_h]]
     return pixels
 
+#==================================================================
+# Transform 3D coordinates to image pixel coordinates using the current CPlot camera state.
+#
+# IN:
+#   Xs (list): list of 3D points
+# OUT:
+#   pixels (list): list of [px, py] pixel positions
+#==================================================================
 def xyz2Pixel(Xs):
     """Transform 3D coordinates in pixel image coordinates for a set of points."""
     posCam = CPlot.getState("posCam")
@@ -343,9 +596,21 @@ def xyz2Pixel(Xs):
     win = CPlot.getState("win")
     return xyz2Pixel__(Xs, win, posCam, posEye, dirCam, viewAngle)
 
-#==========================================================
-# Draw an arrow. X2 is the arrow head.
-#==========================================================
+#==================================================================
+# Draw an arrow between two 3D points projected in the image.
+#
+# IN:
+#   ax (matplotlib axes): the axes
+#   X1 (list of 3 floats): arrow start (3D coordinates)
+#   X2 (list of 3 floats): arrow end / head (3D coordinates)
+#   width (float): arrow width
+#   text (str, optional): text displayed at the arrow start
+#   textSize (float): text font size
+#   shiftText (tuple of 2 floats): text shift (dx, dy) in pixels
+#   **kwargs: additional ax.arrow arguments (e.g. color)
+# OUT:
+#   ax (matplotlib axes): the axes
+#==================================================================
 def createArrow(ax, X1, X2, width=0.001, text=None, textSize=10, shiftText=(0,0), **kwargs):
     """Draw an arrow on figure."""
     poss = xyz2Pixel([X1,X2])
