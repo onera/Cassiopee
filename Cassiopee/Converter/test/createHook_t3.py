@@ -2,4 +2,8 @@
 import Converter as C
 import KCore.test as test
 
-test.stdTestA(C.createHook, 'nodes')
+def F(z):
+    hook = C.createHook(z, 'nodes')
+    C.freeHook(hook)
+
+test.stdTestA(F)

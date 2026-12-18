@@ -371,11 +371,13 @@ def divideLocalIBMZones(wall_IBM, wall_BF):
 
     hook = C.createHook(wall_IBM, 'nodes')
     ids = C.identifyNodes(hook, wall_BF)
+    C.freeHook(hook)
     ids_clean = ids[ids[:] > -1]
     ids_clean = ids_clean.tolist()
     zf_clean = T.subzone(wall_IBM,ids_clean, type='nodes')
     hook = C.createHook(wall_IBM, 'elementCenters')
     ids = C.identifyElements(hook, zf_clean)
+    C.freeHook(hook)
     ids_clean = ids[ids[:] > -1]-1
     ids_clean = ids_clean.tolist()
     zf_clean_2 = T.subzone(wall_IBM,ids_clean, type='elements')
@@ -388,6 +390,7 @@ def divideLocalIBMZones(wall_IBM, wall_BF):
     # paste solution on boundaries (Cp/Cf) with new indices
     hook = C.createHook(wall_BF, 'nodes')
     ids_clean_zf2 = C.identifyNodes(hook, zf_clean_2)
+    C.freeHook(hook)
     ids_clean_zf2 = ids_clean_zf2[ids_clean_zf2[:] > -1]-1
     ids_clean_zf2 = ids_clean_zf2.tolist()
     FS_BF = Internal.getNodeFromName(zf_clean_2,"FlowSolution")
@@ -548,6 +551,7 @@ def extractNotIBMWallFields(t, IBM_parameters, list_boundary_values_to_extract, 
 
     zbc = T.join(zbc)
     ids = C.identifyElements(hook, zbc)
+    C.freeHook(hook)
     ids = ids[ids[:] > -1]
     ids = ids.tolist()
     ids = [ids[i]-1 for i in range(len(ids))]

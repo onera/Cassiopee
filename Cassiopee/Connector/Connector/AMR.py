@@ -6,7 +6,6 @@ import Converter.Internal as Internal
 import Converter.Mpi as Cmpi
 import Connector.PyTree as X
 import Connector.IBM as X_IBM
-import Connector.Mpi as Xmpi
 import Connector.connector as connector
 import Transform.PyTree as T
 import Generator.PyTree as G
@@ -1159,7 +1158,7 @@ def _addIBCData__(t, frontIP, donorPts, wallPts, integrationPts, IBM_parameters)
                         if "IBMWall%d"%nobc in Internal.getName(bc):
                             Internal.createUniqueChild(bc, 'GridLocation', 'GridLocation_t', value='FaceCenter')
                             Internal.setName(bc, "IBMWall%d"%nobc)
-        #C.freeHook(hook)
+        C.freeHook(hook)
         for bc in Internal.getNodesFromType2(z, 'BC_t'):
             famName = Internal.getNodeFromName(bc, 'FamilyName')
             if famName is not None:
@@ -1296,7 +1295,7 @@ def _addIBC2Zone__(t, frontIP, zibc):
         ids = ids[ids[:] > -1]
         ids = ids.tolist()
         ids = [ids[i]-1 for i in range(len(ids))]
-        #C.freeHook(hook)
+        C.freeHook(hook)
         zoneIBC = T.subzone(frontIP, ids, type='elements')
         G_AMR._addBC2Zone(z, "IBMWall", "FamilySpecified:IBMWall", zoneIBC)
     return None
@@ -1314,7 +1313,7 @@ def computeSurfaceQuadraturePoints__(t, IBM_parameters, frontIP):
     ids = ids[ids[:] > -1]
     ids = ids.tolist()
     ids_IBMWall = [ids[i]-1 for i in range(len(ids))]
-    #C.freeHook(hook)
+    C.freeHook(hook)
     zf = T.subzone(f, ids_IBMWall, type='elements')
     G_AMR._addBC2Zone__(zones[0], 'IBMWall0', 'FamilySpecified:IBMWall',zf)
 

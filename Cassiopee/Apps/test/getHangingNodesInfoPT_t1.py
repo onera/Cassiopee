@@ -19,7 +19,7 @@ for z in Internal.getZones(a):
     z[0] = 'ZONE_%d'%rank
     Cmpi._setProc(z,rank)
 
-t = C.newPyTree(['Base']); t[2][1][2]=[Internal.getZones(a)[rank]]
+t = C.newPyTree(['Base']); t[2][1][2] = [Internal.getZones(a)[rank]]
 tbb = Cmpi.createBBoxTree(t)
 interDict = X.getIntersectingDomains(tbb)
 graph = Cmpi.computeGraph(tbb, type='bbox', intersectionsDict=interDict, reduction=False)
@@ -27,22 +27,22 @@ a = Internal.getZones(t)[0];#a[0]='ZONE_%d'%rank
 
 indicesFacesOrig=[]
 extFaces = P.exteriorFaces(a, indicesFacesOrig)
-extFaces[0]='extFaces_%d'%rank
-indicesFacesOrig=indicesFacesOrig[0]
+extFaces[0] = 'extFaces_%d'%rank
+indicesFacesOrig = indicesFacesOrig[0]
 # Local hanging nodes
 res = TBX.getHangingNodesInfoPara(a,extFaces, indicesFacesOrig, extFaces, indicesFacesOrig)
-dictOfHangingNodes={}
+dictOfHangingNodes = {}
 if res[0] != []:
-    dictOfHangingNodes[rank]=res
+    dictOfHangingNodes[rank] = res
 
 if NP>1:
     # Send info to opposite procs
     datas={}
     for opprank in graph[rank]:
         if opprank not in datas:
-            datas[opprank]=[[extFaces, indicesFacesOrig]]
+            datas[opprank] = [[extFaces, indicesFacesOrig]]
         else:
-            datas[opprank].append([extFaces,indicesFacesOrig])
+            datas[opprank].append([extFaces, indicesFacesOrig])
 
     destDatas=Cmpi.sendRecv(datas,graph)
     for i in destDatas:

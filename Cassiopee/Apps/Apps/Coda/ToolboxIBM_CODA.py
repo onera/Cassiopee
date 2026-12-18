@@ -754,8 +754,8 @@ def prepareOctree(t_case, t_out, vmin=5, dfarList=[], dfar=10., snears=0.01, NP=
     datas={}
     for norankopp in dictOfAbuttingSurfaces:
         zf = T.join(dictOfAbuttingSurfaces[norankopp])
-        hookVertex = C.createHook(zf,function='nodes')
-        idNodes = C.identifyNodes(hookVertex,z)
+        hookVertex = C.createHook(zf, function='nodes')
+        idNodes = C.identifyNodes(hookVertex, z)
         C.freeHook(hookVertex)
         PL = idNodes[(idNodes>-1)!=0]
         # create GC
@@ -855,6 +855,7 @@ def _addBC2ZoneLoc(z, bndName, bndType, zbc, loc='FaceCenter', zdnrName=None):
     newc = numpy.copy(oldc)
     hook = C.createHook(z, 'nodes')
     ids = C.identifyNodes(hook, zbc)
+    C.freeHook(hook)
     newc[:] = ids[oldc[:]-1]
     faceList = [i for i in range(neb)]
 
@@ -1148,10 +1149,11 @@ def EltRange2FaceCenter(z):
 def get1To1Connect(a, b, indicesFacesOrig, bopp, indicesFacesOrigOpp):
 
     b[0]='extFaces'; bopp[0] = 'extFacesOpp'
-    hookExtFaces=C.createHook(bopp,function='elementCenters')
+    hookExtFaces = C.createHook(bopp, function='elementCenters')
 
     # identify face centers
-    idFaces = C.identifyElements(hookExtFaces,b)
+    idFaces = C.identifyElements(hookExtFaces, b)
+    C.freeHook(hookExtFaces)
 
     eltType = Internal.getZoneDim(b)[3]
     if eltType == 'BAR': nfaces = 4
@@ -1224,18 +1226,19 @@ def buildQuad4QuadInfoLocal(a, b, bopp):
     shiftElt=4; nfaces = 6
 
     # identify face centers of coarse (local) zone matching with a vertex of bopp (fine)
-    hookExtFacesOpp = C.createHook(bopp,function='nodes')
-    indicesVEFOpp = C.identifyElements(hookExtFacesOpp,b) #>0: vertex 9 found (= bopp is fine and b is coarse)
+    hookExtFacesOpp = C.createHook(bopp, function='nodes')
+    indicesVEFOpp = C.identifyElements(hookExtFacesOpp, b) #>0: vertex 9 found (= bopp is fine and b is coarse)
+    C.freeHook(hookExtFacesOpp)
     # identify indices of vertices in original zone a with vertices of exterior faces of bopp
-    hookA = C.createHook(a,function='nodes')
+    hookA = C.createHook(a, function='nodes')
     indicesVertexA = C.identifyNodes(hookA, bopp)
-
+    C.freeHook(hookA)
     cnExtFaceOpp = Internal.getNodeFromType(bopp,'Elements_t')
     cnExtFaceOpp = Internal.getNodeFromName(cnExtFaceOpp,'ElementConnectivity')
     cnExtFaceOpp = Internal.getValue(cnExtFaceOpp)
     sizeCNExtFaceOpp = cnExtFaceOpp.shape[0]
 
-    Q4QArray=[]
+    Q4QArray = []
     for noEltEF in range(len(indicesVEFOpp)):
         indVertexEF = indicesVEFOpp[noEltEF] # starts at 1
         if indVertexEF !=-1:
@@ -1549,16 +1552,17 @@ def _snearFactor(t, factor=1.):
 # indicesFacesOrig start at 1
 def getHangingNodesInfoPara(a, b, indicesFacesOrig, bopp, indicesFacesOrigOpp):
     b[0]='extFaces'; bopp[0] = 'extFacesOpp'
-    hookExtFacesOpp=C.createHook(bopp,function='nodes')
+    hookExtFacesOpp = C.createHook(bopp, function='nodes')
     # identify face centers of coarse (local) zone matching with a vertex of bopp (fine)
-    HN = C.identifyElements(hookExtFacesOpp,b)
+    HN = C.identifyElements(hookExtFacesOpp, b)
+    C.freeHook(hookExtFacesOpp)
     cnExtFaceOpp = Internal.getNodeFromType(bopp,'Elements_t')
     cnExtFaceOpp = Internal.getNodeFromName(cnExtFaceOpp,'ElementConnectivity')
     cnExtFaceOpp = Internal.getValue(cnExtFaceOpp)
     sizeCNExtFaceOpp = cnExtFaceOpp.shape[0]
     eltType = Internal.getZoneDim(b)[3]
     if eltType == 'BAR': shiftElt=2; nfaces = 4
-    else: shiftElt=4; nfaces = 6
+    else: shiftElt = 4; nfaces = 6
 
     # loop on face centers of coarse zone (local b zone)
     HN_COARSE=[]; HN_FINE1=[]; HN_FINE2=[]; HN_FINE3=[]; HN_FINE4=[]
@@ -1748,6 +1752,7 @@ def _mergeConnectivityLoc(z1, z2, boundary=0, shared=False):
 
         # Tri des connectivites
         Internal._sortNodesInZone(z1)
+        C.freeHook(hook)
 
     elif boundary == 0 and shared: # connectivite ajoutee=volumique shared
         # on cree des nouveaux noeuds connectivites dans z1
@@ -1783,6 +1788,7 @@ def _mergeConnectivityLoc(z1, z2, boundary=0, shared=False):
         z1ext = P.exteriorFaces(z1)
         hook = C.createHook(z1ext, 'centers')
         ids = C.identifyNodes(hook, z2)
+        C.freeHook(hook)
         ids = ids[ids[:]>-1]
         neb = ids.shape[0]
 
@@ -1827,7 +1833,6 @@ def _addBC2UnstructZoneLoc__(z, bndName, bndType, wrange=[],
         hook = C.createHook(z, function='nodes')
         pointList = C.identifyNodes(hook, subzone)
         C.freeHook(hook)
-
 
     if bndType1 == 'BCMatch' or bndType1 == 'Abutting1to1':
         if (zoneDonor == [] or

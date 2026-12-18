@@ -18,6 +18,7 @@ a[1][2,:] += pert_z
 b[1][:,:] = a[1][:,:]
 hook = C.createHook(a, function='faceCenters')
 faces = C.identifyFaces(hook,b,tol=eps)
+C.freeHook(hook)
 ret = faces[faces<0].shape[0]
 #if ret>0: print '1. identifyFaces (Struct) FAILED: FPU is not correct [Struct/FACES]. Check compilation options.'
 
@@ -33,6 +34,7 @@ a[1][2,:] += pert_z
 b[1][:,:] = a[1][:,:]
 hook = C.createHook(a, function='faceCenters')
 faces = C.identifyFaces(hook,b,tol=eps)
+C.freeHook(hook)
 ret = faces[faces<0].shape[0]
 #if ret>0: print 'identifyFaces (BE) FAILED: FPU is not correct [BE/FACES]. Check compilation options.'
 
@@ -45,6 +47,6 @@ a[1][0,:] += pert_x; a[1][1,:] += pert_y; a[1][2,:] += pert_z
 b = a[:]
 hook = C.createHook(a, function='faceCenters')
 faces = C.identifyFaces(hook,b,tol=eps)
+C.freeHook(hook)
 ret = faces[faces<0].shape[0]
 #if ret >0: print 'identifyFaces (NGON) FAILED: FPU is not correct [NGON/FACES]. Check compilation options.'
-print('done.')

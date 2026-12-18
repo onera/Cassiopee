@@ -265,7 +265,7 @@ def checkEnvironment():
 
 #==============================================================================
 # Simulate check_output since it doesn't exist for early version of python
-# Retourne le resultat de cmd comme une string
+# Return the result of cmd as a string
 #==============================================================================
 def checkOutput(cmd, path='.', env=None, stderr=None):
     global PROCESS
@@ -317,7 +317,8 @@ def checkOutput(cmd, path='.', env=None, stderr=None):
         else: timeout = 3600.
         stdout, stderr = PROCESS.communicate(None, timeout=timeout)
 
-        if PROCESS.wait() != 0:
+        returnCode = PROCESS.wait() 
+        if returnCode != 0:
             stderr += b'\nError: process FAILED (Segmentation Fault or floating point exception).'
         PROCESS = None # done!
         return stdout+stderr
