@@ -199,6 +199,8 @@ def createSubPlot(img='.decorator.png', figsize=None, dpi=None, title=None, box=
         dpi = winx/figsize[0] # automatic dpi setting based on the image actual size
 
     fig, ax = plt.subplots(figsize=figsize, dpi=dpi)
+
+    # apsect = 1: aspect ratio always respected
     ax.imshow(img, animated=True, aspect=1., extent=extent, interpolation=interpolation)
     if extent is not None: ax.set(xlim=xlim, ylim=ylim)
 
@@ -206,13 +208,16 @@ def createSubPlot(img='.decorator.png', figsize=None, dpi=None, title=None, box=
         if extent is not None: # xlim and ylim are defined
             xlabel = kwargs.get('xlabel', 'x')
             xlabelpad = kwargs.get('xlabelpad', 11.)
+            xticks = kwargs.get('xticks', None)
             ax.set_xlabel(xlabel, fontsize=fontsize, labelpad=xlabelpad)
+            if xticks is not None: ax.set_xticks(xticks)
 
             ylabel = kwargs.get('ylabel', 'y')
             ylabelpad = kwargs.get('ylabelpad', 11.)
+            yticks = kwargs.get('yticks', None)
             ax.set_ylabel(ylabel, fontsize=fontsize, labelpad=ylabelpad)
-
             ax.tick_params(which='major', labelsize=labelsize)
+            if yticks is not None: ax.set_yticks(yticks)
         else:
             boxColor = kwargs.get('boxColor', 'black')
             boxLineWidth = kwargs.get('boxLineWidth', 1.)
@@ -230,6 +235,97 @@ def createSubPlot(img='.decorator.png', figsize=None, dpi=None, title=None, box=
     return fig, ax
 
 #==========================================================
+# Create inset in active subplot
+#==========================================================
+def _adjustFigureForInset__(fig, ax, ins, pad=0.01):
+    # Required for accurate bbox computations
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+
+    # Get fig info
+    dpi = fig.dpi
+    w, h = fig.get_size_inches()
+
+    # Inset bbox in figure units
+    bboxInset = ins.get_tightbbox(renderer)
+    xminInset, xmaxInset = bboxInset.x0/(dpi*w), bboxInset.x1/(dpi*w)
+    yminInset, ymaxInset = bboxInset.y0/(dpi*h), bboxInset.y1/(dpi*h)
+
+    # Parent ax bbox in figure units
+    bboxParent = ax.get_position()
+    xminParent, xmaxParent = bboxParent.x0, bboxParent.x1
+    yminParent, ymaxParent = bboxParent.y0, bboxParent.y1
+
+    # Relative positions of the inset within the parent
+    overLeft = (xminInset - xminParent)/(xmaxParent - xminParent)
+    overRight = (xmaxInset - xminParent)/(xmaxParent - xminParent)
+    overBottom = (yminInset - yminParent)/(ymaxParent - yminParent)
+    overTop = (ymaxInset - yminParent)/(ymaxParent - yminParent)
+
+    # Initial positions of the subplot
+    left, right = xminParent, xmaxParent
+    bottom, top = yminParent, ymaxParent
+
+    # Adjust positions with inset
+    if xminInset < pad and overLeft < 0:
+        left += (pad - xminInset)/(1 - overLeft)
+    if xmaxInset > 1 - pad and overRight > 1:
+        right -= (xmaxInset - 1 + pad)/overRight
+    if yminInset < pad and overBottom < 0:
+        bottom += (pad - yminInset)/(1 - overBottom)
+    if ymaxInset > 1 - pad and overTop > 1:
+        top -= (ymaxInset - 1 + pad)/overTop
+
+    fig.subplots_adjust(left=left, right=right, bottom=bottom, top=top)
+
+    return None
+
+def createInsetPlot(fig, ax, img='.decorator.png', xlim=[], ylim=[], size=0.3, loc='upper right', indicateZoom=True, adjustSubplot=True, **kwargs):
+    if isinstance(img, str): img = getImage(img)
+
+    # kwargs arguments
+    interpolation = kwargs.get('interpolation', 'none')
+    insetLineWidth = kwargs.get('insetLineWidth', 1.)
+    insetColor = kwargs.get('insetColor', 'k')
+    bbox_to_anchor = kwargs.get('bbox_to_anchor', (0.05, 0.05, 0.9, 0.9)) # (x, y, width, height)
+    pad = kwargs.get('pad', 0.05)
+
+    extent = xlim+ylim
+
+    # inset axes within the parent axes
+    insetScale = (ylim[1]-ylim[0])/(xlim[1]-xlim[0])
+    insetWidth = size
+    insetHeight = size*insetScale
+    insetPosition = [0.05, 0.05]
+    
+    if 'upper' in loc: insetPosition[1] = (bbox_to_anchor[1]+bbox_to_anchor[3])-insetHeight
+    elif 'lower' in loc: insetPosition[1] = bbox_to_anchor[1]
+    else: insetPosition[1] = (2*bbox_to_anchor[1]+bbox_to_anchor[3])/2 - insetHeight/2.
+
+    if 'right' in loc: insetPosition[0] = (bbox_to_anchor[0]+bbox_to_anchor[2])-insetWidth
+    elif 'left' in loc: insetPosition[0] = bbox_to_anchor[0]
+    else: insetPosition[0] = (2*bbox_to_anchor[0]+bbox_to_anchor[2])/2 - insetWidth/2.
+
+    bounds = [insetPosition[0], insetPosition[1], insetWidth, insetHeight]
+    ins = ax.inset_axes(bounds)
+
+    # apsect = 1: aspect ratio always respected
+    ins.imshow(img, animated=True, aspect=1., extent=extent, interpolation=interpolation)
+    ins.set(xlim=xlim, ylim=ylim)
+    ins.set(xticks=[], yticks=[])
+    for spine in ins.spines.values():
+        spine.set_linewidth(insetLineWidth)
+        spine.set_color(insetColor)
+
+    if indicateZoom:
+        _, connectors = ax.indicate_inset_zoom(ins, edgecolor=insetColor, linewidth=insetLineWidth, alpha=1.)
+        for connector in connectors: connector.set_linewidth(insetLineWidth)
+
+    if adjustSubplot: _adjustFigureForInset__(fig, ax, ins, pad=pad)
+
+    return ins
+
+#==========================================================
 # Create a text
 #==========================================================
 def createText(ax, posx=0, posy=0, text='', size=20, color="black",
@@ -245,10 +341,12 @@ def createText(ax, posx=0, posy=0, text='', size=20, color="black",
 #==========================================================
 # Save current figure to fileName
 #==========================================================
-def savefig(fileName, pad=0., dpi='figure', **kwargs):
+def savefig(fileName, dpi='figure', **kwargs):
     """Save current figure in a file."""
+    bbox_inches = kwargs.get('bbox_inches', None)
+    pad = kwargs.get('pad', 0.)
     print("Write %s"%fileName)
-    plt.savefig(fileName, dpi=dpi, bbox_inches='tight', pad_inches=pad, **kwargs)
+    plt.savefig(fileName, dpi=dpi, bbox_inches=bbox_inches, pad_inches=pad, **kwargs)
 
 #==========================================================
 # Show current fig
