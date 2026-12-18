@@ -94,8 +94,8 @@ K_SEARCH::KdTree<CoordArrayType>::KdTree(const coord_access_type& posAcc,
 template <typename CoordArrayType>
 void K_SEARCH::KdTree<CoordArrayType>::clear()
 {
-  _tree_sz   = 0;
-  _dim       = _posAcc.stride();
+  _tree_sz = 0;
+  _dim = _posAcc.stride();
 
   //size_type none = IDX_NONE;
   _tree.clear();

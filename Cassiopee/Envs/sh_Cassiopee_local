@@ -544,6 +544,48 @@ elif [ "$MAC" = "juno_coda" ]; then
     export SLURM_CONF_SERVER=10.33.131.11:6817
     unset OMP_PLACES
 
+elif [ "$MAC" = "juno_coda3" ]; then
+#----------------------------- juno coda --------------------------------------
+    export ELSAPROD=juno_coda3
+    export ELSAPROD=$ELSAPROD$EXT
+    # Nbre de threads
+    export OMP_NUM_THREADS=48
+    source /opt/tools/Modules/init/bash
+    module purge
+
+    module load occt/7.6.1-gnu831
+    module load socle-fs/light-gnu1210_openmpi405_np2
+    module use /stck/rhea/socle_juno_ompi4_gcc12_py312_np2/modules/linux-rocky8-x86_64_v3
+    module load scons/4.9.1-gnu12.1.0
+    source /tmp_user/juno/rhea/coda_modules/expose_modules.sh 2026.09
+    #module load fsdm
+    #module load fsoversetblanking
+    #module load coda
+    #module load fsui-coda
+    #module load fszoltanintegration
+    #module load fsui-coda-plugin-coda-coupling
+    #module load fsgridvelocity
+    
+    export CODAL=/stck/benoit/CODA/Dist
+    export CODA_HOME=$CODAL/coda
+    export PROD_PATH=$CODAL/fsdm/bin:$CODAL/coda/bin:$PATH:$CODAL/fsui/bin
+    export PROD_LD_LIBRARY_PATH=$CODAL/fsdm/lib64:$CODAL/coda/lib64:$CODAL/fsui/lib:$CODAL/spliss/lib64
+    export PROD_PYTHONPATH=$CODAL/fsdm/lib/python3.12/site-packages:$CODAL/coda/lib/python3.12/site-packages:$CODAL/fsui/lib/python3.12/site-packages
+
+    # tucanos, pytmesh, sympy
+    # pip install --prefix=$CASSIOPEE/Dist/bin/juno_coda3 .
+    
+    export PYTHONEXE=python3
+    export PRODMODE=3
+    export PIP_DISABLE_PIP_VERSION_CHECK=1
+    export XMODIFIERS="@im=none"
+    export ASAN_OPTIONS=verify_asan_link_order=false:handle_abort=1
+    export LSAN_OPTIONS=suppressions="$INSTALLPATH/$ELSAPROD"/asan.supp:print_suppressions=0
+    export ASAN_LIB=/opt/tools/gcc/12.1.0-gnu850/lib64/libasan.so
+    unset $(env | grep SLURM | cut -d'=' -f 1)
+    export SLURM_CONF_SERVER=10.33.131.11:6817
+    unset OMP_PLACES
+    
 elif [ "$MAC" = "juno_sonics" ]; then
 #-------------------------------- juno_sonics ---------------------------------
     export ELSAPROD=juno_sonics

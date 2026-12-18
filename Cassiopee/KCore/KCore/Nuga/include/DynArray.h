@@ -963,9 +963,9 @@ Design
     vals.clear();
     E_Int v;
 
-    for (size_type i = 0; i<_cols; ++i)
+    for (size_type i = 0; i < _cols; ++i)
     {
-      for (size_type j = 0; j<_rows; ++j)
+      for (size_type j = 0; j < _rows; ++j)
       {
         v = *(_data + i * _rowsMax + j);
         if (v != IDX_NONE) vals.insert(v);

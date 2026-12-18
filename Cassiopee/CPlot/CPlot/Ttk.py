@@ -147,9 +147,9 @@ def createStyles(GENERALFONT, FRAMEFONT):
     # Green bg button
     style.configure("GREEN.TButton", foreground='#117864')
     # Entry style
-    style.configure("CUSTOM.TEntry", fieldbackgroud=BACKGROUNDCOLOR, foreground=FOREGROUNDCOLOR)
+    style.configure("CUSTOM.TEntry", fieldbackground=BACKGROUNDCOLOR, foreground=FOREGROUNDCOLOR)
     # Text style
-    style.configure("CUSTOM.TText", fieldbackgroud=BACKGROUNDCOLOR, foreground=FOREGROUNDCOLOR)
+    style.configure("CUSTOM.TText", fieldbackground=BACKGROUNDCOLOR, foreground=FOREGROUNDCOLOR)
 
 #===========================================================
 # Set global style and create specific styles

@@ -50,7 +50,7 @@ namespace NUGA
     }
     catch (T* s)
     {
-      std::cout << "Memory problem in DynArray : " << s << std::endl;
+      std::cout << "Memory problem in DynArray: " << s << std::endl;
     }
 
     return nullptr;
@@ -73,7 +73,7 @@ namespace NUGA
     }
     catch (T* s)
     {
-      std::cout << "Memory problem in DynArray : " << s << std::endl;
+      std::cout << "Memory problem in DynArray: " << s << std::endl;
     }
 
     return nullptr;

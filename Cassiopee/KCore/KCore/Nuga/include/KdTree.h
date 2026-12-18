@@ -55,7 +55,7 @@ class KdTree {
 	   E_Float tolerance=EPSILON, bool use_omp=false);
 
     /// Destructor.
-    ~KdTree(){};
+    ~KdTree(){ };
 
     void build(std::vector<size_type>* indices=nullptr, E_Float tolerance=EPSILON);
 
@@ -139,13 +139,13 @@ class KdTree {
     tree_array_type	_tree;
 
     /// current tree size
-    size_type       _tree_sz;
+    size_type _tree_sz;
 
     /// dimension (nb of coordinates)
-    size_type       _dim;
+    size_type _dim;
 
     /// tolerance
-    E_Float         _tolerance;
+    E_Float _tolerance;
 
     /// to extract the coordinates.
     mutable E_Float _Xn[3], _mB[3], _MB[3];

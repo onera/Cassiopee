@@ -23,7 +23,7 @@ PLOT_CHOICES = [
 
 
 def plotSurfaceQuantities():
-    """Plot Cp, Cf, and y+"""
+    """Plot Cp, Cf, and y+ on walls."""
     configDict = utils.loadConfig()
     runData = utils.readConfigDict(".runData.json")
     complexity = utils.getMaxComplexity(configDict=configDict)
@@ -64,8 +64,9 @@ def plotSurfaceQuantities():
         )
         CPlot.setWindowTitle(f"{complexity:d}K - {subcycle:d}", "")
     else:
-        intrados = Internal.getNodeFromName(a, "wall0")
+        intrados = Internal.getNodesFromName(a, "wall*")
         intrados = C.center2Node(intrados, "FlowSolution#Centers")
+        intrados = T.join(intrados)
         intrados = P.exteriorFaces(intrados)
         intrados = T.splitConnexity(intrados)
         intrados = Internal.getZones(intrados)[0]
@@ -191,7 +192,7 @@ def plotMesh():
     return None
 
 def plotResiduals():
-    """Plot residuals"""
+    """Plot residuals."""
     configDict = utils.loadConfig()
     runData = utils.readConfigDict(".runData.json")
     complexity, subcycle = utils.getComplexityList(configDict=configDict)
