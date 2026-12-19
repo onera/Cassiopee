@@ -2,4 +2,8 @@
 import Converter as C
 import KCore.test as test
 
-test.stdTestA(C.createHook, 'elementCenters')
+def F(z):
+    hook = C.createHook(z, 'elementCenters')
+    C.freeHook(hook)
+
+test.stdTestA(F)

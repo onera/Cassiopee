@@ -79,6 +79,8 @@ cat > "$INSTALLPATH"/asan.supp <<EOF
 leak:libOSMesa.so.*
 leak:libopen-pal.so.*
 leak:libopen-rte.so.*
+leak:libmpi.so.*
+leak:libpmix.so.*
 leak:libc.so.*
 leak:libstdc++.so.*
 leak:libTKernel.so.*

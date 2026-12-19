@@ -1530,14 +1530,13 @@ def _createBCNearMatch__(a_hexa, bcnearmatch):
         f = P.exteriorFaces(z[0])
         hook = C.createHook(f, "elementCenters")
         ids = C.identifyElements(hook, bcnearmatch, tol=__TOL__)
-
+        C.freeHook(hook)
         ids = ids[ids[:] > -1]
         ids = ids.tolist()
         ids = [ids[i]-1 for i in range(len(ids))]
         if len(ids)>0:
             zf = T.subzone(f,ids, type='elements')
             _addBC2Zone__(z[0], "QuadNQuad", "FamilySpecified:QuadNQuad", zf)
-        C.freeHook(hook)
     return None
 
 def _createBCStandard__(a_hexa, a):
@@ -1575,11 +1574,12 @@ def _addBC2Zone__(z, bndName, bndType, zbc):
     newc = numpy.copy(oldc)
     hook = C.createHook(z, 'nodes')
     ids = C.identifyNodes(hook, zbc)
+    C.freeHook(hook)
     newc[:] = ids[oldc[:]-1]
     Internal.createUniqueChild(node, 'ElementConnectivity', 'DataArray_t', value=newc)
 
     zoneBC = Internal.createUniqueChild(z, 'ZoneBC', 'ZoneBC_t')
-    if len(s)==1:
+    if len(s) == 1:
         info = Internal.createChild(zoneBC, bndName, 'BC_t', value=bndType)
     else: # familyspecified
         info = Internal.createChild(zoneBC, bndName, 'BC_t', value=bndType1)
