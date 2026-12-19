@@ -408,11 +408,15 @@ def createInsetPlot(fig, ax, img='.decorator.png', xlim=[], ylim=[], size='30%',
         if '%' in size: size = float(size.replace('%', ''))/100.
         else: size = float(size)
     insetWidth = size
-    insetHeight = size*insetScale
+    pos = ax.get_position()
+    axWidth, axHeight = pos.width, pos.height
+    figWidth, figHeight = fig.get_size_inches()
+    parentAspect = (axWidth*figWidth)/(axHeight*figHeight)
+    insetHeight = size*insetScale*parentAspect
     insetPosition = [0., 0.]
 
-    if 'upper' in loc: insetPosition[1] = (bbox_to_anchor[1]+bbox_to_anchor[3])-insetHeight
-    elif 'lower' in loc: insetPosition[1] = bbox_to_anchor[1]
+    if 'upper' in loc or 'top' in loc: insetPosition[1] = (bbox_to_anchor[1]+bbox_to_anchor[3])-insetHeight
+    elif 'lower' in loc or 'bottom' in loc: insetPosition[1] = bbox_to_anchor[1]
     else: insetPosition[1] = (2*bbox_to_anchor[1]+bbox_to_anchor[3])/2 - insetHeight/2.
 
     if 'right' in loc: insetPosition[0] = (bbox_to_anchor[0]+bbox_to_anchor[2])-insetWidth
