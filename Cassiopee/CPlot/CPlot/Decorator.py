@@ -471,19 +471,19 @@ def createText(ax, posx=0, posy=0, text='', size=20, color="black",
 # IN:
 #   fileName (str): output file name
 #   dpi (str or float): figure dpi (default 'figure')
-#   **kwargs:
-#       bbox_inches (str or None, optional): bbox_inches passed to plt.savefig
-#       pad (float, optional): pad_inches passed to plt.savefig (default 0)
-#       other keyword arguments are passed to plt.savefig
+#   tightLayout (boolean): True to save a tight bbox of the figure
+#   pad (float): Amount of padding in inches around the figure when tightLayout is True.
 # OUT:
 #   None
 #==================================================================
-def savefig(fileName, dpi='figure', **kwargs):
+def savefig(fileName, dpi='figure', tightLayout=False, pad=0.):
     """Save current figure in a file."""
-    bbox_inches = kwargs.get('bbox_inches', None)
-    pad = kwargs.get('pad', 0.)
+    bbox_inches = None
+    if tightLayout:
+        print("Info: tightLayout option activated. The figure size will be modified.")
+        bbox_inches = 'tight'
     print("Write %s"%fileName)
-    plt.savefig(fileName, dpi=dpi, bbox_inches=bbox_inches, pad_inches=pad, **kwargs)
+    plt.savefig(fileName, dpi=dpi, bbox_inches=bbox_inches, pad_inches=pad)
 
 #==================================================================
 # Show the current figure (interactive matplotlib window).
