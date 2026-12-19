@@ -28,21 +28,27 @@ ok, libs, paths = Dist.checkCppLibs()
 libraryDirs += paths
 libraries += libs
 
-ADDITIONALCFLAGS = [
-    "-DZFP_INT64='long long'",
-    "-DZFP_INT64_SUFFIX='ll'",
-    "-DZFP_UINT64='unsigned long long'",
-    "-DZFP_UINT64_SUFFIX='ull'"
-]
+ADDITIONALCFLAGS = []
+if Dist.getFromConfigDict("ZFP", False):
+    ADDITIONALCFLAGS += [
+        "-DZFP_INT64='long long'",
+        "-DZFP_INT64_SUFFIX='ll'",
+        "-DZFP_UINT64='unsigned long long'",
+        "-DZFP_UINT64_SUFFIX='ull'"
+    ]
 # Attention a renommer Compressor/zstd/common/bitstream.h en zstd_bitstream.h
-addIncludes = ["Compressor/zstd", "Compressor/zstd/common"]
-addIncludes += ["Compressor/sz/include"]
-addIncludes += ["Compressor/zfp/include"]
+addIncludes = []
+if Dist.getFromConfigDict("ZSTD", False):
+    addIncludes += ["Compressor/zstd", "Compressor/zstd/common"]
+if Dist.getFromConfigDict("SZ", False):
+    addIncludes += ["Compressor/sz/include"]
+if Dist.getFromConfigDict("ZFP", False):
+    addIncludes += ["Compressor/zfp/include"]
 
 # Env
 env = Dist.createSConsEnvironment(
     module="Compressor",
-    f77compiler=Dist.getf77Compiler(),
+    f77compiler=Dist.getCompiler("f77"),
     includeDirs=includeDirs,
     libraryDirs=libraryDirs,
     libraries=libraries
@@ -53,16 +59,25 @@ env.Append(CXXFLAGS=ADDITIONALCFLAGS)
 
 #==============================================================================
 
-import srcs
-myMod = env.StaticLibrary('compressor', srcs.cpp_srcs)
-myMod2 = env.StaticLibrary('kzstd', srcs.zstd_srcs)
-myMod3 = env.StaticLibrary('ksz', srcs.sz_srcs)
-myMod4 = env.StaticLibrary('kzfp', srcs.zfp_srcs)
-
 modDir = 'build/'+prod
-dp1 = env.Install(modDir, myMod)
-dp3 = env.Install(modDir, myMod2)
-dp4 = env.Install(modDir, myMod3)
-dp5 = env.Install(modDir, myMod4)
-
-env.Alias(target="install", source=[dp1,dp3,dp4,dp5])
+dps = []
+srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "Compressor", "srcs.json")
+srcs = Dist.readSourceFiles(srcfile)
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp", grouped=False)
+base_srcs = cpp_srcs.pop("base", [])
+if base_srcs:
+    myMod = env.StaticLibrary('compressor', base_srcs)
+    dps.append(env.Install(modDir, myMod))
+zstd_srcs = cpp_srcs.pop("zstd", [])
+if Dist.getFromConfigDict("ZSTD", False) and zstd_srcs:
+    myMod2 = env.StaticLibrary('kzstd', zstd_srcs)
+    dps.append(env.Install(modDir, myMod2))
+sz_srcs = cpp_srcs.pop("sz", [])
+if Dist.getFromConfigDict("SZ", False) and sz_srcs:
+    myMod3 = env.StaticLibrary('ksz', sz_srcs)
+    dps.append(env.Install(modDir, myMod3))
+zfp_srcs = cpp_srcs.pop("zfp", [])
+if Dist.getFromConfigDict("ZFP", False) and zfp_srcs:
+    myMod4 = env.StaticLibrary('kzfp', zfp_srcs)
+    dps.append(env.Install(modDir, myMod4))
+env.Alias(target="install", source=dps)

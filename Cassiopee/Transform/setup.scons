@@ -36,19 +36,21 @@ libraries += libs
 # Env
 env = Dist.createSConsEnvironment(
     module="Transform",
-    f77compiler=Dist.getf77Compiler(),
+    f77compiler=Dist.getCompiler("f77"),
     includeDirs=includeDirs,
     libraryDirs=libraryDirs,
     libraries=libraries
 )
 
-import srcs
+srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "Transform", "srcs.json")
+srcs = Dist.readSourceFiles(srcfile)
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
 env = Dist.createFortranBuilder(env, [kcoreIncDir])
-ppf = Dist.createFortranFiles(env, srcs)
+ppf = Dist.createFortranFilesNew(env, srcs)
 
 #==============================================================================
 
-myMod = env.StaticLibrary('transform', source=srcs.cpp_srcs+ppf)
+myMod = env.StaticLibrary('transform', source=cpp_srcs+ppf)
 modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
 env.Alias(target="install", source=[dp1])

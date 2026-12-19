@@ -10,16 +10,7 @@ import os
 import shutil
 from setuptools import setup
 from setuptools.command.build_py import build_py
-from importlib.util import spec_from_file_location, module_from_spec
 import KCore.Dist as Dist
-
-def loadModuleFromPath(modname):
-    # Load a Python file by filesystem path (PEP-517 isolated build requirement)
-    helper = os.path.join(os.path.dirname(__file__), modname + ".py")
-    spec = spec_from_file_location(modname, helper)
-    mod = module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 class build_py_copy_scons(build_py):
     folders = ("themes", "Shaders")
@@ -67,8 +58,7 @@ libraryDirs += paths
 libraries += libs
 
 # Test if MPEG exists
-srcs = loadModuleFromPath('srcs')
-if srcs.MPEG:
+if Dist.getFromConfigDict("MPEG", False):
     mpeg, mpegIncDir, mpegLib = Dist.checkMpeg()
     if mpeg:
         libraries += ["avcodec", "avutil"]
@@ -112,7 +102,7 @@ if mpi:
 
 extensionsList = []
 if isGL:
-    shadersDir1 = srcs.getShadersDir(srcs.SHADERS1)
+    shadersDir1 = Dist.getShadersDir("OpenGL")
     extensionsList += Dist.createExtension(
         name="CPlot.cplot",
         includeDirs=[shadersDir1] + includeDirs,
@@ -122,7 +112,7 @@ if isGL:
     )
 
 if OSMesa:
-    shadersDir2 = srcs.getShadersDir(srcs.SHADERS2)
+    shadersDir2 = Dist.getShadersDir("OSMesa")
     extensionsList += Dist.createExtension(
         name="CPlot.cplotOSMesa",
         includeDirs=[shadersDir2] + includeDirs + [OSMesaIncDir],

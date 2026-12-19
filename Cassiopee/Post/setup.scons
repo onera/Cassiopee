@@ -8,7 +8,7 @@
 import os
 import KCore.Dist as Dist
 
-Cppcompiler = Dist.getCppCompiler()
+Cppcompiler = Dist.getCompiler("Cpp")
 additionalIncludePaths = Dist.getAdditionalIncludePaths()
 
 # Python 
@@ -39,7 +39,7 @@ libraries += libs
 f90compiler = Dist.getFromConfigDict("f90compiler", "gfortran")
 env = Dist.createSConsEnvironment(
     module="Post",
-    f77compiler=Dist.getf77Compiler(),
+    f77compiler=Dist.getCompiler("f77"),
     f90compiler=f90compiler,
     f95compiler=f90compiler,
     includeDirs=includeDirs,
@@ -49,21 +49,23 @@ env = Dist.createSConsEnvironment(
 
 #==============================================================================
 
-import srcs
+srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "Post", "srcs.json")
+srcs = Dist.readSourceFiles(srcfile)
 env = Dist.createFortranBuilder(env, [kcoreIncDir])
-ppf = Dist.createFortranFiles(env, srcs)
+ppf = Dist.createFortranFilesNew(env, srcs)
 
 # Optimisation en -O1 pour les fichiers de stream2
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
 cppOpts = Dist.getCppArgs()
 if Cppcompiler.startswith('icc') or Cppcompiler.startswith('icpc') or Cppcompiler.startswith('icx'):
     flags = ''
     for i in cppOpts:
         if i[0:2] != '-O' and i[0:9] != '-fp-model': flags += i+' '
     flags += '-fp-model=strict -O1'
-    for i, v in enumerate(srcs.cpp_srcs):
+    for i, v in enumerate(cpp_srcs):
        	if 'Stream2/' in v:
            #print('altering', v, flags)
-           srcs.cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
+           cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
 elif Cppcompiler.startswith('clang') or Cppcompiler.startswith('clang++') or \
     Cppcompiler.startswith('gcc') or Cppcompiler.startswith('g++') or Cppcompiler == 'x86_64-w64-mingw32-gcc':
     # gcc/clang: disable FMA contraction (breaks exact predicates on ARM64)
@@ -71,14 +73,14 @@ elif Cppcompiler.startswith('clang') or Cppcompiler.startswith('clang++') or \
     for i in cppOpts:
         if i[0:2] != '-O': flags += i+' '
     flags += '-ffp-contract=off -O1'
-    for i, v in enumerate(srcs.cpp_srcs):
+    for i, v in enumerate(cpp_srcs):
         if 'Stream2/' in v:
            #print('altering', v, flags)
-           srcs.cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
+           cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
 
 #==============================================================================
 
-myMod = env.StaticLibrary('post', srcs.cpp_srcs+ppf)
+myMod = env.StaticLibrary('post', cpp_srcs+ppf)
 modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
 env.Alias(target="install", source=[dp1])
@@ -93,7 +95,7 @@ if adolc:
     env2 = env.Clone()
     env2.Replace(CFLAGS=Dist.getCArgs()+["-DE_ADOLC", "-DE_ADOUBLE"])
     env2.Replace(CXXFLAGS=Dist.getCppArgs()+["-DE_ADOLC", "-DE_ADOUBLE"])
-    myMod2 = env.StaticLibrary('dpost', srcs.adolc_srcs)
+    myMod2 = env.StaticLibrary('dpost', srcs["cpp"].get("adolc", []))
     dp2 = env.Install(modDir, myMod2)
     env.Alias(target="install", source=[dp1,dp2])
 else:

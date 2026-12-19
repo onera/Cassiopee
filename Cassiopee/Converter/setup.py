@@ -8,16 +8,7 @@
 #=============================================================================
 import os
 from setuptools import setup
-from importlib.util import spec_from_file_location, module_from_spec
 import KCore.Dist as Dist
-
-def loadModuleFromPath(modname):
-    # Load a Python file by filesystem path (PEP-517 isolated build requirement)
-    helper = os.path.join(os.path.dirname(__file__), modname + ".py")
-    spec = spec_from_file_location(modname, helper)
-    mod = module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 # Write setup.cfg file
 Dist.writeSetupCfg()
@@ -90,8 +81,7 @@ extensionsList = Dist.createExtension(
     extraCompileArgs=ADDITIONALCPPFLAGS
 )
 
-srcs = loadModuleFromPath('srcs')
-if srcs.EXPRESSION:
+if Dist.getFromConfigDict("EXPRESSION", False):
     extensionsList += Dist.createExtension(
         name="Converter.expression",
         sources=["Converter/Expression/Expression.cpp"],

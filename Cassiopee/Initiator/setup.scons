@@ -33,7 +33,7 @@ libraries += libs
 # Env
 env = Dist.createSConsEnvironment(
     module="Initiator",
-    f77compiler=Dist.getf77Compiler(),
+    f77compiler=Dist.getCompiler("f77"),
     includeDirs=includeDirs,
     libraryDirs=libraryDirs,
     libraries=libraries
@@ -41,8 +41,10 @@ env = Dist.createSConsEnvironment(
 
 #==============================================================================
 
-import srcs
-myMod = env.StaticLibrary('initiator', srcs.cpp_srcs)
+srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "Initiator", "srcs.json")
+srcs = Dist.readSourceFiles(srcfile)
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
+myMod = env.StaticLibrary('initiator', cpp_srcs)
 modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
 env.Alias(target="install", source=[dp1])

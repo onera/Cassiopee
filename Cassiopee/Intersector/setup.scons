@@ -52,7 +52,7 @@ libraries += libs
 # Env
 env = Dist.createSConsEnvironment(
     module="Intersector",
-    f77compiler=Dist.getf77Compiler(),
+    f77compiler=Dist.getCompiler("f77"),
     includeDirs=includeDirs,
     libraryDirs=libraryDirs,
     libraries=libraries
@@ -61,24 +61,27 @@ env.Append(CFLAGS=ADDITIONALCPPFLAGS)
 env.Append(CPPFLAGS=Dist.getCppArgs() + ADDITIONALCPPFLAGS)
 env.Append(CXXFLAGS=ADDITIONALCPPFLAGS)
 
-import srcs
+srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "Intersector", "srcs.json")
+srcs = Dist.readSourceFiles(srcfile)
 env = Dist.createFortranBuilder(env, [kcoreIncDir])
-ppf = Dist.createFortranFiles(env, srcs)
+ppf = Dist.createFortranFilesNew(env, srcs)
 
 #==============================================================================
+
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
 cppOpts = Dist.getCppArgs()
 
 # Suppression vectorisation pour tous les fichiers
 flags = ''
 for i in cppOpts: 
     if not Dist.isSimd(i): flags += i+' '
-for i, v in enumerate(srcs.cpp_srcs):
+for i, v in enumerate(cpp_srcs):
     #print('altering', v, flags)
-    srcs.cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
+    cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
        
 #==============================================================================	
 
-myMod = env.StaticLibrary('intersector', srcs.cpp_srcs+ppf)
+myMod = env.StaticLibrary('intersector', cpp_srcs+ppf)
 modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
 env.Alias(target="install", source=[dp1])
