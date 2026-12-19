@@ -65,11 +65,37 @@ if Dist.getSystem()[0] == 'mingw':
     )
 
 #==============================================================================
+def getFiles__(module):
+    import glob
+    exceptions = [
+        '../../OCC/occ_src/TKXSBase/stepread.c',
+        '../../OCC/occ_src/TKXSBase/step.tab.c',
+        '../../OCC/occ_src/TKXSBase/lex.step.c'
+    ]
+    if os.path.exists('../../OCC/occ_src/%s/PACKAGES'%module):
+        f = open('../../OCC/occ_src/%s/PACKAGES'%module, 'r')
+        lines = f.readlines()
+        f.close()
+        dirs = []
+        for l in lines:
+            l = l[:-1]
+            dirs.append('../../OCC/occ_src/%s'%l)
+    else: dirs = ['../../OCC/occ_src/%s'%module]
+    files = []
+    for d in dirs:
+        files += glob.glob(d+'/*.cxx')
+        files += glob.glob(d+'/*.c')
+    srcs = []
+    for f in files:
+        if f not in exceptions: srcs.append(f.replace('../../', ''))
+    return srcs
 
-import srcs
-occ_cassiopee = env.StaticLibrary('occ_cassiopee', srcs.srcs)
+srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "OCC", "srcs.json")
+srcs = Dist.readSourceFiles(srcfile)
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
+myMod = env.StaticLibrary('occ_cassiopee', cpp_srcs)
 modDir = 'build/'+prod
-dp0 = env.Install(modDir, occ_cassiopee)        
+dp0 = env.Install(modDir, myMod)        
 
 if OCCPresent:
     env.Alias(target="install", source=[dp0])
@@ -77,7 +103,7 @@ else: # try local compilation of occ
     allMods = Dist.getOCCModules(OCCIncDir, OCCLibDir)
     mod_srcs = {}
     for m in allMods:
-        mod_srcs[m] = srcs.getFiles(m)
+        mod_srcs[m] = getFiles__(m)
     allLibs = []; allDeps = []
     for m in allMods:
         f = mod_srcs[m]

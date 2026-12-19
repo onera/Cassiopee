@@ -41,15 +41,18 @@ env = Dist.createSConsEnvironment(
 env.Append(CXXFLAGS=['-D_USE_MATH_DEFINES'])
 
 #==============================================================================
-import srcs
+srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "Roms", "srcs.json")
+srcs = Dist.readSourceFiles(srcfile)
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
+
 modDir = 'build/'+prod
-if Dist.getSystem()[0] == 'Darwin' and not srcs.cpp_srcs:
+if Dist.getSystem()[0] == 'Darwin' and not cpp_srcs:
     # Apple ar/libtool cannot create an empty archive: archive a dummy object
-    # so that setup.py can keep linking -lroms (no C++ sources in srcs.py yet).
+    # so that setup.py can keep linking -lroms (no C++ sources in srcs.json yet).
     env.Command('roms_dummy.o', ['setup.scons'], "echo 'int roms_dummy;' | $CC -x c -c - -o $TARGET")
     myMod = env.Command('libroms.a', ['roms_dummy.o'], "libtool -static -o $TARGET $SOURCES")
 else:
-    myMod = env.StaticLibrary('roms', source=srcs.cpp_srcs)
+    myMod = env.StaticLibrary('roms', source=cpp_srcs)
 dp1 = env.Install(modDir, myMod)
 
 env.Alias(target="install", source=[dp1])

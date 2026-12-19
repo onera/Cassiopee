@@ -20,6 +20,8 @@
             "/usr/lib/x86_64-linux-gnu"
         ],
         "useCuda": false,
-        "NvccAdditionalOptions": []
+        "NvccAdditionalOptions": [],
+        "EDOUBLEINT": true,
+        "GDOUBLEINT": true
     }
 }

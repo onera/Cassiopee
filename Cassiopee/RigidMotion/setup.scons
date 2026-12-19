@@ -35,19 +35,21 @@ libraries += libs
 # Env
 env = Dist.createSConsEnvironment(
     module="RigidMotion",
-    f77compiler=Dist.getf77Compiler(),
+    f77compiler=Dist.getCompiler("f77"),
     includeDirs=includeDirs,
     libraryDirs=libraryDirs,
     libraries=libraries
 )
 
-import srcs
+srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "RigidMotion", "srcs.json")
+srcs = Dist.readSourceFiles(srcfile)
 env = Dist.createFortranBuilder(env, [kcoreIncDir])
-ppf = Dist.createFortranFiles(env, srcs)
+ppf = Dist.createFortranFilesNew(env, srcs)
 
 #==============================================================================
 
-myMod = env.StaticLibrary('rigidMotion', srcs.cpp_srcs+ppf)
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
+myMod = env.StaticLibrary('rigidMotion', cpp_srcs+ppf)
 modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
 env.Alias(target="install", source=[dp1])

@@ -7,7 +7,7 @@
 import os
 import KCore.Dist as Dist
 
-Cppcompiler = Dist.getCppCompiler()
+Cppcompiler = Dist.getCompiler("Cpp")
 additionalLibPaths = Dist.getAdditionalLibPaths()
 additionalIncludePaths = Dist.getAdditionalIncludePaths()
 
@@ -36,13 +36,10 @@ libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
 includeDirs = [numpyIncDir, kcoreIncDir, pythonIncDir]
 libraries = ["xcore"]
 
-import srcs
-import srcs_scotch
-import srcs_zoltan
-if srcs.PARADIGMA == 2:
-    import srcs_paradigma23 as srcs_paradigma
-elif srcs.PARADIGMA == 1:
-    import srcs_paradigma
+srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "XCore", "srcs.json")
+srcs = Dist.readSourceFiles(srcfile)
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp", grouped=False)
+base_srcs = cpp_srcs.pop("base", []) + cpp_srcs.pop("mpi", [])
 
 ADDITIONALCPPFLAGS = []
 if mpi:
@@ -57,7 +54,10 @@ ok, libs, paths = Dist.checkCppLibs()
 libraryDirs += paths; libraries += libs
 
 # Specific options for scotch
-if srcs.SCOTCH:
+SCOTCH = Dist.getFromConfigDict("SCOTCH", False)
+scotch_srcs = cpp_srcs.pop("scotch", [])
+ptscotch_srcs = cpp_srcs.pop("ptscotch", [])
+if SCOTCH:
     opt1 = [
         '-DCOMMON_FILE_COMPRESS_GZ',
         '-DCOMMON_PTHREAD',
@@ -66,7 +66,9 @@ if srcs.SCOTCH:
         '-DSCOTCH_RENAME','-DIDXSIZE64',
         '-DSCOTCH_MPI_ASYNC_COLL',
         '-DSCOTCH_PTHREAD','-DSCOTCH_PTHREAD_MPI',
-        '-DSCOTCH_VERSION_NUM=7','-DSCOTCH_RELEASE_NUM=0','-DSCOTCH_PATCHLEVEL_NUM=4',
+        '-DSCOTCH_VERSION_NUM=7',
+        '-DSCOTCH_RELEASE_NUM=0',
+        '-DSCOTCH_PATCHLEVEL_NUM=4',
         '-IXCore/scotch'
     ]
     #if Dist.DEBUG(): opt1 += ['-DSCOTCH_DEBUG_ALL']
@@ -78,7 +80,7 @@ opt1_1 = ['-DSCOTCH_PTSCOTCH']
 if Dist.GDOUBLEINT(): opt1 += ['-DINTSIZE64']
 else: opt1 += ['-DINTSIZE32']
 
-if srcs.SCOTCH:
+if SCOTCH:
     if cc == 'gcc': opt1 += ['-Drestrict=__restrict', '-std=c99'] # scotch needs old c standard
     elif cc == 'pgcc': opt1 += []
     elif cc == 'nvc': opt1 += []
@@ -87,9 +89,24 @@ if srcs.SCOTCH:
     elif cc == 'icc': opt1 += ['-restrict']
 
 # Specific options for paradigma - paradigma install path
-if srcs.PARADIGMA != 0: 
-    PPATH = srcs_paradigma.PPATH
-    opt2 = ['-I%s'%PPATH,'-I%s/mpi_wrapper'%PPATH,'-I%s/mesh'%PPATH,'-I%s/util'%PPATH,'-I%s/io'%PPATH,'-I%s/ppart'%PPATH,'-I%s/struct'%PPATH,'-I%s/pario'%PPATH,'-I%s/ext_wrapper'%PPATH]
+PARADIGMA = Dist.getFromConfigDict("PARADIGMA", 0)
+paradigma_srcs = []
+paradigmaDir = ""
+if PARADIGMA != 0: 
+    if PARADIGMA == 1: paradigmaDir = "XCore/paradigma"
+    else: paradigmaDir = "XCore/paradigma23"
+    paradigma_srcs = cpp_srcs.pop(paradigmaDir, [])
+    opt2 = [
+        '-I%s'%paradigmaDir,
+        '-I%s/mpi_wrapper'%paradigmaDir,
+        '-I%s/mesh'%paradigmaDir,
+        '-I%s/util'%paradigmaDir,
+        '-I%s/io'%paradigmaDir,
+        '-I%s/ppart'%paradigmaDir,
+        '-I%s/struct'%paradigmaDir,
+        '-I%s/pario'%paradigmaDir,
+        '-I%s/ext_wrapper'%paradigmaDir
+    ]
     opt2 += ['-IXCore/scotch']
     opt2 += ['-std=c99', '-DSCOTCH_RENAME']
     opt2 += ['-DPDM_HAVE_PTSCOTCH'] #,'-DPDM_ENABLE_ANISO_AGGLO=0'
@@ -98,15 +115,33 @@ else:
     opt2 = []
 
 # Specific options pour zoltan
-if srcs.ZOLTAN:
-    opt3 = ['-IXCore/zoltan/include', '-IXCore/zoltan/driver',
-            '-IXCore/zoltan/zz', '-IXCore/zoltan/Utilities/shared',
-            '-IXCore/zoltan/lb', '-IXCore/zoltan/params', '-IXCore/zoltan/order',
-            '-IXCore/zoltan/par', '-IXCore/zoltan/all', '-IXCore/zoltan/ch',
-            '-IXCore/zoltan/coloring', '-IXCore/zoltan/graph', '-IXCore/zoltan/ha',
-            '-IXCore/zoltan/hier', '-IXCore/zoltan/hsfc', '-IXCore/zoltan/matrix',
-            '-IXCore/zoltan/rcb', '-IXCore/zoltan/reftree', '-IXCore/zoltan/phg',
-            '-IXCore/zoltan/tpls', '-IXCore/zoltan/simple', '-IXCore/zoltan/timer']
+ZOLTAN = Dist.getFromConfigDict("ZOLTAN", False)
+zoltan_srcs = cpp_srcs.pop("zoltan", [])
+if ZOLTAN:
+    opt3 = [
+        '-IXCore/zoltan/include',
+        '-IXCore/zoltan/driver',
+        '-IXCore/zoltan/zz',
+        '-IXCore/zoltan/Utilities/shared',
+        '-IXCore/zoltan/lb',
+        '-IXCore/zoltan/params',
+        '-IXCore/zoltan/order',
+        '-IXCore/zoltan/par',
+        '-IXCore/zoltan/all',
+        '-IXCore/zoltan/ch',
+        '-IXCore/zoltan/coloring',
+        '-IXCore/zoltan/graph',
+        '-IXCore/zoltan/ha',
+        '-IXCore/zoltan/hier',
+        '-IXCore/zoltan/hsfc',
+        '-IXCore/zoltan/matrix',
+        '-IXCore/zoltan/rcb',
+        '-IXCore/zoltan/reftree',
+        '-IXCore/zoltan/phg',
+        '-IXCore/zoltan/tpls',
+        '-IXCore/zoltan/simple',
+        '-IXCore/zoltan/timer'
+    ]
 else: opt3 = []
 
 ADDITIONALCPPFLAGS += ['-IXCore'] + opt3
@@ -115,7 +150,7 @@ ADDITIONALCFLAGS = ADDITIONALCPPFLAGS
 # Env
 env = Dist.createSConsEnvironment(
     module="XCore",
-    f77compiler=Dist.getf77Compiler(),
+    f77compiler=Dist.getCompiler("f77"),
     includeDirs=includeDirs,
     libraryDirs=libraryDirs,
     libraries=libraries
@@ -132,80 +167,80 @@ if Cppcompiler.find('icc') == 0 or Cppcompiler.find('icpc') == 0:
     for i in cppOpts:
         if i[0:2] != '-O' and i[0:9] != '-fp-model': flags += i+' '
     flags += '-fp-model=strict -O0'
-    for i, v in enumerate(srcs.cpp_srcs):
+    for i, v in enumerate(base_srcs):
        	if v in files:
            #print('altering', v, flags)
-           srcs.cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
+           base_srcs[i] = env.Object(v, CXXFLAGS=flags)
 if Cppcompiler.find('gcc') == 0 or Cppcompiler.find('g++') == 0:
     flags = ''
     for i in cppOpts: 
         if i[0:2] != '-O': flags += i+' '
-    for i, v in enumerate(srcs.cpp_srcs):
+    for i, v in enumerate(base_srcs):
         if v in files:
             #print('altering', v, flags)
-            srcs.cpp_srcs[i] = env.Object(v, CXXFLAGS=flags+'-O0')
+            base_srcs[i] = env.Object(v, CXXFLAGS=flags+'-O0')
 elif Cppcompiler.find('clang') == 0 or Cppcompiler.find('clang++') == 0:
     flags = ''
     for i in cppOpts:
         if i[0:2] != '-O': flags += i+' '
-    for i, v in enumerate(srcs.cpp_srcs):
+    for i, v in enumerate(base_srcs):
         if v in files:
             #print('altering', v, flags)
-            srcs.cpp_srcs[i] = env.Object(v, CXXFLAGS=flags+'-O0')
+            base_srcs[i] = env.Object(v, CXXFLAGS=flags+'-O0')
 
             
 modDir = 'build/'+prod
 deps = []
 
 # XCore
-myMod = env.StaticLibrary('xcore1', srcs.cpp_srcs)
+myMod = env.StaticLibrary('xcore1', base_srcs)
 
 deps.append('libxcore1.a')
 
 # Paradigma
-if srcs.PARADIGMA != 0:
+if PARADIGMA != 0 and paradigma_srcs:
     #(pdm, pdmIncDir, pdmLibDir) = Dist.checkParadigma(additionalLibPaths, additionalIncludePaths)
     # suppression mpi ou no_mpi pour paradigma
     if mpi:
-        src_paradigma = [x for x in srcs_paradigma.cpp_srcs if not 'mpi_wrapper/no_mpi' in x]
+        paradigma_srcs = [x for x in paradigma_srcs if 'mpi_wrapper/no_mpi' not in x]
+        env2 = env.Clone(
+            CXXFLAGS=Dist.getCppArgs()+ADDITIONALCPPFLAGS+opt1+opt1_1+opt2, 
+            CFLAGS=Dist.getCArgs()+ADDITIONALCPPFLAGS+opt1+opt1_1+opt2
+        )
     else:
-        src_paradigma = [x for x in srcs_paradigma.cpp_srcs if not 'mpi_wrapper/mpi' in x]
-    srcs_pdm = []
-    for i in src_paradigma: srcs_pdm.append('%s/%s'%(srcs_paradigma.PPATH,i))
-    if mpi:
-        env2 = env.Clone(CXXFLAGS=Dist.getCppArgs()+ADDITIONALCPPFLAGS+opt1+opt1_1+opt2, 
-                         CFLAGS=Dist.getCArgs()+ADDITIONALCPPFLAGS+opt1+opt1_1+opt2)
-        myMod2 = env2.StaticLibrary('pdm', srcs_pdm)
-    else:
-        env2 = env.Clone(CXXFLAGS=Dist.getCppArgs()+ADDITIONALCPPFLAGS+opt1+opt2, 
-                         CFLAGS=Dist.getCArgs()+ADDITIONALCPPFLAGS+opt1+opt2)
-        myMod2 = env2.StaticLibrary('pdm', srcs_pdm)
+        paradigma_srcs = [x for x in paradigma_srcs if 'mpi_wrapper/mpi' not in x]
+        env2 = env.Clone(
+            CXXFLAGS=Dist.getCppArgs()+ADDITIONALCPPFLAGS+opt1+opt2, 
+            CFLAGS=Dist.getCArgs()+ADDITIONALCPPFLAGS+opt1+opt2
+        )
+    myMod2 = env2.StaticLibrary('pdm', paradigma_srcs)
     deps.append('libpdm.a')
-else: src_paradigma = []
 
 # Scotch
-if srcs.SCOTCH:
-    env3 = env.Clone(CXXFLAGS=Dist.getCppArgs()+ADDITIONALCPPFLAGS+opt1, 
-                     CFLAGS=Dist.getCArgs()+ADDITIONALCPPFLAGS+opt1)
-    myMod3 = env3.StaticLibrary('scotch1', srcs_scotch.cpp_srcs1[0:99])
-    myMod3b = env3.StaticLibrary('scotch2', srcs_scotch.cpp_srcs1[99:])
+if SCOTCH and scotch_srcs + ptscotch_srcs:
+    env3 = env.Clone(
+        CXXFLAGS=Dist.getCppArgs()+ADDITIONALCPPFLAGS+opt1, 
+        CFLAGS=Dist.getCArgs()+ADDITIONALCPPFLAGS+opt1
+    )
+    myMod3 = env3.StaticLibrary('scotch1', scotch_srcs[:99])
+    myMod3b = env3.StaticLibrary('scotch2', scotch_srcs[99:])
     deps += ['libscotch1.a', 'libscotch2.a']
-
     if mpi:
-        env3 = env.Clone(CXXFLAGS=Dist.getCppArgs()+ADDITIONALCPPFLAGS+opt1+opt1_1, 
-                         CFLAGS=Dist.getCArgs()+ADDITIONALCPPFLAGS+opt1+opt1_1)
-        myMod4 = env3.StaticLibrary('ptscotch', srcs_scotch.cpp_srcs2)
+        env3 = env.Clone(
+            CXXFLAGS=Dist.getCppArgs()+ADDITIONALCPPFLAGS+opt1+opt1_1, 
+            CFLAGS=Dist.getCArgs()+ADDITIONALCPPFLAGS+opt1+opt1_1
+        )
+        myMod4 = env3.StaticLibrary('ptscotch', ptscotch_srcs)
         deps += ['libptscotch.a']
 
 # zoltan
-if srcs.ZOLTAN:
-    if mpi:
-        srcs_zolt = []
-        for i in srcs_zoltan.cpp_srcs: srcs_zolt.append('%s/%s'%('XCore/zoltan',i))
-        env5 = env.Clone(CXXFLAGS=Dist.getCppArgs()+ADDITIONALCPPFLAGS+opt3, 
-                         CFLAGS=Dist.getCArgs()+ADDITIONALCPPFLAGS+opt3)
-        myMod5 = env5.StaticLibrary('zoltan', srcs_zolt)
-        deps.append('libzoltan.a')
+if ZOLTAN and zoltan_srcs and mpi:
+    env5 = env.Clone(
+        CXXFLAGS=Dist.getCppArgs()+ADDITIONALCPPFLAGS+opt3, 
+        CFLAGS=Dist.getCArgs()+ADDITIONALCPPFLAGS+opt3
+    )
+    myMod5 = env5.StaticLibrary('zoltan', zoltan_srcs)
+    deps.append('libzoltan.a')
 
 # merge
 if Dist.getSystem()[0] == 'Darwin':
@@ -214,14 +249,14 @@ if Dist.getSystem()[0] == 'Darwin':
 else:
     command = "echo 'create build/%s/libxcore.a' > merge.l; "%prod
     command += "echo 'addlib build/%s/libxcore1.a' >> merge.l; "%prod
-    if srcs.PARADIGMA != 0: 
+    if PARADIGMA != 0: 
         command += "echo 'addlib build/%s/libpdm.a' >> merge.l; "%prod
-    if srcs.SCOTCH: 
+    if SCOTCH: 
         command += "echo 'addlib build/%s/libscotch1.a' >> merge.l; "%prod
         command += "echo 'addlib build/%s/libscotch2.a' >> merge.l; "%prod
         if mpi:
             command += "echo 'addlib build/%s/libptscotch.a' >> merge.l; "%prod
-    if srcs.ZOLTAN and mpi:
+    if ZOLTAN and mpi:
         command += "echo 'addlib build/%s/libzoltan.a' >> merge.l; "%prod
     command += "echo 'save' >> merge.l; "
     command += "echo 'end' >> merge.l"

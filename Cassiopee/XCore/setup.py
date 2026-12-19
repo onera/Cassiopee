@@ -7,16 +7,7 @@
 #=============================================================================
 import os
 from setuptools import setup
-from importlib.util import spec_from_file_location, module_from_spec
 import KCore.Dist as Dist
-
-def loadModuleFromPath(modname):
-    # Load a Python file by filesystem path (PEP-517 isolated build requirement)
-    helper = os.path.join(os.path.dirname(__file__), modname + ".py")
-    spec = spec_from_file_location(modname, helper)
-    mod = module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 # Write setup.cfg file
 Dist.writeSetupCfg()
@@ -52,10 +43,10 @@ libraryDirs = ["build/" + prod, kcoreLibDir] + fortranLibDir
 includeDirs = [numpyIncDir, kcoreIncDir]
 libraries = ["xcore"]
 
-srcs = loadModuleFromPath('srcs')
-if srcs.ZOLTAN and mpi: libraries += ["zoltan"]
-if srcs.SCOTCH: libraries += ["scotch1", "scotch2"]
-if srcs.PARADIGMA != 0: libraries += ["pdm"]
+PARADIGMA = Dist.getFromConfigDict("PARADIGMA", 0)
+if Dist.getFromConfigDict("ZOLTAN", False) and mpi: libraries += ["zoltan"]
+if Dist.getFromConfigDict("SCOTCH", False): libraries += ["scotch1", "scotch2"]
+if PARADIGMA != 0: libraries += ["pdm"]
 libraries += ["kcore"]
 libraries += fortranLibs
 
@@ -98,26 +89,24 @@ paradigmaDir = ""
 def cythonize(srcs, include_path): return []
 
 if cython and mpi and mpi4py:
-    if srcs.PARADIGMA == 2:
-        srcs_paradigma = loadModuleFromPath('srcs_paradigma23')
-        paradigmaDir = "XCore/paradgima"
-    elif srcs.PARADIGMA == 1:
-        srcs_paradigma = loadModuleFromPath('srcs_paradigma')
-        paradigmaDir = "XCore/paradigma23"
-    if srcs.PARADIGMA != 0:
+    if PARADIGMA != 0:
         from Cython.Build import cythonize
-        PPATH = srcs_paradigma.PPATH
+        if PARADIGMA == 1: paradigmaDir = "XCore/paradigma"
+        else: paradigmaDir = "XCore/paradigma23"
         includeDirs = [
-            PPATH,
-            f"{PPATH}/ppart",
-            f"{PPATH}/struct",
-            f"{PPATH}/pario",
-            f"{PPATH}/mesh",
-            f"{PPATH}/meshgen",
-            f"{PPATH}/mpi_wrapper",
-            f"{PPATH}/util"
+            paradigmaDir,
+            f"{paradigmaDir}/ppart",
+            f"{paradigmaDir}/struct",
+            f"{paradigmaDir}/pario",
+            f"{paradigmaDir}/mesh",
+            f"{paradigmaDir}/meshgen",
+            f"{paradigmaDir}/mpi_wrapper",
+            f"{paradigmaDir}/util"
         ] + includeDirs + [pythonIncDir]
-        for c in srcs_paradigma.pyx_srcs:
+        srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "XCore", "srcs.json")
+        srcs = Dist.readSourceFiles(srcfile)
+        pyx_srcs =  Dist.getSourceFiles(srcs, language="pyx")
+        for c in pyx_srcs:
             name = c.replace('.pyx', '')
             names = name.split('/')
             name = names[0] + '.' + names[-1]
@@ -133,6 +122,9 @@ if cython and mpi and mpi4py:
 
 # Setup
 setup(
-    ext_modules=extensionsList + cythonize(extensionsListPyx, include_path=[paradigmaDir]),
+    ext_modules=extensionsList + cythonize(
+        extensionsListPyx,
+        include_path=[paradigmaDir]
+    ),
     **Dist.getPyprojectLicenseOptions()
 )

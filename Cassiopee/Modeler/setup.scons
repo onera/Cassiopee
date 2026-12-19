@@ -43,8 +43,10 @@ env.Append(CXXFLAGS=['-D_USE_MATH_DEFINES'])
 
 #==============================================================================
 
-import srcs
-myMod = env.StaticLibrary('modeler', source=srcs.cpp_srcs)
+srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "Modeler", "srcs.json")
+srcs = Dist.readSourceFiles(srcfile)
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
+myMod = env.StaticLibrary('modeler', source=cpp_srcs)
 modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
 env.Alias(target="install", source=[dp1])

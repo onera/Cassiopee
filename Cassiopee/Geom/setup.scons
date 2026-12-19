@@ -41,9 +41,11 @@ env = Dist.createSConsEnvironment(
 
 #==============================================================================
 
-import srcs
+srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "Geom", "srcs.json")
+srcs = Dist.readSourceFiles(srcfile)
 modDir = 'build/'+prod
-myMod1 = env.StaticLibrary('geom', srcs.cpp_srcs)
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
+myMod1 = env.StaticLibrary('geom', cpp_srcs)
 dp1 = env.Install(modDir, myMod1)
 
 #==============================================================================
@@ -55,7 +57,7 @@ if adolc:
     env2 = env.Clone()
     env2.Replace(CFLAGS=Dist.getCArgs()+["-DE_ADOLC", "-DE_ADOUBLE"])
     env2.Replace(CXXFLAGS=Dist.getCppArgs()+["-DE_ADOLC", "-DE_ADOUBLE"])
-    myMod2 = env.StaticLibrary('dgeom', srcs.adolc_srcs)
+    myMod2 = env.StaticLibrary('dgeom', srcs["cpp"].get("adolc", []))
     dp2 = env.Install(modDir, myMod2)
     env.Alias(target="install", source=[dp1,dp2])
 else:

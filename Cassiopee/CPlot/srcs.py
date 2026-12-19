@@ -1,48 +1,9 @@
 import KCore.Dist as Dist
-additionalLibPaths = Dist.getAdditionalLibPaths()
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
 
 MPEG = False
 if MPEG:
     (mpeg, mpegIncDir, mpegLib) = Dist.checkMpeg()
 else: mpeg = False
-
-# choice of SHADERS version (120, 150 or 400) for GL (default = 400)
-SHADERS1 = 400
-# choice of SHADERS version (120, 150 or 400) for OSMESA (default = 150)
-SHADERS2 = 150
-
-mySystem = Dist.getSystem()
-if mySystem[0] == 'Darwin':
-    SHADERS1 = 120
-    SHADERS2 = 120
-    print('Info: Apple environment detected. Reverting to legacy shaders for OpenGL and OSMesa (120/120).')
-
-def getShadersDir(version):
-    if version == 400: return 'CPlot/Shaders'
-    elif version == 150: return 'CPlot/Shaders150'
-    elif version == 120: return 'CPlot/Shaders120'
-    raise ValueError('Info: unknown SHADERS version: %s.' % version)
-
-def getShaderSrcs(version):
-    shadersDir = getShadersDir(version)
-    shader_srcs = []
-    if version == 400:
-        shader_srcs += [
-            shadersDir+'/'+'TesselationShaderManager.cpp',
-            shadersDir+'/'+'TesselationControlShader.cpp',
-            shadersDir+'/'+'TesselationEvaluationShader.cpp'
-        ]
-    shader_srcs += [
-        shadersDir+'/'+'triggerShader.cpp',
-        shadersDir+'/'+'FragmentShader.cpp',
-        shadersDir+'/'+'VertexShader.cpp',
-        shadersDir+'/'+'GeomShader.cpp',
-        shadersDir+'/'+'ShaderObject.cpp',
-        shadersDir+'/'+'Shader.cpp',
-        shadersDir+'/'+'ShaderManager.cpp'
-    ]
-    return shader_srcs
 
 #==============================================================================
 # Fichiers C++
@@ -216,13 +177,3 @@ cpp_srcs2 = [
     'CPlot/Plugins/screenDump2.cpp',
     'CPlot/GLEW/glew2.c'
 ]
-
-# Shader sources:
-# if GL and OSMESA use the same SHADERS version,
-# compile the sources once in the same lib (cpp_srcs -> cplot)
-# otherwise, use two separated libs (cpp_srcs1 -> cplot1 and cpp_srcs2 -> cplot2)
-if SHADERS1 == SHADERS2:
-    cpp_srcs += getShaderSrcs(SHADERS1)
-else:
-    cpp_srcs1 += getShaderSrcs(SHADERS1)
-    cpp_srcs2 += getShaderSrcs(SHADERS2)
