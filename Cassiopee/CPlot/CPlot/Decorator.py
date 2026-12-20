@@ -37,14 +37,14 @@ def setBatch(batch=True):
 #   exportResolution (str): image resolution as "ppwxpph"
 #==================================================================
 def getInfo2DMode(xlim, ylim, zplane, ppw):
-    """Toggle 2D mode for CPlot display."""
+    """Get CPlot state info for a 2D display."""
     xmin, xmax = xlim
     ymin, ymax = ylim
     cx = (xmax+xmin)/2.
     cy = (ymax+ymin)/2.
     width = xmax-xmin
     height = ymax-ymin
-    pph = int((ppw*height)/width) # pixels per height
+    pph = int(round((ppw*height)/width)) # pixels per height
 
     D = max(width, height) # focal length = distance between posCam and posEye
     viewAngle = 2*numpy.arctan(height/(2*D)) # camera's vertical angle of view based on focal length
@@ -56,6 +56,33 @@ def getInfo2DMode(xlim, ylim, zplane, ppw):
     exportResolution="%dx%d"%(ppw, pph)
 
     return posCam, posEye, dirCam, viewAngle, exportResolution
+
+#==================================================================
+# Set the CPlot state for a 2D display. based on getInfo2DMode
+#
+# IN:
+#   xlim (list of 2 floats): x bounds of the 2D window
+#   ylim (list of 2 floats): y bounds of the 2D window
+#   zplane (float): z position of the 2D plane
+#   ppw (int): image width in pixels
+#   offscreen (int): ofscreen mode (1: OSMesa, 2: OpenGL)
+# OUT:
+#   None
+#==================================================================
+def set2DMode(xlim, ylim, zplane, ppw, offscreen=2):
+    """Set CPlot state for a 2D display."""
+    posCam, posEye, dirCam, viewAngle, exportResolution = getInfo2DMode(xlim, ylim, zplane, ppw)
+
+    w, h = exportResolution.split('x')
+    CPlot.setState(win=(int(w), int(h)),
+                   exportResolution=exportResolution,
+                   posCam=posCam,
+                   posEye=posEye,
+                   dirCam=dirCam,
+                   viewAngle=viewAngle,
+                   offscreen=offscreen)
+
+    return None
 
 #==================================================================
 # Create a matplotlib colormap.
@@ -475,7 +502,7 @@ def createText(ax, posx=0, posy=0, text='', size=20, color="black",
 # IN:
 #   fileName (str): output file name
 #   dpi (str or float): figure dpi (default 'figure')
-#   tightLayout (boolean): True to save a tight bbox of the figure
+#   tightLayout (boolean): True to save a tight bbox of the figure (Warning: modifies the fig size)
 #   pad (float): Amount of padding in inches around the figure when tightLayout is True.
 # OUT:
 #   None
@@ -483,9 +510,7 @@ def createText(ax, posx=0, posy=0, text='', size=20, color="black",
 def savefig(fileName, dpi='figure', tightLayout=False, pad=0.):
     """Save current figure in a file."""
     bbox_inches = None
-    if tightLayout:
-        print("Info: tightLayout option activated. The figure size will be modified.")
-        bbox_inches = 'tight'
+    if tightLayout: bbox_inches = 'tight'
     print("Write %s"%fileName)
     plt.savefig(fileName, dpi=dpi, bbox_inches=bbox_inches, pad_inches=pad)
 
