@@ -7,10 +7,6 @@
 import os
 import KCore.Dist as Dist
 
-Cppcompiler = Dist.getCompiler("Cpp")
-additionalLibPaths = Dist.getAdditionalLibPaths()
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-
 prod = os.getenv("ELSAPROD")
 if prod is None:
     raise ValueError("Environment variable ELSAPROD must be set.")
@@ -161,6 +157,7 @@ env.Append(CXXFLAGS=ADDITIONALCFLAGS)
 
 # Optimisation en -O0 pour certains fichiers pour l'intersection
 cppOpts = Dist.getCppArgs()
+Cppcompiler = Dist.getCompiler("Cpp")
 files = ['XCore/intersectMesh/dcel.cpp', 'XCore/intersectMesh/ray.cpp']
 if Cppcompiler.find('icc') == 0 or Cppcompiler.find('icpc') == 0:
     flags = ''

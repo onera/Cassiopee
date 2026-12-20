@@ -41,6 +41,7 @@ if not OCCPresent:
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir, generatorLibDir]
 includeDirs = [OCCIncDir, generatorIncDir, pythonIncDir, numpyIncDir, kcoreIncDir]
 libraries = ["generator", "kcore"]
+
 ok, libs, paths = Dist.checkCppLibs()
 libraryDirs += paths
 libraries += libs
@@ -95,11 +96,10 @@ srcs = Dist.readSourceFiles(srcfile)
 cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
 myMod = env.StaticLibrary('occ_cassiopee', cpp_srcs)
 modDir = 'build/'+prod
-dp0 = env.Install(modDir, myMod)        
+dp0 = env.Install(modDir, myMod)
+dps = [dp0]
 
-if OCCPresent:
-    env.Alias(target="install", source=[dp0])
-else: # try local compilation of occ
+if not OCCPresent:  # try local compilation of occ
     allMods = Dist.getOCCModules(OCCIncDir, OCCLibDir)
     mod_srcs = {}
     for m in allMods:
@@ -110,4 +110,6 @@ else: # try local compilation of occ
         lib = env.StaticLibrary(m, f)
         allLibs.append(lib)
         allDeps.append(env.Install(modDir, lib))
-    env.Alias(target="install", source=[dp0]+allDeps)
+    dps += allDeps
+
+env.Alias(target="install", source=dps)

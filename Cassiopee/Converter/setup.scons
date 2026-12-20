@@ -8,8 +8,6 @@
 import os
 import KCore.Dist as Dist
 
-Cppcompiler = Dist.getCompiler("Cpp")
-
 prod = os.getenv("ELSAPROD")
 if prod is None:
     raise ValueError("Environment variable ELSAPROD must be set.")
@@ -86,6 +84,7 @@ ppf = Dist.createFortranFilesNew(env, srcs)
 #==============================================================================
 # Modification pour compiler certains fichiers specifiquement
 cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
+Cppcompiler = Dist.getCompiler("Cpp")
 cppOpts = Dist.getCppArgs()
 files = ["Converter/hook.cpp", "Converter/identify.cpp", "Converter/nearest.cpp"]
 if Cppcompiler.startswith('icc') or Cppcompiler.startswith('icpc') or Cppcompiler.startswith('icx'):

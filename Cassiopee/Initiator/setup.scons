@@ -26,6 +26,7 @@ kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
 includeDirs = [pythonIncDir, numpyIncDir, kcoreIncDir]
 libraries = ["kcore"]
+
 ok, libs, paths = Dist.checkCppLibs()
 libraryDirs += paths
 libraries += libs

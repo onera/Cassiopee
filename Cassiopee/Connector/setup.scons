@@ -23,9 +23,9 @@ kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
 # Setting library paths
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
-includeDirs = [pythonIncDir, numpyIncDir, kcoreIncDir]
-includeDirs = ["Connector/CMP/include"] + includeDirs
+includeDirs = ["Connector/CMP/include", pythonIncDir, numpyIncDir, kcoreIncDir]
 libraries = ["kcore"]
+
 ok, libs, paths = Dist.checkFortranLibs()
 libraryDirs += paths
 libraries += libs

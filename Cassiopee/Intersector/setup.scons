@@ -33,14 +33,14 @@ libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
 includeDirs = [numpyIncDir, kcoreIncDir, pythonIncDir]
 libraries = ["kcore", "ptscotch", "scotch1", "scotch2"]
 ADDITIONALCPPFLAGS = []
+
 if mpi:
     libraryDirs.append(mpiLibDir)
     includeDirs.append(mpiIncDir)
+    libraries += mpiLibs
     ADDITIONALCPPFLAGS = ['-D_MPI']
 if mpi4py:
     includeDirs.append(mpi4pyIncDir)
-
-if mpi: libraries += mpiLibs
     
 ok, libs, paths = Dist.checkFortranLibs()
 libraryDirs += paths
