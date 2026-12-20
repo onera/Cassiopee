@@ -82,7 +82,7 @@ PyObject* K_CPLOT::displayNew(PyObject* self, PyObject* args)
   d->enforceGivenData(dim, mode, scalarField, vectorField1, vectorField2,
                       vectorField3, displayBB, displayInfo, displayIsoLegend);
 
-  d->initCam();
+  if (d->ptrState->preClip == 0) d->initCam();  // do not overwrite a camera set via setState                 
   d->loadPlugins();
   d->loadPrefs();
   d->autoPlugins();
