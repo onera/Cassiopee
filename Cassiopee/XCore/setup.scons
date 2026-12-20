@@ -54,7 +54,7 @@ ok, libs, paths = Dist.checkCppLibs()
 libraryDirs += paths; libraries += libs
 
 # Specific options for scotch
-SCOTCH = Dist.getFromConfigDict("SCOTCH", False)
+SCOTCH = Dist.getFromConfigDict("SCOTCH")
 scotch_srcs = cpp_srcs.pop("scotch", [])
 ptscotch_srcs = cpp_srcs.pop("ptscotch", [])
 if SCOTCH:
@@ -89,7 +89,7 @@ if SCOTCH:
     elif cc == 'icc': opt1 += ['-restrict']
 
 # Specific options for paradigma - paradigma install path
-PARADIGMA = Dist.getFromConfigDict("PARADIGMA", 0)
+PARADIGMA = Dist.getFromConfigDict("PARADIGMA")
 paradigma_srcs = []
 paradigmaDir = ""
 if PARADIGMA != 0: 
@@ -115,7 +115,7 @@ else:
     opt2 = []
 
 # Specific options pour zoltan
-ZOLTAN = Dist.getFromConfigDict("ZOLTAN", False)
+ZOLTAN = Dist.getFromConfigDict("ZOLTAN")
 zoltan_srcs = cpp_srcs.pop("zoltan", [])
 if ZOLTAN:
     opt3 = [

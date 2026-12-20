@@ -69,17 +69,9 @@ ppf = Dist.createFortranFilesNew(env, srcs)
 #==============================================================================
 
 cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
-cppOpts = Dist.getCppArgs()
 
-# Suppression vectorisation pour tous les fichiers
-flags = ''
-for i in cppOpts: 
-    if not Dist.isSimd(i): flags += i+' '
-for i, v in enumerate(cpp_srcs):
-    #print('altering', v, flags)
-    cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
-       
-#==============================================================================	
+# Disable vectorization for all files
+Dist._disableVectorizationForFiles(env, cpp_srcs)
 
 myMod = env.StaticLibrary('intersector', cpp_srcs+ppf)
 modDir = 'build/'+prod

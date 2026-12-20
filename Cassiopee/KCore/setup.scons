@@ -10,14 +10,16 @@ from SCons.Script import Dir
 sys.path.insert(0, os.path.join(Dir('#').abspath, "KCore"))
 import Dist
 
-Cppcompiler = Dist.getCompiler("Cpp")
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-
 # Python 
 pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
 # Test if numpy exists
 numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
+
+# Test if adolc exists
+adolc = Dist.getFromConfigDict("ADOLC")
+if adolc:
+    adolc, adolcIncDir, adolcLibDir, adolcLib = Dist.checkAdolc()
 
 prod = os.getenv("ELSAPROD")
 if prod is None:
@@ -27,12 +29,18 @@ if prod is None:
 libraryDirs = ['..', '.', pythonLibDir]
 includeDirs = [pythonIncDir, numpyIncDir]
 libraries = []
+ADDITIONALCPPFLAGS = []
+
 ok, libs, paths = Dist.checkFortranLibs()
 libraryDirs += paths
 libraries += libs
 ok, libs, paths = Dist.checkCppLibs()
 libraryDirs += paths
 libraries += libs
+
+if adolc:
+    includeDirs += [adolcIncDir]
+    ADDITIONALCPPFLAGS += ["-DE_ADOLC"]
 
 # Env
 env = Dist.createSConsEnvironment(
@@ -42,6 +50,8 @@ env = Dist.createSConsEnvironment(
     libraryDirs=libraryDirs,
     libraries=libraries
 )
+env.Append(CXXFLAGS=ADDITIONALCPPFLAGS)
+env.Append(CFLAGS=ADDITIONALCPPFLAGS)
 env.PrependUnique(CPPPATH=["KCore", "KCore/Metis"], delete_existing=True)
 
 srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "KCore", "srcs.json")
@@ -60,29 +70,21 @@ else:
     env.Command('libkcore.a', ['libkcore1.a', 'libkcore2.a', 'libkcore3.a', 'merge.l'], "ar -M < merge.l")
 
 #==============================================================================
-# Suppression de la vectorisation pour les fichiers de Nuga
-cppOpts = Dist.getCppArgs()
-flags = ''
-for i in cppOpts:
-    if not Dist.isSimd(i): flags += i+' '
-if Cppcompiler.startswith('clang') or Cppcompiler.startswith('clang++') or \
-    Cppcompiler.startswith('gcc') or Cppcompiler.startswith('g++') or \
-    Cppcompiler == 'x86_64-w64-mingw32-gcc':
-    # gcc/clang: disable FMA contraction (breaks exact predicates on ARM64)
-    flags += '-ffp-contract=off '
-for i, f in enumerate(cpp_srcs[2]):
-    if "KCore/Nuga" in f:
-        #print('altering',f,flags)
-        cpp_srcs[2][i] = env.Object(f, CXXFLAGS=flags)
+# Disable vectorization for Nuga
+if Dist.getFromConfigDict("NUGA"):
+    files = "KCore/Nuga"
+    Dist._disableVectorizationForFiles(env, cpp_srcs[2], files,
+                                       disableFMAContraction=True)
 
 # libpng: disable ARM NEON optimizations on Darwin via -DPNG_ARM_NEON_OPT=0
 # Apple clang defines __ARM_NEON__ but the bundled NEON code does not build with it
-if Dist.getSystem()[0] == 'Darwin':
-    pngFlags = Dist.getCArgs() + ['-DPNG_ARM_NEON_OPT=0']
-    for cs in cpp_srcs:
-        for i, f in enumerate(cs):
-            if 'Images/png' in f:
-                cs[i] = env.Object(f, CFLAGS=pngFlags)
+if Dist.getFromConfigDict("PNG"):
+    if Dist.getSystem()[0] == 'Darwin':
+        pngFlags = Dist.getCArgs() + ['-DPNG_ARM_NEON_OPT=0']
+        for cs in cpp_srcs:
+            for i, f in enumerate(cs):
+                if 'Images/png' in f:
+                    cs[i] = env.Object(f, CFLAGS=pngFlags)
 
 #==============================================================================
 
@@ -93,20 +95,17 @@ myMod = 'libkcore.a'
 
 modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
-env.Alias(target="install", source=[dp1])
+dps = [dp1]
 
 #==============================================================================
 
-adolc, adolcIncDir, adolcLibDir, adolcLib = Dist.checkAdolc()
-if adolc:
-    env.Replace(CFLAGS=Dist.getCArgs()+["-DE_ADOLC"])
-    env.Replace(CXXFLAGS=Dist.getCppArgs()+["-DE_ADOLC"])
-    env.Replace(CPPPATH=["KCore", "KCore/Metis"]+additionalIncludePaths+[pythonIncDir, numpyIncDir, adolcIncDir])
+adolc_srcs = srcs["cpp"].get("adolc", [])
+if adolc and adolc_srcs:
     env2 = env.Clone()
-    env2.Replace(CFLAGS=Dist.getCArgs()+["-DE_ADOLC", "-DE_ADOUBLE"])
-    env2.Replace(CXXFLAGS=Dist.getCppArgs()+["-DE_ADOLC", "-DE_ADOUBLE"])
-    myMod2 = env.StaticLibrary('dkcore', srcs["cpp"].get("adolc", []))
-    dp2 = env.Install(modDir, myMod2)
-    env.Alias(target="install", source=[dp1,dp2])
-else:
-    env.Alias(target="install", source=[dp1])
+    env2.Append(CXXFLAGS=["-DE_ADOUBLE"])
+    env2.Append(CFLAGS=["-DE_ADOUBLE"])
+    myMod2 = env2.StaticLibrary('dkcore', adolc_srcs)
+    dp2 = env2.Install(modDir, myMod2)
+    dps.append(dp2)
+
+env.Alias(target="install", source=dps)

@@ -37,7 +37,7 @@ libraryDirs += paths
 libraries += libs
 
 # Test if MPEG exists
-if Dist.getFromConfigDict("MPEG", False):
+if Dist.getFromConfigDict("MPEG"):
     mpeg, mpegIncDir, mpegLib = Dist.checkMpeg()
     if mpeg:
         libraries += ["avcodec"]

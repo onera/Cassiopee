@@ -38,30 +38,26 @@ if prod is None:
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
 includeDirs = [numpyIncDir, kcoreIncDir, pythonIncDir]
 libraries = ["kcore"]
+ADDITIONALCPPFLAGS = []
+
 if hdf:
     libraryDirs.append(hdfLibDir)
     includeDirs.append(hdfIncDir)
+    libraries.append(hdflibs)
+    ADDITIONALCPPFLAGS += ['-D_HDF5']
 if netcdf:
     libraryDirs.append(netcdfLibDir)
     includeDirs.append(netcdfIncDir)
-    
-ADDITIONALCPPFLAGS = []
+    libraries.append(netcdflibs)
+    ADDITIONALCPPFLAGS += ['-D_NETCDF']
 if mpi:
     libraryDirs.append(mpiLibDir)
     includeDirs.append(mpiIncDir)
+    libraries += mpiLibs
     ADDITIONALCPPFLAGS += ['-D_MPI']
-
 if mpi4py:
     includeDirs.append(mpi4pyIncDir)
     ADDITIONALCPPFLAGS += ['-D_MPI4PY']
-
-if hdf: 
-    libraries.append(hdflibs)
-    ADDITIONALCPPFLAGS += ['-D_HDF5']
-if netcdf: 
-    libraries.append(netcdflibs)
-    ADDITIONALCPPFLAGS += ['-D_NETCDF']
-if mpi: libraries += mpiLibs
 
 ok, libs, paths = Dist.checkFortranLibs()
 libraryDirs += paths
@@ -109,15 +105,12 @@ elif Cppcompiler.startswith('clang') or Cppcompiler.startswith('clang++') or \
     for i, v in enumerate(cpp_srcs):
         if v in files: cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
 
-# Suppression vectorisation pour certains fichiers
-files = ['Converter/cpyGhost2Real.cpp', 'Converter/fillCornerGhostCells.cpp',]
-flags = ''
-for i in cppOpts:
-    if not Dist.isSimd(i): flags += i+' '
-for i, v in enumerate(cpp_srcs):
-    if v in files:
-       #print('altering',v,flags)
-       cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
+# Disable vectorization for a list of files
+files = [
+    "Converter/cpyGhost2Real.cpp",
+    "Converter/fillCornerGhostCells.cpp"
+]
+Dist._disableVectorizationForFiles(env, cpp_srcs, files)
 
 myMod = env.StaticLibrary('converter', cpp_srcs+ppf)
 modDir = 'build/'+prod

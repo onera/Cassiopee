@@ -79,6 +79,7 @@ def setConfigDict(installDict=None):
         "SHADERS_OSMESA_VER": 150, # CPlot
         "GORDON": True,            # OCC
         # third parties - external
+        "ADOLC": True,             # KCore, Geom, Post
     }
 
     if installDict is None:
@@ -182,23 +183,23 @@ def checkModuleImport(moduleName):
             print("FAILED: %s badly installed."%moduleName)
 
 #==============================================================================
-# Return informations on the current operating system
+# Return information on the current operating system
 # Return: Unix, Windows, Darwin, Java, mingw + bits of the system ('32', '64')
 #==============================================================================
 def getSystem():
-    # Detection Mingw
-    try:
-        # On se base en premier sur ELSAPROD
-        key = os.environ['ELSAPROD']
+    # First use ELSAPROD
+    key = os.getenv("ELSAPROD")
+    if key is not None:
+        # Detection Mingw
         if key == 'win64': return ['mingw', '64']
         elif key == 'win32': return ['mingw', '32']
         elif key == 'msys64': return ['mingw', '64']
         elif key == 'msys64p3': return ['mingw', '64']
         elif key == 'msys32': return ['mingw', '32']
-        key = os.environ['MSYSTEM']
+    key = os.getenv('MSYSTEM')
+    if key is not None:
         if key == 'MINGW32': return ['mingw', '32']
         elif key == 'MINGW64': return ['mingw', '64']
-    except: pass
     # System bits
     bits = '32'
     try:
@@ -710,28 +711,7 @@ def getFortranModDirPrefix():
     else: return ''
 
 #==============================================================================
-# Retourne 1 si oui
-#==============================================================================
-def useOMP():
-    useOMP = getFromConfigDict("useOMP", True)
-    return int(useOMP)
-
-#==============================================================================
-# Retourne 1 si on produit des librairies statiques
-#==============================================================================
-def useStatic():
-    useStatic = getFromConfigDict("useStatic", False)
-    return int(useStatic)
-
-#==============================================================================
-# Retourne 1 si on dispose de cuda
-#==============================================================================
-def useCuda():
-    useCuda = getFromConfigDict("useCuda", False)
-    return int(useCuda)
-
-#==============================================================================
-# Retourne les versions des compilateurs
+# Return compiler version
 #==============================================================================
 def getVersion(compiler):
     major = 0; minor = 0
@@ -765,7 +745,7 @@ def getForVersion():
     return getVersion(f77compiler)
 
 #=============================================================================
-# Retourne le nbre de lignes du cache
+# Return the cache line size
 # Se base sur l'option du compilateur C si elle contient -DCACHELINE=XX
 #==============================================================================
 def getCacheLine():
@@ -1016,10 +996,10 @@ def getCArgs():
             options += ['-fp-speculation=strict']
         else:
             options += ['-fp-model=precise'] # modif 2.6
-        if useOMP == 1:
+        if useOMP:
             if v[0] < 15: options += ['-openmp']
             else: options += ['-qopenmp']
-        if useStatic == 1: options += ['-static']
+        if useStatic: options += ['-static']
         else: options += ['-fPIC']
         options += simdOptions
         return options
@@ -1031,8 +1011,8 @@ def getCArgs():
                 options += ['-fsanitize=address']
                 #options += ['-fsanitize=thread']
         else: options += ['-DNDEBUG', '-O3', '-Wall', '-Werror=return-type']
-        if useOMP == 1: options += ['-fopenmp']
-        if useStatic == 1: options += ['--static', '-static-libstdc++', '-static-libgcc']
+        if useOMP: options += ['-fopenmp']
+        if useStatic: options += ['--static', '-static-libstdc++', '-static-libgcc']
         else: options += ['-fPIC']
         if mySystem[0] == 'mingw' and mySystem[1] == '32':
             options.remove('-fPIC')
@@ -1041,23 +1021,23 @@ def getCArgs():
         return options
     elif Cppcompiler == "icl.exe":
         options += ['/EHsc', '/MT']
-        if useOMP == 1: options += ['/Qopenmp']
+        if useOMP: options += ['/Qopenmp']
         return options
     elif Cppcompiler == "icx" or Cppcompiler == "icpx":
         if DEBUG(): options += ['-g', '-O0', '-fp-trap=divzero,overflow,invalid']
         else: options += ['-DNDEBUG', '-O2',]
         options += ['-fp-model=precise'] # existe encore?
-        if useOMP == 1: options += ['-qopenmp']
-        if useStatic == 1: options += ['-static']
+        if useOMP: options += ['-qopenmp']
+        if useStatic: options += ['-static']
         else: options += ['-fPIC']
         options += simdOptions
         return options
     elif Cppcompiler == "pgcc" or Cppcompiler == "pgc++":
         if DEBUG(): options += ['-g', '-O0']
         else: options += ['-DNDEBUG', '-O3']
-        if useOMP == 1: options += ['-mp=multicore']
+        if useOMP: options += ['-mp=multicore']
         else: options += ['-nomp']
-        if useStatic == 1: options += []
+        if useStatic: options += []
         else: options += ['-fPIC']
         options += simdOptions
         if useCuda: options += ['-acc=gpu', '-Minfo:accel']
@@ -1065,9 +1045,9 @@ def getCArgs():
     elif Cppcompiler == "nvc" or Cppcompiler == "nvc++":
         if DEBUG(): options += ['-g', '-O0']
         else: options += ['-DNDEBUG', '-O3']
-        if useOMP == 1: options += ['-mp=multicore']
+        if useOMP: options += ['-mp=multicore']
         else: options += ['-nomp']
-        if useStatic == 1: options += ['-static']
+        if useStatic: options += ['-static']
         else: options += ['-fPIC']
         options += simdOptions
         if useCuda: options += ['-acc=gpu', '-Minfo:accel']
@@ -1076,36 +1056,36 @@ def getCArgs():
         options += ['-DMS_WIN64', '-fpermissive', '-D__USE_MINGW_ANSI_STDIO=1']
         if DEBUG(): options += ['-g', 'O0', '-D_GLIBCXX_DEBUG_PEDANTIC']
         else: options += ['-DNDEBUG', '-O3']
-        if useOMP == 1: options += ['-fopenmp']
-        if useStatic == 1: options += ['--static', '-static-libstdc++', '-static-libgcc']
+        if useOMP: options += ['-fopenmp']
+        if useStatic: options += ['--static', '-static-libstdc++', '-static-libgcc']
         else: options += ['-fPIC']
         options += simdOptions
         return options
     elif Cppcompiler == "clang" or Cppcompiler == "clang++":
         if DEBUG(): options += ['-g', '-O0', '-Wall', '-D_GLIBCXX_DEBUG_PEDANTIC']
         else: options += ['-DNDEBUG', '-O3', '-Wall']
-        if useOMP == 1:
+        if useOMP:
             # Apple clang on Darwin does not support -fopenmp directly,
             # it must be passed via -Xclang to use libomp from homebrew
             if mySystem[0] == 'Darwin': options += ['-Xclang', '-fopenmp']
             else: options += ['-fopenmp']
-        if useStatic == 1: options += ['--static', '-static-libstdc++', '-static-libgcc']
+        if useStatic: options += ['--static', '-static-libstdc++', '-static-libgcc']
         else: options += ['-fPIC']
         options += simdOptions
         return options
     elif Cppcompiler == "craycc" or Cppcompiler == "craycxx":
         if DEBUG(): options += ['-g', '-O0', '-Wall', '-D_GLIBCXX_DEBUG_PEDANTIC']
         else: options += ['-DNDEBUG', '-O3', '-Wall']
-        if useOMP == 1: options += ['-fopenmp']
-        if useStatic == 1: options += ['--static', '-static-libstdc++', '-static-libgcc']
+        if useOMP: options += ['-fopenmp']
+        if useStatic: options += ['--static', '-static-libstdc++', '-static-libgcc']
         else: options += ['-fPIC']
         options += simdOptions
         return options
     elif Cppcompiler == "cc":
         if DEBUG(): options += ['-g', '-O0', '-Wall', '-D_GLIBCXX_DEBUG_PEDANTIC']
         else: options += ['-DNDEBUG', '-O3', '-Wall']
-        if useOMP == 1: options += ['-fopenmp']
-        if useStatic == 1: options += ['--static', '-static-libstdc++', '-static-libgcc']
+        if useOMP: options += ['-fopenmp']
+        if useStatic: options += ['--static', '-static-libstdc++', '-static-libgcc']
         else: options += ['-fPIC']
         options += simdOptions
         return options
@@ -1149,8 +1129,8 @@ def getForArgs():
             '-ffpe-trap=zero,overflow,invalid'
         ]
         else: options += ['-Wall', '-O3']
-        if useOMP == 1: options += ['-fopenmp']
-        if useStatic == 1: options += ['--static']
+        if useOMP: options += ['-fopenmp']
+        if useStatic: options += ['--static']
         else: options += ['-fPIC']
         if mySystem[0] == 'mingw' and mySystem[1] == '32':
             options.remove('-fPIC')
@@ -1165,11 +1145,11 @@ def getForArgs():
         v = getForVersion()
         if v[0] < 15: options += ['-fp-speculation=strict']
         else: options += ['-fp-model=precise']
-        if useOMP == 1:
+        if useOMP:
             v = getForVersion()
             if v[0] < 15: options += ['-openmp']
             else: options += ['-qopenmp']
-        if useStatic == 1: options += ['-static']
+        if useStatic: options += ['-static']
         else: options += ['-fPIC']
         options += simdOptions
         if EDOUBLEINT(): options += ['-i8']
@@ -1179,29 +1159,29 @@ def getForArgs():
         if DEBUG(): options += ['-g', '-O0', '-CB', '-fpe0']
         else: options += ['-O3']
         options += ['-fp-model=precise']
-        if useOMP == 1: options += ['-qopenmp']
-        if useStatic == 1: options += ['-static']
+        if useOMP: options += ['-qopenmp']
+        if useStatic: options += ['-static']
         else: options += ['-fPIC']
         options += simdOptions
         if EDOUBLEINT(): options += ['-i8']
         options += ['-r8']
         return options
     elif f77compiler == "pgfortran":
-        if useStatic == 1: options += ['-static']
+        if useStatic: options += ['-static']
         else: options += ['-fPIC']
         if DEBUG(): options += ['-g', '-O0']
         else: options += ['-O3']
-        if useOMP == 1: options += ['-mp=multicore']
+        if useOMP: options += ['-mp=multicore']
         options += simdOptions
         if EDOUBLEINT(): options += ['-i8']
         options += ['-r8']
         return options
     elif f77compiler == "nvfortran":
-        if useStatic == 1: options += ['-static']
+        if useStatic: options += ['-static']
         else: options += ['-fPIC']
         if DEBUG(): options += ['-g', '-O0']
         else: options += ['-O3']
-        if useOMP == 1: options += ['-mp=multicore']
+        if useOMP: options += ['-mp=multicore']
         options += simdOptions
         if EDOUBLEINT(): options += ['-i8']
         options += ['-r8']
@@ -1209,42 +1189,42 @@ def getForArgs():
     elif f77compiler == "x86_64-w64-mingw32-gfortran":
         if DEBUG(): options += ['-g', '-O0']
         else: options += ['-O3']
-        if useOMP == 1: options += ['-fopenmp']
-        if useStatic == 1: options += ['--static']
+        if useOMP: options += ['-fopenmp']
+        if useStatic: options += ['--static']
         else: options += ['-fPIC']
         options += simdOptions
         if EDOUBLEINT(): options += ['-fdefault-integer-8']
         options += ['-fdefault-real-8', '-fdefault-double-8']
         return options
     elif f77compiler == "ifort.exe":
-        if useOMP == 1: return ['/names:lowercase', '/assume:underscore', '/Qopenmp']
+        if useOMP: return ['/names:lowercase', '/assume:underscore', '/Qopenmp']
         else: return ['/names:lowercase', '/assume:underscore']
     elif f77compiler == "crayftn":
-        if useStatic == 1: options += ['-static']
+        if useStatic: options += ['-static']
         else: options += ['-fPIC']
         if DEBUG(): options += ['-g', '-O0']
         else: options += ['-O3']
-        if useOMP == 1: options += ['-fopenmp']
+        if useOMP: options += ['-fopenmp']
         options += simdOptions
         if EDOUBLEINT(): options += ['-i8']
         options += ['-r8']
         return options
     elif f77compiler == "ftn":
-        if useStatic == 1: options += ['-static']
+        if useStatic: options += ['-static']
         else: options += ['-fPIC']
         if DEBUG(): options += ['-g', '-O0']
         else: options += ['-O3']
-        if useOMP == 1: options += ['-fopenmp']
+        if useOMP: options += ['-fopenmp']
         options += simdOptions
         if EDOUBLEINT(): options += ['-i8']
         options += ['-r8']
         return options
     elif f77compiler == "flang":
-        if useStatic == 1: options += ['-static']
+        if useStatic: options += ['-static']
         else: options += ['-fPIC']
         if DEBUG(): options += ['-g', '-O0']
         else: options += ['-O3']
-        if useOMP == 1: options += ['-fopenmp']
+        if useOMP: options += ['-fopenmp']
         options += simdOptions
         if EDOUBLEINT(): options += ['-fdefault-integer-8']
         options += ['-fdefault-real-8', '-fdefault-double-8']
@@ -1262,40 +1242,40 @@ def getLinkArgs():
 
     out = []
     if Cppcompiler == 'gcc' or Cppcompiler == 'g++':
-        if useStatic == 1: out += ['--static']
+        if useStatic: out += ['--static']
     elif Cppcompiler == 'icc' or Cppcompiler == 'icpc':
-        if useStatic == 1: out += ['-static']
+        if useStatic: out += ['-static']
     elif Cppcompiler == 'icx' or Cppcompiler == 'icpx':
-        if useStatic == 1: out += ['-static']
+        if useStatic: out += ['-static']
         else: out += ['-shared']
     elif Cppcompiler == "x86_64-w64-mingw32-gcc":
-        if useStatic == 1: out += ['--static']
+        if useStatic: out += ['--static']
     elif Cppcompiler == 'pgcc' or Cppcompiler == 'pgc++':
-        if useStatic == 1: out += ['-static']
+        if useStatic: out += ['-static']
         else: out += ['-shared']
-        if useOMP == 1: out += ['-mp=multicore']
-        if useCuda == 1: out += ['-acc=gpu', '-Minfo:accel']
+        if useOMP: out += ['-mp=multicore']
+        if useCuda: out += ['-acc=gpu', '-Minfo:accel']
     elif Cppcompiler == 'nvc' or Cppcompiler == 'nvc++':
-        if useStatic == 1: out += ['-static']
+        if useStatic: out += ['-static']
         else: out += ['-shared']
-        if useOMP == 1: out += ['-mp=multicore']
-        if useCuda == 1: out += ['-acc=gpu', '-Minfo:accel']
+        if useOMP: out += ['-mp=multicore']
+        if useCuda: out += ['-acc=gpu', '-Minfo:accel']
     elif Cppcompiler == 'craycc' or Cppcompiler == 'craycxx':
-        if useStatic == 1: out += ['-static']
+        if useStatic: out += ['-static']
         else: out += ['-shared']
-        if useOMP == 1: out += ['-fopenmp']
+        if useOMP: out += ['-fopenmp']
     elif Cppcompiler == 'cc':
-        if useStatic == 1: out += ['-static']
+        if useStatic: out += ['-static']
         else: out += ['-shared']
-        if useOMP == 1: out += ['-fopenmp']
+        if useOMP: out += ['-fopenmp']
     elif Cppcompiler == 'clang' or Cppcompiler == 'clang++':
-        if useStatic == 1: out += ['-static']
+        if useStatic: out += ['-static']
         else:
             if getSystem()[0] == 'Darwin':
                 # on Darwin, Python's LDSHARED already passes -bundle
                 pass
             else: out += ['-shared']
-        if useOMP == 1:
+        if useOMP:
             # Apple clang on Darwin does not support -fopenmp directly,
             # it must be passed via -Xclang to use libomp from homebrew
             if getSystem()[0] == 'Darwin': out += ['-Xclang', '-fopenmp']
@@ -2941,6 +2921,18 @@ def getSourceFiles(srcsDict, language="cpp", chunkSize=None, maxChunks=None,
         srcs = srcsDict[language].get("base", [])
     else:
         srcs = {"base": srcsDict[language].get("base", [])}
+
+    conditions = {
+        "mpi": lambda: checkMpi()[0],
+        "mpi4py": lambda: checkMpi()[0] and checkMpi4py()[0],
+        "hdf": lambda: checkHdf()[0],
+        "netcdf": lambda: checkNetcdf()[0],
+        "mpeg": lambda: getFromConfigDict("MPEG", False) and checkMpeg()[0],
+        "opengl": lambda: True,  # checkGL()[0]
+        "osmesa": lambda: checkOSMesa()[0],
+        "ptscotch": lambda: getFromConfigDict("SCOTCH", False),
+    }
+
     for key in list(dict.fromkeys(conditionalKeys)):
         if key == "shaders":
             if grouped:
@@ -2957,24 +2949,9 @@ def getSourceFiles(srcsDict, language="cpp", chunkSize=None, maxChunks=None,
                 srcs["opengl"] += glSrcs
                 srcs["osmesa"] += mesaSrcs
         else:
-            if key == "mpi":
-                condition = checkMpi()[0]
-            elif key == "mpi4py":
-                condition = checkMpi()[0] and checkMpi4py()[0]
-            elif key == "hdf":
-                condition = checkHdf()[0]
-            elif key == "netcdf":
-                condition = checkNetcdf()[0]
-            elif key == "mpeg":
-                condition = getFromConfigDict(key.upper(), False) and checkMpeg()[0]
-            elif key == "opengl":
-                condition = True  # checkGL()[0]
-            elif key == "osmesa":
-                condition = checkOSMesa()[0]
-            elif key == "ptscotch":
-                condition = getFromConfigDict("SCOTCH", False)
-            else:
-                condition = getFromConfigDict(key.upper(), False)
+            check = conditions.get(key)
+            if check: condition = check()
+            else: condition = getFromConfigDict(key.upper(), False)
             _addSrcs__(srcs, key, language, condition)
 
     if grouped and isinstance(chunkSize, int):
@@ -3055,6 +3032,29 @@ def createFortranFilesNew(env, srcsDict, deps={}):
         ofile = envFortranWithDeps(env=env, filename=f, deps=deps)
         ppf.append(ofile[0])
     return ppf
+
+# Disable vectorization for a given list of files or pattern in the cpp sources.
+# If files is None, disable for all files
+def _disableVectorizationForFiles(env, cppSrcs, files=None,
+                                  disableFMAContraction=False):
+    cppOpts = getCppArgs()
+    flags = "".join(i + " " for i in cppOpts if not isSimd(i))
+    if disableFMAContraction:
+        # gcc/clang: disable FMA contraction (breaks exact predicates on ARM64)
+        Cppcompiler = getCompiler("Cpp")
+        if (
+            Cppcompiler.startswith('clang')
+            or Cppcompiler.startswith('clang++')
+            or Cppcompiler.startswith('gcc')
+            or Cppcompiler.startswith('g++')
+            or Cppcompiler == 'x86_64-w64-mingw32-gcc'
+        ):
+            flags += '-ffp-contract=off'
+    if files is None: files = cppSrcs
+    for i, v in enumerate(cppSrcs):
+        if v in files:
+            cppSrcs[i] = env.Object(v, CXXFLAGS=flags)
+    return None
 
 # Decoupe une liste de fichiers object en morceaux de taille egale a chunkSize
 def chunkObjectFiles(ppf, chunkSize=100):

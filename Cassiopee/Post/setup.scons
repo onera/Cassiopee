@@ -8,9 +8,6 @@
 import os
 import KCore.Dist as Dist
 
-Cppcompiler = Dist.getCompiler("Cpp")
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-
 # Python 
 pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
@@ -20,6 +17,11 @@ numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 # Test if kcore exists
 kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
+# Test if adolc exists
+adolc = Dist.getFromConfigDict("ADOLC")
+if adolc:
+    adolc, adolcIncDir, adolcLibDir, adolcLib = Dist.checkAdolc()
+
 prod = os.getenv("ELSAPROD")
 if prod is None:
     raise ValueError("Environment variable ELSAPROD must be set.")
@@ -28,12 +30,18 @@ if prod is None:
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
 includeDirs = [pythonIncDir, numpyIncDir, kcoreIncDir]
 libraries = ["kcore"]
+ADDITIONALCPPFLAGS = []
+
 ok, libs, paths = Dist.checkFortranLibs()
 libraryDirs += paths
 libraries += libs
 ok, libs, paths = Dist.checkCppLibs()
 libraryDirs += paths
 libraries += libs
+
+if adolc:
+    includeDirs += [adolcIncDir]
+    ADDITIONALCPPFLAGS += ["-DE_ADOLC"]
 
 # Env
 f90compiler = Dist.getFromConfigDict("f90compiler", "gfortran")
@@ -46,6 +54,8 @@ env = Dist.createSConsEnvironment(
     libraryDirs=libraryDirs,
     libraries=libraries
 )
+env.Append(CXXFLAGS=ADDITIONALCPPFLAGS)
+env.Append(CFLAGS=ADDITIONALCPPFLAGS)
 
 #==============================================================================
 
@@ -56,6 +66,7 @@ ppf = Dist.createFortranFilesNew(env, srcs)
 
 # Optimisation en -O1 pour les fichiers de stream2
 cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
+Cppcompiler = Dist.getCompiler("Cpp")
 cppOpts = Dist.getCppArgs()
 if Cppcompiler.startswith('icc') or Cppcompiler.startswith('icpc') or Cppcompiler.startswith('icx'):
     flags = ''
@@ -83,20 +94,17 @@ elif Cppcompiler.startswith('clang') or Cppcompiler.startswith('clang++') or \
 myMod = env.StaticLibrary('post', cpp_srcs+ppf)
 modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
-env.Alias(target="install", source=[dp1])
+dps = [dp1]
 
 #==============================================================================
 
-adolc, adolcIncDir, adolcLibDir, adolcLib = Dist.checkAdolc()
-if adolc:
-    env.Replace(CFLAGS=Dist.getCArgs()+["-DE_ADOLC"])
-    env.Replace(CXXFLAGS=Dist.getCppArgs()+["-DE_ADOLC"])
-    env.Replace(CPPPATH=["Post"]+additionalIncludePaths+[pythonIncDir, numpyIncDir, kcoreIncDir, adolcIncDir])
+adolc_srcs = srcs["cpp"].get("adolc", [])
+if adolc and adolc_srcs:
     env2 = env.Clone()
-    env2.Replace(CFLAGS=Dist.getCArgs()+["-DE_ADOLC", "-DE_ADOUBLE"])
-    env2.Replace(CXXFLAGS=Dist.getCppArgs()+["-DE_ADOLC", "-DE_ADOUBLE"])
-    myMod2 = env.StaticLibrary('dpost', srcs["cpp"].get("adolc", []))
-    dp2 = env.Install(modDir, myMod2)
-    env.Alias(target="install", source=[dp1,dp2])
-else:
-    env.Alias(target="install", source=[dp1])
+    env2.Append(CXXFLAGS=["-DE_ADOUBLE"])
+    env2.Append(CFLAGS=["-DE_ADOUBLE"])
+    myMod2 = env2.StaticLibrary('dpost', adolc_srcs)
+    dp2 = env2.Install(modDir, myMod2)
+    dps.append(dp2)
+
+env.Alias(target="install", source=dps)
