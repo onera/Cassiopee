@@ -10,7 +10,11 @@ from SCons.Script import Dir
 sys.path.insert(0, os.path.join(Dir('#').abspath, "KCore"))
 import Dist
 
-# Python 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+    
+# Python
 pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
 # Test if numpy exists
@@ -20,10 +24,6 @@ numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 adolc = Dist.getFromConfigDict("ADOLC")
 if adolc:
     adolc, adolcIncDir, adolcLibDir, adolcLib = Dist.checkAdolc()
-
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
 
 # Setting library paths
 libraryDirs = ['..', '.', pythonLibDir]

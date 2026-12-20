@@ -10,7 +10,11 @@ import KCore.Dist as Dist
 
 Cppcompiler = Dist.getCompiler("Cpp")
 
-# Python 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+    
+# Python
 pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
 # Test if numpy exists
@@ -29,10 +33,6 @@ netcdf, netcdfIncDir, netcdfLibDir, netcdflibs = Dist.checkNetcdf()
 mpi, mpiIncDir, mpiLibDir, mpiLibs = Dist.checkMpi()
 mpi4py, mpi4pyIncDir, mpi4pyLibDir = Dist.checkMpi4py()
 if not mpi: mpi4py = False
-
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
 
 # Setting library paths
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]

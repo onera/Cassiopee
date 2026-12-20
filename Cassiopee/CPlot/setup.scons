@@ -12,6 +12,10 @@ import KCore.Dist as Dist
 
 installPath = Dist.getInstallPath()
 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+    
 # Get compilers from Distutils
 cc, cxx, opt, basecflags, ccshared, ldshared, so_ext = Dist.getDistUtilsCompilers()
 
@@ -23,10 +27,6 @@ numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 
 # Test if kcore exists
 kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
-
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
 
 # Setting library paths
 libraries = ["kcore"]

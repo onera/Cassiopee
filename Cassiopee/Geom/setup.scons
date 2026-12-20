@@ -8,6 +8,10 @@
 import os
 import KCore.Dist as Dist
 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+    
 # Python
 pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
@@ -21,10 +25,6 @@ kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 adolc = Dist.getFromConfigDict("ADOLC")
 if adolc:
     adolc, adolcIncDir, adolcLibDir, adolcLib = Dist.checkAdolc()
-
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
 
 # Setting library paths
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
