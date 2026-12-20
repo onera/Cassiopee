@@ -108,6 +108,8 @@ PyObject* K_CPLOT::setState(PyObject* self, PyObject* args)
                        ghostifyDeactivatedZones, edgifyActivatedZones,
                        edgifyDeactivatedZones,
                        shadow, dof, exportFile, exportResolution, exportAA);
+  if (winx != -1) { d->_view.w = winx; d->ptrState->preClip = 1; }
+  if (winy != -1) { d->_view.h = winy; d->ptrState->preClip = 1; }
   if (stereo != -1) d->ptrState->stereo = stereo;
   if (stereoDist != -1.) d->ptrState->stereoDist = stereoDist;
   if (K_STRING::cmp(envmap, "None") != 0)
