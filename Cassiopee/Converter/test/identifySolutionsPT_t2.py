@@ -16,14 +16,15 @@ mc = C.node2Center(m)
 hookC = C.createGlobalHook([mc], 'nodes')
 hookN = None
 a2 = C.identifySolutions(a, m, hookN, hookC, tol=1000.)
-test.testT([a2],1)
+test.testT([a2], 1)
 
 # TRI
 a1 = C.convertArray2Tetra(a)
 a2 = C.identifySolutions(a1, m, hookN, hookC, tol=1000.)
-test.testT([a2],2)
+test.testT([a2], 2)
 
 # NGON
 a1 = C.convertArray2NGon(a)
 a2 = C.identifySolutions(a1, m, hookN, hookC, tol=1000.)
-test.testT([a2],3)
+C.freeHook(hookC)
+test.testT([a2], 3)

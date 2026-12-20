@@ -14,15 +14,16 @@ a = D.sphere((0,0,0),0.1)
 # Structure
 hookN = C.createGlobalHook([m],'nodes')
 hookC = None
-a2 = C.identifySolutions(a,m,hookN,hookC,tol=1000.)
-test.testT([a2],1)
+a2 = C.identifySolutions(a, m, hookN, hookC, tol=1000.)
+test.testT([a2], 1)
 
 # TRI
 a1 = C.convertArray2Tetra(a)
-a2 = C.identifySolutions(a1,m,hookN,hookC,tol=1000.)
-test.testT([a2],2)
+a2 = C.identifySolutions(a1, m, hookN, hookC, tol=1000.)
+test.testT([a2], 2)
 
 # NGON
 a1 = C.convertArray2NGon(a)
-a2 = C.identifySolutions(a1,m,hookN,hookC,tol=1000.)
-test.testT([a2],3)
+a2 = C.identifySolutions(a1, m, hookN, hookC, tol=1000.)
+C.freeHook(hookN)
+test.testT([a2], 3)
