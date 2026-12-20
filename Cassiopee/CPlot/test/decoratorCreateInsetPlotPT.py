@@ -7,13 +7,13 @@ offscreen = 2
 Decorator.setBatch(True)
 
 def createImage(a, xlim, ylim, ppw=1000, filename=CPlot.decorator, offscreen=2):
-    
+
     Decorator.set2DMode(xlim=xlim, ylim=ylim, zplane=0, ppw=ppw, offscreen=offscreen)
 
     CPlot.display(a, mode='Scalar', scalarField='F',
-                isoScales=['F',25,0,2.0],
-                colormap=24, # Jet colorbar
-                export=filename)
+                  isoScales=['F',25,0,2.0],
+                  colormap=24, # Jet colorbar
+                  export=filename)
 
     CPlot.finalizeExport(offscreen)
 
@@ -23,9 +23,9 @@ def createImage(a, xlim, ylim, ppw=1000, filename=CPlot.decorator, offscreen=2):
 N = 500
 a = G.cart((-10, -5, 0.), (20./N, 10./N, 1.), (N+1, N+1, 1))
 C._initVars(a, '{F} =  0.5*exp(-(({CoordinateX}-0.65)**2+({CoordinateY}-0.55)**2)/0.030)'
-                   ' + 1.0*exp(-(({CoordinateX}-1.55)**2+({CoordinateY}+0.20)**2)/0.030)'
-                   ' + 1.5*exp(-(({CoordinateX}+2.00)**2+({CoordinateY}-2.00)**2)/0.030)'
-                   ' + 2.0*exp(-(({CoordinateX}-1.90)**2+({CoordinateY}-1.20)**2)/0.030)', isVectorized=True)
+            ' + 1.0*exp(-(({CoordinateX}-1.55)**2+({CoordinateY}+0.20)**2)/0.030)'
+            ' + 1.5*exp(-(({CoordinateX}+2.00)**2+({CoordinateY}-2.00)**2)/0.030)'
+            ' + 2.0*exp(-(({CoordinateX}-1.90)**2+({CoordinateY}-1.20)**2)/0.030)', isVectorized=True)
 
 # create subplot
 xlim, ylim = [-10, 10], [-5, 5]
