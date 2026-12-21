@@ -859,13 +859,19 @@ def getBCMatchData__(bc):
             rotCenter = Internal.getNodeFromName1(pr, 'RotationCenter')
             translation = Internal.getNodeFromName1(pr, 'Translation')
             rotationAngle = Internal.getNodeFromName1(pr, 'RotationAngle')
+            unitAngle = None
             if rotCenter is not None: rotCenter = Internal.getValue(rotCenter)
             else: rotCenter = numpy.zeros((3), numpy.float64)
             if translation is not None: translation = Internal.getValue(translation)
             else: translation = numpy.zeros((3), numpy.float64)
-            if rotationAngle is not None: rotationAngle = Internal.getValue(rotationAngle)
+            if rotationAngle is not None:
+                units = Internal.getNodeFromType1(rotationAngle, 'DimensionalUnits_t')
+                if units is not None:
+                    unitAngle = Internal.getValue(units)[4] # Degree or Radian
+                else: unitAngle = 'Degree' # default
+                rotationAngle = Internal.getValue(rotationAngle)
             else: rotationAngle = numpy.zeros((3), numpy.float64)
-            periodic = [translation, rotCenter, rotationAngle]
+            periodic = [translation, rotCenter, rotationAngle, unitAngle]
     return (oppBlock, rnge, donor, trf, periodic)
 
 # Cree le match interne entre z1 et z2 pour un split en dir
@@ -981,12 +987,12 @@ def _adaptBCMatch(z, z1, z2, winz1, winz2, t=None):
                 if winopp1 is not None and winopp2 is None:
                     if periodic is None: C._addBC2Zone(z1, 'match', 'BCMatch', wini, z1, winopp1, trirac)
                     else: C._addBC2Zone(z1, 'match', 'BCMatch', wini, z1, winopp1, trirac,
-                                        rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+                                        rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
 
                 elif winopp2 is not None and winopp1 is None:
                     if periodic is None: C._addBC2Zone(z1, 'match', 'BCMatch', wini, z2, winopp2, trirac)
                     else: C._addBC2Zone(z1, 'match', 'BCMatch', wini, z2, winopp2, trirac,
-                                        rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+                                        rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
 
                 else: # c'est le bazar, winopp1z sur z, winstart1 sur z
                     winopp1z = intersectWins__(winz1, winopp, ret=0)
@@ -1001,11 +1007,11 @@ def _adaptBCMatch(z, z1, z2, winz1, winz2, t=None):
                     if winstarti1 is not None:
                         if periodic is None: C._addBC2Zone(z1, 'match', 'BCMatch', winstarti1, z1, winopp1, trirac)
                         else: C._addBC2Zone(z1, 'match', 'BCMatch', winstarti1, z1, winopp1, trirac,
-                                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+                                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
                     if winstarti2 is not None:
                         if periodic is None: C._addBC2Zone(z2, 'match', 'BCMatch', winstarti2, z1, winopp1, trirac)
                         else: C._addBC2Zone(z2, 'match', 'BCMatch', winstarti2, z1, winopp1, trirac,
-                                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+                                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
 
                     winopp2z = intersectWins__(winz2, winopp, ret=0)
                     # choper la fenetre inverse de winopp2z
@@ -1019,11 +1025,11 @@ def _adaptBCMatch(z, z1, z2, winz1, winz2, t=None):
                     if winstarti1 is not None:
                         if periodic is None: C._addBC2Zone(z1, 'match', 'BCMatch', winstarti1, z2, winopp2, trirac)
                         else: C._addBC2Zone(z1, 'match', 'BCMatch', winstarti1, z2, winopp2, trirac,
-                                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+                                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
                     if winstarti2 is not None:
                         if periodic is None: C._addBC2Zone(z2, 'match', 'BCMatch', winstarti2, z2, winopp2, trirac)
                         else: C._addBC2Zone(z2, 'match', 'BCMatch', winstarti2, z2, winopp2, trirac,
-                                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+                                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
 
 
             #if wini is not None:
@@ -1032,20 +1038,20 @@ def _adaptBCMatch(z, z1, z2, winz1, winz2, t=None):
             #        winopp = windonor2
             #        if periodic is None: C._addBC2Zone(z1, 'match', 'BCMatch', wini, oppBlock, winopp, trirac)
             #        else: C._addBC2Zone(z1, 'match', 'BCMatch', wini, oppBlock, winopp, trirac,
-            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
             #    elif wins2 is None and wins1 is not None:
             #        oppBlock = z1[0]
             #        winopp = windonor1
             #        if periodic is None: C._addBC2Zone(z1, 'match', 'BCMatch', wini, oppBlock, winopp, trirac)
             #        else: C._addBC2Zone(z1, 'match', 'BCMatch', wini, oppBlock, winopp, trirac,
-            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
             #    else: # il y en a deux a creer
             #        if periodic is None: C._addBC2Zone(z1, 'match', 'BCMatch', wini, z1[0], windonor1, trirac)
             #        else: C._addBC2Zone(z1, 'match', 'BCMatch', wini, z1[0], windonor1, trirac,
-            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
             #        if periodic is None: C._addBC2Zone(z1, 'match', 'BCMatch', wini, z2[0], windonor2, trirac)
             #        else: C._addBC2Zone(z1, 'match', 'BCMatch', wini, z2[0], windonor2, trirac,
-            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
 
 
                 # DBX
@@ -1080,12 +1086,12 @@ def _adaptBCMatch(z, z1, z2, winz1, winz2, t=None):
                 if winopp1 is not None and winopp2 is None:
                     if periodic is None: C._addBC2Zone(z2, 'match', 'BCMatch', wini, z1, winopp1, trirac)
                     else: C._addBC2Zone(z2, 'match', 'BCMatch', wini, z1, winopp1, trirac,
-                                        rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+                                        rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
 
                 elif winopp2 is not None and winopp1 is None:
                     if periodic is None: C._addBC2Zone(z2, 'match', 'BCMatch', wini, z2, winopp2, trirac)
                     else: C._addBC2Zone(z2, 'match', 'BCMatch', wini, z2, winopp2, trirac,
-                                        rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+                                        rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
 
                 else: # c'est le bazar, winopp1z sur z, winstart1 sur z
                     triracoppn = numpy.array(triracopp)
@@ -1107,11 +1113,11 @@ def _adaptBCMatch(z, z1, z2, winz1, winz2, t=None):
                     if winstarti1 is not None:
                         if periodic is None: C._addBC2Zone(z1, 'match', 'BCMatch', winstarti1, z1, winopp1, trirac)
                         else: C._addBC2Zone(z1, 'match', 'BCMatch', winstarti1, z1, winopp1, trirac,
-                                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+                                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
                     if winstarti2 is not None:
                         if periodic is None: C._addBC2Zone(z2, 'match', 'BCMatch', winstarti2, z1, winopp1, trirac)
                         else: C._addBC2Zone(z2, 'match', 'BCMatch', winstarti2, z1, winopp1, trirac,
-                                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+                                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
 
                     winopp2z = intersectWins__(winz2, winopp, ret=0)
                     # choper la fenetre inverse de winopp2z
@@ -1132,11 +1138,11 @@ def _adaptBCMatch(z, z1, z2, winz1, winz2, t=None):
                     if winstarti1 is not None:
                         if periodic is None: C._addBC2Zone(z1, 'match', 'BCMatch', winstarti1, z2, winopp2, trirac)
                         else: C._addBC2Zone(z1, 'match', 'BCMatch', winstarti1, z2, winopp2, trirac,
-                                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+                                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
                     if winstarti2 is not None:
                         if periodic is None: C._addBC2Zone(z2, 'match', 'BCMatch', winstarti2, z2, winopp2, trirac)
                         else: C._addBC2Zone(z2, 'match', 'BCMatch', winstarti2, z2, winopp2, trirac,
-                                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+                                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
 
 
             #    if wins1 is None and wins2 is not None:
@@ -1144,20 +1150,20 @@ def _adaptBCMatch(z, z1, z2, winz1, winz2, t=None):
             #        winopp = windonor2
             #        if periodic is None: C._addBC2Zone(z2, 'match', 'BCMatch', wini, oppBlock, winopp, trirac)
             #        else: C._addBC2Zone(z2, 'match', 'BCMatch', wini, oppBlock, winopp, trirac,
-            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
             #    elif wins2 is None and wins1 is not None:
             #        oppBlock = z1[0]
             #        winopp = windonor1
             #        if periodic is None: C._addBC2Zone(z2, 'match', 'BCMatch', wini, oppBlock, winopp, trirac)
             #        else: C._addBC2Zone(z2, 'match', 'BCMatch', wini, oppBlock, winopp, trirac,
-            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
             #    else:
             #        if periodic is None: C._addBC2Zone(z2, 'match', 'BCMatch', wini, z1[0], windonor1, trirac)
             #        else: C._addBC2Zone(z2, 'match', 'BCMatch', wini, z1[0], windonor1, trirac,
-            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
             #        if periodic is None: C._addBC2Zone(z2, 'match', 'BCMatch', wini, z2[0], windonor2, trirac)
             #        else: C._addBC2Zone(z2, 'match', 'BCMatch', wini, z2[0], windonor2, trirac,
-            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+            #                            rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
 
                 # DBX
                 #nodes = Internal.getNodesFromType(z2, 'GridConnectivity1to1_t')
@@ -1181,13 +1187,13 @@ def _adaptBCMatch(z, z1, z2, winz1, winz2, t=None):
 
                 if periodic is None: C._addBC2Zone(z1, 'match', 'BCMatch', wini, oppBlock, winopp, trirac)
                 else: C._addBC2Zone(z1, 'match', 'BCMatch', wini, oppBlock, winopp, trirac,
-                                    rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+                                    rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
                 if t is not None:
                     zopp = Internal.getNodeFromName2(t, oppBlock)
                     if zopp is not None:
                         if periodic is None: C._addBC2Zone(zopp, 'match', 'BCMatch', winopp, z1[0], wini, triracopp)
                         else: C._addBC2Zone(zopp, 'match', 'BCMatch', winopp, z1[0], wini, triracopp,
-                                            rotationCenter=periodic[1], rotationAngle=-1.*periodic[2], translation=-1.*periodic[0])
+                                            rotationCenter=periodic[1], rotationAngle=-1.*periodic[2], unitAngle=periodic[3], translation=-1.*periodic[0])
                         # DBX
                         #nodes = Internal.getNodesFromType(z2, 'GridConnectivity1to1_t')
                         #for n in nodes:
@@ -1207,13 +1213,13 @@ def _adaptBCMatch(z, z1, z2, winz1, winz2, t=None):
                           min(ind0[1],ind1[1]),max(ind0[1],ind1[1]),min(ind0[2],ind1[2]),max(ind0[2],ind1[2])]
                 if periodic is None: C._addBC2Zone(z2, 'match', 'BCMatch', wini, oppBlock, winopp, trirac)
                 else: C._addBC2Zone(z2, 'match', 'BCMatch', wini, oppBlock, winopp, trirac,
-                                    rotationCenter=periodic[1], rotationAngle=periodic[2], translation=periodic[0])
+                                    rotationCenter=periodic[1], rotationAngle=periodic[2], unitAngle=periodic[3], translation=periodic[0])
                 if t is not None:
                     zopp = Internal.getNodeFromName2(t, oppBlock)
                     if zopp is not None:
                         if periodic is None: C._addBC2Zone(zopp, 'match', 'BCMatch', winopp, z2[0], wini, triracopp)
                         else: C._addBC2Zone(zopp, 'match', 'BCMatch', winopp, z2[0], wini, triracopp,
-                                            rotationCenter=periodic[1], rotationAngle=-1.*periodic[2], translation=-1.*periodic[0])
+                                            rotationCenter=periodic[1], rotationAngle=-1.*periodic[2], unitAngle=periodic[3], translation=-1.*periodic[0])
                         # DBX
                         #nodes = Internal.getNodesFromType(z2, 'GridConnectivity1to1_t')
                         #for n in nodes:
