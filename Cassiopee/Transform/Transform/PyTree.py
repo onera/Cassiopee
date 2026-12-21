@@ -859,14 +859,16 @@ def getBCMatchData__(bc):
             rotCenter = Internal.getNodeFromName1(pr, 'RotationCenter')
             translation = Internal.getNodeFromName1(pr, 'Translation')
             rotationAngle = Internal.getNodeFromName1(pr, 'RotationAngle')
-            unitAngle = 'Degree' # default
+            unitAngle = None
             if rotCenter is not None: rotCenter = Internal.getValue(rotCenter)
             else: rotCenter = numpy.zeros((3), numpy.float64)
             if translation is not None: translation = Internal.getValue(translation)
             else: translation = numpy.zeros((3), numpy.float64)
             if rotationAngle is not None:
                 units = Internal.getNodeFromType1(rotationAngle, 'DimensionalUnits_t')
-                if units is not None: unitAngle = Internal.getValue(units)[4] # Degree or Radian
+                if units is not None: 
+                    unitAngle = Internal.getValue(units)[4] # Degree or Radian
+                else: unitAngle = 'Degree' # default
                 rotationAngle = Internal.getValue(rotationAngle)
             else: rotationAngle = numpy.zeros((3), numpy.float64)
             periodic = [translation, rotCenter, rotationAngle, unitAngle]
