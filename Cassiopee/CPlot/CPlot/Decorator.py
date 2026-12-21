@@ -37,14 +37,14 @@ def setBatch(batch=True):
 #   exportResolution (str): image resolution as "ppwxpph"
 #==================================================================
 def getInfo2DMode(xlim, ylim, zplane, ppw):
-    """Toggle 2D mode for CPlot display."""
+    """Get CPlot state info for a 2D display."""
     xmin, xmax = xlim
     ymin, ymax = ylim
     cx = (xmax+xmin)/2.
     cy = (ymax+ymin)/2.
     width = xmax-xmin
     height = ymax-ymin
-    pph = int((ppw*height)/width) # pixels per height
+    pph = int(round((ppw*height)/width)) # pixels per height
 
     D = max(width, height) # focal length = distance between posCam and posEye
     viewAngle = 2*numpy.arctan(height/(2*D)) # camera's vertical angle of view based on focal length
@@ -56,6 +56,33 @@ def getInfo2DMode(xlim, ylim, zplane, ppw):
     exportResolution="%dx%d"%(ppw, pph)
 
     return posCam, posEye, dirCam, viewAngle, exportResolution
+
+#==================================================================
+# Set the CPlot state for a 2D display. based on getInfo2DMode
+#
+# IN:
+#   xlim (list of 2 floats): x bounds of the 2D window
+#   ylim (list of 2 floats): y bounds of the 2D window
+#   zplane (float): z position of the 2D plane
+#   ppw (int): image width in pixels
+#   offscreen (int): ofscreen mode (1: OSMesa, 2: OpenGL)
+# OUT:
+#   None
+#==================================================================
+def set2DMode(xlim, ylim, zplane, ppw, offscreen=2):
+    """Set CPlot state for a 2D display."""
+    posCam, posEye, dirCam, viewAngle, exportResolution = getInfo2DMode(xlim, ylim, zplane, ppw)
+
+    w, h = exportResolution.split('x')
+    CPlot.setState(win=(int(w), int(h)),
+                   exportResolution=exportResolution,
+                   posCam=posCam,
+                   posEye=posEye,
+                   dirCam=dirCam,
+                   viewAngle=viewAngle,
+                   offscreen=offscreen)
+
+    return None
 
 #==================================================================
 # Create a matplotlib colormap.
@@ -408,11 +435,15 @@ def createInsetPlot(fig, ax, img='.decorator.png', xlim=[], ylim=[], size='30%',
         if '%' in size: size = float(size.replace('%', ''))/100.
         else: size = float(size)
     insetWidth = size
-    insetHeight = size*insetScale
+    pos = ax.get_position()
+    axWidth, axHeight = pos.width, pos.height
+    figWidth, figHeight = fig.get_size_inches()
+    parentAspect = (axWidth*figWidth)/(axHeight*figHeight)
+    insetHeight = size*insetScale*parentAspect
     insetPosition = [0., 0.]
 
-    if 'upper' in loc: insetPosition[1] = (bbox_to_anchor[1]+bbox_to_anchor[3])-insetHeight
-    elif 'lower' in loc: insetPosition[1] = bbox_to_anchor[1]
+    if 'upper' in loc or 'top' in loc: insetPosition[1] = (bbox_to_anchor[1]+bbox_to_anchor[3])-insetHeight
+    elif 'lower' in loc or 'bottom' in loc: insetPosition[1] = bbox_to_anchor[1]
     else: insetPosition[1] = (2*bbox_to_anchor[1]+bbox_to_anchor[3])/2 - insetHeight/2.
 
     if 'right' in loc: insetPosition[0] = (bbox_to_anchor[0]+bbox_to_anchor[2])-insetWidth
@@ -471,19 +502,17 @@ def createText(ax, posx=0, posy=0, text='', size=20, color="black",
 # IN:
 #   fileName (str): output file name
 #   dpi (str or float): figure dpi (default 'figure')
-#   **kwargs:
-#       bbox_inches (str or None, optional): bbox_inches passed to plt.savefig
-#       pad (float, optional): pad_inches passed to plt.savefig (default 0)
-#       other keyword arguments are passed to plt.savefig
+#   tightLayout (boolean): True to save a tight bbox of the figure (Warning: modifies the fig size)
+#   pad (float): Amount of padding in inches around the figure when tightLayout is True.
 # OUT:
 #   None
 #==================================================================
-def savefig(fileName, dpi='figure', **kwargs):
+def savefig(fileName, dpi='figure', tightLayout=False, pad=0.):
     """Save current figure in a file."""
-    bbox_inches = kwargs.get('bbox_inches', None)
-    pad = kwargs.get('pad', 0.)
+    bbox_inches = None
+    if tightLayout: bbox_inches = 'tight'
     print("Write %s"%fileName)
-    plt.savefig(fileName, dpi=dpi, bbox_inches=bbox_inches, pad_inches=pad, **kwargs)
+    plt.savefig(fileName, dpi=dpi, bbox_inches=bbox_inches, pad_inches=pad)
 
 #==================================================================
 # Show the current figure (interactive matplotlib window).
