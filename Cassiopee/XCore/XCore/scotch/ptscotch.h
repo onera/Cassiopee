@@ -118,7 +118,7 @@ typedef struct {
 #elif !defined(G_DOUBLEINT) && !defined(SCOTCH_PTHREAD)
   double                    dummy[30];
 #else
-  double                    dummy[20];
+  double                    dummy[30];
 #endif
 } SCOTCH_Dmapping;
 
