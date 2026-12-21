@@ -10,6 +10,19 @@ import json
 def _buildComponent(configDict):
     """Build component (surface) start and back."""
     hook = OCC.readCAD("case.step")
+
+    # add sewing
+    #tol = configDict['initialMesh']['mergeTol']
+    nfaces = OCC.getNbFaces(hook)
+    nedges = OCC.getNbEdges(hook)
+    OCC._sewing(hook, tol=1.e-6)
+    nfaces2 = OCC.getNbFaces(hook)
+    nedges2 = OCC.getNbEdges(hook)
+    if nfaces == 0 and nedges != nedges2: 
+        raise ValueError("buildComponent: mergeTol is too high.")
+    elif nfaces != 0 and nfaces != nfaces2: 
+        raise ValueError("buildComponent: mergeTol is too high.")
+
     with open(".runData.json", "r", encoding="utf-8") as f:
         data = json.load(f)
 
@@ -36,15 +49,11 @@ def _buildComponent(configDict):
     #  face tag
     FACES = Internal.getNodeFromName1(t, "FACES")
     zones = Internal.getZones(FACES)
-    #for c, z in enumerate(zones):
-    #    C._initVars(z, f"{{centers:__tag__}} = {c:d}")
     if len(zones) == 0:  # 2D
         EDGES = Internal.getNodeFromName1(t, "EDGES")
         zones = Internal.getZones(EDGES)
         zones = C.convertArray2Tetra(zones)
-        #for c, z in enumerate(zones):
-        #    C._initVars(z, f"{{centers:__tag__}} = {c:d}")
-
+    
     # join in one zone
     z = T.join(zones)
     #z = G.close(z)
@@ -218,8 +227,6 @@ def _buildComponent(configDict):
         EDGES = Internal.getNodeFromName1(t, "EDGES")
         zones = Internal.getZones(EDGES)
         zones = C.convertArray2Tetra(zones)
-        #for c, z in enumerate(zones):
-        #    C._initVars(z, f"{{centers:__tag__}} = {c:d}")
 
     #z = T.join(zones)
     #z = G.close(z)

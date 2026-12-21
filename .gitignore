@@ -57,6 +57,7 @@ Data*
 *.stl
 *.pickle
 *.pov
+*.step
 *.obj
 *.d
 *.foam/
@@ -67,3 +68,5 @@ chm000*
 tools/MigrationSVN
 /.env
 .venv
+.runData.json
+.configFull.yaml

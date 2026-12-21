@@ -235,7 +235,11 @@ class Transform:
             OCC._translate(hook, self.position.v())
         if self.reverse:
             ne = OCC.getNbEdges(hook)
-            OCC._reverse(hook, [], [i+1 for i in range(ne)], method=0)
+            nf = OCC.getNbFaces(hook)
+            if nf > 0:
+                OCC._reverse(hook, method=1)
+            else:
+                OCC._reverse(hook, [], [i+1 for i in range(ne)], method=0)
 
     def Copy(self, name, part):
         """Copy transform."""
@@ -1224,12 +1228,15 @@ class Sketch():
 
     def set(self, position=None,
             rotCenter=None, rotAxis=None, rotAngle=None,
-            scaleCenter=None, scaleFactor=None, reverse=False):
+            scaleCenter=None, scaleFactor=None, reverse=False,
+            bctype=None, bcdata=None):
         """Generic rigid transform sketch."""
         self.transforms.append(Transform(self.name, self.part, position=position,
                                          rotCenter=rotCenter, rotAxis=rotAxis, rotAngle=rotAngle,
                                          scaleCenter=scaleCenter, scaleFactor=scaleFactor,
                                          reverse=reverse))
+        if bctype is not None: self.bctype = bctype
+        if bcdata is not None: self.bcdata = bcdata
 
     # Update CAD hook from parameters
     def update(self):
@@ -1506,12 +1513,15 @@ class Surface():
 
     def set(self, position=None,
             rotCenter=None, rotAxis=None, rotAngle=None,
-            scaleCenter=None, scaleFactor=None, reverse=False):
+            scaleCenter=None, scaleFactor=None, reverse=False,
+            bctype=None, bcdata=None):
         """Generic rigid transform surface."""
         self.transforms.append(Transform(self.name, self.part, position=position,
                                          rotCenter=rotCenter, rotAxis=rotAxis, rotAngle=rotAngle,
                                          scaleCenter=scaleCenter, scaleFactor=scaleFactor,
                                          reverse=reverse))
+        if bctype is not None: self.bctype = bctype
+        if bcdata is not None: self.bcdata = bcdata
 
     # Update CAD from parameters based on surface type
     def update(self):
@@ -3044,23 +3054,26 @@ class Part:
         import json
         data = {"parameters": point}
         bcDict = {}
-        n = 0
-        for ns in self.sketches:
-            s = self.sketches[ns]
-            if s.hook is None:
-                raise ValueError('writePoint: CAD is not instantiated.')
-            nb = OCC.getNbEdges(s.hook)
-            data[s.name] = [i+n for i in range(1, nb+1)]
-            bcDict[s.name] = {"type": s.bctype} | s.bcdata
-            n += nb
-        n = 0
-        for ns in self.surfaces:
-            s = self.surfaces[ns]
-            if s.hook is None:
-                raise ValueError('writePoint: CAD is not instantiated.')
-            nb = OCC.getNbFaces(s.hook)
-            data[s.name] = [i+n for i in range(1, nb+1)]
-            n += nb
+        if not self.surfaces: # empty surfaces, 2D problem
+            n = 0
+            for ns in self.sketches:
+                s = self.sketches[ns]
+                if s.hook is None:
+                    raise ValueError('writePoint: CAD is not instantiated.')
+                nb = OCC.getNbEdges(s.hook)
+                data[s.name] = [i+n for i in range(1, nb+1)]
+                bcDict[s.name] = {"type": s.bctype} | s.bcdata
+                n += nb
+        else: # non empty surfaces, 3d problem
+            n = 0
+            for ns in self.surfaces:
+                s = self.surfaces[ns]
+                if s.hook is None:
+                    raise ValueError('writePoint: CAD is not instantiated.')
+                nb = OCC.getNbFaces(s.hook)
+                data[s.name] = [i+n for i in range(1, nb+1)]
+                bcDict[s.name] = {"type": s.bctype} | s.bcdata
+                n += nb
 
         data["bcDict"] = bcDict
         with open(".runData.json", "w", encoding="utf-8") as f:

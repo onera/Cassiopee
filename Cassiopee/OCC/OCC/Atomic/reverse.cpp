@@ -67,31 +67,36 @@ PyObject* K_OCC::reverse(PyObject* self, PyObject* args)
     TopoDS_Compound shc;
     builder.MakeCompound(shc);
 
-    for (E_Int i = 0; i < edges.Extent(); i++)
+    if (surfaces.Extent() == 0) // top shape is made of edges only
     {
-      TopoDS_Edge E = TopoDS::Edge(edges(i+1));
-      if (tage[i] == 1)
+      for (E_Int i = 0; i < edges.Extent(); i++)
       {
-        //E.Orientation(TopAbs::Complement(E.Orientation()));
-        //E = TopoDS::Edge(E.Reversed());
-        Standard_Real first, last;
-        Handle(Geom_Curve) curve = BRep_Tool::Curve(E, first, last);
-        Handle(Geom_Curve) revCurve = curve->Reversed();
-        Standard_Real rfirst = curve->ReversedParameter(last);
-        Standard_Real rlast = curve->ReversedParameter(first);
-        E = BRepBuilderAPI_MakeEdge(revCurve, rfirst, rlast);
+        TopoDS_Edge E = TopoDS::Edge(edges(i+1));
+        if (tage[i] == 1)
+        {
+          //E.Orientation(TopAbs::Complement(E.Orientation()));
+          //E = TopoDS::Edge(E.Reversed());
+          Standard_Real first, last;
+          Handle(Geom_Curve) curve = BRep_Tool::Curve(E, first, last);
+          Handle(Geom_Curve) revCurve = curve->Reversed();
+          Standard_Real rfirst = curve->ReversedParameter(last);
+          Standard_Real rlast = curve->ReversedParameter(first);
+          E = BRepBuilderAPI_MakeEdge(revCurve, rfirst, rlast);
+        }
+        builder.Add(shc, E);
       }
-      builder.Add(shc, E);
     }
-
-    for (E_Int i = 0; i < surfaces.Extent(); i++)
+    else // top shape is made of surface with depending edges
     {
-      TopoDS_Face F = TopoDS::Face(surfaces(i+1));
-      if (tagf[i] == 1)
+      for (E_Int i = 0; i < surfaces.Extent(); i++)
       {
-        F.Orientation(TopAbs::Complement(F.Orientation()));
+        TopoDS_Face F = TopoDS::Face(surfaces(i+1));
+        if (tagf[i] == 1)
+        {
+          F.Orientation(TopAbs::Complement(F.Orientation()));
+        }
+        builder.Add(shc, F);
       }
-      builder.Add(shc, F);
     }
     TopoDS_Shape* newshp = new TopoDS_Shape(shc);
     delete shape;
