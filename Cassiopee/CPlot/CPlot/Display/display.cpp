@@ -334,7 +334,11 @@ void Data::display()
   if (ptrState->panorama == 1) post =1;
 
   // Post-processing: skip and keep direct rendering if no shader is loaded (e.g. unsupported GLSL)
+#ifdef __SHADERS__
   if (post == 1 && _shaders.numberOfShaders() == 0) post = 0;
+#else
+  post = 0;
+#endif
 
   if (post == 1)
   { 
