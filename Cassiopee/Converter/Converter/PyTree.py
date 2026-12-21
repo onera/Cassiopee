@@ -3901,7 +3901,7 @@ def _addPeriodicInfoInGC__(info, rotationCenter, rotationAngle, translation, uni
 
         v = numpy.zeros((3), numpy.float64)
         if unitAngle is None:
-            unitAngle='Radian'
+            unitAngle = 'Radian'
             RA1 = rotAngle[0]*Internal.__DEG2RAD__
             RA2 = rotAngle[1]*Internal.__DEG2RAD__
             RA3 = rotAngle[2]*Internal.__DEG2RAD__
