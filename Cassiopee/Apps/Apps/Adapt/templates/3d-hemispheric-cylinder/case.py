@@ -46,7 +46,7 @@ def main():
     surface1.set(bctype='BCWallViscousAdiabatic')
     surface2 = T1.Revolve('surface2', sketch2, center=(0,0,0), axis=(1,0,0), angle=360.)
     surface2.set(bctype='BCFarfield')
-    
+
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')
     Reynolds = T1.Scalar('Reynolds')

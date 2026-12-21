@@ -18,9 +18,9 @@ def _buildComponent(configDict):
     OCC._sewing(hook, tol=1.e-6)
     nfaces2 = OCC.getNbFaces(hook)
     nedges2 = OCC.getNbEdges(hook)
-    if nfaces == 0 and nedges != nedges2: 
+    if nfaces == 0 and nedges != nedges2:
         raise ValueError("buildComponent: mergeTol is too high.")
-    elif nfaces != 0 and nfaces != nfaces2: 
+    elif nfaces != 0 and nfaces != nfaces2:
         raise ValueError("buildComponent: mergeTol is too high.")
 
     with open(".runData.json", "r", encoding="utf-8") as f:
@@ -53,7 +53,7 @@ def _buildComponent(configDict):
         EDGES = Internal.getNodeFromName1(t, "EDGES")
         zones = Internal.getZones(EDGES)
         zones = C.convertArray2Tetra(zones)
-    
+
     # join in one zone
     z = T.join(zones)
     #z = G.close(z)

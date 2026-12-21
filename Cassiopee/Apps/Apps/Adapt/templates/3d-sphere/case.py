@@ -11,7 +11,7 @@ def main():
     sphere1 = T1.Sphere('sphere1', (0,0,0), R)
     sphere1.set(bctype='BCWallViscousAdiabatic')
     sphere1.reverse()
-    
+
     # Exterior
     dfar = 10
     P1 = T1.Point('P1', (-dfar,-dfar,-dfar))
@@ -35,7 +35,7 @@ def main():
     f5.set(bctype='BCFarfield')
     f6 = T1.FillLinear('f6', [P4,P1,P5,P8])
     f6.set(bctype='BCFarfield')
-    
+
     Mach = T1.Scalar('Mach')
     AoA = T1.Scalar('AoA')
     Reynolds = T1.Scalar('Reynolds')
