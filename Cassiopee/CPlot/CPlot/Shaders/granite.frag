@@ -20,6 +20,12 @@ uniform sampler2D ShadowMap;
 // light is on?
 uniform int lightOn;
 
+// Granite intensity from noise alpha
+float graniteIntensity(vec4 n)
+{
+  return min(1.0, n.a * 18.0);
+}
+
 void main()
 {
   vec3 MCposition = v2f_out.vdata1.xyz;
@@ -28,42 +34,42 @@ void main()
   vec4 initColor = v2f_out.color;
   vec4 vertex = v2f_out.position;
 
-  vec4  noisevec  = texture3D(Noise, MCposition);
-  float intensity = min(1.0, noisevec[3] * 18.0);
-  vec3  color  = vec3(initColor.r, initColor.g, initColor.b);
-  color = color*intensity;
-  vec4 col;
+  float intensity = graniteIntensity(texture3D(Noise, MCposition));
+  vec3 color = initColor.rgb * intensity;
+
   vec3 N = normalize(Nv);
-  vec3 L = normalize(gl_LightSource[0].position.xyz-P);
+  vec3 L = normalize(gl_LightSource[0].position.xyz - P);
+  vec4 col;
+  float dotNL = 0.;
 
   // Phong
   if (lightOn == 1)
   {
     vec3 E = normalize(-P);
 
-    // bump
-    noisevec = texture3D(Noise, MCposition+vec3(0.001,0.,0.));
-    float nx = min(1.0, noisevec[3] * 18.0) - intensity;
-    noisevec = texture3D(Noise, MCposition+vec3(0.,0.001,0.));
-    float ny = min(1.0, noisevec[3] * 18.0) - intensity;
-    noisevec = texture3D(Noise, MCposition+vec3(0.,0.,0.001));
-    float nz = min(1.0, noisevec[3] * 18.0) - intensity;
-    N += bump*gl_NormalMatrix * vec3(nx, ny ,nz);
+    // bump: finite difference of the intensity
+    if (bump != 0.)
+    {
+      float nx = graniteIntensity(texture3D(Noise, MCposition + vec3(0.001, 0., 0.))) - intensity;
+      float ny = graniteIntensity(texture3D(Noise, MCposition + vec3(0., 0.001, 0.))) - intensity;
+      float nz = graniteIntensity(texture3D(Noise, MCposition + vec3(0., 0., 0.001))) - intensity;
+      N += bump*gl_NormalMatrix * vec3(nx, ny, nz);
+    }
     N = normalize(N);
 
-    if (dot(N, L) < 0.) N = -N;
-    vec3 R = normalize(-reflect(L,N));
+    dotNL = dot(N, L);
+    if (dotNL < 0.) { N = -N; dotNL = -dotNL; }
+    vec3 R = normalize(-reflect(L, N));
     vec4 Iamb = gl_LightSource[0].ambient;
-    vec4 Idiff = gl_LightSource[0].diffuse*max(dot(N,L), 0.0);
-    vec4 Ispec = gl_LightSource[0].specular * pow(max(dot(R,E),0.0),0.2 * gl_FrontMaterial.shininess);
-        
-    col = vec4(color, initColor.a);   
-    vec4 col2 =  Iamb + col * Idiff + Ispec;
-    col =  clamp(col2, 0., 1.);
+    vec4 Idiff = gl_LightSource[0].diffuse * max(dotNL, 0.0);
+    vec4 Ispec = gl_LightSource[0].specular * pow(max(dot(R, E), 0.0), 0.2*gl_FrontMaterial.shininess);
+
+    col = vec4(color, initColor.a);
+    col = clamp(Iamb + col*Idiff + Ispec, 0., 1.);
   }
   else
   {
-    col = vec4(color, initColor.a); 
+    col = vec4(color, initColor.a);
   }
 
   float shadowValue = 1.;
@@ -74,23 +80,21 @@ void main()
     vec4 shadowCoordinateW = ShadowCoord / ShadowCoord.w;
 
     // Used to lower moire pattern and self-shadowing
-    //shadowCoordinateW.z -= 0.00001;
-    float dotNL = dot(N, L);
-    shadowCoordinateW.z -= (abs(dotNL)+0.1)*0.00001;
+    float dotNLs = (lightOn == 1) ? dotNL : dot(N, L);
+    shadowCoordinateW.z -= (abs(dotNLs) + 0.1)*0.00001;
 
-    // Z buffer du point dans la texture rendu du pt de vue de la lumiere
-    float distanceFromLight = texture2D(ShadowMap, shadowCoordinateW.st).r;
     float s = shadowCoordinateW.s;
-    float t = shadowCoordinateW.t;      
+    float t = shadowCoordinateW.t;
     if (ShadowCoord.w > 0.0 && s > 0.001 && s < 0.999 && t > 0.001 && t < 0.999)
     {
-      //shadowValue = distanceFromLight < shadowCoordinateW.z ? 0.5 : 1.0;
+      // Z buffer du point dans la texture rendu du pt de vue de la lumiere
+      float distanceFromLight = texture2D(ShadowMap, shadowCoordinateW.st).r;
       if (distanceFromLight < shadowCoordinateW.z - 0.001) shadowValue = 0.5;
       else if (distanceFromLight >= shadowCoordinateW.z) shadowValue = 1.;
-      else shadowValue = 500.*distanceFromLight-499.*shadowCoordinateW.z;
-      }
+      else shadowValue = 500.*distanceFromLight - 499.*shadowCoordinateW.z;
     }
+  }
 
-    gl_FragColor = shadowValue * col;
-    gl_FragColor.a = initColor.a; 
+  gl_FragColor = shadowValue * col;
+  gl_FragColor.a = initColor.a;
 }

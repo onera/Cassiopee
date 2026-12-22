@@ -15,95 +15,91 @@ if (found > 0)
     if (penalty == 1 && isBorder == 1) vol += 1.e3;
     if (vol < best+K_CONST::E_GEOM_CUTOFF) 
     {
-      if ( isExtrapolation == 1 ) //si plusieurs donneurs par extrapolation possibles : extrap du plus proche
+      if (isExtrapolation == 1) //si plusieurs donneurs par extrapolation possibles : extrap du plus proche
       {
         E_Float sumCf = 0.;
         for (E_Int nocf = 0; nocf < tmpCf.getSize(); nocf++)
           sumCf += K_FUNC::E_abs(tmpCf[nocf]);
 
-        //calcul position extrapolee
-        E_Float x_ext=0;E_Float y_ext=0;E_Float z_ext=0;
+        // calcul position extrapolee
+        E_Float xext=0; E_Float yext=0; E_Float zext=0;
         E_Float* xD = oneField.begin(posx0);
         E_Float* yD = oneField.begin(posy0);
         E_Float* zD = oneField.begin(posz0);
-        E_Int indxyz= tmpIndi[0];
+        E_Int indxyz = tmpIndi[0];
         if (tmpType == 2)
-         {
-           x_ext +=tmpCf[0]*xD[indxyz            ];
-           x_ext +=tmpCf[1]*xD[indxyz +1         ];
-           x_ext +=tmpCf[2]*xD[indxyz   +ni      ];
-           x_ext +=tmpCf[3]*xD[indxyz +1+ni      ];
-           x_ext +=tmpCf[4]*xD[indxyz       +ninj];
-           x_ext +=tmpCf[5]*xD[indxyz +1    +ninj];
-           x_ext +=tmpCf[6]*xD[indxyz   +ni +ninj];
-           x_ext +=tmpCf[7]*xD[indxyz +1+ni +ninj];
+        {
+          xext += tmpCf[0]*xD[indxyz            ];
+          xext += tmpCf[1]*xD[indxyz +1         ];
+          xext += tmpCf[2]*xD[indxyz   +ni      ];
+          xext += tmpCf[3]*xD[indxyz +1+ni      ];
+          xext += tmpCf[4]*xD[indxyz       +ninj];
+          xext += tmpCf[5]*xD[indxyz +1    +ninj];
+          xext += tmpCf[6]*xD[indxyz   +ni +ninj];
+          xext += tmpCf[7]*xD[indxyz +1+ni +ninj];
 
-           y_ext +=tmpCf[0]*yD[indxyz            ];
-           y_ext +=tmpCf[1]*yD[indxyz +1         ];
-           y_ext +=tmpCf[2]*yD[indxyz   +ni      ];
-           y_ext +=tmpCf[3]*yD[indxyz +1+ni      ];
-           y_ext +=tmpCf[4]*yD[indxyz       +ninj];
-           y_ext +=tmpCf[5]*yD[indxyz +1    +ninj];
-           y_ext +=tmpCf[6]*yD[indxyz   +ni +ninj];
-           y_ext +=tmpCf[7]*yD[indxyz +1+ni +ninj];
+          yext += tmpCf[0]*yD[indxyz            ];
+          yext += tmpCf[1]*yD[indxyz +1         ];
+          yext += tmpCf[2]*yD[indxyz   +ni      ];
+          yext += tmpCf[3]*yD[indxyz +1+ni      ];
+          yext += tmpCf[4]*yD[indxyz       +ninj];
+          yext += tmpCf[5]*yD[indxyz +1    +ninj];
+          yext += tmpCf[6]*yD[indxyz   +ni +ninj];
+          yext += tmpCf[7]*yD[indxyz +1+ni +ninj];
 
-           z_ext +=tmpCf[0]*zD[indxyz            ];
-           z_ext +=tmpCf[1]*zD[indxyz +1         ];
-           z_ext +=tmpCf[2]*zD[indxyz   +ni      ];
-           z_ext +=tmpCf[3]*zD[indxyz +1+ni      ];
-           z_ext +=tmpCf[4]*zD[indxyz       +ninj];
-           z_ext +=tmpCf[5]*zD[indxyz +1    +ninj];
-           z_ext +=tmpCf[6]*zD[indxyz   +ni +ninj];
-           z_ext +=tmpCf[7]*zD[indxyz +1+ni +ninj];
-         }
+          zext += tmpCf[0]*zD[indxyz            ];
+          zext += tmpCf[1]*zD[indxyz +1         ];
+          zext += tmpCf[2]*zD[indxyz   +ni      ];
+          zext += tmpCf[3]*zD[indxyz +1+ni      ];
+          zext += tmpCf[4]*zD[indxyz       +ninj];
+          zext += tmpCf[5]*zD[indxyz +1    +ninj];
+          zext += tmpCf[6]*zD[indxyz   +ni +ninj];
+          zext += tmpCf[7]*zD[indxyz +1+ni +ninj];
+        }
         else if (tmpType == 3)
-         {
+        {
           for (E_Int kk=0; kk<3; kk++)
             for (E_Int jj=0; jj<3; jj++)
               for (E_Int ii=0; ii<3; ii++)
               {
-               E_Int indD = indxyz + ii +jj*ni + kk*ninj;
-
-               x_ext += tmpCf[ii]*tmpCf[jj+3]*tmpCf[kk+6]*xD[indD];
-               y_ext += tmpCf[ii]*tmpCf[jj+3]*tmpCf[kk+6]*yD[indD];
-               z_ext += tmpCf[ii]*tmpCf[jj+3]*tmpCf[kk+6]*zD[indD];
+                E_Int indD = indxyz + ii +jj*ni + kk*ninj;
+                xext += tmpCf[ii]*tmpCf[jj+3]*tmpCf[kk+6]*xD[indD];
+                yext += tmpCf[ii]*tmpCf[jj+3]*tmpCf[kk+6]*yD[indD];
+                zext += tmpCf[ii]*tmpCf[jj+3]*tmpCf[kk+6]*zD[indD];
               }
-         }
+        }
         else if (tmpType == 44)
-         {
+        {
           for (E_Int kk=0; kk<4; kk++)
             for (E_Int jj=0; jj<4; jj++)
               for (E_Int ii=0; ii<4; ii++)
               {
-               E_Int indD = indxyz + ii +jj*ni + kk*ninj;
-
-               x_ext += tmpCf[ii]*tmpCf[ jj+4]*tmpCf[ kk+8]*xD[indD];
-               y_ext += tmpCf[ii]*tmpCf[ jj+4]*tmpCf[ kk+8]*yD[indD];
-               z_ext += tmpCf[ii]*tmpCf[ jj+4]*tmpCf[ kk+8]*zD[indD];
+                E_Int indD = indxyz + ii +jj*ni + kk*ninj;
+                xext += tmpCf[ii]*tmpCf[ jj+4]*tmpCf[ kk+8]*xD[indD];
+                yext += tmpCf[ii]*tmpCf[ jj+4]*tmpCf[ kk+8]*yD[indD];
+                zext += tmpCf[ii]*tmpCf[ jj+4]*tmpCf[ kk+8]*zD[indD];
               }
          }
         else if (tmpType == 5)
-         {
+        {
           for (E_Int kk=0; kk<5; kk++)
             for (E_Int jj=0; jj<5; jj++)
               for (E_Int ii=0; ii<5; ii++)
               {
-               E_Int indD = indxyz + ii +jj*ni + kk*ninj;
-
-               x_ext += tmpCf[ ii]*tmpCf[ jj+5]*tmpCf[ kk+10]*xD[indD];
-               y_ext += tmpCf[ ii]*tmpCf[ jj+5]*tmpCf[ kk+10]*yD[indD];
-               z_ext += tmpCf[ ii]*tmpCf[ jj+5]*tmpCf[ kk+10]*zD[indD];
+                E_Int indD = indxyz + ii +jj*ni + kk*ninj;
+                xext += tmpCf[ ii]*tmpCf[ jj+5]*tmpCf[ kk+10]*xD[indD];
+                yext += tmpCf[ ii]*tmpCf[ jj+5]*tmpCf[ kk+10]*yD[indD];
+                zext += tmpCf[ ii]*tmpCf[ jj+5]*tmpCf[ kk+10]*zD[indD];
               }
-         }
-        E_Float dist = sqrt( (x_ext -x)*(x_ext -x) +(y_ext -y)*(y_ext -y) +(z_ext -z)*(z_ext -z));
+        }
+        E_Float dist = (xext - x)*(xext - x) +(yext - y)*(yext - y) +(zext - z)*(zext - z);
         //if ( sumCf < sumCoefMin ) {sumCoefMin = sumCf; distMin =dist;}
-        if ( sumCf -  K_CONST::E_CUTOFF  <= sumCoefMin && dist < distMin) {sumCoefMin = sumCf; distMin =dist;} //on ajoute tolerence, car sinon test bruite par roundoff
+        if (sumCf - K_CONST::E_CUTOFF <= sumCoefMin && dist < distMin) {sumCoefMin = sumCf; distMin =dist;} //on ajoute tolerence, car sinon test bruite par roundoff
         else bestFound = 0;
-
         //printf("verif: dist %g , xyz: %g %g %g %g %g %g , DeltasumCf: %g, bestFound: %d \n",dist,  x_ext, x, y_ext, y, z_ext, z,  sumCf-sumCoefMin, bestFound);
       }
 
-      if ( bestFound == 1)
+      if (bestFound == 1)
       {
         best = vol;
         type = tmpType;
@@ -113,7 +109,7 @@ if (found > 0)
         noblk = noz+1;
       }
     }
-  }//types 2, 3 et 5
+  } //types 2, 3 et 5
 
   else if (tmpType == 4) 
   {
@@ -134,7 +130,7 @@ if (found > 0)
         E_Float sumCf = 0.;
         for (E_Int nocf = 0; nocf < tmpCf.getSize(); nocf++)
           sumCf += K_FUNC::E_abs(tmpCf[nocf]);
-        if ( sumCf < sumCoefMin ) sumCoefMin = sumCf; 
+        if (sumCf < sumCoefMin) sumCoefMin = sumCf; 
         else bestFound = 0;
       }
       if (bestFound == 1)
@@ -159,41 +155,41 @@ if (found > 0)
     if (penalty == 1 && isBorder == 1) vol += 1.e3;
     if (vol < best+K_CONST::E_GEOM_CUTOFF) 
     {
-      if ( isExtrapolation == 1 )//si plusieurs donneurs par extrapolation possibles : extrap du plus proche
+      if (isExtrapolation == 1) //si plusieurs donneurs par extrapolation possibles : extrap du plus proche
       {
         E_Float sumCf = 0.;
         for (E_Int nocf = 0; nocf < 4; nocf++)
           sumCf += K_FUNC::E_abs(tmpCf[nocf]);
 
-        //calcul position extrapolee
-        E_Float x_ext=0;E_Float y_ext=0;E_Float z_ext=0;
+        // calcul position extrapolee
+        E_Float xext=0; E_Float yext=0; E_Float zext=0;
         E_Float* xD = oneField.begin(posx0);
         E_Float* yD = oneField.begin(posy0);
         E_Float* zD = oneField.begin(posz0);
         E_Int indxyz = tmpIndi[0];
 
-        x_ext +=tmpCf[0]*xD[indxyz       ];
-        x_ext +=tmpCf[1]*xD[indxyz +1    ];
-        x_ext +=tmpCf[2]*xD[indxyz   +ni ];
-        x_ext +=tmpCf[3]*xD[indxyz +1+ni ];
+        xext += tmpCf[0]*xD[indxyz       ];
+        xext += tmpCf[1]*xD[indxyz +1    ];
+        xext += tmpCf[2]*xD[indxyz   +ni ];
+        xext += tmpCf[3]*xD[indxyz +1+ni ];
 
-        y_ext +=tmpCf[0]*yD[indxyz       ];
-        y_ext +=tmpCf[1]*yD[indxyz +1    ];
-        y_ext +=tmpCf[2]*yD[indxyz   +ni ];
-        y_ext +=tmpCf[3]*yD[indxyz +1+ni ];
+        yext += tmpCf[0]*yD[indxyz       ];
+        yext += tmpCf[1]*yD[indxyz +1    ];
+        yext += tmpCf[2]*yD[indxyz   +ni ];
+        yext += tmpCf[3]*yD[indxyz +1+ni ];
 
-        z_ext +=tmpCf[0]*zD[indxyz       ];
-        z_ext +=tmpCf[1]*zD[indxyz +1    ];
-        z_ext +=tmpCf[2]*zD[indxyz   +ni ];
-        z_ext +=tmpCf[3]*zD[indxyz +1+ni ];
+        zext += tmpCf[0]*zD[indxyz       ];
+        zext += tmpCf[1]*zD[indxyz +1    ];
+        zext += tmpCf[2]*zD[indxyz   +ni ];
+        zext += tmpCf[3]*zD[indxyz +1+ni ];
 
-        E_Float dist = sqrt( (x_ext -x)*(x_ext -x) +(y_ext -y)*(y_ext -y) +(z_ext -z)*(z_ext -z));
+        E_Float dist = (xext - x)*(xext - x) +(yext - y)*(yext - y) +(zext - z)*(zext - z);
 
-        if ( sumCf -  K_CONST::E_CUTOFF  <= sumCoefMin && dist < distMin) {sumCoefMin = sumCf; distMin =dist;} //on ajoute tolerence, car sinon test bruite par roundoff
+        if (sumCf - K_CONST::E_CUTOFF <= sumCoefMin && dist < distMin) {sumCoefMin = sumCf; distMin =dist;} //on ajoute tolerence, car sinon test bruite par roundoff
         else bestFound = 0;
       }
 
-      if ( bestFound == 1)
+      if (bestFound == 1)
       {
         best = vol;
         type = tmpType;
@@ -213,5 +209,5 @@ if (found > 0)
     printf("getInterpolationCell: invalid interpolation type.\n");
     return -2;
   }
-}// found > 0
+} // found > 0
 

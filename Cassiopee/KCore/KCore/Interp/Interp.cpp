@@ -95,7 +95,7 @@ short K_INTERP::getInterpolationCell(
 {
   E_Int isExtrapolation = 0;
   E_Float sumCoefMin = K_CONST::E_MAX_FLOAT;
-  E_Float distMin    = K_CONST::E_MAX_FLOAT;
+  E_Float distMin = K_CONST::E_MAX_FLOAT;
   E_Float best = K_CONST::E_MAX_FLOAT;
   
   // numero du bloc d'interpolation: initialise a 0 si pas trouve
@@ -189,7 +189,7 @@ short K_INTERP::getInterpolationCellDW(
 {
   E_Int isExtrapolation = 0;
   E_Float sumCoefMin = K_CONST::E_MAX_FLOAT;
-  E_Float distMin    = K_CONST::E_MAX_FLOAT;
+  E_Float distMin = K_CONST::E_MAX_FLOAT;
   E_Float best = K_CONST::E_MAX_FLOAT;
   
   // numero du bloc d'interpolation: initialise a 0 si pas trouve
@@ -296,7 +296,7 @@ short K_INTERP::getExtrapolationCell(
 {
   E_Int isExtrapolation = 1;
   E_Float sumCoefMin = K_CONST::E_MAX_FLOAT;
-  E_Float distMin    = K_CONST::E_MAX_FLOAT;
+  E_Float distMin = K_CONST::E_MAX_FLOAT;
   E_Float best = K_CONST::E_MAX_FLOAT; 
 
   interpType = K_INTERP::InterpData::O2CF; // forced
@@ -386,7 +386,7 @@ short K_INTERP::getExtrapolationCellDW(
 {
   E_Int isExtrapolation = 1;
   E_Float sumCoefMin = K_CONST::E_MAX_FLOAT;
-  E_Float distMin    = K_CONST::E_MAX_FLOAT;
+  E_Float distMin = K_CONST::E_MAX_FLOAT;
   E_Float best = K_CONST::E_MAX_FLOAT; 
 
   interpType = K_INTERP::InterpData::O2CF;
