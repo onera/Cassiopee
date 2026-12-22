@@ -2912,7 +2912,7 @@ def getSourceFiles(srcsDict, language="cpp", chunkSize=None, maxChunks=None,
             else:
                 srcs[key] = srcsDict[language].get(key + "_stub", [])
         return None
-    
+
     conditionalKeys = [
         k.replace("_stub", "") for k in srcsDict[language].keys()
         if k not in ("base", "adolc")
@@ -2977,7 +2977,7 @@ def getShadersVersion(backend):
     if mySystem[0] == 'Darwin':
         version = 120
         print("Info: Apple environment detected. Reverting to legacy shaders "
-                f"for {backend}: version {version}.")
+              f"for {backend}: version {version}.")
     return version
 
 def getShadersDir(backend):
