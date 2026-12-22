@@ -103,8 +103,8 @@ if adolc and adolc_srcs:
     env2 = env.Clone()
     env2.Append(CXXFLAGS=["-DE_ADOUBLE"])
     env2.Append(CFLAGS=["-DE_ADOUBLE"])
-    myMod2 = env2.StaticLibrary('dpost', adolc_srcs)
-    dp2 = env2.Install(modDir, myMod2)
+    myMod2 = env.StaticLibrary('dpost', adolc_srcs)
+    dp2 = env.Install(modDir, myMod2)
     dps.append(dp2)
 
 env.Alias(target="install", source=dps)

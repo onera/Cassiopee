@@ -42,6 +42,7 @@ if adolc:
     includeDirs += [adolcIncDir]
     ADDITIONALCPPFLAGS = ["-DE_ADOLC"]
     libraryDirs += [adolcLibDir]
+    libraries.append("dpost")
     libraries.append(adolcLib)
 
 # Extensions

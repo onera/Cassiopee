@@ -43,6 +43,7 @@ if adolc:
     includeDirs += [adolcIncDir]
     ADDITIONALCPPFLAGS = ["-DE_ADOLC"]
     libraryDirs += [adolcLibDir]
+    libraries.append("dgeom")
     libraries.append(adolcLib)
 
 # Extensions
