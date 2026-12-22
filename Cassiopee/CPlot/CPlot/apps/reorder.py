@@ -1,6 +1,6 @@
 # - reorder -
-# Reordonne le bloc selectionne
-# 's' sauvegarde le fichier
+# Reorder the selected block
+# 's' saves the file
 import Converter as C
 import CPlot
 import Transform as T
@@ -21,9 +21,9 @@ while (bool == 0):
             import sys; sys.exit();
         time.sleep(0.1)
 
-    # Reorder suivant le type de zone
+    # Reorder according to the zone type
     z = a[l-1]
-    if (len(z) == 5): # structure
+    if (len(z) == 5): # structured
         ni = z[2]; nj = z[3]; nk = z[4]
         if (ni == 1):
             a[l-1] = T.reorder(z, (1,2,-3))
@@ -33,7 +33,7 @@ while (bool == 0):
             a[l-1] = T.reorder(z, (-1,2,3))
         else:
             a[l-1] = T.reorder(z, (-1,2,3))
-    else: # non structure
+    else: # unstructured
         a[l-1] = T.reorder(z, (-1,))
 
     CPlot.display(a)

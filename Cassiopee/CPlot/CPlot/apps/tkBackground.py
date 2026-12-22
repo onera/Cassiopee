@@ -13,9 +13,9 @@ import Converter.Internal as Internal
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# Si half = 1, cree que la moitie
-# Si zpos = 1, position la boite en z min
-# Sinon, cree tout
+# If half = 1, create only the half
+# If zpos = 1, position the box at z min
+# Otherwise, create everything
 #==============================================================================
 def createBox(half=0, zpos=0):
     alpha = CTK.varsFromWidget(VARS[1].get(), type=2)
@@ -369,7 +369,7 @@ def createApp(win):
     WIDGETS['frameMenu'] = FrameMenu
 
     # - VARS -
-    # -0- Type de background -
+    # -0- Background type -
     V = TK.StringVar(win); V.set('None'); VARS.append(V)
     if 'tkBackgroundType' in CTK.PREFS:
         V.set(CTK.PREFS['tkBackgroundType'])
@@ -378,7 +378,7 @@ def createApp(win):
     if 'tkBackgroundBorder' in CTK.PREFS:
         V.set(CTK.PREFS['tkBackgroundBorder'])
 
-    # - Type de background -
+    # - Background type -
     B = TTK.OptionMenu(Frame, VARS[0], 'None', 'Half-Box', 'Box',
                        'Z-Half-Box', 'Z-Box', 'Z-Ellipse', 'Z-Plane',
                        'Z-Square-Ground', 'Sky-Sphere', 'Z-Half-Sphere',

@@ -9,7 +9,7 @@ import CPlot.Tk as CTK
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# Met a jour PREFS a partir des donnees de l'interface
+# Update PREFS from the interface data
 #==============================================================================
 def buildPrefs():
     v = VARS[1].get(); va = '0'
@@ -216,7 +216,7 @@ def createApp(win):
     # -10- simplify on drag
     V = TK.StringVar(win); V.set('None'); VARS.append(V)
 
-    # Init VARS par le fichier de preferences
+    # Init VARS from the preferences file
     CTK.loadPrefFile()
     for i in CTK.PREFS:
         k1 = CTK.PREFS[i]

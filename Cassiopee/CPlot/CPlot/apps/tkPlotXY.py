@@ -30,8 +30,8 @@ try:
     import matplotlib
     import matplotlib.lines as mlines
     # Fit matplotlib usage
-    matplotlib.use('TkAgg') # avec Tk
-    #matplotlib.use('Agg') # sans serveur X
+    matplotlib.use('TkAgg') # with Tk
+    #matplotlib.use('Agg') # without X server
     from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
     try: from matplotlib.backends.backend_tkagg import NavigationToolbar2Tk
@@ -40,7 +40,7 @@ try:
     # Will be imported in the right movie class:
     # import matplotlib.animation as animation
 
-    # subplot param a partir du rc
+    # subplot param from the rc
     #pltLeft = plt.rcParams.get('figure.subplot.left')
     #pltRight = plt.rcParams.get('figure.subplot.right')
     #pltTop = plt.rcParams.get('figure.subplot.top')
@@ -75,7 +75,7 @@ except ImportError:
     CTK = None
     TTK = TK
 
-# version de matplotlib pour l'api des backends
+# matplotlib version for the backends api
 #BACKENDS = 0
 #version = matplotlib.__version__
 #version = version.split('.')
@@ -269,7 +269,7 @@ default_values = {
         'visible':True
     },
     'Grid':{
-        # Reglage initiaux de Matthieu
+        # Initial settings of Matthieu
         #'Mx_display' : True,
         #'Mx_grid_color' : '#000000',
         #'Mx_grid_style' : 'dashed',
@@ -294,7 +294,7 @@ default_values = {
         #'my_grid_width' : 1.,
         #'my_grid_tick_number':5,
         #'my_grid_tick_size':10.
-        # reglages de CB
+        # settings of CB
         'Mx_display' : True,
         'Mx_grid_color' : '#95a5a6',
         'Mx_grid_style' : 'solid',
@@ -386,9 +386,9 @@ default_values = {
 def setBatch(batch=True):
     """Set batch mode."""
     if batch:
-        matplotlib.use('Agg') # sans serveur X
+        matplotlib.use('Agg') # without X server
     else:
-        matplotlib.use('TkAgg') # avec serveur X
+        matplotlib.use('TkAgg') # with X server
 #==========================================================
 def pround(dx):
     """Return alpha and power."""
@@ -406,7 +406,7 @@ def pround(dx):
 #==========================================================
 
 font_dic = {}
-# Cette fonction remplit font_dic
+# This function fills font_dic
 def createFonts():
     from io import BytesIO, TextIOWrapper
     from sys import stderr
@@ -3523,7 +3523,7 @@ class editTextWindow(TK.Toplevel):
 # ==============================================================================
 # ==============================================================================
 # ==============================================================================
-# Liste of variables for shape
+# List of variables for shape
 
 class editShapeWindow(TK.Toplevel):
     # --------------------------------------------------------------------- init
@@ -3811,7 +3811,7 @@ class editShapeWindow(TK.Toplevel):
             return
     # -------------------------------------------------------------- updateButon
     def updateButon(self, B, val):
-        if B.treatmentId == 5: # Cas specifique de la liste de points
+        if B.treatmentId == 5: # Specific case of the list of points
             self.updateShapePointsList(B,val)
             return
 
@@ -3845,7 +3845,7 @@ class editShapeWindow(TK.Toplevel):
             except IndexError:
                 pass
 
-        # Si on modifie le type de shape, on remet a jour les boutons pour la shape specifique
+        # If we modify the shape type, we update the buttons for the specific shape
         if B.var =='shape_type':
             shapeframe = self.frame.conf_shapeItem[B.ind]
             count = 0
@@ -7875,7 +7875,7 @@ class editGraphWindow(TK.Toplevel):
         B.grid(row=0,column=0,sticky="nsew")
         self.sizeItem['dpi']=B
 
-        ### TODO : recuperer les valeurs de dpi et de figsize comme dans le desktopframetk
+        ### TODO: retrieve the dpi and figsize values as in the desktopframetk
 
         #
         ### Row 4 -> Buttons
@@ -9121,7 +9121,7 @@ class inputPosition_dialogWindow(TK.Toplevel):
         items = list(map(int, self.pos_list.curselection()))
         items.sort()
         for i2move in items:
-            if i2move == 0: # exception du premier de la liste
+            if i2move == 0: # exception of the first in the list
                 continue
             val2move = self.pos_list.list[i2move]
             self.pos_list.list[i2move] = self.pos_list.list[i2move-1]
@@ -9133,7 +9133,7 @@ class inputPosition_dialogWindow(TK.Toplevel):
         items = list(map(int, self.pos_list.curselection()))
         items.sort()
         for i2move in items:
-            if i2move == len(self.pos_list.list)-1: # exception du premier de la liste
+            if i2move == len(self.pos_list.list)-1: # exception of the first in the list
                 continue
             val2move = self.pos_list.list[i2move]
             self.pos_list.list[i2move] = self.pos_list.list[i2move+1]
@@ -9176,7 +9176,7 @@ class inputPosition_dialogWindow(TK.Toplevel):
         self.displayList()
     # ---------------------------------------------------------------- cmd_okButton
     def cmd_okButton(self):
-        # Quelque chose a faire pour updater parent, ou du moins la shape consideree
+        # Something to do to update parent, or at least the considered shape
         shape_type = self.parent.frame.shape_typeItem[self.B.ind].val
         # Check length of the point list with the shape type :
         if (shape_type == 'Arrow' and len(self.pos_list.list) not in [2,3]):
@@ -9491,7 +9491,7 @@ class GraphTK(TK.Toplevel):
         self.image_background_alpha = default_values['Graph']['image_background_alpha']
         self.subgraph_background_color = default_values['Graph']['subgraph_background_color']
         self.subgraph_background_alpha = default_values['Graph']['subgraph_background_alpha']
-        # update la data a l'ouverture du graph
+        # update the data when opening the graph
         if IMPORTOK and CTK is not None and CTK.t != [] and len(self.parent.graphWdwL) == 1:
             updateFromTree()
 
@@ -9854,11 +9854,11 @@ class GraphTK(TK.Toplevel):
         if self._pressed_button == 1: self._pan(event)
         elif self._pressed_button == 3: self._zoomArea(event)
 
-    def _onPick(self, event): # Pick sur un artist de la legende
+    def _onPick(self, event): # Pick on a legend artist
         artist = event.artist
-        # Quel est cet artiste?
+        # What is this artist?
         #print(artist.get_text())
-        # Il suffirait de desactiver la courbe, mais comment la reactiver ensuite?
+        # It would be enough to deactivate the curve, but how to reactivate it afterwards?
 
     def _onKeyPress(self, event):
 
@@ -10049,7 +10049,7 @@ class Graph():
         # Update Main window : graph name list
         # self.parent.updateactiveGraph()
 
-        # Configure une zone graphique
+        # Configure a graphic area
     # ------------------------------------------------------ deleteZoneInCurve
     def deleteZoneInCurve(self, iCurSubGraph, zoneName):
         self.fig.deleteZoneInCurve(iCurSubGraph, zoneName)
@@ -12648,7 +12648,7 @@ class DesktopFrameTK(TK.Frame):
         lblframe.grid_rowconfigure(0, weight=1)
         #
         self.entryAddGraph = TK.Entry(lblframe)
-        self.entryAddGraph.insert(TK.END, "1:1") #TODO : comprendre pourquoi le END
+        self.entryAddGraph.insert(TK.END, "1:1") #TODO: understand why the END
         self.entryAddGraph.bind("<Button-1>", self.eraseEntry)
         self.entryAddGraph.bind("<FocusOut>", self.checkEntry)
         self.entryAddGraph.grid(row=0, column=0, sticky="nsew")
@@ -12660,7 +12660,7 @@ class DesktopFrameTK(TK.Frame):
         lblframe.grid_rowconfigure(0, weight=1)
         #
         self.entrySize = TK.Entry(lblframe)
-        self.entrySize.insert(TK.END, "default") #TODO : comprendre pourquoi le END
+        self.entrySize.insert(TK.END, "default") #TODO: understand why the END
         self.entrySize.bind("<Button-1>", self.eraseEntry)
         self.entrySize.bind("<FocusOut>", self.checkEntry)
         self.entrySize.grid(row=0, column=0, sticky="nsew")
@@ -12672,7 +12672,7 @@ class DesktopFrameTK(TK.Frame):
         lblframe.grid_rowconfigure(0, weight=1)
         #
         self.entryResolution = TK.Entry(lblframe)
-        self.entryResolution.insert(TK.END, "default") #TODO : comprendre pourquoi le END
+        self.entryResolution.insert(TK.END, "default") #TODO: understand why the END
         self.entryResolution.bind("<Button-1>", self.eraseEntry)
         self.entryResolution.bind("<FocusOut>", self.checkEntry)
         self.entryResolution.grid(row=0, column=0, sticky="nsew")
@@ -14135,7 +14135,7 @@ class MatplotlibFigure():
             ## Set Axis
             self.subGraph[iCurSubGraph].axis[iCurrentAxis].relim()
 
-            ## formatter des labels
+            ## format the labels
             val = self.subGraph[iCurSubGraph].axis_property[iCurrentAxis].x.axis_label_format
             try: self.subGraph[iCurSubGraph].axis[iCurrentAxis].xaxis.set_major_formatter(matplotlib.ticker.StrMethodFormatter(val))
             except:
@@ -14388,11 +14388,11 @@ class MatplotlibFigure():
                 if t.active_background:
                     box_backgroundcolor = t.box_backgroundcolor
                 else:
-                    box_backgroundcolor = 'none' # et pas None ... ... ...
+                    box_backgroundcolor = 'none' # and not None ... ... ...
                 # Determine posx and posy
                 posx = t.posx*(xmax-xmin)+xmin
                 posy = t.posy*(ymax-ymin)+ymin
-                # Configuration de la police
+                # Font configuration
                 plt.rcParams['font.%s'%t.font_type] = [t.police] + font_dic[t.font_type]
                 try:
                     # text = self.subGraph[iCurSubGraph].axis[iCurrentAxis].text(t.posx,t.posy,t.text,color=t.text_color,visible=t.visibility,
@@ -15571,7 +15571,7 @@ class CustomSubplotTool(SubplotTool):
 # Using GUI
 
 def main(data):
-    # Ouverture de la fenetre principale
+    # Opening the main window
     desktop = DesktopTK(None)
     desktop.setData(data)
     desktop.mainloop()
@@ -15619,7 +15619,7 @@ def filterInteger(string):
     return res
 
 # getPlotTree
-# extrait de t: si zones->tree, zone 1D, homogeneisation de la localisation des variables
+# extract from t: if zones->tree, 1D zone, homogenization of the variable location
 def getPlotTree(t):
     tp, typen = Internal.node2PyTree(t)
     to = C.newPyTree()
@@ -15633,10 +15633,10 @@ def getPlotTree(t):
             dim = Internal.getZoneDim(z)
             zname = z[0]
             if dim[0] == 'Structured' and dim[2] == 1 and dim[3] == 1:
-                # export les champs en centres en noeuds
+                # export the center fields to nodes
                 zp = C.center2Node(z, Internal.__FlowSolutionCenters__)
                 zp = C.getIndexField(zp)
-                # export les champs en noeuds aux centres
+                # export the node fields to centers
                 #xp = Internal.getNodeFromName2(zp, 'CoordinateX')
                 #yp = Internal.getNodeFromName2(zp, 'CoordinateY')
                 #zp = Internal.getNodeFromName2(zp, 'CoordinateZ')
@@ -15676,12 +15676,12 @@ def getPlotTree(t):
     return to
 
 #===============================================================================
-# Fonction permettant de pointer vers les zones 1D de l'arbre
-# Filtre les zones 1D uniquement, cree le champ index, fait un center2Node
-# Fait ensuite un setData
+# Function to point to the 1D zones of the tree
+# Filter only the 1D zones, create the index field, do a center2Node
+# Then do a setData
 #===============================================================================
 def updateFromTree(event=None, t=None):
-    if t is None: # prend l'arbre CTK.t ou CTK.dt
+    if t is None: # take the CTK.t or CTK.dt tree
         if CTK.__MAINTREE__ == 1: tp = CTK.t
         else: tp = CTK.dt
     else: tp = t
@@ -15727,7 +15727,7 @@ def createApp(win):
     desktopFrameTK.grid(row=0, column=0, sticky='NSEW')
     global DESKTOP
     DESKTOP = desktopFrameTK
-    #desktopFrameTK.setData(CTK.t) # commente par CB pour l'instant
+    #desktopFrameTK.setData(CTK.t) # commented out by CB for now
 
 #==============================================================================
 # Called to display widgets
@@ -15758,13 +15758,13 @@ def hideApp(event=None):
 # Update widgets when global pyTree t changes
 #==============================================================================
 def updateApp(t=None):
-    # Update App toujours
+    # Update App always
     if IMPORTOK and CTK.t != []:
         updateFromTree(t)
     return
 
 def updateApp2(t=None):
-    # Update App seulement si une graph window est ouverte
+    # Update App only if a graph window is open
     if IMPORTOK and CTK.t != [] and len(DESKTOP.graphWdwL) > 0:
         updateFromTree(t)
     return
@@ -15810,8 +15810,8 @@ IMAGE_DICT = {
 
 #==============================================================================
 # single line plot (bloquant)
-# plot toutes les zones 1d de a sur le meme graphe
-# si export != None: ecrit le fichier en mode batch
+# plot all the 1d zones of a on the same graph
+# if export != None: write the file in batch mode
 #==============================================================================
 def plot(a, varx='CoordinateX', vary='F',
          export=None,
@@ -15827,8 +15827,8 @@ def plot(a, varx='CoordinateX', vary='F',
 
     if export is not None: setBatch()
 
-    # traitement parallele: on concatene les zones
-    # chaque proc doit envoyer le meme nbre de zones ([] est accepte)
+    # parallel processing: we concatenate the zones
+    # each proc must send the same number of zones ([] is accepted)
     import Converter.Mpi as Cmpi
     zones = Internal.getZones(a)
     A = Cmpi.gather(zones, root=0)
@@ -15847,13 +15847,13 @@ def plot(a, varx='CoordinateX', vary='F',
             zs = C.convertArray2Hexa(zs)
             za = T.join(zs)
             #za = T.splitConnexity(za)
-            za = C.convertBAR2Struct(za) # ne conserve qu'une zone si non connexe
+            za = C.convertBAR2Struct(za) # keep only one zone if not connected
         a.append(za)
 
     #a = []
     #for i in A: a += i
 
-    # Analyse des variables
+    # Analysis of the variables
     s = varx.split(':')
     if len(s) == 2: varx = s[1]+'@'+Internal.__FlowSolutionNodes__
     elif varx[0:10] != 'Coordinate': varx = varx+'@'+Internal.__FlowSolutionNodes__

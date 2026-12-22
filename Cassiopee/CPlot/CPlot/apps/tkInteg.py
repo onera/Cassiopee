@@ -139,14 +139,14 @@ def createApp(win):
     # -4- Var2 for integration -
     V = TK.StringVar(win); V.set('CoordinateZ'); VARS.append(V)
 
-    # - Menu des integrations -
+    # - Integration menu -
     B = TTK.OptionMenu(Frame, VARS[0], \
                        'INT(v1dS)', 'INT(v1.ndS)', \
                        'INT((v1,v2,v3).ndS)', \
                        'INT((v1,v2,v3)^OMdS)', 'INT(v1n^OMdS)')
     B.grid(row=0, column=0, sticky=TK.EW)
 
-    # - Centre des moments -
+    # - Moment center -
     B = TTK.Entry(Frame, textvariable=VARS[1], width=5)
     B.grid(row=0, column=1, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Moment center.')
@@ -156,7 +156,7 @@ def createApp(win):
     B.grid(row=0, column=2, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Compute integration on contour/surface.')
 
-    # - Menu des variables -
+    # - Variable menu -
     F = TTK.Frame(Frame, borderwidth=0)
     F.columnconfigure(0, weight=1)
     if ttk is None:

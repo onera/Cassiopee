@@ -20,7 +20,7 @@ def viewl(v, l):
     v.set(l); view()
 
 #==============================================================================
-# Retourne les BCs definies dans t + les familles
+# Return the BCs defined in t + the families
 def getAllDefinedBC(t):
     natives = set()
     zones = Internal.getZones(t)
@@ -100,7 +100,7 @@ def updateBCNameList(event=None):
         identical = all(a == b for a, b in zip(varsbc, lbvalues))
         if identical: return # no need to update listbox
 
-    # Remplace tous les elements
+    # Replace all elements
     lb.delete(0, TK.END)
     for i, value in enumerate(['-All BC-']+getAllDefinedBC(CTK.t)): lb.insert(i, value)
     return lb
@@ -170,17 +170,17 @@ def displayUndefinedBoundaries():
     check()
 
 #==============================================================================
-# Rebascule sur une vue dde CTK.t
+# Switch back to a view of CTK.t
 #==============================================================================
 def viewMesh(event=None):
     CTK.display(CTK.t)
 
 #==============================================================================
-# Construit dt en fonction du type de BC demandee
-# N'agit que sur les zones CPlot-actives
+# Build dt according to the requested BC type
+# Only acts on CPlot-active zones
 # IN: t
-# IN: VARS[0] state (type de BC demandee)
-# OUT: dt construit et affiche
+# IN: VARS[0] state (requested BC type)
+# OUT: dt built and displayed
 #==============================================================================
 def view(event=None):
     if CTK.t == []: return
@@ -203,13 +203,13 @@ def view(event=None):
     Z = []
     for type in BCTypes:
         Z += C.extractBCOfType(active, type, topTree=tp)
-        if t == 'BCWall': # Dans ce cas, affiche tous les types de BCWall
+        if t == 'BCWall': # In this case, display all BCWall types
             Z += C.extractBCOfType(active, 'BCWallInviscid')
             Z += C.extractBCOfType(active, 'BCWallViscous')
             Z += C.extractBCOfType(active, 'BCWallViscousIsoThermal')
     CTK.dt[2][1][2] += Z
 
-    if VARS[7].get() == '1': # display les edges des zones en +
+    if VARS[7].get() == '1': # display the edges of the zones in +
         exts = []
         for z in active:
             ztype = Internal.getZoneType(z)
@@ -243,11 +243,11 @@ def view(event=None):
         CPlot.setState(edgifyDeactivatedZones=0)
 
 #==============================================================================
-# Construit dt contenant les BC non definies
+# Build dt containing the undefined BCs
 # IN: t
-# IN: dimension du probleme
+# IN: problem dimension
 # IN: splitFactor: slider
-# OUT: dt construit et affiche
+# OUT: dt built and displayed
 #==============================================================================
 def check():
     if CTK.t == []: return
@@ -259,7 +259,7 @@ def check():
         CTK.TXT.insert('START', 'EquationDimension not found (tkState). Using 3D.\n')
         CTK.TXT.insert('START', 'Warning: ', 'Warning'); ndim = 3
 
-    # Varie de 0 a 180 degres
+    # Varies from 0 to 180 degrees
     global __SPLITFACTOR__
     splitFactor = 180.-WIDGETS['splitFactor'].get()*180./100.
     __SPLITFACTOR__ = splitFactor
@@ -286,14 +286,14 @@ def check():
                     kmin = w[4]; kmax = w[5]
                     zp = T.subzone(z, (imin,jmin,kmin), (imax,jmax,kmax))
                     CTK.dt[2][1][2].append(zp)
-            else: # non structure
+            else: # unstructured
                 for w in winz:
                     zp = T.subzone(z, w, type='faces')
                     CTK.dt[2][1][2].append(zp)
             nz += 1
         nb += 1
 
-    if VARS[7].get() == '1': # display les edges des zones en +
+    if VARS[7].get() == '1': # display the edges of the zones in +
         exts = []
         zones = Internal.getZones(tp)
         for z in zones:
@@ -323,7 +323,7 @@ def check():
         CTK.display(CTK.dt, mainTree=CTK.UNDEFINEDBC)
         CPlot.setActiveZones(active)
 
-    # modifie la couleur du bouton
+    # modify the button color
     bases = Internal.getBases(CTK.dt)
     if len(bases) > 0: l = len(Internal.getZones(bases[0]))
     else: l = 0
@@ -379,10 +379,10 @@ def setDegeneratedBC():
     check()
 
 #==============================================================================
-# Construit les BC Match dans t pour les zones selectionnees
+# Build the Match BCs in t for the selected zones
 # IN: t
 # IN: VARS[2] state (eps)
-# OUT: t affiche par view
+# OUT: t displayed by view
 #==============================================================================
 def connectMatch():
     if CTK.t == []: return
@@ -447,10 +447,10 @@ def connectMatch():
     CTK.setCursor(0, WIDGETS['connectMatch'])
 
 #==============================================================================
-# Construit les BC NearMatch dans t pour les zones selectionnees
+# Build the NearMatch BCs in t for the selected zones
 # IN: t
 # IN: VARS[3] state (eps)
-# OUT: t affiche par view
+# OUT: t displayed by view
 #==============================================================================
 def connectNearMatch():
     if CTK.t == []: return
@@ -503,10 +503,10 @@ def connectNearMatch():
     CTK.setCursor(0, WIDGETS['connectNearMatch'])
 
 #==============================================================================
-# Remplit les BC vide de t avec le type demande
+# Fill the empty BCs of t with the requested type
 # IN: t
-# IN: VARS[4] state (type de BC)
-# OUT: t construit et affiche en fonction du filtre view BC
+# IN: VARS[4] state (BC type)
+# OUT: t built and displayed according to the view BC filter
 #==============================================================================
 def fillEmptyBCWith():
     if CTK.t == []: return
@@ -537,10 +537,10 @@ def fillEmptyBCWith():
     check()
 
 #==============================================================================
-# Enleve les BC de t du type demande
+# Remove the BCs of t of the requested type
 # IN: t
-# IN: VARS[5] state (type de BC)
-# OUT: t construit et affiche en fonction du filtre view BC
+# IN: VARS[5] state (BC type)
+# OUT: t built and displayed according to the view BC filter
 #==============================================================================
 def rmBCOfType():
     if CTK.t == []: return
@@ -573,10 +573,10 @@ def rmBCOfType():
     check()
 
 #==============================================================================
-# set BC avec le type demande
-# IN: t, BC selectionnee dans dt undef
-# IN: VARS[6] state (type de BC)
-# OUT: t construit et affiche en fonction du filtre view BC
+# set BC with the requested type
+# IN: t, BC selected in dt undef
+# IN: VARS[6] state (BC type)
+# OUT: t built and displayed according to the view BC filter
 #==============================================================================
 def setBCWith():
     if CTK.t == []: return
@@ -625,7 +625,7 @@ def setBCWith():
 
     wins = C.getEmptyBC(CTK.t, ndim, splitFactor)
 
-    # calcul nzr : le nz dans la numerotation des fenetres emptys
+    # compute nzr: the nz in the numbering of the empty windows
     nzr = {}
     c = 0; cs = 0
     for wb in wins:
@@ -641,13 +641,13 @@ def setBCWith():
                 c += 1
 
     bases = Internal.getBases(CTK.t)
-    for nz in nzs: # pour chaque zone selectionnee
+    for nz in nzs: # for each selected zone
         c = 0; nob = 0
-        for wb in wins: # par base
+        for wb in wins: # per base
             b = bases[nob]
             zones = Internal.getNodesFromType1(b, 'Zone_t')
             noz = 0
-            for wz in wb: # par zone
+            for wz in wb: # per zone
                 z = zones[noz]
                 dim = Internal.getZoneDim(z)
                 for w in wz:
@@ -672,7 +672,7 @@ def setBCWith():
 
 #==============================================================================
 def setSplitFactor(event=None):
-    # Seulement pour l'info bulle
+    # Only for the tooltip
     val = WIDGETS['splitFactor'].get()
     VARS[8].set('Split more or less undefined BCs [%.2f deg.]. \nUsefull only for unstructured grids.'%(180.-val*180./100.))
 
@@ -724,22 +724,22 @@ def createApp(win):
     WIDGETS['frameMenu'] = FrameMenu
 
     # - VARS -
-    # - 0 - Type de BC -
+    # - 0 - BC type -
     V = TK.StringVar(win); V.set('Mesh'); VARS.append(V)
-    # - 1 - Type de cas (2D/3D) -
+    # - 1 - Case type (2D/3D) -
     V = TK.StringVar(win); V.set('3D'); VARS.append(V)
-    # - 2 - tol pour ConnectMatch -
+    # - 2 - tol for ConnectMatch -
     V = TK.StringVar(win); V.set('1.e-6'); VARS.append(V)
     if 'tkBCMatchTol' in CTK.PREFS: V.set(CTK.PREFS['tkBCMatchTol'])
-    # - 3 - ratio pour ConnectNearMatch -
+    # - 3 - ratio for ConnectNearMatch -
     V = TK.StringVar(win); V.set('2'); VARS.append(V)
-    # - 4 - Type de BC pour fillEmptyBCWith -
+    # - 4 - BC type for fillEmptyBCWith -
     V = TK.StringVar(win); V.set('BCFarfield'); VARS.append(V)
-    # - 5 - Type de BC pour rmBCOfType -
+    # - 5 - BC type for rmBCOfType -
     V = TK.StringVar(win); V.set('-All BC-'); VARS.append(V)
-    # - 6 - Type de BC pour setBCWith -
+    # - 6 - BC type for setBCWith -
     V = TK.StringVar(win); V.set('BCWall'); VARS.append(V)
-    # - 7 - Edges des zones du calcul
+    # - 7 - Edges of the computation zones
     V = TK.StringVar(win); V.set('0'); VARS.append(V)
     if 'tkBCEdges' in CTK.PREFS: V.set(CTK.PREFS['tkBCEdges'])
     # -8- SplitFactor info bulle
@@ -749,9 +749,9 @@ def createApp(win):
     # -10- Periodicity field (0;0;0...)
     V = TK.StringVar(win); V.set('0.;0.;0.;0.;0.;0.'); VARS.append(V)
     if 'tkBCMatchPer' in CTK.PREFS: V.set(CTK.PREFS['tkBCMatchPer'])
-    # -11- Nom de la FamilyBC (new) -
+    # -11- Name of the FamilyBC (new) -
     V = TK.StringVar(win); V.set(''); VARS.append(V)
-    # -12- Type de BC pour createFamilyBC -
+    # -12- BC type for createFamilyBC -
     V = TK.StringVar(win); V.set('UserDefined'); VARS.append(V)
 
     # - View mesh -
@@ -765,7 +765,7 @@ def createApp(win):
     BB = CTK.infoBulle(parent=B, text='Show edges of zones of the tree.')
     B.grid(row=0, column=1, sticky=TK.EW)
 
-    # - View type de BC -
+    # - View BC type -
     B = TTK.Button(Frame, text="View BC", command=view)
     B.grid(row=1, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B,

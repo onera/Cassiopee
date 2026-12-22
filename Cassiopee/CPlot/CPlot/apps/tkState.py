@@ -11,10 +11,10 @@ import Converter.Internal as Internal
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# get state from pyTree, l'affiche dans les widgets.
-# Dans la norme CGNS, le state est stocke par Base ou par zone.
-# Ici: si la selection est une base complete : on stocke dans la base
-# Sinon, dans les zones.
+# get state from pyTree, display it in the widgets.
+# In the CGNS standard, the state is stored per Base or per zone.
+# Here: if the selection is a complete base: we store in the base
+# Otherwise, in the zones.
 #==============================================================================
 def getState():
     if CTK.t == []: return
@@ -131,7 +131,7 @@ def getState():
         VARS[4].set(str(alz*180./numpy.pi))
         VARS[5].set(str(aly*180./numpy.pi))
 
-    # Modele de turbulence
+    # Turbulence model
     node = Internal.getNodeFromName1(state, 'Density')
     if node is not None: Density = Internal.getValue(node)
     else: Density = None
@@ -365,11 +365,11 @@ def createApp(win):
     V = TK.StringVar(win); V.set('0.'); VARS.append(V)
     # -5- Incidence/Y -
     V = TK.StringVar(win); V.set('0.'); VARS.append(V)
-    # -6- Type de modele de turbulence
+    # -6- Turbulence model type
     V = TK.StringVar(win); V.set('SpalartAllmaras'); VARS.append(V)
-    # -7- Valeurs pour les grandeurs turbulentes
+    # -7- Values for the turbulent quantities
     V = TK.StringVar(win); V.set('1.e-6'); VARS.append(V)
-    # -8- Jeux de variables definissant l'etat de reference
+    # -8- Sets of variables defining the reference state
     V = TK.StringVar(win); V.set('[adim1] ro,T,a'); VARS.append(V)
     # -9- MutSMuInf
     V = TK.StringVar(win); V.set('0.2'); VARS.append(V)
@@ -411,14 +411,14 @@ def createApp(win):
     F.columnconfigure(2, weight=1)
     F.columnconfigure(3, weight=4)
 
-    # - Modele de fluide -
+    # - Fluid model -
     B = TTK.Label(F, text="Equations")
     B.grid(row=1, column=0, columnspan=1, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Governing equations to solve.')
     B = TTK.OptionMenu(F, VARS[1], 'Euler', 'NSLaminar', 'NSTurbulent')
     B.grid(row=1, column=1, columnspan=3, sticky=TK.EW)
 
-    # - Jeu de grandeurs definissant l'etat de reference -
+    # - Set of quantities defining the reference state -
     #B = TTK.Label(F, text="Variables")
     #B.grid(row=2, column=0, sticky=TK.EW)
     #BB = CTK.infoBulle(parent=B, text='Change the set of variables defining the reference state.')
@@ -515,7 +515,7 @@ def createApp(win):
     BB = CTK.infoBulle(parent=B, text='Reference (infinite) density (kg/m3).')
     WIDGETS['RoInf'] += [B]
 
-    # - Modele de turbulence -
+    # - Turbulence model -
     B = TTK.Label(F, text="TurbModel")
     B.grid(row=6, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Type of turbulence model.')
@@ -523,7 +523,7 @@ def createApp(win):
                        'Wilcox(k-w)', 'MenterSST(k-w)')
     B.grid(row=6, column=1, columnspan=3, sticky=TK.EW)
 
-    # - Valeurs des grandeurs turbulentes -
+    # - Values of the turbulent quantities -
     B = TTK.Label(F, text="MutSMu")
     B.grid(row=7, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Ratio between turbulent viscosity and molecular viscosity.')
@@ -547,7 +547,7 @@ def createApp(win):
                        command=switchAdim)
     B.grid(row=8, column=1, columnspan=3, sticky=TK.EW)
 
-    # - get state, inutile a mon avis -
+    # - get state, useless in my opinion -
     B = TTK.Button(F, text="Get state", command=getState)
     B.grid(row=9, column=0, columnspan=2, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Read state from pyTree.')

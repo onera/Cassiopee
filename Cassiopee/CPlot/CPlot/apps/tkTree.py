@@ -1079,12 +1079,12 @@ tcuom2foARAAyKRSmQAAOw==
         CTK.saveTree()
         id = self.pos.id
 
-        if id[3] == 'CGNSTree_t': # efface tout l'arbre
+        if id[3] == 'CGNSTree_t': # erase the whole tree
             del id[2]
             CTK.t = [id[0], None, [], 'CGNSTree_t']
             (CTK.Nb, CTK.Nz) = CPlot.updateCPlotNumbering(CTK.t)
             CTK.display(CTK.t); return
-        elif id[3] == 'CGNSBase_t': # efface une base
+        elif id[3] == 'CGNSBase_t': # erase a base
             ret = Internal.getParentOfNode(CTK.t, id)
             deletedZoneNames = []
             for z in id[2]:
@@ -1095,14 +1095,14 @@ tcuom2foARAAyKRSmQAAOw==
             if deletedZoneNames != []:
                 CPlot.delete(deletedZoneNames)
                 CPlot.render()
-        elif id[3] == 'Zone_t': # efface une zone
+        elif id[3] == 'Zone_t': # erase a zone
             ret = Internal.getParentOfNode(CTK.t, id)
             deletedZoneNames = [ret[0][0]+Internal.SEP1+id[0]]
             del ret[0][2][ret[1]]
             (CTK.Nb, CTK.Nz) = CPlot.updateCPlotNumbering(CTK.t)
             CPlot.delete(deletedZoneNames)
             CPlot.render()
-        else: # efface un autre type de noeuds
+        else: # erase another type of node
             ret = Internal.getParentOfNode(CTK.t, id)
             if Internal.isStdNode(ret[0]) >= 0: del ret[0][ret[1]]
             else: del ret[0][2][ret[1]]
@@ -1537,11 +1537,11 @@ def updateApp():
         oldRoot = W.root
         oldChildren = oldRoot.children()
         OPENTREE = False
-        OPENBASES = {} # Dict des noeuds ouverts (niv 0)
-        OPENZONES = [] # Liste de dict des noeuds ouverts (niv 1)
-        OPENNODES = [] # Liste de liste de dict des noeuds ouverts (niv 2)
-        SELECTED = None # nom du noeud selectionne
-        LEVSEL = -1 # niveau du noeud selectionne
+        OPENBASES = {} # Dict of open nodes (level 0)
+        OPENZONES = [] # List of dicts of open nodes (level 1)
+        OPENNODES = [] # List of lists of dicts of open nodes (level 2)
+        SELECTED = None # name of the selected node
+        LEVSEL = -1 # level of the selected node
         if len(oldChildren) > 0: OPENTREE = True
         for c in oldChildren:
             children = c.children()
@@ -1625,8 +1625,8 @@ def displayFrameMenu(event=None):
     WIDGETS['frameMenu'].tk_popup(event.x_root+50, event.y_root, 0)
 
 #==============================================================================
-# Renvoit le noeud selectionne dans le tktree
-# Retourne le noeud sous forme de l'arbre CGNS
+# Return the selected node in the tktree
+# Return the node as a CGNS tree
 #==============================================================================
 def getCurrentSelectedNode():
     tree = WIDGETS['tree']
@@ -1634,7 +1634,7 @@ def getCurrentSelectedNode():
     return node.id
 
 #==============================================================================
-# Appele pour savoir ce qu'il y a dans un noeud de l'arbre widget
+# Called to know what is in a node of the widget tree
 #==============================================================================
 def get_contents(node):
     # Add displayed nodes

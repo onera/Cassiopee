@@ -17,7 +17,7 @@ from Geom.Parametrics import base
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# Maille un triangle en structure (decoupe en 3 quads)
+# Mesh a triangle as structured (cut into 3 quads)
 #==============================================================================
 def meshTri(P0, P1, P2, N):
     C01 = (0.5*(P0[0]+P1[0]), 0.5*(P0[1]+P1[1]), 0.5*(P0[2]+P1[2]))
@@ -50,7 +50,7 @@ def meshTri(P0, P1, P2, N):
     return [m1, m2, m3]
 
 #==============================================================================
-# Maille un cercle en structure (decoupe en 5 quads)
+# Mesh a circle as structured (cut into 5 quads)
 #==============================================================================
 def meshCircle(center, R, N):
     coeff = R*numpy.sqrt(2.)*0.25
@@ -239,7 +239,7 @@ def createApp(win):
     V = TK.StringVar(win); V.set('TRI'); VARS.append(V)
     if 'tkBasicSurfsElts' in CTK.PREFS:
         V.set(CTK.PREFS['tkBasicSurfsElts'])
-    # -2- Type de surface
+    # -2- Surface type
     V = TK.StringVar(win); V.set('Sphere'); VARS.append(V)
     if 'tkBasicSurfsType' in CTK.PREFS:
         V.set(CTK.PREFS['tkBasicSurfsType'])
@@ -251,12 +251,12 @@ def createApp(win):
     BB = CTK.infoBulle(parent=B, text='Number of generated points.')
     B.bind('<Return>', generate)
 
-    # - Type d'elements: TRI ou STRUCT -
+    # - Element type: TRI or STRUCT -
     B = TTK.OptionMenu(Frame, VARS[1], 'TRI', 'QUAD', 'STRUCT')
     B.grid(row=0, column=1, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Surface element type.')
 
-    # - Type de surface -
+    # - Surface type -
     SURFTYPES = ['Sphere', 'Cube', 'Tetra', 'Pyramid', 'Cylinder', 'Plane', 'Cone']
     baseKeys = list(base.keys())
     baseKeys.sort(key=str.lower)

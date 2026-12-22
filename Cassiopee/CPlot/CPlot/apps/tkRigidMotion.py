@@ -11,7 +11,7 @@ import RigidMotion.PyTree as RM
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# Retourne le no du motion (1,2,..) suivant VARS[11]
+# Return the motion number (1,2,..) according to VARS[11]
 #==============================================================================
 def getMotionType():
     ntype = VARS[11].get()
@@ -109,8 +109,8 @@ def getVars(event=None):
         VARS[11].set('3:ConstantMotion'); changeMotionType(); getVars3()
 
 #==============================================================================
-# Si Name existe deja dans la selection, affiche
-# Sinon, ne fait rien
+# If Name already exists in the selection, display
+# Otherwise, do nothing
 #==============================================================================
 def getVars1(event=None):
     nzs = CPlot.getSelectedZones()
@@ -157,8 +157,8 @@ def getVars1(event=None):
     VARS[10].set(t[0][1].tobytes().decode())
 
 #==============================================================================
-# Si Name existe deja dans la selection, affiche
-# Sinon, ne fait rien
+# If Name already exists in the selection, display
+# Otherwise, do nothing
 #==============================================================================
 def getVars2(event=None):
     nzs = CPlot.getSelectedZones()
@@ -252,8 +252,8 @@ def getVars2(event=None):
     VARS[42].set(t[0][1][0])
 
 #==============================================================================
-# Si Name existe deja dans la selection, affiche
-# Sinon, ne fait rien
+# If Name already exists in the selection, display
+# Otherwise, do nothing
 #==============================================================================
 def getVars3(event=None):
     nzs = CPlot.getSelectedZones()
@@ -295,7 +295,7 @@ def setVars(event=None):
     elif ntype == 3: setVars3()
 
 #==============================================================================
-# set vars pour le motion type 1
+# set vars for motion type 1
 #==============================================================================
 def setVars1(event=None):
     nzs = CPlot.getSelectedZones()
@@ -321,7 +321,7 @@ def setVars1(event=None):
     CTK.TXT.insert('START', 'Motion set in selected zones.\n')
 
 #==============================================================================
-# set vars pour le motion type 2
+# set vars for motion type 2
 #==============================================================================
 def setVars2(event=None):
     nzs = CPlot.getSelectedZones()
@@ -400,7 +400,7 @@ def setVars2(event=None):
     CTK.TXT.insert('START', 'Motion set in selected zones.\n')
 
 #==============================================================================
-# set vars pour le motion type 3
+# set vars for motion type 3
 #==============================================================================
 def setVars3(event=None):
     nzs = CPlot.getSelectedZones()
@@ -592,7 +592,7 @@ def createApp(win):
     B.grid(row=3, column=2, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Reset all to default.')
 
-    # Frame pour chaque type de motion
+    # Frame for each motion type
     Frame1 = TTK.Frame(Frame, borderwidth=0)
     Frame1.columnconfigure(0, weight=0)
     Frame1.columnconfigure(1, weight=1)

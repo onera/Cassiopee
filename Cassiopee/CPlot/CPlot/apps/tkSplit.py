@@ -1,4 +1,4 @@
-# - fonctions de bloc split -
+# - block split functions -
 import tkinter as TK
 import CPlot.Ttk as TTK
 import Converter.PyTree as C
@@ -135,7 +135,7 @@ def merge():
         Z.append(CTK.t[2][nob][2][noz])
     nob0 = CTK.Nb[nzs[0]]+1
 
-    if dircons == 'Names': # fait des paquets par noms homogenes
+    if dircons == 'Names': # make packets by homogeneous names
         zoneNames = {}
         zoneNames['__Pool__'] = []
         for z in Z:
@@ -149,7 +149,7 @@ def merge():
                     else: zoneNames[s[0]] = [n]
                 else: zoneNames['__Pool__'] += [n]
             else: zoneNames['__Pool__'] += [n]
-        # Reconstitue les listes de zones
+        # Rebuild the lists of zones
         out = []
         for k in zoneNames:
             l = []
@@ -308,8 +308,8 @@ def split():
 
 #==============================================================================
 # splitSize
-# IN: t, cplot.selectedZones, N : taille max au-dessus de laquelle on split
-# OUT: t modifie et affiche
+# IN: t, cplot.selectedZones, N: max size above which we split
+# OUT: t modified and displayed
 #==============================================================================
 def splitSize(event=None):
     if CTK.t == []: return
@@ -357,8 +357,8 @@ def splitSize(event=None):
 
 #==============================================================================
 # splitNParts
-# IN: t, cplot.selectedZones, N: nb de parties
-# OUT: t modifie et affiche
+# IN: t, cplot.selectedZones, N: number of parts
+# OUT: t modified and displayed
 #==============================================================================
 def splitNParts(event=None):
     if CTK.t == []: return
@@ -384,7 +384,7 @@ def splitNParts(event=None):
 
     else:
         sel = []; nobs = {}; pname = {}
-        # change le nom des zones dans la selection
+        # change the name of the zones in the selection
         c = 0
         for nz in nzs:
             nob = CTK.Nb[nz]+1
@@ -407,7 +407,7 @@ def splitNParts(event=None):
                 name = name.rsplit('.', 1)[0]
                 b[0] = C.getZoneName(pname[name])
                 nob = nobs[name][0]; noz = nobs[name][1]
-                if name not in rep: # remplace le parent
+                if name not in rep: # replace the parent
                     CTK.replace(CTK.t, nob, noz, b); rep[name] = 1
                 else: CTK.add(CTK.t, nob, -1, b)
         except Exception as e:
@@ -425,9 +425,9 @@ def splitNParts(event=None):
     CPlot.render()
 
 #==============================================================================
-# splitMultiplePoints: decoupe les blocs au niveau des raccords triples
+# splitMultiplePoints: cut the blocks at the triple junctions
 # IN: t
-# OUT: t modifie et affiche
+# OUT: t modified and displayed
 #==============================================================================
 def splitMultiplePoints():
     if CTK.t == []: return
@@ -455,7 +455,7 @@ def splitMultiplePoints():
 #==============================================================================
 # splitConnexity
 # IN: t, cplot.selectedZones
-# OUT: t modifie et affiche
+# OUT: t modified and displayed
 #==============================================================================
 def splitConnexity():
     if CTK.t == []: return
@@ -496,7 +496,7 @@ def splitConnexity():
 #==============================================================================
 # splitManifold
 # IN: t, cplot.selectedZones
-# OUT: t modifie et affiche
+# OUT: t modified and displayed
 #==============================================================================
 def splitManifold():
     if CTK.t == []: return
@@ -534,7 +534,7 @@ def splitManifold():
     CPlot.render()
     CTK.setCursor(0, WIDGETS['splitManifold'])
 
-# Split suivant les sharpEdges + distance
+# Split according to the sharpEdges + distance
 def splitSharpEdgesWithDelta__(a, alphaRef, deltaRef):
     try: import Post.PyTree as P; import Dist2Walls.PyTree as Dist2Walls
     except: raise ImportError("splitSharpEdges: requires Post, Dist2Walls modules.")
@@ -547,7 +547,7 @@ def splitSharpEdgesWithDelta__(a, alphaRef, deltaRef):
 #=========================================================================
 # splitSharpAngles
 # IN: t, cplot.selectedZones
-# OUT: t modifie et affiche
+# OUT: t modified and displayed
 #=========================================================================
 def splitSharpAngles():
     if CTK.t == []: return
@@ -624,7 +624,7 @@ def createApp(win):
     # -0- splitSize -
     V = TK.StringVar(win); V.set('1000'); VARS.append(V)
     if 'tkSplitSize' in CTK.PREFS: V.set(CTK.PREFS['tkSplitSize'])
-    # -1- direction pour subzone
+    # -1- direction for subzone
     V = TK.StringVar(win); V.set('i-indices'); VARS.append(V)
     # -2- multigrid (niveau)
     V = TK.StringVar(win); V.set('0'); VARS.append(V)

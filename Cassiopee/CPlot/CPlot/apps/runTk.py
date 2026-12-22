@@ -6,7 +6,7 @@ import Converter.PyTree as C
 
 t = C.convertFile2PyTree('out.cgns')
 
-# Recuperation d'un arbre en memoire
+# Retrieval of a tree in memory
 CTK.t = t
 (CTK.Nb, CTK.Nz) = CPlot.updateCPlotNumbering(CTK.t)
 CTK.display(CTK.t)

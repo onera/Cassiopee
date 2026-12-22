@@ -11,7 +11,7 @@ import Converter.Internal as Internal
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# Cree un liste des family zone names (optionMenu)
+# Create a list of family zone names (optionMenu)
 #==============================================================================
 def updateFamilyZoneNameList(event=None):
     if CTK.t == []: return
@@ -22,7 +22,7 @@ def updateFamilyZoneNameList(event=None):
         m.add_command(label=i, command=lambda v=VARS[2],l=i:v.set(l))
 
 #==============================================================================
-# Cree une list des family zone names (combobox)
+# Create a list of family zone names (combobox)
 #==============================================================================
 def updateFamilyZoneNameList2(event=None):
     if CTK.t == []: return
@@ -126,13 +126,13 @@ def createApp(win):
     WIDGETS['frameMenu'] = FrameMenu
 
     # - VARS -
-    # -0- Nom de la FamilyZone (new) -
+    # -0- Name of the FamilyZone (new) -
     V = TK.StringVar(win); V.set(''); VARS.append(V)
-    # -1- Nom de la FamilyBC (new) -
+    # -1- Name of the FamilyBC (new) -
     V = TK.StringVar(win); V.set(''); VARS.append(V)
-    # -2- Nom de la famille zone pour le tag
+    # -2- Name of the family zone for the tag
     V = TK.StringVar(win); V.set(''); VARS.append(V)
-    # -3- Type de BC pour createFamilyBC -
+    # -3- BC type for createFamilyBC -
     V = TK.StringVar(win); V.set('UserDefined'); VARS.append(V)
 
     # - Create zone family name -

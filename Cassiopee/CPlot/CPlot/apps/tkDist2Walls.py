@@ -111,13 +111,13 @@ def createApp(win):
     WIDGETS['frameMenu'] = FrameMenu
 
     # - VARS -
-    # -0- Type de distance -
+    # -0- Distance type -
     V = TK.StringVar(win); V.set('ortho'); VARS.append(V)
     if 'tkDist2WallsType' in CTK.PREFS:
         V.set(CTK.PREFS['tkDist2WallsType'])
     # -1- Surfaces -
     V = TK.StringVar(win); V.set(''); VARS.append(V)
-    # -2- Signed ou absolute -
+    # -2- Signed or absolute -
     V = TK.StringVar(win); V.set('absolute'); VARS.append(V)
     if 'tkDist2WallsSigned' in CTK.PREFS:
         V.set(CTK.PREFS['tkDist2WallsSigned'])

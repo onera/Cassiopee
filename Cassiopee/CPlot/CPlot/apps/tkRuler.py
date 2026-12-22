@@ -1,4 +1,4 @@
-# - mesure d'un modele -
+# - measurement of a model -
 import tkinter as TK
 import CPlot.Ttk as TTK
 import Converter.PyTree as C

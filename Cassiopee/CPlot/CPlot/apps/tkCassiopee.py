@@ -8,7 +8,7 @@ import os
 import sys
 import importlib
 
-# Liste des apps par sous menu et perso
+# List of apps by submenu and custom
 TREEAPPS = [
     'tkNodeEdit', 'tkTreeOps', 'tkCheckPyTree', '---',
     'tkFamily', '---',
@@ -230,10 +230,10 @@ def run(t=None):
                 CTK.TXT.insert('START', 'can not import '+moduleName+'.\n')
                 CTK.TXT.insert('START', 'Error: ', 'Error')
 
-    # Place win devant les autres fenetres
+    # Place win in front of the other windows
     win.deiconify(); win.focus_set()
 
-    # - Erreur dans l'arbre -
+    # - Error in the tree -
     if errors != []:
         Panels.displayErrors(errors, header='Checking pyTree')
         CTK.t = Internal.correctPyTree(CTK.t, level=5)
@@ -270,7 +270,7 @@ def run(t=None):
 
 #==============================================================================
 def main():
-    # Ouverture du fichier de la ligne de commande
+    # Opening the file from the command line
     if len(sys.argv) >= 2:
         files = sys.argv[1:]
         CTK.tkLoadFile(files, mode='auto')

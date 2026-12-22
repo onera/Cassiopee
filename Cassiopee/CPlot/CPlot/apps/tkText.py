@@ -36,8 +36,8 @@ def createText(event=None):
         a = D.text1D(text, smooth=smooth, font=font)
         a = C.convertArray2Tetra(a); a = T.join(a)
 
-    # Modification de l'angle, de la position et de la taille du texte
-    # en fonction du point de vue
+    # Modification of the angle, position and size of the text
+    # according to the point of view
     posCam = CPlot.getState('posCam')
     posEye = CPlot.getState('posEye')
     dirCam = CPlot.getState('dirCam')
@@ -80,7 +80,7 @@ def replaceText(event=None):
         CTK.TXT.insert('START', 'Selection is empty.\n')
         CTK.TXT.insert('START', 'Error: ', 'Error'); return
     CTK.saveTree()
-    # Recupere l'OBB de la selection
+    # Retrieve the OBB of the selection
     Z = []; dels = []
     for nz in nzs:
         nob = CTK.Nb[nz]+1
@@ -107,8 +107,8 @@ def replaceText(event=None):
     elif abs(n2) < 1.e-12: v2 = Vector.cross(v1,v3); v2p = (0.,0.,0.)
     elif abs(n3) < 1.e-12: v3 = Vector.cross(v2,v3); v3p = (0.,0.,0.)
 
-    # Essaie de matcher les vecteur sur la vue p1,p2,p3
-    # On suppose que dirCam doit etre e2, ...
+    # Try to match the vectors on the view p1,p2,p3
+    # We assume that dirCam must be e2, ...
     posCam = CPlot.getState('posCam')
     posEye = CPlot.getState('posEye')
     dirCam = CPlot.getState('dirCam')
@@ -156,7 +156,7 @@ def replaceText(event=None):
     (x0,y0,z0) = Pt
     n2 = Vector.norm(f2)
 
-    # Cree le texte
+    # Create the text
     text = VARS[0].get()
     type = VARS[1].get()
     font = VARS[3].get()
@@ -174,7 +174,7 @@ def replaceText(event=None):
     BB = G.bbox(a)
     h2 = BB[4]-BB[1]
 
-    # Scale, positionne le texte
+    # Scale, position the text
     factor = n2/h2
     a = T.homothety(a, (BB[0],BB[1],BB[2]), factor)
     a = T.translate(a, (x0-BB[0],y0-BB[1],z0-BB[2]))
@@ -214,7 +214,7 @@ def createApp(win):
     WIDGETS['frameMenu'] = FrameMenu
 
     # - VARS -
-    # -0- corps du texte -
+    # -0- text body -
     V = TK.StringVar(win); V.set(''); VARS.append(V)
     # -1- 1D/2D/3D -
     V = TK.StringVar(win); V.set('3D'); VARS.append(V)

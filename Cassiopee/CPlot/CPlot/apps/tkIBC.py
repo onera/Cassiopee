@@ -228,7 +228,7 @@ def updateIBCNameList(event=None):
     lb.focus_set()
     varsbc = ['-All IBC-']+ViewAllDefinedIBC(CTK.t)
 
-    # Remplace tous les elements
+    # Replace all elements
     lb.delete(0, TK.END)
     for i, value in enumerate(['-All IBC-']+ViewAllDefinedIBC(CTK.t)): lb.insert(i, value)
     return lb
@@ -417,7 +417,7 @@ def createApp(win):
     BB = CTK.infoBulle(parent=B, text='Get data from selected zone.')
     B.grid(row=4, column=1, columnspan=2, sticky=TK.EW)
 
-    # - View type de IBC -
+    # - View IBC type -
     B = TTK.Button(Frame, text="View IBC", command=viewIBC)
     B.grid(row=5, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B,

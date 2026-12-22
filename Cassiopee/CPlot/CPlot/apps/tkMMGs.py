@@ -87,7 +87,7 @@ def remesh():
         CTK.TXT.insert('START', 'Error: ', 'Error')
     hmax = hmax[0]
 
-    # si hmax est negatif, on fait de l'optimisation du maillage
+    # if hmax is negative, we do mesh optimization
     if hmax < 0: optim = 1
     else: optim = 0
 

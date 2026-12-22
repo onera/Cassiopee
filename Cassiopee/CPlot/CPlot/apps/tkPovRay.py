@@ -20,7 +20,7 @@ WIDGETS = {}; VARS = []
 def savePovFile():
     if CTK.t == []: return
 
-    # Sauvegarde toutes les zones au format pov
+    # Save all the zones in pov format
     rep = VARS[2].get()
     dir = os.path.dirname(CTK.FILE)
     rep = os.path.join(dir, rep)
@@ -32,7 +32,7 @@ def savePovFile():
     for z in zones:
         z = C.convertArray2Tetra(z)
 
-        # Scale (utlise pour scaler les textures)
+        # Scale (used to scale the textures)
         bb = G.bbox(z)
         rx = bb[3]-bb[0]; ry = bb[4]-bb[1]; rz = bb[5]-bb[2]
         scale = min(rx, ry, rz)
@@ -58,7 +58,7 @@ def savePovFile():
             if co != []: shader1 = co[0][1][0]
             else: shader1 = 1.
         s = color.split(':')
-        if len(s) == 2 and s[0] == 'Iso': # couleur = iso field
+        if len(s) == 2 and s[0] == 'Iso': # color = iso field
             vref = C.getVarNames(z)[0]
             for pos in range(len(vref)):
                 if vref[pos] == s[1]: break
@@ -82,7 +82,7 @@ def savePovFile():
                 C.convertPyTree2File(nt, 'mesh_'+str(c)+'.pov')
             else:
                 C.convertPyTree2File(nt, 'mesh_'+str(c)+'.pov',
-                                     colormap=mode) # avec iso
+                                     colormap=mode) # with iso
             files.append('mesh_'+str(c)+'.pov')
             c += 1
         except: pass
@@ -92,7 +92,7 @@ def savePovFile():
     cam = CPlot.getState('posCam')
     dir = CPlot.getState('dirCam')
 
-    # Ecriture du fichier PovRay
+    # Writing the PovRay file
     file = open('scene.pov', 'w')
     file.write('// POV-Ray version 3.6 scenery file written by *Cassiopee*\n')
     file.write('// Please render this file with :\n')
@@ -165,14 +165,14 @@ def savePovFile():
                        str(xc[2])+'> color '+color+'*'+str(intensity)+'}\n')
         c += 1
 
-    if light == 0: # pas de lumiere dans l'arbre, on met celle par defaut
+    if light == 0: # no light in the tree, we put the default one
         file.write('light_source{<'+str(pos[0])+' , '+str(pos[1])+' , '+
                    str(pos[2])+'> color White*4}\n')
 
     # - Background -
     bckgrd = VARS[0].get()
     if bckgrd == 'Blue sky':
-        # Ciel bleu
+        # Blue sky
         file.write('sky_sphere { pigment { gradient <0,0,1> turbulence 0\n')
         file.write('       color_map { [0.00 rgb <0.6,0.7,1.0>]\n')
         file.write('                   [0.35 rgb <0.1,0.2,0.8>]\n')
@@ -182,7 +182,7 @@ def savePovFile():
         file.write('       scale 2\n')
         file.write('     } // end of pigment\n')
         file.write('  } //end of skysphere\n')
-    elif (bckgrd == 'Cloudy sky'): # on pourrait faire beaucoup mieux
+    elif (bckgrd == 'Cloudy sky'): # we could do much better
         file.write('sky_sphere { \n')
         file.write('pigment{ bozo turbulence 0.76\n')
         file.write('       color_map { [0.5 rgb <0.20, 0.20, 1.0>]\n')
@@ -192,7 +192,7 @@ def savePovFile():
         file.write('     } // end of pigment\n')
         file.write('  } //end of skysphere\n')
 
-        # Avec les macros de pov, pas satisfaisant
+        # With the pov macros, not satisfactory
         #file.write('#include "skies.inc" \n')
         #file.write("object{ O_Cloud1 rotate 90*x}\n")
         #file.write("sphere { <0,0,0>, 100 \n")
@@ -422,7 +422,7 @@ def createApp(win):
     V = TK.StringVar(win); V.set('800x600'); VARS.append(V)
     if 'tkPovRaySize' in CTK.PREFS:
         V.set(CTK.PREFS['tkPovRaySize'])
-    # -2- Dir name (file.pov et file.png)
+    # -2- Dir name (file.pov and file.png)
     V = TK.StringVar(win); V.set('PovRay'); VARS.append(V)
     if 'tkPovRayOutput' in CTK.PREFS:
         V.set(CTK.PREFS['tkPovRayOutput'])

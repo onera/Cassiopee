@@ -150,7 +150,7 @@ def setData():
         CTK.TXT.insert('START', 'Solver data set in selection.\n')
 
 #=============================================================================
-# Modifie le body, met le body modifie dans CTK.t
+# Modify the body, put the modified body in CTK.t
 #=============================================================================
 def updateBodyAndPrepare():
     import RigidMotion.PyTree as RigidMotion
@@ -164,7 +164,7 @@ def updateBodyAndPrepare():
 
     global BODY
     if BODY is None: return
-    # Creation de l'arbre de reprise
+    # Creation of the restart tree
     tinit = CTK.t
     zvars = ['centers:Density_M1', 'centers:VelocityX_M1', 'centers:VelocityY_M1', 'centers:VelocityZ_M1', 'centers:Temperature_M1']
     zvars += ['centers:Density_P1', 'centers:VelocityX_P1', 'centers:VelocityY_P1', 'centers:VelocityZ_P1', 'centers:Temperature_P1']
@@ -175,7 +175,7 @@ def updateBodyAndPrepare():
     # Apply motion or something to body
     CTK.t = RigidMotion.evalPosition(BODY, bodyTime)
 
-    # Regenere le prep de CTK.t
+    # Regenerate the prep of CTK.t
     prepare(tinit)
 
     dim = getDim(CTK.t)
@@ -278,7 +278,7 @@ def run(event=None):
     return None
 
 # Display replacing all zones in place
-# Prend moins de memoire
+# Uses less memory
 def displayByReplace(t):
     for nob, b in enumerate(t[2]):
         if b[3] == 'CGNSBase_t':
@@ -288,8 +288,8 @@ def displayByReplace(t):
     CPlot.render()
 
 #==============================================================================
-# A partir de CTK.t considere comme les bodies
-# tinit est un arbre de reprise eventuel
+# From CTK.t considered as the bodies
+# tinit is an optional restart tree
 def prepare(tinit=None):
     if CTK.t == []: return
 
@@ -311,7 +311,7 @@ def prepare(tinit=None):
             # in 2D, the case must be in XY plane
             C._initVars(CTK.t, 'CoordinateZ', 0.)
 
-    # Recupere la base REFINE
+    # Retrieve the REFINE base
     b = Internal.getNodeFromName1(CTK.t, 'REFINE')
     if b is not None:
         tbox = C.newPyTree()
@@ -328,22 +328,22 @@ def prepare(tinit=None):
 
     CTK.t, tc = myApp.prepare(CTK.t, t_out='t.cgns', tc_out='tc.cgns')
 
-    # Preparation pour le front 42
+    # Preparation for the front 42
     #CTK.t, tc = myApp.prepare(CTK.t, t_out='t.cgns', tc_out='tc.cgns', vmin=21,
     #                          tbox=tbox, check=False, tinit=tinit, frontType=42, yplus=150.)
 
     return None
 
 #==============================================================================
-# Lance des iterations
+# Launch iterations
 #==============================================================================
 def compute(nrun):
     if CTK.t == []: return
 
     import Apps.Fast.IBM as App
-    global NITRUN # numero courant du run
+    global NITRUN # current run number
 
-    # Save preventif avec compression cartesienne
+    # Preventive save with Cartesian compression
     Fast.saveFile(CTK.t, 'restart.cgns', compress=2)
 
     # check state
@@ -377,8 +377,8 @@ def compute(nrun):
         "cfl": val
     })
 
-    nit = VARS[9].get() # nbre d'iterations a faire
-    nruns = VARS[15].get() # nbre de runs a faire
+    nit = VARS[9].get() # number of iterations to do
+    nruns = VARS[15].get() # number of runs to do
     moduloVerif = 50
 
     # Force recalculation of MX_OMP_SIZE_INT if temporal scheme changed
@@ -417,7 +417,7 @@ def compute(nrun):
     import Post.IBM as P_IBM
     global WALL
     # extract one BAR wall for each base (body)
-    #WALL = TIBM.extractIBMWallFields(tc, tb=BODY) # avec surface
+    #WALL = TIBM.extractIBMWallFields(tc, tb=BODY) # with surface
     #WALL = TIBM.extractIBMWallFields(tc) # seulement en node
     #WALL = Internal.getZones(WALL)
 
@@ -432,7 +432,7 @@ def compute(nrun):
     return None
 
 #===================================================================
-# Retourne l'angle d'attaque a partir du refstate (en degres)
+# Return the angle of attack from the refstate (in degrees)
 #===================================================================
 def getAlphaAngle(t):
     refState = Internal.getNodeFromName2(t, 'ReferenceState')
@@ -517,7 +517,7 @@ def updateLoadPlot(CL, CD, nitrun, nit):
 
     if DESKTOP2 is None:
         LOAD = []
-        for c, v in enumerate(outCL): # par base = component
+        for c, v in enumerate(outCL): # per base = component
             z = G.cart((0,0,0), (1,1,1), (2,1,1))
             # X is iteration, Y is CL, Z is CD
             Internal._renameNode(z, 'CoordinateX', 'it')
@@ -542,7 +542,7 @@ def updateLoadPlot(CL, CD, nitrun, nit):
         z0 = LOAD[0]
         npts0 = C.getNPts(z0)
         if npts0 <= NITRUN:
-            for c, v in enumerate(outCL): # par base = component
+            for c, v in enumerate(outCL): # per base = component
                 z = G.cart((0,0,0), (1,1,1), (npts0+1,1,1))
                 # X is iteration, Y is CL, Z is CD
                 Internal._renameNode(z, 'CoordinateX', 'it')
@@ -565,7 +565,7 @@ def updateLoadPlot(CL, CD, nitrun, nit):
                 z[0] = Internal.getBases(BODY)[c][0]
                 LOAD[c] = z
         else:
-            for c, z in enumerate(LOAD): # par base = component
+            for c, z in enumerate(LOAD): # per base = component
                 C.setValue(z, 'CL', nitrun, outCL[c])
                 C.setValue(z, 'CD', nitrun, outCD[c])
                 itprev = C.getValue(z, 'it', nitrun-1)
@@ -600,7 +600,7 @@ def writePrepFile():
     if mode == 'Body': tbody = CTK.t
     elif BODY is not None: tbody = BODY
 
-    # Recupere la base REFINE si presente
+    # Retrieve the REFINE base if present
     b = Internal.getNodeFromName1(tbody, 'REFINE')
     if b is not None:
         tbox = C.newPyTree()
@@ -735,7 +735,7 @@ def createApp(win):
     V = TK.StringVar(win); V.set('Musker'); VARS.append(V)
     # -8- dfar local -
     V = TK.DoubleVar(win); V.set(20.); VARS.append(V)
-    # -9- nbre d'iterations -
+    # -9- number of iterations -
     V = TK.IntVar(win); V.set(100); VARS.append(V)
     # -10 - body or main mode
     V = TK.StringVar(win); V.set('Body'); VARS.append(V)
@@ -747,7 +747,7 @@ def createApp(win):
     V = TK.DoubleVar(win); V.set(0.); VARS.append(V)
     # -14- body time steps
     V = TK.DoubleVar(win); V.set(10); VARS.append(V)
-    # -15- nbre de runs -
+    # -15- number of runs -
     V = TK.IntVar(win); V.set(1); VARS.append(V)
 
     #- Mode -
@@ -774,7 +774,7 @@ def createApp(win):
     # - ss_iteration -
     #B = TTK.Label(Frame, text="ss_iteration")
     #B.grid(row=1, column=0, sticky=TK.EW)
-    #BB = CTK.infoBulle(parent=B, text='Nbre de sous iterations max.')
+    #BB = CTK.infoBulle(parent=B, text='Max number of sub-iterations.')
     #B = TTK.Entry(Frame, textvariable=VARS[1])
     #B.grid(row=1, column=1, columnspan=2, sticky=TK.EW)
 

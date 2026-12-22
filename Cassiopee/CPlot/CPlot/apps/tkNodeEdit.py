@@ -13,20 +13,20 @@ import numpy
 # local widgets list
 WIDGETS = {}; VARS = []
 
-# format string pour ecriture casual (6)
+# format string for casual writing (6)
 def strFormat(v):
     if isinstance(v, int): return "%ld"%v
     elif isinstance(v, float): return "%.5g"%v
     else: return "%s"%v
 
-# format string pour ecriture precise (12)
+# format string for precise writing (12)
 def strFormat2(v):
     if isinstance(v, int): return "%ld"%v
     elif isinstance(v, float): return "%.12g"%v
     else: return "%s"%v
 
 #==============================================================================
-# Affiche la valeur de noeud et le type du noeud
+# Display the node value and the node type
 #==============================================================================
 def showNodeValue(event=None):
     if CTK.t == []: return
@@ -62,7 +62,7 @@ def showNodeValue(event=None):
             try: vf = v.ravel(order='F')
             except: vf = v.flat
             if index >= v.size: index = v.size-1; VARS[1].set(str(index))
-            # Construit une chaine representant le tableau a plat
+            # Build a string representing the flattened array
             if index > 3:
                 if v.size <= index+1: flatView = ''
                 elif v.size <= index+2:
@@ -198,7 +198,7 @@ def decreaseIndex(event=None):
     showNodeValue()
 
 #==============================================================================
-# Changement de la valeur du noeud
+# Change of the node value
 #==============================================================================
 def setNodeValue(event=None):
     if CTK.t == []: return
@@ -233,7 +233,7 @@ def setNodeValue(event=None):
     showNodeValue()
 
 #==============================================================================
-# Change le type du noeud. Ca peut etre tres dangereux.
+# Change the node type. This can be very dangerous.
 #==============================================================================
 def setNodeType(event=None):
     if CTK.t == []: return
@@ -242,7 +242,7 @@ def setNodeType(event=None):
     node[3] = VARS[3].get()
 
 #==============================================================================
-# Change le nom du noeud.
+# Change the node name.
 #==============================================================================
 def setNodeName(event=None):
     if CTK.t == []: return
@@ -252,7 +252,7 @@ def setNodeName(event=None):
     CTK.TKTREE.updateApp()
 
 #==============================================================================
-# Appele de tkTree, pour informer qu'un noeud a ete selectionne
+# Called from tkTree, to inform that a node has been selected
 #==============================================================================
 def updateNode(node):
     showNodeValue()

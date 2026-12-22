@@ -14,10 +14,10 @@ WIDGETS = {}; VARS = []
 #==============================================================================
 # Set filter zones depending on regexp
 # IN: t, regexp
-# OUT: t modifie et affiche
-# Activate : active les matchs et desactive le reste
-# Deactivate : desactive les matchs
-# Select : selectionne les matchs et deselectionne le reste
+# OUT: t modified and displayed
+# Activate: activate the matches and deactivate the rest
+# Deactivate: deactivate the matches
+# Select: select the matches and deselect the rest
 #==============================================================================
 def setFilter(event=None):
     if CTK.t == []: return

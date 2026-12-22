@@ -496,7 +496,7 @@ def createApp(win):
     V = TK.StringVar(win); V.set(str(tol)); VARS.append(V)
     # -3- Fillet radius -
     V = TK.StringVar(win); V.set('0.1'); VARS.append(V)
-    # -4- Bilan des edges lonely
+    # -4- Summary of lonely edges
     V = TK.StringVar(win); V.set('Lonely edges: %d'%NL); VARS.append(V)
     # -5- List of face to trim (compound 1)
     V = TK.StringVar(win); V.set(''); VARS.append(V)

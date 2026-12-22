@@ -87,8 +87,8 @@ def createLxs(rep):
 
 #==============================================================================
 # Create geometry file
-# Contient pour chaque zone:
-# La reference a son fichier stl
+# Contains for each zone:
+# The reference to its stl file
 # Son material (surface, interieur, exterieur)
 #==============================================================================
 def createGeo(rep):
@@ -142,9 +142,9 @@ def createGeo(rep):
     return
 
 #==============================================================================
-# write matte dans file
-# Update dict qui retient si les textures sont deja ecrites
-# Cree le matrial c
+# write matte in file
+# Update dict that keeps track of whether the textures are already written
+# Create the material c
 #==============================================================================
 def writeMatte0(file, dict, c, colorR, colorG, colorB, scale):
     name = 'matte'
@@ -157,9 +157,9 @@ def writeMatte0(file, dict, c, colorR, colorG, colorB, scale):
     file.write('\n')
 
 #==============================================================================
-# write glass dans file
-# Update dict qui retient si les textures sont deja ecrites
-# Cree le matrial c
+# write glass in file
+# Update dict that keeps track of whether the textures are already written
+# Create the material c
 #==============================================================================
 def writeGlass0(file, dict, c, colorR, colorG, colorB, scale):
     name = 'glass'
@@ -179,9 +179,9 @@ def writeGlass0(file, dict, c, colorR, colorG, colorB, scale):
     file.write('\n')
 
 #==============================================================================
-# write chrome dans file
-# Update dict qui retient si les textures sont deja ecrites
-# Cree le material c
+# write chrome in file
+# Update dict that keeps track of whether the textures are already written
+# Create the material c
 #==============================================================================
 def writeChrome0(file, dict, c, colorR, colorG, colorB, scale):
     name = 'chrome'
@@ -201,9 +201,9 @@ def writeChrome0(file, dict, c, colorR, colorG, colorB, scale):
     file.write('\n')
 
 #==============================================================================
-# write chrome dans file
-# Update dict qui retient si les textures sont deja ecrites
-# Cree le material c
+# write chrome in file
+# Update dict that keeps track of whether the textures are already written
+# Create the material c
 #==============================================================================
 def writeMetal0(file, dict, c, colorR, colorG, colorB, scale):
     name = 'metal'
@@ -222,9 +222,9 @@ def writeMetal0(file, dict, c, colorR, colorG, colorB, scale):
     file.write('\n')
 
 #==============================================================================
-# write marble dans file
-# Update dict qui retient si les textures sont deja ecrites
-# Cree le material c
+# write marble in file
+# Update dict that keeps track of whether the textures are already written
+# Create the material c
 #==============================================================================
 def writeMarble0(file, dict, c, colorR, colorG, colorB, scale):
     name = 'marble'
@@ -266,9 +266,9 @@ def writeMarble0(file, dict, c, colorR, colorG, colorB, scale):
     file.write('\n')
 
 #==============================================================================
-# write wood (alder) dans file
-# Update dict qui retient si les textures sont deja ecrites
-# Cree le matrial c
+# write wood (alder) in file
+# Update dict that keeps track of whether the textures are already written
+# Create the material c
 #==============================================================================
 def writeWood0(file, dict, c, colorR, colorG, colorB, scale):
     name = 'wood alder'
@@ -418,7 +418,7 @@ def createMat(rep):
     file.write('      "color absorption" [0.0 0.0 0.0]\n')
     file.write('\n')
 
-    # air (avec des particules dedans)
+    # air (with particles inside)
     file.write('MakeNamedVolume "air" "homogeneous"\n')
     file.write('       "float fresnel" [1.0]\n')
     file.write('       "color g" [0.0 0.0 0.0]\n')
@@ -434,7 +434,7 @@ def createMat(rep):
     file.write('     "string type" ["null"]\n')
     file.write('\n')
 
-    # cree un materiau par zone
+    # create a material per zone
     zones = Internal.getZones(CTK.t)
     c = 0
     for z in zones:
@@ -477,7 +477,7 @@ def createMat(rep):
         elif color == 'Brown': colorR = 0.588; colorG = 0.294; colorB = 0
         else: coloR = 1; colorG = 1; colorB = 1
 
-        # Scale (utlise pour scaler les textures)
+        # Scale (used to scale the textures)
         bb = G.bbox(z)
         rx = bb[3]-bb[0]; ry = bb[4]-bb[1]; rz = bb[5]-bb[2]
         scale = 0.5 * min(rx, ry, rz)

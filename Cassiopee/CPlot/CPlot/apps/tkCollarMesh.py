@@ -146,17 +146,17 @@ def unionCollarMesh():
             for z in nodes:
                 if z[0] == sname[1]: constraints2.append(z)
 
-    # - Hauteur de chaque maille en j -
+    # - Height of each cell in j -
     dhj = CTK.varsFromWidget(VARS[2].get(), type=1); dhj = dhj[0]
     Nj = CTK.varsFromWidget(VARS[3].get(), type=2); Nj = Nj[0]
     distribj = G.cart((0.,0.,0.),(dhj,1.,1.),(Nj+1,1,1))
 
-    # - Hauteur de chaque maille en k -
+    # - Height of each cell in k -
     dhk = CTK.varsFromWidget(VARS[5].get(), type=1); dhk = dhk[0]
     Nk = CTK.varsFromWidget(VARS[6].get(), type=2); Nk = Nk[0]
     distribk = G.cart((0.,0.,0.),(dhk,1.,1.),(Nk+1,1,1))
 
-    # - Nb d'iterations de lissage -
+    # - Number of smoothing iterations -
     niterj = CTK.varsFromWidget(VARS[4].get(), type=2); niterj = niterj[0]
     niterk = CTK.varsFromWidget(VARS[7].get(), type=2); niterk = niterk[0]
 
@@ -254,17 +254,17 @@ def differenceCollarMesh():
             for z in nodes:
                 if z[0] == sname[1]: constraints2.append(z)
 
-    # - Hauteur de chaque maille en j -
+    # - Height of each cell in j -
     dhj = CTK.varsFromWidget(VARS[2].get(), type=1); dhj = dhj[0]
     Nj = CTK.varsFromWidget(VARS[3].get(), type=2); Nj = Nj[0]
     distribj = G.cart((0.,0.,0.),(dhj,1.,1.),(Nj+1,1,1))
 
-    # - Hauteur de chaque maille en k -
+    # - Height of each cell in k -
     dhk = CTK.varsFromWidget(VARS[5].get(), type=1); dhk = dhk[0]
     Nk = CTK.varsFromWidget(VARS[6].get(), type=2); Nk = Nk[0]
     distribk = G.cart((0.,0.,0.),(dhk,1.,1.),(Nk+1,1,1))
 
-    # - Nb d'iterations de lissage -
+    # - Number of smoothing iterations -
     niterj = CTK.varsFromWidget(VARS[4].get(), type=2); niterj = niterj[0]
     niterk = CTK.varsFromWidget(VARS[7].get(), type=2); niterk = niterk[0]
 
@@ -335,22 +335,22 @@ def createApp(win):
     V = TK.StringVar(win); V.set(''); VARS.append(V)
     # -1- Surface2-
     V = TK.StringVar(win); V.set(''); VARS.append(V)
-    # -2- hauteur de la maille dans la direction j
+    # -2- cell height in the j direction
     V = TK.StringVar(win); V.set('1.e-1'); VARS.append(V)
     if 'tkCollarMeshHj' in CTK.PREFS: V.set(CTK.PREFS['tkCollarMeshHj'])
-    # -3- nombre de layers a ajouter en j
+    # -3- number of layers to add in j
     V = TK.StringVar(win); V.set('10'); VARS.append(V)
     if 'tkCollarMeshNj' in CTK.PREFS: V.set(CTK.PREFS['tkCollarMeshNj'])
-    # -4- nombre d'iteration de lissage dans la direction j
+    # -4- number of smoothing iterations in the j direction
     V = TK.StringVar(win); V.set('50'); VARS.append(V)
     if 'tkCollarMeshSj' in CTK.PREFS: V.set(CTK.PREFS['tkCollarMeshSj'])
-    # -5- hauteur de la maille dans la direction k
+    # -5- cell height in the k direction
     V = TK.StringVar(win); V.set('1.e-1'); VARS.append(V)
     if 'tkCollarMeshHk' in CTK.PREFS: V.set(CTK.PREFS['tkCollarMeshHk'])
-    # -6- nombre de layers a ajouter en k
+    # -6- number of layers to add in k
     V = TK.StringVar(win); V.set('10'); VARS.append(V)
     if 'tkCollarMeshNk' in CTK.PREFS: V.set(CTK.PREFS['tkCollarMeshNk'])
-    # -7- nombre d'iteration de lissage dans la direction k
+    # -7- number of smoothing iterations in the k direction
     V = TK.StringVar(win); V.set('50'); VARS.append(V)
     if 'tkCollarMeshSk' in CTK.PREFS: V.set(CTK.PREFS['tkCollarMeshSk'])
     # -8- Constraints for surface1

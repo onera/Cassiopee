@@ -46,12 +46,12 @@ def walkIn():
             for z in nodes:
                 if z[0] == sname[1]: surfaces.append(z)
 
-    # - Hauteur de chaque maille -
+    # - Height of each cell -
     dhloc = CTK.varsFromWidget(VARS[2].get(), type=1); dhloc = dhloc[0]
     N = CTK.varsFromWidget(VARS[3].get(), type=2); N = N[0]
     dh = G.cart((0.,0.,0.),(dhloc,1.,1.),(N+1,1,1))
 
-    # - nb d'iterations de lissage -
+    # - number of smoothing iterations -
     nit = CTK.varsFromWidget(VARS[4].get(), type=2); nit = nit[0]
     # - contour -
     nzs = CPlot.getSelectedZones()
@@ -77,7 +77,7 @@ def walkIn():
         except Exception as e:
             fail = True; errors += [0,str(e)]
 
-    # Ajout dans la base SURFACES
+    # Add to the SURFACES base
     CTK.t = C.addBase2PyTree(CTK.t, 'SURFACES')
     bases = Internal.getNodesFromName1(CTK.t, 'SURFACES')
     nob = C.getNobOfBase(bases[0], CTK.t)
@@ -124,12 +124,12 @@ def walkOut():
             for z in nodes:
                 if (z[0] == sname[1]): surfaces.append(z)
 
-    # - Hauteur de chaque maille -
+    # - Height of each cell -
     dhloc = CTK.varsFromWidget(VARS[2].get(), type=1); dhloc = dhloc[0]
     N = CTK.varsFromWidget(VARS[3].get(), type=2); N = N[0]
     dh = G.cart((0.,0.,0.),(dhloc,1.,1.),(N+1,1,1))
 
-    # - nb d'iterations de lissage -
+    # - number of smoothing iterations -
     nit = CTK.varsFromWidget(VARS[4].get(), type=2); nit = nit[0]
     # - contour -
     nzs = CPlot.getSelectedZones()
@@ -156,7 +156,7 @@ def walkOut():
         except Exception as e:
             fail = True; errors += [0,str(e)]
 
-    # Ajout dans la base SURFACES
+    # Add to the SURFACES base
     CTK.t = C.addBase2PyTree(CTK.t, 'SURFACES')
     bases = Internal.getNodesFromName1(CTK.t, 'SURFACES')
     nob = C.getNobOfBase(bases[0], CTK.t)
@@ -239,15 +239,15 @@ def createApp(win):
     V = TK.StringVar(win); V.set(''); VARS.append(V)
     # -1- Projection surface -
     V = TK.StringVar(win); V.set(''); VARS.append(V)
-    # -2- Hauteur de chaque maille -
+    # -2- Height of each cell -
     V = TK.StringVar(win); V.set('1.e-1'); VARS.append(V)
     if 'tkSurfaceWalkHeight' in CTK.PREFS:
         V.set(CTK.PREFS['tkSurfaceWalkHeight'])
-    # -3- Nombre de layers a ajouter
+    # -3- Number of layers to add
     V = TK.StringVar(win); V.set('1'); VARS.append(V)
     if 'tkSurfaceWalkNLayers' in CTK.PREFS:
         V.set(CTK.PREFS['tkSurfaceWalkNLayers'])
-    # -4- Nombre d'iterations de lissage
+    # -4- Number of smoothing iterations
     V = TK.StringVar(win); V.set('0'); VARS.append(V)
     if 'tkSurfaceWalkSmooth' in CTK.PREFS:
         V.set(CTK.PREFS['tkSurfaceWalkSmooth'])

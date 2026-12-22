@@ -223,10 +223,10 @@ applet = {
     # tkDemo
     'tkDemo':'tkDemo', 'Automatic camera motion':'tkDemo'
 }
-# Liste des actions
+# List of actions
 lista = applet.keys()
 
-# Class entry avec auto-completion
+# Entry class with auto-completion
 class AutocompleteEntry(TK.Entry):
     def __init__(self, lista, *args, **kwargs):
         TK.Entry.__init__(self, *args, **kwargs)
@@ -378,7 +378,7 @@ class AutocompleteEntry(TK.Entry):
                 for i in buttons: TTK.deselectRadioButton(i)
                 TTK.selectRadioButton(bt)
 
-# Cree la search bar (hidden)
+# Create the search bar (hidden)
 def createSearchBar():
     T = TK.Toplevel(border=0)
     T.withdraw()

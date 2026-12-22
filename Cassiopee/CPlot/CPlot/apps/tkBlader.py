@@ -13,8 +13,8 @@ import CPlot.Panels as Panels
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# Evalue la qualite du maillage m
-# Plus le score est elevee pour le maillage est mauvais
+# Evaluate the quality of mesh m
+# The higher the score, the worse the mesh
 #==============================================================================
 def quality(meshes):
     import Converter as C
@@ -33,7 +33,7 @@ def quality(meshes):
     return score
 
 #==============================================================================
-# IN: a1,a2,a3: les 3 cotes du triangle
+# IN: a1,a2,a3: the 3 sides of the triangle
 #==============================================================================
 def trimesh(a1, a2, a3):
     import Converter as C
@@ -42,7 +42,7 @@ def trimesh(a1, a2, a3):
     import Geom as D
     N1 = a1[2]; N2 = a2[2]; N3 = a3[2]
 
-    # Assure la continuite
+    # Ensure continuity
     P0 = (a1[1][0,N1-1], a1[1][1,N1-1], a1[1][2,N1-1])
     P00 = (a2[1][0,0], a2[1][1,0], a2[1][2,0])
     P01 = (a2[1][0,N2-1], a2[1][1,N2-1], a2[1][2,N2-1])
@@ -62,7 +62,7 @@ def trimesh(a1, a2, a3):
     elif abs(P0[2]-P00[2]) > 1.e-6: a3 = T.reorder(a3, (-1,2,3))
     #C.convertArrays2File([a1,a2,a3], 'order.plt')
 
-    # Verif de N
+    # Check of N
     Nt = N3-N2+N1+1
     if Nt/2-Nt*0.5 != 0: return [0, 'N3-N2+N1 must be odd.', 0]
     N = Nt/2
@@ -131,7 +131,7 @@ def mono2mesh(a1, a2):
 def step1():
     if CTK.t == []: return
 
-    # Recupere le profil
+    # Retrieve the profile
     nzs = CPlot.getSelectedZones()
     if nzs == []:
         CTK.TXT.insert('START', 'Selection is empty.\n')
@@ -167,26 +167,26 @@ def step1():
     import Transform as T
     import Converter
 
-    # repere le culot si 2 courbes sont fournies
+    # locate the base if 2 curves are provided
     a = C.getAllFields(zones[0], 'nodes', api=1)[0]
     if culot == 1:
         ac = C.getAllFields(zones[1], 'nodes', api=1)[0]
         bb1 = G.bbox(a); bb2 = G.bbox(ac)
         if bb1[0] > bb2[0]: temp = a; a = ac; ac = temp
 
-    # taille de maille trailing edge et culot
+    # mesh size at trailing edge and base
     h = float(VARS[1].get())
-    # deraffinement par rapport a la distribution initiale
+    # coarsening relative to the initial distribution
     h2 = float(VARS[2].get())
-    # Point de split (pour la ligne medianne), en % de la longeur du profil
+    # Split point (for the median line), in % of the profile length
     Nsplit = float(VARS[0].get())
-    # Creation delta (Ndelta est en nbre de pts sur le profil remaille)
+    # Creation of delta (Ndelta is the number of points on the remeshed profile)
     Ndelta = int(VARS[3].get())
-    # Hauteur du maillage
+    # Mesh height
     Dfar = float(VARS[4].get())
 
     #==========================================================================
-    # Remaille uniforme du profil avec h2
+    # Uniform remesh of the profile with h2
     l = D.getLength(a)
     npts = int(l / h2)+1
     if npts/2 == npts*0.5: npts += 1
@@ -194,14 +194,14 @@ def step1():
     a = G.map(a, distrib)
 
     #===========================================================================
-    # Split du profil en intrados/extrados
+    # Split the profile into lower/upper surfaces
     N = a[2]; Ns = int(N*Nsplit)
     a1 = T.subzone( a, (1,1,1), (Ns+1,1,1) )
     a2 = T.subzone( a, (Ns+1,1,1), (N,1,1) )
     a2 = T.reorder(a2, (-1,2,3))
 
     #===========================================================================
-    # Resserement bord de fuite et bord d'attaque
+    # Clustering at trailing edge and leading edge
     l = D.getLength(a1)
     s = D.getCurvilinearAbscissa(a1); s[0] = 'x'
     s = Converter.initVars(s, 'y', 0.)
@@ -221,7 +221,7 @@ def step1():
     a2 = G.map(a2, distrib)
 
     #==========================================================================
-    # ligne delta
+    # delta line
     #===========================================================================
     ni = a1[2]
     b1 = T.subzone(a1, (1, 1,1), (Ndelta,1,1))
@@ -234,27 +234,27 @@ def step1():
     delta = D.line(P1, P2, 2*NdeltaDelta-1)
 
     #===========================================================================
-    # ligne medianne
+    # median line
     #===========================================================================
-    # ligne medianne droite
+    # straight median line
     P1 = Converter.getValue(c1,c1[2]-1)
     P2 = Converter.getValue(delta,delta[2]/2)
     median = D.line(P1, P2, N=10)
 
-    # ligne medianne moyenne
+    # mean median line
     N1 = c1[2]
-    # cree une ligne k2 remaillant c2 avec N1
+    # create a line k2 remeshing c2 with N1
     s = D.getCurvilinearAbscissa(c1); s[0] = 'x'
     s = Converter.initVars(s, 'y', 0.)
     s = Converter.initVars(s, 'z', 0.)
     k2 = G.map(c2, s)
-    # cree la ligne moyenne
+    # create the mean line
     median = Converter.copy(c1)
     median[1][0,:] = 0.5*(c1[1][0,:]+k2[1][0,:])
     median[1][1,:] = 0.5*(c1[1][1,:]+k2[1][1,:])
     median[1][2,:] = 0.5*(c1[1][2,:]+k2[1][2,:])
 
-    # Remaillage ligne medianne
+    # Remeshing of the median line
     s = D.getCurvilinearAbscissa(c1); s[0] = 'x'
     s = Converter.initVars(s, 'y', 0.)
     s = Converter.initVars(s, 'z', 0.)
@@ -267,14 +267,14 @@ def step1():
         median = G.refine(median, factor, 1)
 
     #===========================================================================
-    # Maillage TRI au bout
+    # TRI mesh at the tip
     if culot == 0:
         #Converter.convertArrays2File([b1,b2,delta], 'bout1.plt')
         m3 = trimesh(b1, b2, delta)
         if m3[0] == 0: raise ValueError(m3[1])
         #Converter.convertArrays2File([b1,b2,delta]+m3, 'bout1.plt')
     else:
-        # Dans le cas avec culot, on remaille le culot comme delta
+        # In the case with a base, remesh the base like delta
         l = D.getLength(ac)
         npts = delta[2]
         distrib = G.cart( (0,0,0), (1./(npts-1.),1,1), (npts,1,1) )
@@ -282,7 +282,7 @@ def step1():
         m3 = [G.TFI([b1,delta,b2,ac])]
 
     #===========================================================================
-    # Maillage du reste de l'interieur du profil
+    # Mesh the rest of the profile interior
     ni = c1[2]
     d1 = T.subzone(c1, (1,1,1), (ni-NdeltaDelta+1,1,1))
     e1 = T.subzone(c1, (ni-NdeltaDelta+1,1,1), (ni,1,1))
@@ -290,7 +290,7 @@ def step1():
     d2 = T.subzone(c2, (1,1,1), (ni-NdeltaDelta+1,1,1))
     e2 = T.subzone(c2, (ni-NdeltaDelta+1,1,1), (ni,1,1))
 
-    # remaillage de l'axe median
+    # remeshing of the median axis
     s = D.getCurvilinearAbscissa(d1); s[0] = 'x'
     s = Converter.initVars(s, 'y', 0.)
     s = Converter.initVars(s, 'z', 0.)
@@ -305,7 +305,7 @@ def step1():
     m2 = G.TFI([d2,e2,delta2,median])
 
     #===========================================================================
-    # Ajout de la ligne arriere
+    # Add the rear line
 
     P1 = Converter.getValue(a1,0)
     P2 = Converter.getValue(a1,1)
@@ -372,7 +372,7 @@ def step1():
     M2 = m4
     M2 = T.reorder(M2, (1,3,2))
 
-    # split du bloc M2 comme les blocs interieurs (pour connectMatch)
+    # split block M2 like the interior blocks (for connectMatch)
     a = M2[0]
     mp = line2[2]+a1[2]-1
     i1 = T.subzone(a, (1,1,1), (mp,a[3],a[4]))
@@ -382,7 +382,7 @@ def step1():
     if culot == 1: M2 += [bsup]
 
     #==========================================================================
-    # Zones resultantes dans l'arbre
+    # Resulting zones in the tree
     meshes = M1+M2
     zones = []
     for m in meshes:
@@ -404,7 +404,7 @@ def step1():
     CTK.display(CTK.t)
 
 #==============================================================================
-# Deuxieme etape: passage au maillage volumique
+# Second step: switch to volume mesh
 #==============================================================================
 def step2():
 
@@ -413,14 +413,14 @@ def step2():
 
     CTK.saveTree()
 
-    # taille de maille en envergure
+    # mesh size in span
     hp = float(VARS[5].get())
-    # Hauteur du maillage
+    # Mesh height
     Dfar = float(VARS[4].get())
     # Envergure
     span = float(VARS[6].get())
 
-    # Recupere la base STEP1
+    # Retrieve the STEP1 base
     base = Internal.getNodesFromName1(CTK.t, 'STEP1')
     if base == []: return
     zones = base[0][2]
@@ -428,14 +428,14 @@ def step2():
     if l == 7: culot = 0
     else: culot = 1
     if culot == 0:
-        # 2 zones exterieures, le reste interieur
+        # 2 outer zones, the rest interior
         M2 = [C.getAllFields(zones[l-2], 'nodes', api=1)[0],
               C.getAllFields(zones[l-1], 'nodes', api=1)[0]]
         M1 = []
         for z in zones[0:l-2]:
             M1.append(C.getAllFields(z, 'nodes', api=1)[0])
     else:
-        # 3 zones exterieures, le reste interieur
+        # 3 outer zones, the rest interior
         M2 = [C.getAllFields(zones[l-2], 'nodes', api=1)[0],
               C.getAllFields(zones[l-1], 'nodes', api=1)[0],
               C.getAllFields(zones[l-3], 'nodes', api=1)[0]]
@@ -444,7 +444,7 @@ def step2():
             M1.append(C.getAllFields(z, 'nodes', api=1)[0])
 
     #==========================================================================
-    # stack + resserement vers les extremites
+    # stack + clustering toward the ends
     #==========================================================================
     M1b = T.translate(M1, (0,0,Dfar))
     B1 = []
@@ -465,11 +465,11 @@ def step2():
     for i in range(len(M2b)):
         I.append(G.stack(M2c[i], M2b[i]))
 
-    # B1, B2: les bouchons; I le reste
+    # B1, B2: the caps; I the rest
     #C.convertArrays2File(B1+B2+I, 'all.plt')
 
     #==========================================================================
-    # Remaille la surface
+    # Remesh the surface
 
     N = int(Dfar/hp)+1
     distrib = G.cart( (0,0,0), (1./(N-1),1,1), (N,1,1) )
@@ -607,11 +607,11 @@ def createApp(win):
     V = TK.StringVar(win); V.set('0.3'); VARS.append(V)
     if 'tkBladerHeight' in CTK.PREFS:
         V.set(CTK.PREFS['tkBladerHeight'])
-    # -5- hp: step en envergure -
+    # -5- hp: step in span -
     V = TK.StringVar(win); V.set('0.02'); VARS.append(V)
     if 'tkBladerSpanStep' in CTK.PREFS:
         V.set(CTK.PREFS['tkBladerSpanStep'])
-    # -6- span: longeur de l'envergure -
+    # -6- span: length of the span -
     V = TK.StringVar(win); V.set('5.'); VARS.append(V)
     if 'tkBladerSpan' in CTK.PREFS:
         V.set(CTK.PREFS['tkBladerSpan'])

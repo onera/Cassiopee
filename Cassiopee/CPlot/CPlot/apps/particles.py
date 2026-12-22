@@ -1,25 +1,25 @@
 # - particles -
-# Ajoute des particules se deplacant suivant la vitesse definie dans un champ
+# Add particles moving according to the velocity defined in a field
 import Converter as C
 import Post as P
 import CPlot
 
-# Solution en noeuds et en centres
+# Solution at nodes and at centers
 a = C.convertFile2Arrays('outputn.plt')
 sol = C.convertFile2Arrays('output.plt')
 CPlot.display(sol, dim=2)
 
-# Entree du point d'emission
+# Emission point input
 print("Cliquez pour definir le point d'emission...")
 
 Point = []
 while Point == []:
     Point = CPlot.getActivePoint()
 
-# Point d'emission
+# Emission point
 print("Point d'emission :", Point)
 
-# Particules
+# Particles
 np = 20; nq = 20
 nodes = C.array('x,y,z,ro,rou,rov,row,roE,cellN', np*nq, 0, 'NODE')
 x = nodes[1]

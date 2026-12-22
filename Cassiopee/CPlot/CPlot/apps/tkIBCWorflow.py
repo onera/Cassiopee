@@ -17,15 +17,15 @@ import numpy
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# Creation des premiers pts IBC
-# IN: a: zone avec cellN=2 pour les pts IBC
-# OUT: retourne les pts IBC sous forme de 'NODE'
+# Creation of the first IBC points
+# IN: a: zone with cellN=2 for the IBC points
+# OUT: return the IBC points as 'NODE'
 #==============================================================================
 def getIBCFrontForZone__(a):
     f0 =  P.selectCells(a, '{centers:cellN} == 2.')
     f0 = T.join(f0); f0 = G.close(f0)
 
-    # recuperation des champs en centres perdus par selectCells
+    # retrieve the center fields lost by selectCells
     a2 = C.initVars(a, 'centers:cellN', 1.)
     ta = C.newPyTree(['Base', a2])
     tf0 = C.newPyTree(['Base', f0])
@@ -33,7 +33,7 @@ def getIBCFrontForZone__(a):
     tf0 = C.rmVars(tf0,['centers:cellN','cellN'])
     coords = C.getFields(Internal.__GridCoordinates__, tf0, api=1)
     solc =  C.getFields(Internal.__FlowSolutionCenters__, tf0, api=1)
-    coords = Converter.node2Center(coords) # passage en centres pour recuperer les coordonnees des centres
+    coords = Converter.node2Center(coords) # switch to centers to retrieve the center coordinates
     coords = Converter.addVars([coords,solc])
     # passage en 'NODE'
     coords = Converter.convertArray2Node(coords)[0]
@@ -41,19 +41,19 @@ def getIBCFrontForZone__(a):
     return C.convertArrays2ZoneNode('Front_'+a[0], [coords])
 
 #==============================================================================
-# Calcul de la normale et de delta pour les pts du front
-# IN: fc1: front IBC sous forme de zone
-# IN: parentZone: zone dont provient la zone IBC, localisee comme
-# souhaitee pour les interpolations (ex en centres avec cell fict)
-# OUT: front fc1 avec delta
-#          la normale = delta * grad TurbulentDistance
-#          l'indice global dans le maillage parent correspondant au pt IBC
+# Compute the normal and delta for the front points
+# IN: fc1: IBC front as a zone
+# IN: parentZone: zone from which the IBC zone comes, located as
+# desired for the interpolations (e.g. at centers with fict cell)
+# OUT: front fc1 with delta
+#          the normal = delta * grad TurbulentDistance
+#          the global index in the parent mesh corresponding to the IBC point
 #==============================================================================
 def getIBCFrontInfo__(fc1, parentZone, dhloc, toldist=1.e-10):
-    listPts = [] # on ne modifie pas localement le maillage
-    eps = 0. # decalage de distance pour listpts
+    listPts = [] # the mesh is not modified locally
+    eps = 0. # distance offset for listpts
 
-    # Determination de l indice du pt dans le maillage donneur
+    # Determination of the point index in the donor mesh
     hook = C.createHook(parentZone, function='nodes')
     indices,distances = C.nearestNodes(hook,fc1)
     C.freeHook(hook)
@@ -107,24 +107,24 @@ def getIBCFrontInfo__(fc1, parentZone, dhloc, toldist=1.e-10):
         C._initVars(fc1, 'delta', 0.)
         deltaa = C.getField('delta', fc1, api=1)[0]
         distance = C.getField('TurbulentDistance', fc1, api=1)[0][1]
-        # formule d'obtention du frontC2
+        # formula to obtain frontC2
         for ind in range(deltaa[1].shape[1]):
             dist = distance[0,ind]
             # NOUVELLE VERSION
-            # # cas 1 : le centre est proche paroi, le point interpole est alors positionne a dhloc+eps de la paroi
+            # # case 1: the center is close to the wall, the interpolated point is then positioned at dhloc+eps from the wall
         # if abs(dist) < dhLoc[ind]: deltaa[1][0,ind] =  2*dhLoc[ind] + eps
-            # # cas 2 : le centre est loin de la paroi, le point interpole est alors positionne a dist+eps de la paroi
+            # # case 2: the center is far from the wall, the interpolated point is then positioned at dist+eps from the wall
         # else: deltaa[1][0,ind] = 2.*abs(dist) + eps
             # FIN NOUVELLE VERSION
 
-            # cas 1 : le centre est proche paroi, le point interpole est alors positionne a dhloc+eps de la paroi
-            # cas 2 : le centre est loin de la paroi, le point interpole est alors positionne a dist+eps de la paroi
+            # case 1: the center is close to the wall, the interpolated point is then positioned at dhloc+eps from the wall
+            # case 2: the center is far from the wall, the interpolated point is then positioned at dist+eps from the wall
             if abs(dist) < dhloc: deltaa[1][0,ind] = abs(dist) + dhloc + eps
             else: deltaa[1][0,ind] = 2.*abs(dist) + eps
         C.setFields([deltaa], fc1, loc='nodes')
 
     else:
-        # modification locale de delta : a modifier ?
+        # local modification of delta: to modify?
         deltaa = C.getField('delta', fc1, api=1)[0]
         for ind in listPts: deltaa[1][0,ind] += eps
         C.setFields([deltaa], fc1, loc='nodes')
@@ -154,14 +154,14 @@ def setSurface():
     VARS[5].set(selected)
 
 #==============================================================================
-# blanking de la selection avec la surface fournie
+# blanking of the selection with the provided surface
 #==============================================================================
 def blank():
     if CTK.t == []: return
     if CTK.__MAINTREE__ <= 0:
         CTK.TXT.insert('START', 'Fail on a temporary tree.\n')
         CTK.TXT.insert('START', 'Error: ', 'Error'); return
-    # type de blanking
+    # blanking type
     type0 = VARS[0].get()
     # EquationDimension
     node = Internal.getNodeFromName(CTK.t, 'EquationDimension')
@@ -193,7 +193,7 @@ def blank():
     if isIn == 'inside': BM[0,0] = 1
     else: BM[0,0] = -1
 
-    # Creation de l'arbre temporaire
+    # Creation of the temporary tree
     nzs = CPlot.getSelectedZones()
     if nzs == []:
         CTK.TXT.insert('START', 'Selection is empty.\n')
@@ -275,9 +275,9 @@ def getIBCFront():
     elif locD == 'ext_centers': td = C.node2ExtCenter(td)
     CTK.saveTree()
 
-    # dhloc : distmin a partir de laquelle on peut symetriser fc1
+    # dhloc: min distance from which fc1 can be symmetrized
     dhloc = float(VARS[9].get())
-    # get ind,indi,indj,indk,delta,nx,ny,nz pour les pts du front1
+    # get ind,indi,indj,indk,delta,nx,ny,nz for the front1 points
     for nof1 in range(len(front1)):
         fc1 = front1[nof1]
         fc1 = getIBCFrontInfo__(fc1, td[2][1][2][nozDonors[nof1]], dhloc)
@@ -345,13 +345,13 @@ def createApp(win):
     V = TK.StringVar(win); V.set('inside'); VARS.append(V)
     # -5- Blanking surface
     V = TK.StringVar(win); V.set(''); VARS.append(V)
-    # -6- Nb de rangees de pts du front1
+    # -6- Number of rows of points of front1
     V = TK.StringVar(win); V.set('2'); VARS.append(V)
-    # -7- Nb de rangees de ghost cells du maillage donneur
+    # -7- Number of rows of ghost cells of the donor mesh
     V = TK.StringVar(win); V.set('0'); VARS.append(V)
-    # -8- Localisation du maillage donneur
+    # -8- Location of the donor mesh
     V = TK.StringVar(win); V.set('centers'); VARS.append(V)
-    # -9- distance minimale a la paroi des pts du front interieur pour pouvoir construire le symetrique
+    # -9- minimum distance to the wall of the interior front points to be able to build the symmetric
     V = TK.StringVar(win); V.set('0.00973457'); VARS.append(V)
     # -10- Interpolation type
     V = TK.StringVar(win); V.set('2nd order'); VARS.append(V)
@@ -435,7 +435,7 @@ def createApp(win):
     BB = CTK.infoBulle(parent=B, text='Donor zones location.')
     r += 1
 
-    # - dhloc : modification de delta selon la formule ecrite en dur dans getIBCFrontInfo
+    # - dhloc: modification of delta according to the formula hardcoded in getIBCFrontInfo
     B = TTK.Label(Frame, text="distMin")
     B.grid(row=r, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B,

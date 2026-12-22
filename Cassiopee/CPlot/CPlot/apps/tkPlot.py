@@ -75,12 +75,12 @@ def display1D(event=None):
         else: gridPos = (int(grids[0]), int(grids[1]))
     except: gridPos = (0,0)
 
-    # Recupere la direction pour la coupe ou 'Elements'
+    # Retrieve the direction for the slice or 'Elements'
     dir = VARS[0].get()
     if dir == 'None': CPlot.display1D([], slot=slot); return # clear
 
-    # Recupere le pt pour la coupe ou les elements 1D
-    if dir == 'Elements': # elements -> recupere les elements
+    # Retrieve the point for the slice or the 1D elements
+    if dir == 'Elements': # elements -> retrieve the elements
         if CTK.__MAINTREE__ <= 0:
             CTK.TXT.insert('START', 'Fail on a temporary tree.\n')
             CTK.TXT.insert('START', 'Error: ', 'Error'); return
@@ -95,7 +95,7 @@ def display1D(event=None):
             z = CTK.t[2][nob][2][noz]
             selected = CTK.t[2][nob][0]+'/'+z[0]
             points.append(selected)
-    elif dir == 'I' or dir == 'J' or dir == 'K': # indice -> recupere les indices + la zone
+    elif dir == 'I' or dir == 'J' or dir == 'K': # index -> retrieve the indices + the zone
         if CTK.__MAINTREE__ <= 0:
             CTK.TXT.insert('START', 'Fail on a temporary tree.\n')
             CTK.TXT.insert('START', 'Error: ', 'Error'); return
@@ -110,17 +110,17 @@ def display1D(event=None):
         selected = CTK.t[2][nob][0]+'/'+z[0]
         index = CPlot.getActivePointIndex()
         points = (selected,index)
-    else: # les coupes -> recupere les coord du pt
+    else: # slices -> retrieve the coordinates of the point
         point = CPlot.getActivePoint()
         if point == []: point = (0.,0.,0.)
 
-    # Recupere les variables a afficher
+    # Retrieve the variables to display
     var1 = VARS[3].get()
     var1 = var1.replace('centers:', '')
     var2 = VARS[4].get()
     var2 = var2.replace('centers:', '')
 
-    # Recupere les zones actives
+    # Retrieve the active zones
     actives = []
     zones = Internal.getZones(CTK.t)
     if CTK.__MAINTREE__ == 1:
@@ -239,7 +239,7 @@ def display1D(event=None):
         try:
             r1min = (f1-minv1)*zoom+minv1 + pos*(1.-zoom)*(maxv1-minv1)
             r1max = (f1-maxv1)*zoom+maxv1 + pos*(1.-zoom)*(maxv1-minv1)
-        except: # var1 not found in z, le cherche dans elts
+        except: # var1 not found in z, look for it in elts
             xf1 = C.getValue(z, 'CoordinateX', ind[0])
             yf1 = C.getValue(z, 'CoordinateY', ind[0])
             zf1 = C.getValue(z, 'CoordinateZ', ind[0])

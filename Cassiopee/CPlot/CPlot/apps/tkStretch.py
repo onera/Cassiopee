@@ -207,7 +207,7 @@ def enforceMesh(z, dir, N, width, ind, h):
     Xc = CPlot.getActivePoint()
     valf = val
     Pind = C.getValue(z, 'GridCoordinates', indl)
-    if ind[0] < N-1: # cherche avec indp1
+    if ind[0] < N-1: # search with indp1
         Pindp1 = C.getValue(z, 'GridCoordinates', indp1)
         v1 = Vector.sub(Pindp1, Pind)
         v2 = Vector.sub(Xc, Pind)
@@ -215,7 +215,7 @@ def enforceMesh(z, dir, N, width, ind, h):
             val2 = C.getValue(zt, 's', i1)
             alpha = Vector.norm(v2)/Vector.norm(v1)
             valf = val+alpha*(val2-val)
-    if ind[0] > 0 and val == valf: # cherche avec indm1
+    if ind[0] > 0 and val == valf: # search with indm1
         Pindm1 = C.getValue(z, 'GridCoordinates', indm1)
         v1 = Vector.sub(Pindm1, Pind)
         v2 = Vector.sub(Xc, Pind)
@@ -289,7 +289,7 @@ def enforce():
             elif xdir == 'k-indices':
                 dir = 3; N = dims[3]
                 zp = enforceMesh(z, dir, N, width, ind, h)
-            else: # les 3 dirs
+            else: # the 3 dirs
                 zp = enforceMesh(z, 1, dims[1], width, ind, h)
                 if zp is not None and dims[2] > 1:
                     zp = enforceMesh(zp, 2, dims[2], width, ind, h)
@@ -341,7 +341,7 @@ def createApp(win):
     V = TK.StringVar(win); V.set('1.e-6'); VARS.append(V)
     if 'tkStretchHeight' in CTK.PREFS:
         V.set(CTK.PREFS['tkStretchHeight'])
-    # -1- direction pour remap
+    # -1- direction for remap
     V = TK.StringVar(win); V.set('i-j-k indices'); VARS.append(V)
     # -2- refinement power for refine
     V = TK.StringVar(win); V.set('2.'); VARS.append(V)

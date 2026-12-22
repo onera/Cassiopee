@@ -1,11 +1,11 @@
-# - fly mode autour d'un objet -
+# - fly mode around an object -
 import Converter as C
 import Generator as G
 import CPlot
 
 sigma = 10; beta = 8/3; ro = 28
 
-# Vole jusqu'a la position suivante
+# Fly to the next position
 def fly(a, bb, posCam, posEye, dirCam, step):
     CPlot.display(a, posCam=posCam, posEye=posEye, dirCam=dirCam)
     xc = 0.5*(bb[3]+bb[0])

@@ -114,7 +114,7 @@ def getValueFromMouse():
         for i in WIDGETS['field']['values']:
             if var == i: break
             c += 1
-        c = c-3 # a cause des coord
+        c = c-3 # because of the coords
         values = CPlot.getActivePointF()
         if values != []: val = values[c]
     if val is not None: VARS[1].set(str(val))

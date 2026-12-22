@@ -11,7 +11,7 @@ import Converter.Internal as Internal
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# Cree une liste des containers GridCoordinates_t
+# Create a list of GridCoordinates_t containers
 #==============================================================================
 def updateGridCoordinates(event=None):
     f = Internal.getNodesFromType3(CTK.t, 'GridCoordinates_t')
@@ -24,7 +24,7 @@ def updateGridCoordinates(event=None):
         WIDGETS['GridCoordinates']['values'] = vars
 
 #==============================================================================
-# Cree une liste des containers FlowSolution_t + Vertex
+# Create a list of FlowSolution_t + Vertex containers
 #==============================================================================
 def updateFlowSolution(event=None):
     f = Internal.getNodesFromType3(CTK.t, 'FlowSolution_t')
@@ -42,7 +42,7 @@ def updateFlowSolution(event=None):
         WIDGETS['FlowSolution']['values'] = zvars
 
 #==============================================================================
-# Cree une liste des containers FlowSolution_t + CellCenter
+# Create a list of FlowSolution_t + CellCenter containers
 #==============================================================================
 def updateFlowSolutionCenters(event=None):
     f = Internal.getNodesFromType3(CTK.t, 'FlowSolution_t')

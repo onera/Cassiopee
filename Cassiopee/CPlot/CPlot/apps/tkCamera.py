@@ -75,7 +75,7 @@ def exportInfo(event=None):
 
     #bgColor = CPlot.getState('bgColor'); com += ', bgColor=%d'%bgColor
     com += ' )'
-    # Ecriture a l'ecran
+    # Writing to the screen
     print('\n')
     print(com)
     print('\n')

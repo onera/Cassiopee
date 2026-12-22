@@ -104,7 +104,7 @@ def smooth():
         CTK.TXT.insert('START', 'Some zones are invalid for smoothing.\n')
         CTK.TXT.insert('START', 'Error: ', 'Error'); return
 
-    # pb surfacique ou volumique?
+    # surface or volume problem?
     dims = Internal.getZoneDim(A)
     pbDim = 3
     if dims[3] == 'TRI': pbDim = 2
@@ -138,8 +138,8 @@ def smooth():
     if pbDim == 2: projSurf = A
     else:
         # projSurf = ext
-        # Pour l'instant, on ne sait pas projeter un maillage volumique
-        # sur une surface
+        # For now, we cannot project a volume mesh
+        # onto a surface
         Pj = 0
 
     # Smooth
@@ -231,7 +231,7 @@ def createApp(win):
         V.set(CTK.PREFS['tkSmoothSharpAngle'])
     # -7- Project on surface
     V = TK.IntVar(win); V.set(0); VARS.append(V)
-    # -8- Type de smoothing
+    # -8- Smoothing type
     V = TK.StringVar(win); V.set('Volume'); VARS.append(V)
     if 'tkSmoothType' in CTK.PREFS:
         V.set(CTK.PREFS['tkSmoothType'])

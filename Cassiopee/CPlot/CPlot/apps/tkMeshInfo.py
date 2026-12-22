@@ -12,8 +12,8 @@ WIDGETS = {}; VARS = []
 
 #==============================================================================
 # String with groups
-# IN: un entier
-# OUT: une chaine ou l'on separe par groupe de 3 les nombres
+# IN: an integer
+# OUT: a string where the numbers are separated in groups of 3
 #==============================================================================
 def strwg__(i):
     s = '%d' % i
@@ -71,7 +71,7 @@ def computeMeshInfo(z, dim):
     return np, ncells, nfaces
 
 #==============================================================================
-# Cree la liste des variables dans l'arbre (optionMenu)
+# Create the list of variables in the tree (optionMenu)
 #==============================================================================
 def updateVarNameList(event=None):
     if CTK.t == []: return
@@ -89,7 +89,7 @@ def updateVarNameList(event=None):
         m.add_command(label=i, command=lambda v=VARS[5],l=i:v.set(l))
 
 #==============================================================================
-# Cree la liste des variables dans l'arbre (combobox)
+# Create the list of variables in the tree (combobox)
 #==============================================================================
 def updateVarNameList2(event=None):
     if CTK.t == []: return
@@ -280,7 +280,7 @@ def createApp(win):
         BB = CTK.infoBulle(parent=B, text='Selected var name.')
         WIDGETS['variable'] = B
 
-    # - Min de la variable -
+    # - Min of the variable -
     B = TTK.Label(Frame, text="Min:")
     B.grid(row=5, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Min of variable.')
@@ -289,7 +289,7 @@ def createApp(win):
     B.grid(row=5, column=1, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Min of variable.')
 
-    # - Max de la variable -
+    # - Max of the variable -
     B = TTK.Label(Frame, text="Max:")
     B.grid(row=6, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Max of variable.')

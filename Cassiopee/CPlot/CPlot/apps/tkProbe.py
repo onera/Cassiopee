@@ -11,7 +11,7 @@ import CPlot.iconics as iconics
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# Cree la liste des variables dans l'arbre (optionMenu)
+# Create the list of variables in the tree (optionMenu)
 #==============================================================================
 def updateVarNameList(event=None):
     if CTK.t == []: return
@@ -29,7 +29,7 @@ def updateVarNameList(event=None):
         m.add_command(label=i, command=lambda v=VARS[5],l=i:v.set(l))
 
 #==============================================================================
-# Cree la liste des variables dans l'arbre (combobox)
+# Create the list of variables in the tree (combobox)
 #==============================================================================
 def updateVarNameList2(event=None):
     if CTK.t == []: return
@@ -45,7 +45,7 @@ def updateVarNameList2(event=None):
         WIDGETS['variable']['values'] = zvars[0]
 
 #==============================================================================
-# Recupere la variable de la souris
+# Retrieve the variable under the mouse
 #==============================================================================
 def getVariableValue(event=None):
     if CTK.t == []: return

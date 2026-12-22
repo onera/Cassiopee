@@ -11,7 +11,7 @@ def run(a, q):
     # Set cassiopee prefs
     CTK.loadPrefFile(); CTK.setPrefs()
 
-    # Passe la dimension par une pseudo pref
+    # Pass the dimension through a pseudo pref
     if 'tkTreeWidth' in CTK.PREFS: widthSave = CTK.PREFS['tkTreeWidth']
     else: widthSave = None
     if 'tkTreeHeight' in CTK.PREFS: heightSave = CTK.PREFS['tkTreeHeight']
@@ -25,7 +25,7 @@ def run(a, q):
     fileName = os.path.split(CTK.FILE)
     CTK.changeWindowTitle(fileName[1], fileName[0])
 
-    # remet les vrais valeurs de dimension de la fenetre dans PREFS
+    # put the real window dimension values back into PREFS
     if widthSave is not None: CTK.PREFS['tkTreeWidth'] = widthSave
     else: CTK.PREFS.pop('tkTreeWidth')
     if heightSave is not None: CTK.PREFS['tkTreeHeight'] = heightSave
@@ -47,7 +47,7 @@ def run(a, q):
         for app in ['tkPlotXY']: CTK.addMenuItem(app, menus[10], frames[10], submenus, auto)
     except: pass
 
-    # Place win devant les autres fenetres
+    # Place win in front of the other windows
     win.deiconify(); win.focus_set()
 
     win.config(cursor="watch")
@@ -81,7 +81,7 @@ def loadSkeleton(q, h):
 
 #==============================================================================
 def main():
-    # Ouverture du fichier de la ligne de commande
+    # Opening the file from the command line
     a = None; q = None
     if len(sys.argv) >= 2:
         files = sys.argv[1:]

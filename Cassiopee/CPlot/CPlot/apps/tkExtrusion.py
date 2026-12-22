@@ -49,7 +49,7 @@ def revolve():
         CTK.TXT.insert('START', 'Error: ', 'Error'); return
     Nteta = Nteta[0]
 
-    # - Extrait 2 pts de l'axe -
+    # - Extract 2 points of the axis -
     axis = curve[0]
     [xo,yo,zo] = C.getValue(axis, Internal.__GridCoordinates__, 0)
 
@@ -60,7 +60,7 @@ def revolve():
 
     ntx = x1-xo; nty = y1-yo; ntz = z1-zo
 
-    # - Extrait rmod si il y en a
+    # - Extract rmod if any
     if len(curve) > 1: rmod = curve[1]
     else: rmod = None
 
@@ -307,15 +307,15 @@ def createApp(win):
     WIDGETS['frameMenu'] = FrameMenu
 
     # - VARS -
-    # -0- Hauteur de chaque maille -
+    # -0- Height of each cell -
     V = TK.StringVar(win); V.set('0.1'); VARS.append(V)
     if 'tkExtrusionHeight' in CTK.PREFS:
         V.set(CTK.PREFS['tkExtrusionHeight'])
-    # -1- Nombre de layers a ajouter
+    # -1- Number of layers to add
     V = TK.StringVar(win); V.set('1'); VARS.append(V)
     if 'tkExtrusionNLayers' in CTK.PREFS:
         V.set(CTK.PREFS['tkExtrusionNLayers'])
-    # -2- Nombre d'iterations de lissage
+    # -2- Number of smoothing iterations
     V = TK.StringVar(win); V.set('50'); VARS.append(V)
     if 'tkExtrusionSmooth' in CTK.PREFS:
         V.set(CTK.PREFS['tkExtrusionSmooth'])
@@ -354,7 +354,7 @@ def createApp(win):
     B.grid(row=1, column=2, columnspan=1, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Add k planes.')
 
-    # - Extrusion suivant une courbe -
+    # - Extrusion along a curve -
     B = TTK.Button(Frame, text="Curve(s)", command=setCurve,
                    image=iconics.PHOTO[8], padx=0, pady=0, compound=TK.RIGHT)
     B.grid(row=2, column=2, columnspan=1, sticky=TK.EW)

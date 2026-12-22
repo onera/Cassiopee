@@ -69,7 +69,7 @@ def splitAndDistribute(event=None):
         node = Internal.getNodeFromName(CTK.t, 'EquationDimension')
         if node is not None:
             ndim = Internal.getValue(node)
-            # Manque le reglage de la tol
+            # Missing the tol setting
         else:
             CTK.TXT.insert('START', 'EquationDimension not found (tkState). Using 3D.\n')
             CTK.TXT.insert('START', 'Warning: ', 'Warning')
@@ -126,8 +126,8 @@ def setProc(event=None):
 
 #==============================================================================
 # setProcField
-# Note: je pense que cette fonctionalite est obsolete et avantageusement
-# remplacee par tkFilter
+# Note: I think this functionality is obsolete and advantageously
+# replaced by tkFilter
 #==============================================================================
 def setProcField():
     if CTK.t == []: return
@@ -196,7 +196,7 @@ def computeStats():
     return
 
 #==============================================================================
-# Update le canvas des stats
+# Update the stats canvas
 # IN: NProc (VARS[0])
 # IN: STATS
 #==============================================================================
@@ -215,7 +215,7 @@ def updateStats():
         CTK.TXT.insert('START', 'Error: ', 'Error')
         return
 
-    # Calcul du nombre de pts par proc
+    # Compute the number of points per proc
     zones = Internal.getZones(CTK.t)
     a = numpy.zeros((NProc), dtype=Internal.E_NpyInt)
     for z in zones:
@@ -267,9 +267,9 @@ def updateStats():
     b.label.configure(text=stats)
 
 #==============================================================================
-# Essai d'ajuster le nbre de procs
-# (essai les classes de sator)
-# Note: je ne suis pas sur que ca soit tres utile
+# Try to adjust the number of procs
+# (try the sator classes)
+# Note: I am not sure this is very useful
 #==============================================================================
 def adjustNProc():
     global STATS

@@ -21,7 +21,7 @@ CURRENTZONE = None
 ALLZONES = []
 
 #==============================================================================
-# Recupere les vecteurs unitaires du canvas (si il existe)
+# Retrieve the unit vectors of the canvas (if it exists)
 #==============================================================================
 def getVectorsFromCanvas():
     e1 = (1,0,0); e2 = (0,1,0)
@@ -319,7 +319,7 @@ def drawArc(npts):
                         e3 = Vector.cross(e1, e2)
                     e4 = Vector.cross(e1, e3)
 
-                    # Images des pts dans le plan xyz
+                    # Images of the points in the xyz plane
                     pt1 = D.point((x1,y1,z1))
                     pt2 = D.point((x2,y2,z2))
                     pt3 = D.point((x3,y3,z3))

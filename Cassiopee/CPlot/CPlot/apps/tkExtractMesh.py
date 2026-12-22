@@ -72,7 +72,7 @@ def extractMesh():
     except Exception as e:
         fail = True
         Panels.displayErrors([0,str(e)], header='Error: extractMesh')
-    # Remise dans l'arbre
+    # Put back in the tree
     if (fail == False):
         c = 0
         for nz in nzs:

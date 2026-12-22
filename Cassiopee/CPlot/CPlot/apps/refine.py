@@ -1,6 +1,6 @@
 # - refine -
-# Raffine une cellule d'un maillage en clickant
-# 's' sauvegarde le fichier
+# Refine a cell of a mesh by clicking
+# 's' saves the file
 import Converter as C
 import CPlot
 import Post as P
@@ -24,7 +24,7 @@ while bool == 0:
             import sys; sys.exit();
         time.sleep(0.1)
 
-    # Raffine
+    # Refine
     z = a[nz]
     indic = C.array('indic', z[2].shape[1], 1, 1)
     indic = C.initVars(indic, 'indic', 0)

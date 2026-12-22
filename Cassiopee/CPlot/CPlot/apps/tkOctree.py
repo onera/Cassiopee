@@ -153,7 +153,7 @@ def bodyFit():
         z = CTK.t[2][nob][2][noz]
         tp[2][1][2].append(z)
 
-    # surfaces des corps
+    # body surfaces
     name = VARS[6].get()
     names = name.split(';')
     surfaces = []
@@ -243,7 +243,7 @@ def adaptInsideOctree():
         z = CTK.t[2][nob][2][noz]
         tp[2][1][2].append(z)
 
-     # surfaces des corps
+     # body surfaces
     name = VARS[6].get()
     names = name.split(';')
     surfaces = []
@@ -329,7 +329,7 @@ def hexaOctree():
         noz = CTK.Nz[nz]
         z = CTK.t[2][nob][2][noz]
         dim = Internal.getZoneDim(z)
-        if (dim[4] == 2 or dim[4] == 1): surfs.append(z) # surfaces ou courbes
+        if (dim[4] == 2 or dim[4] == 1): surfs.append(z) # surfaces or curves
 
     if len(snears) == 1 :
         snears = [snears[0] for x in range(len(surfs))]

@@ -52,10 +52,10 @@ def intersection():
         CTK.TXT.insert('START', 'Error: ', 'Error'); return
 
 #==============================================================================
-# Exterior faces: recupere les faces externes
+# Exterior faces: retrieve the external faces
 # IN: t, cplot.selectedZones
-# OUT: t modifie et affiche. Les faces externes sont stockes dans une
-# base CONTOURS. Ce sont des zones non-structurees.
+# OUT: t modified and displayed. The external faces are stored in a
+# CONTOURS base. These are unstructured zones.
 #==============================================================================
 def exteriorFaces():
     if CTK.t == []: return
@@ -97,10 +97,10 @@ def exteriorFaces():
     CPlot.render()
 
 #==============================================================================
-# silhouette: recupere les edges de silhouette
+# silhouette: retrieve the silhouette edges
 # IN: t, cplot.selectedZones
-# OUT: t modifie et affiche. Les edges sont stockes dans une
-# base CONTOURS. Ce sont des zones BARS.
+# OUT: t modified and displayed. The edges are stored in a
+# CONTOURS base. These are BARS zones.
 #==============================================================================
 def silhouette():
     if CTK.t == []: return
@@ -150,7 +150,7 @@ def silhouette():
 #==============================================================================
 # sharpEdges
 # IN: t, cplot.selectedZones
-# OUT: t modifie et affiche
+# OUT: t modified and displayed
 #==============================================================================
 def sharpEdges():
     if CTK.t == []: return
@@ -220,7 +220,7 @@ def splitTBranches():
         CTK.TXT.insert('START', 'Selection is empty.\n')
         CTK.TXT.insert('START', 'Error: ', 'Error'); return
 
-    # Type de la premiere zone
+    # Type of the first zone
     nob = CTK.Nb[0]+1
     noz = CTK.Nz[0]
     z = CTK.t[2][nob][2][noz]

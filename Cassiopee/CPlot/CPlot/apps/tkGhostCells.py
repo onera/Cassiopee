@@ -108,7 +108,7 @@ def createApp(win):
     # - VARS -
     # -0- number of layers of ghost cells -
     V = TK.StringVar(win); V.set('2'); VARS.append(V)
-    # -1- methode pour les coins -
+    # -1- method for the corners -
     V = TK.StringVar(win); V.set('None'); VARS.append(V)
 
     # - Number of ghost cell layers -
@@ -116,7 +116,7 @@ def createApp(win):
     B.grid(row=0, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Number of ghost cell layers.')
 
-    # - methode pour les coins -
+    # - method for the corners -
     B = TTK.OptionMenu(Frame, VARS[1], 'None')
     B.grid(row=0, column=1, columnspan=1, sticky=TK.EW)
 

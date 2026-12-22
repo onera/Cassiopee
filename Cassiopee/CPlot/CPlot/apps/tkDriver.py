@@ -159,7 +159,7 @@ def update(event=None):
         out = []
         for E in ENTITIES:
             if E.h is None:
-                E.h = (0.1, 0.1, 0.01) # a mieux regler automatiquement
+                E.h = (0.1, 0.1, 0.01) # to be better tuned automatically
             m = E.MeshAsReference()
             PART._dXdmu(E, Mesh=m, freeParams=[VARS[0].get()], deps=1.e-4)
             out += m

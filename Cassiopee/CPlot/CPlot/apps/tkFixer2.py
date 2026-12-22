@@ -357,8 +357,8 @@ def setSel(V, W):
     selected = selected[0:-1]
     V.set(selected); W.xview(len(selected)-1)
 
-# Cree une base avec les courbes a fixer
-# a partir de toutes les zones TRI de t
+# Create a base with the curves to fix
+# from all the TRI zones of t
 def getFix(t):
     zones = Internal.getZones(t)
     zonesF = []
@@ -437,9 +437,9 @@ def createApp(win):
     WIDGETS['frameMenu'] = FrameMenu
 
     # - VARS -
-    # -0- mode pour gapsmanager -
+    # -0- mode for gapsmanager -
     V = TK.StringVar(win); V.set('Nodes'); VARS.append(V)
-    # -1- tol pour conformUnstr -
+    # -1- tol for conformUnstr -
     V = TK.StringVar(win); V.set('0.'); VARS.append(V)
     # -2- checkbox if split in conformization
     V = TK.StringVar(win); V.set('1'); VARS.append(V)

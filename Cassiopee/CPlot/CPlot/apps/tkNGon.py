@@ -13,9 +13,9 @@ import Converter.Internal as Internal
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# Converti des zones en NGon
+# Convert zones to NGon
 # IN: t, cplot.selectedZones
-# OUT: t avec zones remplacees et affiche
+# OUT: t with zones replaced and displayed
 #==============================================================================
 def convert2NGon():
     if CTK.t == []: return
@@ -54,7 +54,7 @@ def convert2NGon():
 #==============================================================================
 # Break elements
 # IN: t, cplot.selectedZones
-# OUT: t avec zones remplacees et affiche
+# OUT: t with zones replaced and displayed
 #==============================================================================
 def breakElts():
     if CTK.t == []: return
@@ -92,9 +92,9 @@ def breakElts():
     CPlot.render()
 
 #==============================================================================
-# Calcul le dual des zones
+# Compute the dual of the zones
 # IN: t, cplot.selectedZones
-# OUT: t avec zones remplacees et affiche
+# OUT: t with zones replaced and displayed
 #==============================================================================
 def dual():
     if CTK.t == []: return
@@ -131,9 +131,9 @@ def dual():
     CPlot.render()
 
 #==============================================================================
-# Conformise un NGON topologique (hanging nodes)
+# Conformize a topological NGON (hanging nodes)
 # IN: t, cplot.selectedZones
-# OUT: t avec zones remplacees et affiche
+# OUT: t with zones replaced and displayed
 #==============================================================================
 def conformize():
     if CTK.t == []: return
@@ -170,9 +170,9 @@ def conformize():
     CPlot.render()
 
 #==============================================================================
-# Converti des NGons v3 en v4
+# Convert NGons v3 to v4
 # IN: t, cplot.selectedZones
-# OUT: t avec zones remplacees et affiche
+# OUT: t with zones replaced and displayed
 #==============================================================================
 def adaptNGon32NGon4():
     if CTK.t == []: return
@@ -209,9 +209,9 @@ def adaptNGon32NGon4():
     CPlot.render()
 
 #==============================================================================
-# Converti des NGons v4 en v3
+# Convert NGons v4 to v3
 # IN: t, cplot.selectedZones
-# OUT: t avec zones remplacees et affiche
+# OUT: t with zones replaced and displayed
 #==============================================================================
 def adaptNGon42NGon3():
     if CTK.t == []: return

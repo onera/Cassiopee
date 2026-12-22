@@ -102,7 +102,7 @@ def propagateEdge(event=None):
     block = Internal.getValue(block)
     rdir = Internal.getValue(rdir)
 
-    # passe la linelet en abscisse curviligne
+    # convert the linelet to curvilinear abscissa
     linelet = D.getCurvilinearAbscissa(linelet)
     C._initVars(linelet, '{CoordinateX}={s}')
     C._initVars(linelet, '{CoordinateY}=0.')
@@ -117,7 +117,7 @@ def propagateEdge(event=None):
     treated = []
     Mirabelle._propagate(CTK.t, g, stack, treated, linelet)
 
-    # Adapte les donneurs a la fin
+    # Adapt the donors at the end
     Mirabelle._adaptDonorRanges(CTK.t)
 
     (CTK.Nb, CTK.Nz) = CPlot.updateCPlotNumbering(CTK.t)

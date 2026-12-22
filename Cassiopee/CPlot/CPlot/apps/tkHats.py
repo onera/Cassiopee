@@ -12,8 +12,8 @@ import Generator.PyTree as G
 WIDGETS = {}; VARS = []
 
 #=========================================================================
-# Extraction des BCWall,BCWallInviscid et BCWallViscous des bases basename
-# dans une base BODY#basename
+# Extraction of BCWall, BCWallInviscid and BCWallViscous from the basename bases
+# into a BODY#basename base
 #=========================================================================
 def extractBodies():
     pref = 'BODY#'

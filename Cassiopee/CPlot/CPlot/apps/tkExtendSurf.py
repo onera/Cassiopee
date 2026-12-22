@@ -30,12 +30,12 @@ def extendSurf():
             for z in nodes:
                 if z[0] == sname[1]: surfaces.append(z)
 
-    # - Hauteur de chaque maille -
+    # - Height of each cell -
     dhloc = CTK.varsFromWidget(VARS[1].get(), type=1); dhloc = dhloc[0]
     N = CTK.varsFromWidget(VARS[2].get(), type=2); N = N[0]
     dh = G.cart((0.,0.,0.), (dhloc,1.,1.), (N+1,1,1))
 
-    # - nb d'iterations de lissage -
+    # - number of smoothing iterations -
     nit = CTK.varsFromWidget(VARS[3].get(), type=2); nit = nit[0]
 
     # - contour -
@@ -100,11 +100,11 @@ def createApp(win):
     # - VARS -
     # -0- Surface to extend -
     V = TK.StringVar(win); V.set(''); VARS.append(V)
-    # -1- Hauteur de chaque maille -
+    # -1- Height of each cell -
     V = TK.StringVar(win); V.set('1.e-1'); VARS.append(V)
-    # -2- Nombre de layers a ajouter
+    # -2- Number of layers to add
     V = TK.StringVar(win); V.set('1'); VARS.append(V)
-    # -3- Nombre d'iterations de lissage
+    # -3- Number of smoothing iterations
     V = TK.StringVar(win); V.set('0'); VARS.append(V)
 
     # - Surface -

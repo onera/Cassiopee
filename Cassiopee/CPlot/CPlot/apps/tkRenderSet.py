@@ -19,7 +19,7 @@ COLORS = ['White', 'Black', 'Grey', 'Blue', 'Red', 'Green', 'Yellow',
           'Orange', 'Brown', 'Magenta', 'Custom>']
 
 #==============================================================================
-# Appele quand une zone color est selectionnee (optionMenu)
+# Called when a zone color is selected (optionMenu)
 def setColorVar(l):
     if l == 'Custom>':
         import tkinter.colorchooser as tkColorChooser
@@ -28,7 +28,7 @@ def setColorVar(l):
     VARS[1].set(l)
 
 #==============================================================================
-# Appele quand une zone color est selectionnee (combobox)
+# Called when a zone color is selected (combobox)
 def setColorVar2(event=None):
     l = VARS[1].get()
     if l == 'Custom>':
@@ -38,7 +38,7 @@ def setColorVar2(event=None):
         VARS[1].set(l)
 
 #==============================================================================
-# Appele quand une mesh color est selectionnee (optionMenu)
+# Called when a mesh color is selected (optionMenu)
 def setMeshColorVar(l):
     if l == 'Custom>':
         import tkinter.colorchooser as tkColorChooser
@@ -47,7 +47,7 @@ def setMeshColorVar(l):
     VARS[7].set(l)
 
 #==============================================================================
-# Appele quand une mesh color est selectionnee (combobox)
+# Called when a mesh color is selected (combobox)
 def setMeshColorVar2(event=None):
     l = VARS[7].get()
     if l == 'Custom>':
@@ -57,7 +57,7 @@ def setMeshColorVar2(event=None):
         VARS[7].set(l)
 
 #==============================================================================
-# Cree la liste des zone colors + variables (optionMenu)
+# Create the list of zone colors + variables (optionMenu)
 #==============================================================================
 def updateVarNameList(event=None):
     if CTK.t == []: return
@@ -74,7 +74,7 @@ def updateVarNameList(event=None):
         m.add_command(label=i, command=lambda v=VARS[1],l=i:setColorVar(l))
 
 #==============================================================================
-# Cree la liste des zone colors + variables (combobox)
+# Create the list of zone colors + variables (combobox)
 #==============================================================================
 def updateVarNameList2(event=None):
     if CTK.t == []: return
@@ -89,7 +89,7 @@ def updateVarNameList2(event=None):
         WIDGETS['colors']['values'] = allvars
 
 #==============================================================================
-# Cree la liste des mesh colors (optionMenu)
+# Create the list of mesh colors (optionMenu)
 #==============================================================================
 def updateMeshColorList(event=None):
     m = WIDGETS['meshColors'].children['menu']
@@ -99,7 +99,7 @@ def updateMeshColorList(event=None):
         m.add_command(label=i, command=lambda v=VARS[1],l=i:setMeshColorVar(l))
 
 #==============================================================================
-# Cree la liste des mesh colors (combobox)
+# Create the list of mesh colors (combobox)
 #==============================================================================
 def updateMeshColorList2(event=None):
     allvars = COLORS

@@ -15,9 +15,9 @@ import Converter.Internal as Internal
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# Delete le block selectionne de t
+# Delete the selected block from t
 # IN: t, cplot.selectedZones
-# OUT: t modifie et affiche
+# OUT: t modified and displayed
 #==============================================================================
 def rmBlock():
     if CTK.t == []: return
@@ -46,9 +46,9 @@ def rmBlock():
     CPlot.render()
 
 #==============================================================================
-# Copie le block selectionne dans t
+# Copy the selected block in t
 # IN: t, cplot.selectedZones
-# OUT: t modifie et affiche
+# OUT: t modified and displayed
 #==============================================================================
 def cpBlock():
     if CTK.t == []: return
@@ -91,9 +91,9 @@ def cpBlock():
     CPlot.render()
 
 #==============================================================================
-# Converti un bloc ou tous les blocs en tetra
+# Convert a block or all blocks to tetra
 # IN: t, cplot.selectedZones
-# OUT: t modifie et affiche
+# OUT: t modified and displayed
 #==============================================================================
 def convert2Tetra():
     if CTK.t == []: return
@@ -127,9 +127,9 @@ def convert2Tetra():
     CPlot.render()
 
 #==============================================================================
-# Converti un bloc ou tous les blocs en hexa
+# Convert a block or all blocks to hexa
 # IN: t, cplot.selectedZones
-# OUT: t modifie et affiche.
+# OUT: t modified and displayed.
 #==============================================================================
 def convert2Hexa():
     if CTK.t == []: return
@@ -170,9 +170,9 @@ def convert2Hexa():
     CPlot.render()
 
 #==============================================================================
-# Converti un bloc en node
+# Convert a block to node
 # IN: t, cplot.selectedZones
-# OUT: t modifie et affiche.
+# OUT: t modified and displayed.
 #==============================================================================
 def convert2Node():
     if CTK.t == []: return
@@ -198,10 +198,10 @@ def convert2Node():
     CPlot.render()
 
 #==============================================================================
-# Exterior faces : recupere les faces externes
+# Exterior faces: retrieve the external faces
 # IN: t, cplot.selectedZones
-# OUT: t modifie et affiche. Les faces externes sont stockes dans une
-# base CONTOURS. Ce sont des zones non-structurees.
+# OUT: t modified and displayed. The external faces are stored in a
+# CONTOURS base. These are unstructured zones.
 #==============================================================================
 def exteriorFaces():
     if CTK.t == []: return
@@ -232,9 +232,9 @@ def exteriorFaces():
     CPlot.render()
 
 #=========================================================================
-# oneovern: 1 point sur n
+# oneovern: 1 point out of n
 # IN: t, cplot.selectedZones
-# OUT: t avec zones remplacees et affiche
+# OUT: t with zones replaced and displayed
 #=========================================================================
 def oneovern():
     if CTK.t == []: return
@@ -274,9 +274,9 @@ def oneovern():
     CPlot.render()
 
 #==============================================================================
-# close: ferme les zones
+# close: close the zones
 # IN: t, cplot.selectedZones, eps
-# OUT: t avec zones remplacees et affiche
+# OUT: t with zones replaced and displayed
 #==============================================================================
 def close():
     if CTK.t == []: return
@@ -318,7 +318,7 @@ def close():
     CPlot.render()
 
 #==============================================================================
-# Converti la section en une liste de zones BE
+# Convert the section into a list of BE zones
 #==============================================================================
 def convert2BEs():
     if CTK.t == []: return
@@ -358,7 +358,7 @@ def convert2BEs():
     CPlot.render()
 
 #==============================================================================
-# Converti la selection en une zone ME
+# Convert the selection into a ME zone
 #==============================================================================
 def convert2ME():
     if CTK.t == []: return
@@ -429,7 +429,7 @@ def createApp(win):
     # -0- oneovern -
     V = TK.StringVar(win); V.set('2;2;2'); VARS.append(V)
     if 'tkBlockOneovern' in CTK.PREFS: V.set(CTK.PREFS['tkBlockOneovern'])
-    # -1- eps pour close
+    # -1- eps for close
     V = TK.StringVar(win); V.set('1.e-6'); VARS.append(V)
     if 'tkBlockClose' in CTK.PREFS: V.set(CTK.PREFS['tkBlockClose'])
 

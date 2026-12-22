@@ -131,7 +131,7 @@ def show(event=None):
     CPlot.setState(edgifyDeactivatedZones=1)
 
 #==============================================================================
-# extract: ajoute l'entite dans CTK.t/EXTRACT
+# extract: add the entity in CTK.t/EXTRACT
 #==============================================================================
 def extract(event=None):
     if CTK.t == []: return
@@ -161,7 +161,7 @@ def extract(event=None):
     C._addBase2PyTree(CTK.t, 'EXTRACT')
     base = Internal.getNodeFromName1(CTK.t, 'EXTRACT')
 
-    # Subzone les zones actives
+    # Subzone the active zones
     for z in Internal.getZones(temp):
         try: # because of potential invalid indices
             zp = T.subzone(z, (imin,jmin,kmin), (imax,jmax,kmax))
@@ -174,7 +174,7 @@ def extract(event=None):
     CTK.TKTREE.updateApp()
     CTK.TXT.insert('START', 'Zone extracted in base EXTRACT.\n')
 
-# Met i,j,k dans Coordinates des zones
+# Put i,j,k in the Coordinates of the zones
 def setIJK2Coordinates(z):
     dim = Internal.getZoneDim(z)
     zc = G.cart((0,0,0), (1,1,1), (dim[1], dim[2], dim[3]))
@@ -185,7 +185,7 @@ def setIJK2Coordinates(z):
     return zc
 
 #==============================================================================
-# viewIJK : affiche la selection en coordonnees IJK
+# viewIJK: display the selection in IJK coordinates
 #==============================================================================
 def viewIJK(event=None):
     global XYZVIEWDATA

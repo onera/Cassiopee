@@ -92,12 +92,12 @@ def TFI():
         CTK.TXT.insert('START', 'Error: ', 'Error')
 
 #==============================================================================
-# IN: a1,a2,a3: les 3 cotes du triangle
+# IN: a1,a2,a3: the 3 sides of the triangle
 #==============================================================================
 def trimesh(a1, a2, a3):
     N1 = a1[2]; N2 = a2[2]; N3 = a3[2]
 
-    # Verif de N
+    # Check of N
     Nt = N3-N2+N1+1
     if Nt//2-Nt*0.5 != 0: return [0, 'N3-N2+N1 must be odd.', 0]
     N = Nt//2
@@ -108,10 +108,10 @@ def trimesh(a1, a2, a3):
     return TFIs.TFITri(a1, a2, a3)
 
 #==============================================================================
-# Cree un seul maillage a partir de 2 courbes
+# Create a single mesh from 2 curves
 # a1: straight, a2: round
-# Il faut N1-N2 pair.
-# Celle qui a le plus de points est prise pour round.
+# N1-N2 must be even.
+# The one with the most points is taken for round.
 #==============================================================================
 def mono2mesh(a1, a2):
     N1 = a1[2]; N2 = a2[2]
@@ -120,16 +120,16 @@ def mono2mesh(a1, a2):
     return TFIs.TFIMono(a1, a2)
 
 #==============================================================================
-# Cree un seul maillage a partir de 3 courbes
+# Create a single mesh from 3 curves
 # a1: straight, a2, a3: round
-# Celle qui a le plus de points est prise pour round
+# The one with the most points is taken for round
 #==============================================================================
 def mono1mesh(a1, a2, a3):
     return []
 
 #==============================================================================
-# Evalue la qualite du maillage m
-# Plus le score est elevee pour le maillage est mauvais
+# Evaluate the quality of mesh m
+# The higher the score, the worse the mesh
 #==============================================================================
 def quality(meshes):
     score = 0.
@@ -171,7 +171,7 @@ def OTFI():
 
     weight = CTK.varsFromWidget(VARS[1].get(), type=1); weight = weight[0]
 
-    # Nombre de pts
+    # Number of points
     Nt = Internal.getZoneDim(a)[1]
     if Nt//2 - Nt*0.5 == 0:
         CTK.TXT.insert('START', 'Number of points of countour must be odd.\n')
@@ -248,7 +248,7 @@ def HOTFI():
 
     weight = CTK.varsFromWidget(VARS[1].get(), type=1); weight = weight[0]
 
-    # Nombre de pts (tous les 2 pairs ou tous les 2 impairs)
+    # Number of points (all even or all odd)
     Nt1 = Internal.getZoneDim(zones[0])[1]
     Nt2 = Internal.getZoneDim(zones[1])[1]
     if Nt1//2 - Nt1*0.5 == 0 and Nt2//2 - Nt2*0.5 != 0:
@@ -463,7 +463,7 @@ def createApp(win):
     B.grid(row=2, column=0, columnspan=1, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Perform a TFI from two contours (longer contour is split).')
 
-    # - TFI des cotes -
+    # - TFI of the sides -
     B = TTK.Button(Frame, text="TFI", command=TFI)
     B.grid(row=2, column=1, columnspan=2, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B, text='Perform TFI from 4 edges (2D) or 6 faces (3D).')

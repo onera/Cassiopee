@@ -59,7 +59,7 @@ def Filter1(c1, c2, c3, c4, c5, c6, c7, c8):
 
 #==============================================================================
 # Filter cellN
-# Pour les zones actives de t
+# For the active zones of t
 #==============================================================================
 def view():
     if CTK.t == []: return
@@ -108,10 +108,10 @@ def view():
         CTK.TXT.insert('START', 'Error: ', 'Error')
 
 #==============================================================================
-# La variable var existe t elle dans la premiere zone de l'arbre?
-# Retourne 0: non
-# Retourne 1: oui, en noeuds
-# Retourne 2: oui, en centres
+# Does the variable var exist in the first zone of the tree?
+# Return 0: no
+# Return 1: yes, at nodes
+# Return 2: yes, at centers
 #==============================================================================
 def findVar(var):
     v = C.getVarNames(CTK.t)
@@ -123,13 +123,13 @@ def findVar(var):
     return 0
 
 #==============================================================================
-# Cree un champ __tag__ dans chaque zone, selectionne, efface __tag__.
+# Create a __tag__ field in each zone, select, erase __tag__.
 #==============================================================================
 def selectTag(zones, Filter, vars):
     if len(vars) == 0: return None
     res = findVar(vars[0])
     if res == 0: return None
-    if res == 1: # tag en noeuds
+    if res == 1: # tag at nodes
         Z = C.initVars(zones, '__tag__', Filter, vars)
         Z = P.selectCells2(Z, '__tag__')
         C._rmVars(Z, '__tag__')
@@ -141,7 +141,7 @@ def selectTag(zones, Filter, vars):
     return Z
 
 #==============================================================================
-# Selectionne avec une formule en cellN
+# Select with a formula on cellN
 #==============================================================================
 def selectWithFormula(zones, formula):
     res = findVar('cellN')
@@ -153,7 +153,7 @@ def selectWithFormula(zones, formula):
     elif res == 2:
         formula = formula.replace('cellN', 'centers:cellN')
 
-    if res == 1: # cellN en noeuds
+    if res == 1: # cellN at nodes
         Z = P.selectCells(zones, formula)
     else: # cellN en centres
         Z = P.selectCells(zones, formula)

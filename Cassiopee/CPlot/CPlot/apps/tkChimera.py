@@ -52,7 +52,7 @@ def setSurface():
     VARS[6].set(selected)
 
 #==============================================================================
-# Init le cellN a 1 pour la selection ou tout l'arbre
+# Init cellN to 1 for the selection or the whole tree
 #==============================================================================
 def initCellN():
     if CTK.t == []: return
@@ -78,7 +78,7 @@ def initCellN():
     CTK.display(CTK.t)
 
 #==============================================================================
-# Applique les BC overlaps pour tout l'arbre
+# Apply the overlaps BCs for the whole tree
 #==============================================================================
 def applyOverlap():
     if CTK.t == []: return
@@ -91,7 +91,7 @@ def applyOverlap():
     CTK.display(CTK.t)
 
 #==============================================================================
-# Applique setHoleInterpolatedPoints pour tout l'arbre
+# Apply setHoleInterpolatedPoints for the whole tree
 #==============================================================================
 def setHoleInterpolatedPoints():
     if CTK.t == []: return
@@ -104,7 +104,7 @@ def setHoleInterpolatedPoints():
 
 #==============================================================================
 # blanking
-# Blank la selection avec la surface fournie
+# Blank the selection with the provided surface
 #==============================================================================
 def blank():
     if CTK.t == []: return
@@ -139,7 +139,7 @@ def blank():
     delta = float(VARS[1].get())
     tol = float(VARS[2].get())
 
-    # Creation de l'arbre temporaire
+    # Creation of the temporary tree
     nzs = CPlot.getSelectedZones()
     if nzs == []:
         CTK.TXT.insert('START', 'Selection is empty.\n')
@@ -186,13 +186,13 @@ def optimize():
 
     depth = VARS[7].get(); depth = int(depth)
 
-    # Creation de l'arbre temporaire
+    # Creation of the temporary tree
     nzs = CPlot.getSelectedZones()
     if nzs == []:
         CTK.TXT.insert('START', 'Selection is empty.\n')
         CTK.TXT.insert('START', 'Error: ', 'Error'); return
 
-    # copie du premier niveau sans les enfants
+    # copy of the first level without the children
     t = ['tree', None, [], 'CGNSTree_t']
     for i in CTK.t[2]: t[2].append([i[0], i[1], [], i[3]])
 
@@ -202,7 +202,7 @@ def optimize():
         z = CTK.t[2][nob][2][noz]
         t[2][nob][2].append(z)
 
-    # Recuperation des priorites dans l'arbre
+    # Retrieval of the priorities in the tree
     bases = Internal.getBases(CTK.t)
     prios = []
     for b in bases:
@@ -211,7 +211,7 @@ def optimize():
             prio = Internal.getNodesFromName3(cont[0], 'Priority')
             if prio != []: prios.append(b[0]); prios.append(int(prio[0][1][0,0]))
 
-    # Optimisation du recouvrement
+    # Overlap optimization
     CTK.saveTree()
     t = X.optimizeOverlap(t, double_wall=dw, priorities=prios)
     t = X.maximizeBlankedCells(t, depth=depth)

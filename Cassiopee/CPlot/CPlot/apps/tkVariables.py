@@ -47,7 +47,7 @@ def updateVarNameList1_2(event=None):
         WIDGETS['var1']['values'] = zvars
 
 #==============================================================================
-# Pour le gradient (optionMenu)
+# For the gradient (optionMenu)
 def updateVarNameList2(event=None):
     if CTK.t == []: return
     nzs = CPlot.getSelectedZones()
@@ -63,7 +63,7 @@ def updateVarNameList2(event=None):
     for i in zvars[0]:
         m.add_command(label=i, command=lambda v=VARS[2],l=i:v.set(l))
 
-# Pour le gradient (combobox)
+# For the gradient (combobox)
 def updateVarNameList2_2(event=None):
     if CTK.t == []: return
     nzs = CPlot.getSelectedZones()
@@ -78,7 +78,7 @@ def updateVarNameList2_2(event=None):
         WIDGETS['var2']['values'] = zvars[0]
 
 #==============================================================================
-# Pour center2Node - seult les variables en centres (optionMenu)
+# For center2Node - only the center variables (optionMenu)
 def updateVarNameList3(event=None):
     if CTK.t == []: return
     nzs = CPlot.getSelectedZones()
@@ -96,7 +96,7 @@ def updateVarNameList3(event=None):
     for i in zvars:
         m.add_command(label=i, command=lambda v=VARS[8],l=i:v.set(l))
 
-# Pour center2Node - seult les variables en centres (combobox)
+# For center2Node - only the center variables (combobox)
 def updateVarNameList3_2(event=None):
     if CTK.t == []: return
     nzs = CPlot.getSelectedZones()
@@ -115,7 +115,7 @@ def updateVarNameList3_2(event=None):
         WIDGETS['var3']['values'] = zvars
 
 #==============================================================================
-# Pour node2Center - seult les variables en noeuds (optionMenu)
+# For node2Center - only the node variables (optionMenu)
 def updateVarNameList4(event=None):
     if CTK.t == []: return
     nzs = CPlot.getSelectedZones()
@@ -133,7 +133,7 @@ def updateVarNameList4(event=None):
     for i in zvars:
         m.add_command(label=i, command=lambda v=VARS[9],l=i:v.set(l))
 
-# Pour node2Center - seult les variables en noeuds (combobox)
+# For node2Center - only the node variables (combobox)
 def updateVarNameList4_2(event=None):
     if CTK.t == []: return
     nzs = CPlot.getSelectedZones()
@@ -257,7 +257,7 @@ def importFile(event=None):
         for filename in s:
             if filename != '':
                 t2 = C.convertFile2PyTree(filename)
-                # Fusion des bases de t et t2
+                # Merge the bases of t and t2
                 if t1 == []: t1 = t2
                 else: t1 = C.mergeTrees(t1, t2)
     except:
@@ -270,7 +270,7 @@ def importFile(event=None):
     CTK.saveTree()
     nzs = CPlot.getSelectedZones()
 
-    # Essaie de trouver une methode adaptee
+    # Try to find a suitable method
     method = 1 # match by geom
     zoneNames = set(C.getZoneNames(CTK.t, prefixByBase=False))
     zoneNames1 = set(C.getZoneNames(t1, prefixByBase=False))

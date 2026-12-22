@@ -14,19 +14,19 @@ import CPlot.iconics as iconics
 # local widgets list
 WIDGETS = {}; VARS = []
 
-# Valeur pour les slices en X,Y,Z
+# Value for the slices in X,Y,Z
 XVALUE = 0.; YVALUE = 0.; ZVALUE = 0.
-# Valeur commune de delta pour la progression de la slice
+# Common delta value for the slice progression
 DELTA = 0.1
-# Conservation des zones slicees (Slice et Slice=)
+# Keep the sliced zones (Slice and Slice=)
 XDATA = None; YDATA = None; ZDATA = None
-# Si not None, WALL a afficher dans View (liste de zones)
+# If not None, WALL to display in View (list of zones)
 WALL = None
-# Si true, fait un passage en centres sur les coords avant la slice
+# If true, switch to centers on the coords before the slice
 NODE2CENTER = False
 
 #==============================================================================
-# Trouve un step moyen a partir de la selection
+# Find an average step from the selection
 def fitStep():
     if CTK.t == []: return
     nzs = CPlot.getSelectedZones()
@@ -321,7 +321,7 @@ def createApp(win):
     V = TK.StringVar(win); V.set('1.e-6'); VARS.append(V)
     # -3- Order
     V = TK.StringVar(win); V.set('2'); VARS.append(V)
-    # -4- Delta pour le move
+    # -4- Delta for the move
     V = TK.StringVar(win); V.set('0.1'); VARS.append(V)
     if 'tkSliceStep' in CTK.PREFS: V.set(CTK.PREFS['tkSliceStep'])
     # -5- slice algorithm

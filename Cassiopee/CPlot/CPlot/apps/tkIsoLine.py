@@ -76,7 +76,7 @@ def drawIsoLines():
             z.append(CTK.t[2][nob][2][noz])
 
     isos = []
-    nlevels += 1 # pour etre coeherent avec les niveaux d'iso solides
+    nlevels += 1 # to be consistent with the solid iso levels
     fail = False; errors = []
     for v in range(nlevels):
         value = fmin + (fmax-fmin)/(nlevels-1)*v

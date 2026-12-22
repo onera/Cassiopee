@@ -14,10 +14,10 @@ import numpy
 # local widgets list
 WIDGETS = {}; VARS = []
 
-# No de la variable courante
+# Number of the current variable
 VARNO = -3
 
-# Min/Max de cette variable pour tout l'arbre
+# Min/Max of this variable for the whole tree
 VARMIN = 0.; VARMAX = 1.
 
 #==============================================================================
@@ -50,13 +50,13 @@ def setMode(event=None):
             if len(zvars) > 0:
                 vars0 = zvars[0]
                 lg = len(vars0)
-                # Premiere recherche : on regarde si il existe une variable contenant la lettre X :
+                # First search: we check if there is a variable containing the letter X:
                 ivar_with_X = -1
                 ivar_with_Y = -1
                 ivar_with_Z = -1
                 for iv, vars0iv in enumerate(vars0):
                     if vars0iv.find('X') >= 0: ivar_with_X = iv
-                # On cherche si d'autres variables portent le meme nom avec un Y au lieu d'un X
+                # We check if other variables have the same name with a Y instead of an X
                 iv = ivar_with_X
                 if iv >= 0:
                     y_var_str = vars0[iv].replace('X','Y')
@@ -96,7 +96,7 @@ def setMode(event=None):
     CTK.TXT.insert('START', 'Mode %s displayed.\n'%mode)
 
 #==============================================================================
-# Pour le champ scalaire (optionMenu)
+# For the scalar field (optionMenu)
 def updateVarNameList(event=None):
     if CTK.t == []: return
     if CTK.__MAINTREE__ <= 0:
@@ -125,7 +125,7 @@ def updateVarNameList_2(event=None):
         WIDGETS['scalarField']['values'] = allvars
 
 #==============================================================================
-# Pour les vectors
+# For the vectors
 def updateVarNameList__(no):
     if CTK.t == []: return
     if CTK.__MAINTREE__ <= 0:
@@ -210,7 +210,7 @@ def displayVectorl(v, l):
     v.set(l); displayVector()
 
 #==============================================================================
-# Display pour les scalar fields
+# Display for the scalar fields
 #==============================================================================
 def displayField(event=None):
     if CTK.t == []: return
@@ -1068,12 +1068,12 @@ def createApp(win):
     # -32- isoEdge info bulle
     V = TK.StringVar(win); V.set('Width if isolines.'); VARS.append(V)
 
-    # - Dimension '2D ou 3D'
+    # - Dimension '2D or 3D'
     B = TTK.OptionMenu(Frame, VARS[8], '3D', '2D',
                        command=setDim)
     B.grid(row=1, column=0, columnspan=1, sticky=TK.EW)
 
-    # - Choix du mode -
+    # - Mode choice -
     F = TTK.Frame(Frame, borderwidth=0)
     F.columnconfigure(0, weight=1)
     B = TTK.OptionMenu(F, VARS[6], 'Mesh', 'Solid', 'Render',

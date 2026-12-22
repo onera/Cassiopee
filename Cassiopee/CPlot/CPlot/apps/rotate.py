@@ -1,5 +1,5 @@
 # - rotate -
-# Rotation autour d'un objet
+# Rotation around an object
 import Converter as C
 import Transform as T
 import CPlot

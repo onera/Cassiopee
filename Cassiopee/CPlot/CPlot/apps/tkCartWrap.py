@@ -62,7 +62,7 @@ def mapSurf(z, density, smoothIter, eltType, constraints, strength):
     cellno = X.blankCells([b], [celln], [a], blankingType=1, delta=h*0.05,
                           dim=3, XRaydim1=xrayDim1, XRaydim2=xrayDim2)
 
-    # Selection du front
+    # Front selection
     b1 = P.selectCells2(b, cellno[0], strict=1)
     #Converter.convertArrays2File([b1,a], 'select.plt')
     bext = P.exteriorFaces(b1)
@@ -72,11 +72,11 @@ def mapSurf(z, density, smoothIter, eltType, constraints, strength):
     f = T.reorder(f, (-1,))
     #Converter.convertArrays2File([f], 'front.plt')
 
-    # Lissage du front
-    f = T.smooth(f, eps=0.5, niter=10) # lissage du front quad
+    # Front smoothing
+    f = T.smooth(f, eps=0.5, niter=10) # smoothing of the quad front
 
     if eltType == 'TRI' or eltType == 'QUAD':
-        # Projection du front
+        # Front projection
         if smoothIter == -1:
             f = T.projectOrtho(f, [a])
         elif smoothIter == 0:

@@ -48,10 +48,10 @@ def setBC2Recover():
     VARS[1].set(selected)
 
 #==============================================================================
-# Extrait en fonction du type de BC demandee
+# Extract according to the requested BC type
 # IN: t
-# IN: VARS[0] state (type de BC demandee)
-# OUT: base EXTRACTED_BC ajoute
+# IN: VARS[0] state (requested BC type)
+# OUT: EXTRACTED_BC base added
 #==============================================================================
 def extract(event=None):
     if CTK.t == []: return
@@ -86,7 +86,7 @@ def extract(event=None):
     for i in Z:
         i[0] = C.getZoneName(i[0])
         CTK.add(CTK.t, nob, -1, i)
-    #C._fillMissingVariables(CTK.t) # a cause du BC data set
+    #C._fillMissingVariables(CTK.t) # because of the BC data set
     CTK.TXT.insert('START', 'BCs of type %s extracted.\n'%BCtype)
     (CTK.Nb, CTK.Nz) = CPlot.updateCPlotNumbering(CTK.t)
     CTK.TKTREE.updateApp()
@@ -169,14 +169,14 @@ def createApp(win):
     WIDGETS['frameMenu'] = FrameMenu
 
     # - VARS -
-    # - 0 - Type de BC -
+    # - 0 - BC type -
     V = TK.StringVar(win); V.set('-All BC-'); VARS.append(V)
     if 'tkExtractBCType' in CTK.PREFS:
         V.set(CTK.PREFS['tkExtractBCType'])
     # - 1 - List of zoneBCs to recover
     V = TK.StringVar(win); V.set(''); VARS.append(V)
 
-    # - Extract type de BC -
+    # - Extract BC type -
     B = TTK.Button(Frame, text="Extract", command=extract)
     B.grid(row=0, column=0, sticky=TK.EW)
     BB = CTK.infoBulle(parent=B,

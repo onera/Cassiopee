@@ -15,11 +15,11 @@ WIDGETS = {}; VARS = []
 TOOLS = []
 
 #==============================================================================
-# Cree les outils, les mets dans TOOLS
+# Create the tools, put them in TOOLS
 #==============================================================================
 def createTools():
     global TOOLS
-    if TOOLS != []: return # deja crees
+    if TOOLS != []: return # already created
     # square
     P0 = (0,0,0)
     # pointe

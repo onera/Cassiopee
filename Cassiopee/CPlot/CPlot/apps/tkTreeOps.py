@@ -13,7 +13,7 @@ import numpy
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# Cree une liste des bases de l'arbre (optionMenu)
+# Create a list of the bases of the tree (optionMenu)
 #==============================================================================
 def updateBaseNameList(event=None):
     bases = Internal.getBases(CTK.t)
@@ -25,7 +25,7 @@ def updateBaseNameList(event=None):
         m.add_command(label=i, command=lambda v=VARS[0],l=i:v.set(l))
 
 #==============================================================================
-# Cree une liste des bases de l'arbre (comboBox)
+# Create a list of the bases of the tree (comboBox)
 #==============================================================================
 def updateBaseNameList2(event=None):
     bases = Internal.getBases(CTK.t)
@@ -97,14 +97,14 @@ def moveNodeUp():
         CTK.TKTREE.updateApp()
         (CTK.Nb, CTK.Nz) = CPlot.updateCPlotNumbering(CTK.t)
         CPlot.render()
-    elif node[3] == 'CGNSBase_t': # non optimise
+    elif node[3] == 'CGNSBase_t': # not optimized
         temp = p[2][c-1]
         p[2][c-1] = p[2][c]
         p[2][c] = temp
         CTK.TKTREE.updateApp()
         (CTK.Nb, CTK.Nz) = CPlot.updateCPlotNumbering(CTK.t)
         CTK.display(CTK.t)
-    else: # n'impacte pas CPlot
+    else: # does not impact CPlot
         temp = p[2][c-1]
         p[2][c-1] = p[2][c]
         p[2][c] = temp
@@ -134,14 +134,14 @@ def moveNodeDown():
         CTK.TKTREE.updateApp()
         (CTK.Nb, CTK.Nz) = CPlot.updateCPlotNumbering(CTK.t)
         CPlot.render()
-    elif node[3] == 'CGNSBase_t': # non optimise
+    elif node[3] == 'CGNSBase_t': # not optimized
         temp = p[2][c+1]
         p[2][c+1] = p[2][c]
         p[2][c] = temp
         CTK.TKTREE.updateApp()
         (CTK.Nb, CTK.Nz) = CPlot.updateCPlotNumbering(CTK.t)
         CTK.display(CTK.t)
-    else: # n'impacte pas CPlot
+    else: # does not impact CPlot
         temp = p[2][c+1]
         p[2][c+1] = p[2][c]
         p[2][c] = temp

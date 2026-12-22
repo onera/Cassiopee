@@ -32,7 +32,7 @@ def inCore():
             t = C.convertFile2PyTree(name)
             CTK.replace(CTK.t, nob, noz, t[2][1][2][0])
 
-    CTK.saveTree() # il est apres pour forcer le flush
+    CTK.saveTree() # it is after to force the flush
     CTK.TXT.insert('START', 'Selected zones in core.\n')
     CTK.t = C.fillMissingVariables(CTK.t)
     (CTK.Nb, CTK.Nz) = CPlot.updateCPlotNumbering(CTK.t)
@@ -67,7 +67,7 @@ def outCore():
                           'UserDefinedData_t'])
             bb = CPlot.addRender2Zone(bb, blending=0.2)
             CTK.replace(CTK.t, nob, noz, bb)
-    CTK.saveTree() # il est apres pour forcer le flush
+    CTK.saveTree() # it is after to force the flush
     CTK.TXT.insert('START', 'Selected zones out of core.\n')
     CTK.t = C.fillMissingVariables(CTK.t)
     (CTK.Nb, CTK.Nz) = CPlot.updateCPlotNumbering(CTK.t)

@@ -19,10 +19,10 @@ def F1(v):
     return (v <= 0).astype(float)
 
 #==============================================================================
-# La variable var existe t'elle dans la premiere zone de l'arbre?
-# Retourne 0: non
-# Retourne 1: oui, en noeuds
-# Retourne 2: oui, en centres
+# Does the variable var exist in the first zone of the tree?
+# Return 0: no
+# Return 1: yes, at nodes
+# Return 2: yes, at centers
 #==============================================================================
 def findVar(var):
     v = C.getVarNames(CTK.t)

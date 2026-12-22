@@ -1,4 +1,4 @@
-# - Reorder des blocs d'un pyTree -
+# - Reorder blocks of a pyTree -
 import tkinter as TK
 import CPlot.Ttk as TTK
 import Converter.PyTree as C
@@ -12,9 +12,9 @@ import Converter.Internal as Internal
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# Fait un reorder de t ou d'une partie de t
+# Reorder t or a part of t
 # IN: t, cplot.selectedZone
-# OUT: t modifie et affiche
+# OUT: t modified and displayed
 #==============================================================================
 def reorder():
     if CTK.t == []: return
@@ -83,9 +83,9 @@ def reorder():
     CPlot.render()
 
 #==============================================================================
-# Fait un reorderAll de t
+# Do a reorderAll of t
 # IN: t
-# OUT: t modifie et affiche
+# OUT: t modified and displayed
 #==============================================================================
 def reorderAll():
     if CTK.t == []: return
@@ -107,9 +107,9 @@ def reorderAll():
         CTK.TXT.insert('START', 'Error: ', 'Error')
 
 #==============================================================================
-# Fait un makeDirect sur la selection
+# Do a makeDirect on the selection
 # IN: t, cplot.selectedZone
-# OUT: t modifie et affiche
+# OUT: t modified and displayed
 #==============================================================================
 def makeDirect():
     if CTK.t == []: return
@@ -163,11 +163,11 @@ def createApp(win):
     CTK.addPinMenu(FrameMenu, 'tkReorder')
     WIDGETS['frameMenu'] = FrameMenu
 
-    # -0- Transformation de i -
+    # -0- Transformation of i -
     V = TK.StringVar(win); V.set('I -> I'); VARS.append(V)
-    # -1- Transformation de j -
+    # -1- Transformation of j -
     V = TK.StringVar(win); V.set('J -> J'); VARS.append(V)
-    # -2- Transformation de k -
+    # -2- Transformation of k -
     V = TK.StringVar(win); V.set('K -> K'); VARS.append(V)
 
     # - Index switch for structured grids

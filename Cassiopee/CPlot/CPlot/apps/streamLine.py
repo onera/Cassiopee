@@ -1,5 +1,5 @@
 # - streamline -
-# trace des streamlines
+# draw streamlines
 import Converter as C
 import CPlot
 import Post as P

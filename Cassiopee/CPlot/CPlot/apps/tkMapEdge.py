@@ -18,7 +18,7 @@ import KCore.Vector as Vector
 WIDGETS = {}; VARS = []
 
 #==============================================================================
-# CopyDistrib pour des zones edges
+# CopyDistrib for edge zones
 #==============================================================================
 def copyDistrib1D(source):
     fail = False
@@ -39,7 +39,7 @@ def copyDistrib1D(source):
     return fail
 
 #==============================================================================
-# Stretch pour une zone edge
+# Stretch for an edge zone
 #==============================================================================
 def stretch1D(h):
     fail = False
@@ -75,7 +75,7 @@ def stretch1D(h):
     Xc = CPlot.getActivePoint()
     valf = val
     Pind = C.getValue(z, 'GridCoordinates', ind)
-    if ind < N-1: # cherche avec indp1
+    if ind < N-1: # search with indp1
         Pindp1 = C.getValue(z, 'GridCoordinates', ind+1)
         v1 = Vector.sub(Pindp1, Pind)
         v2 = Vector.sub(Xc, Pind)
@@ -83,7 +83,7 @@ def stretch1D(h):
             val2 = C.getValue(zp, 's', ind+1)
             alpha = Vector.norm(v2)/Vector.norm(v1)
             valf = val+alpha*(val2-val)
-    if ind > 0 and val == valf: # cherche avec indm1
+    if ind > 0 and val == valf: # search with indm1
         Pindm1 = C.getValue(z, 'GridCoordinates', ind-1)
         v1 = Vector.sub(Pindm1, Pind)
         v2 = Vector.sub(Xc, Pind)
@@ -209,7 +209,7 @@ def enforceH(event=None):
     CPlot.setState(cursor=0)
 
 #==============================================================================
-# Smooth pour les zones edges
+# Smooth for edge zones
 #==============================================================================
 def smooth1D(niter, eps):
     fail = False
@@ -227,7 +227,7 @@ def smooth1D(niter, eps):
     return fail
 
 #==============================================================================
-# Refine pour les zones edges
+# Refine for edge zones
 #==============================================================================
 def refine1D(density, npts, factor):
     fail = False
@@ -250,7 +250,7 @@ def refine1D(density, npts, factor):
     return fail
 
 #==============================================================================
-# Uniformize pour les zones edges
+# Uniformize for edge zones
 #==============================================================================
 def uniformize1D(density, h, npts, gnpts, factor):
     fail = False
@@ -276,7 +276,7 @@ def uniformize1D(density, h, npts, gnpts, factor):
     return fail
 
 #==============================================================================
-# Applique une fonction pour une zone structuree 2D
+# Apply a function to a 2D structured zone
 # ntype=0: uniformize
 # ntype=1: refine
 # ntype=2: stretch
@@ -294,7 +294,7 @@ def apply2D(density, h, npts, factor, ntype=0):
     if ret is None: return True
     (m, r, u, ind) = ret
     out = []
-    # Applique la fonction sur m[0] (edge a modifier)
+    # Apply the function to m[0] (edge to modify)
     i = m[0]
     dims = Internal.getZoneDim(i)
     np = dims[1]*dims[2]*dims[3]
@@ -322,7 +322,7 @@ def apply2D(density, h, npts, factor, ntype=0):
         Xc = CPlot.getActivePoint()
         valf = val
         Pind = C.getValue(i, 'GridCoordinates', ind)
-        if ind < N-1: # cherche avec indp1
+        if ind < N-1: # search with indp1
             Pindp1 = C.getValue(i, 'GridCoordinates', ind+1)
             v1 = Vector.sub(Pindp1, Pind)
             v2 = Vector.sub(Xc, Pind)
@@ -330,7 +330,7 @@ def apply2D(density, h, npts, factor, ntype=0):
                 val2 = C.getValue(a, 's', ind+1)
                 alpha = Vector.norm(v2)/Vector.norm(v1)
                 valf = val+alpha*(val2-val)
-        if ind > 0 and val == valf: # cherche avec indm1
+        if ind > 0 and val == valf: # search with indm1
             Pindm1 = C.getValue(i, 'GridCoordinates', ind-1)
             v1 = Vector.sub(Pindm1, Pind)
             v2 = Vector.sub(Xc, Pind)
@@ -344,7 +344,7 @@ def apply2D(density, h, npts, factor, ntype=0):
             elif val == 1: distrib = G.enforceMoinsX(distrib, h/l, N/10, 1)
             else: distrib = G.enforceX(distrib, valf, h/l, N/10, 1)
         b = G.map(i, distrib)
-    elif ntype == 3: # copyDistrib (factor=source=edge pour l'instant)
+    elif ntype == 3: # copyDistrib (factor=source=edge for now)
         source = factor
         b = G.map(i, source, 1)
     elif ntype == 4: # smooth (factor=eps, npts=niter)
@@ -362,7 +362,7 @@ def apply2D(density, h, npts, factor, ntype=0):
     dimb = Internal.getZoneDim(b)
     npts = dimb[1]
     out.append(b)
-    # Raffine les edges si necessaires
+    # Refine the edges if necessary
     if npts != np:
         ret = getEdges2D(zone, 2.)
         if ret is None: return True
@@ -370,10 +370,10 @@ def apply2D(density, h, npts, factor, ntype=0):
     for i in r:
         dims = Internal.getZoneDim(i)
         np = dims[1]*dims[2]*dims[3]
-        factor = (npts-1.)/(np-1)  # npts de m
+        factor = (npts-1.)/(np-1)  # npts of m
         b = G.refine(i, factor, 1)
         out.append(b)
-    # Garde les autres
+    # Keep the others
     out += u
     #tp = C.newPyTree(['Base', out])
     #C.convertPyTree2File(tp, 'edges.cgns')
@@ -381,7 +381,7 @@ def apply2D(density, h, npts, factor, ntype=0):
     # Rebuild
     try:
         b = G.TFI(out)
-        # Projection du patch interieur
+        # Projection of the interior patch
         #dimsb = Internal.getZoneDim(b)
         #bs = T.subzone(b, (2,2,1), (dimsb[1]-1,dimsb[2]-1,1))
         #bs = T.projectOrtho(bs, [zone])
@@ -398,7 +398,7 @@ def apply2D(density, h, npts, factor, ntype=0):
         return True
 
 #==============================================================================
-# Applique une fonction pour une zone structuree 3D
+# Apply a function to a 3D structured zone
 # ntype=0: uniformize
 # ntype=1: refine
 # ntype=2: stretch
@@ -416,7 +416,7 @@ def apply3D(density, h, npts, factor, ntype):
     if ret is None: return True
     (m, r, f, ue, uf, ind) = ret
     out = []
-    # Applique la fonction sur m
+    # Apply the function to m
     i = m[0]
     dims = Internal.getZoneDim(i)
     np = dims[1]*dims[2]*dims[3]
@@ -444,7 +444,7 @@ def apply3D(density, h, npts, factor, ntype):
         Xc = CPlot.getActivePoint()
         valf = val
         Pind = C.getValue(i, 'GridCoordinates', ind)
-        if ind < N-1: # cherche avec indp1
+        if ind < N-1: # search with indp1
             Pindp1 = C.getValue(i, 'GridCoordinates', ind+1)
             v1 = Vector.sub(Pindp1, Pind)
             v2 = Vector.sub(Xc, Pind)
@@ -452,7 +452,7 @@ def apply3D(density, h, npts, factor, ntype):
                 val2 = C.getValue(a, 's', ind+1)
                 alpha = Vector.norm(v2)/Vector.norm(v1)
                 valf = val+alpha*(val2-val)
-        if ind > 0 and val == valf: # cherche avec indm1
+        if ind > 0 and val == valf: # search with indm1
             Pindm1 = C.getValue(i, 'GridCoordinates', ind-1)
             v1 = Vector.sub(Pindm1, Pind)
             v2 = Vector.sub(Xc, Pind)
@@ -484,7 +484,7 @@ def apply3D(density, h, npts, factor, ntype):
     dimb = Internal.getZoneDim(b)
     npts = dimb[1]
     out.append(b)
-    # Raffine les edges si necessaires
+    # Refine the edges if necessary
     if npts != np:
         ret = getEdges3D(zone, 2.)
         if ret is None: return True
@@ -492,15 +492,15 @@ def apply3D(density, h, npts, factor, ntype):
     for i in r:
         dims = Internal.getZoneDim(i)
         np = dims[1]*dims[2]*dims[3]
-        factor = (npts-1.)/(np-1)  # npts de m
+        factor = (npts-1.)/(np-1)  # npts of m
         b = G.refine(i, factor, 1)
         out.append(b)
-    # Garde les autres
+    # Keep the others
     out += ue
     outf = []
-    # Rebuild les faces
+    # Rebuild the faces
     for i in f:
-        # trouve les edges de la face
+        # find the edges of the face
         edges = P.exteriorFacesStructured(i)
         match = []
         for e in edges:
@@ -508,7 +508,7 @@ def apply3D(density, h, npts, factor, ntype):
             np = dime[1]-1
             P0 = C.getValue(e, Internal.__GridCoordinates__, 0)
             P1 = C.getValue(e, Internal.__GridCoordinates__, np)
-            for ei in out: # retrouve les edges par leurs extremites
+            for ei in out: # find the edges by their endpoints
                 dimei = Internal.getZoneDim(ei)
                 npi = dimei[1]-1
                 Q0 = C.getValue(ei, Internal.__GridCoordinates__, 0)
@@ -518,7 +518,7 @@ def apply3D(density, h, npts, factor, ntype):
                 if t1 < 1.e-12 and t2 < 1.e-12: match.append(ei)
         if len(match) == 4: # OK
             fn = G.TFI(match)
-            # Projection du patch interieur
+            # Projection of the interior patch
             #dimsf = Internal.getZoneDim(fn)
             #fns = T.subzone(fn, (2,2,1), (dimsf[1]-1,dimsf[2]-1,1))
             #fns = T.projectOrtho(fns, [i])
@@ -559,10 +559,10 @@ def forceIJK(i,j,k,ni,nj,nk):
     return (i,j,k)
 
 #==============================================================================
-# Recupere les edges concernes par le remaillage
+# Retrieve the edges involved in the remeshing
 # Retourne None si failed
-# Sinon retourne les edges a modifier, a raffiner ou inchanges
-# Et l'indice du point clicke sur l'edge a modifier
+# Otherwise return the edges to modify, refine or unchanged
+# And the index of the clicked point on the edge to modify
 #==============================================================================
 def getEdges2D(zone, factor):
     dim = Internal.getZoneDim(zone)
@@ -596,11 +596,11 @@ def getEdges2D(zone, factor):
     return m, r, u, ind
 
 #==============================================================================
-# Recupere les edges/faces concernes par le remaillage
+# Retrieve the edges/faces involved in the remeshing
 # Retourne None si failed
-# Sinon retourne les edges a modifier, a raffiner ou inchanges
-# et les faces a modifier ou inchangees
-# Et l'indice du point clicke sur l'edge a modifier
+# Otherwise return the edges to modify, refine or unchanged
+# and the faces to modify or unchanged
+# And the index of the clicked point on the edge to modify
 #==============================================================================
 def getEdges3D(zone, factor):
     dim = Internal.getZoneDim(zone)
@@ -971,7 +971,7 @@ def setSourceEdge():
     noz = CTK.Nz[nz]
     z = CTK.t[2][nob][2][noz]
     selected = CTK.t[2][nob][0]+'/'+z[0]
-    # ajoute l'indice du point actif
+    # add the index of the active point
     pt = CPlot.getActivePointIndex()
     selected += ';'+str(pt[2:])
     VARS[3].set(selected)
@@ -1019,8 +1019,8 @@ def copyDistrib():
     zone = CTK.t[2][nob][2][noz]
     dim = Internal.getZoneDim(zone)
 
-    # subzone de source eventuellement
-    if dimSource[4] == 2: # source est 2D
+    # subzone of source possibly
+    if dimSource[4] == 2: # source is 2D
         ind = CPlot.getActivePointIndex()
         ni = dimSource[1]; nj = dimSource[2]
         deltai = min(ind[2]-ni,ind[2]-1)
@@ -1029,7 +1029,7 @@ def copyDistrib():
             source = T.subzone(source, (1,pt[1],pt[2]),(ni,pt[1],pt[2]))
         else:
             source = T.subzone(source, (pt[0],1,pt[2]),(pt[0],nj,pt[2]))
-    elif dimSource[4] == 3: # source est 3D
+    elif dimSource[4] == 3: # source is 3D
         ind = CPlot.getActivePointIndex()
         ni = dimSource[1]; nj = dimSource[2]; nk = dimSource[3]
         deltai = min(ind[2]-ni,ind[2]-1)
@@ -1044,7 +1044,7 @@ def copyDistrib():
     else: # source is 1D
         source = Internal.copyTree(source)
 
-    # Extrait la distribution en i
+    # Extract the distribution in i
     source = D.getCurvilinearAbscissa(source)
     C._initVars(source, '{CoordinateX}={s}')
     C._initVars(source, 'CoordinateY', 0)
@@ -1200,7 +1200,7 @@ def enforceLocal(event=None):
     # else:
     #     N = npts - (1./factor)/100.*npts
     #     N = int(N)+1
-    # print("nbre de points=", N)
+    # print("number of points=", N)
     # D._enforceh(zp, N=N)
 
     if zp1 is not None:
@@ -1285,7 +1285,7 @@ def createApp(win):
     V = TK.StringVar(win); V.set('HFactor'); VARS.append(V)
     # -9- Type of h enforce
     V = TK.StringVar(win); V.set('NFactor'); VARS.append(V)
-    # -10- Nbre de pts pour h enforce
+    # -10- Number of points for h enforce
     V = TK.StringVar(win); V.set('1.'); VARS.append(V)
     # -11- Type of local enforce
     V = TK.StringVar(win); V.set('HFactor'); VARS.append(V)

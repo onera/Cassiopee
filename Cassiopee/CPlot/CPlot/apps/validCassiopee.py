@@ -43,8 +43,8 @@ expTest2 = re.compile(".py")
 expTest3 = re.compile(r"\~")
 expTest4 = re.compile("_m[0-9]+") # distributed tests
 
-# Liste des tous les tests obtenue en listant les repertoires
-# Un element de la liste est une string comme affichee dans la listbox
+# List of all the tests obtained by listing the directories
+# An element of the list is a string as displayed in the listbox
 TESTS = []
 # Test filter: 0 (no filter), 1: sequential tests only, 2: distributed tests only
 TESTS_FILTER = 0
@@ -69,17 +69,17 @@ PREFS = {
     "validType": "regression"  # regression or validation
 }
 
-# Si THREAD est None, les test unitaires ne tournent pas
-# Sinon, THREAD vaut le thread lance
+# If THREAD is None, the unit tests do not run
+# Otherwise, THREAD is the launched thread
 THREAD = None
-# Le process lance sinon None
+# The launched process, otherwise None
 PROCESS = None
 # True if the GUI is used (interactive) or False (command line execution)
 INTERACTIVE = False
 # Use Address Sanitizer (ASan) and Leak Sanitizer (LSan) in DEBUG mode only
 USE_ASAN = [False, False]
 
-# Est egal a 1 si on doit s'arreter
+# Is equal to 1 if we must stop
 STOP = 0
 
 # WIDGETS dict and other objects
@@ -271,14 +271,14 @@ def checkOutput(cmd, path='.', env=None, stderr=None):
     global PROCESS
     mode = 4
 
-    if mode == 0: # avec check_output
+    if mode == 0: # with check_output
         out = subprocess.check_output(cmd, stderr=stderr, cwd=path, env=env)
         return out
-    elif mode == 1: # avec run
+    elif mode == 1: # with run
         PROCESS = subprocess.run(cmd, check=True, stderr=stderr,
                                  stdout=subprocess.PIPE, cwd=path, env=env)
         return PROCESS.stdout
-    elif mode == 3: # avec Popen + python 3
+    elif mode == 3: # with Popen + python 3
         cmd = cmd.split(' ')
         PROCESS = subprocess.Popen(cmd, stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE, cwd=path, env=env)
@@ -292,7 +292,7 @@ def checkOutput(cmd, path='.', env=None, stderr=None):
             line = PROCESS.stderr.readline()
             if line != b'': ti += line
             else: break
-        # change le retour de time pour etre identique a celui du shell
+        # change the time return to be identical to the shell one
         i1 = ti.find(b'elapsed')
         i2 = ti.find(b'system')
         if i1 != -1 and i2 != -1:
@@ -302,7 +302,7 @@ def checkOutput(cmd, path='.', env=None, stderr=None):
             out += ti
         return out
 
-    elif mode == 4: # inspire de python
+    elif mode == 4: # inspired by python
         if mySystem == 'windows' or mySystem == 'mingw': ossid = None
         else: ossid = os.setsid
         PROCESS = subprocess.Popen(cmd, stdout=subprocess.PIPE,
@@ -325,8 +325,8 @@ def checkOutput(cmd, path='.', env=None, stderr=None):
     else:
         raise ValueError(f"validCassiopee: checkOutput: mode {mode} not supported.")
 
-# retourne une chaine justifiee en fonction de la font et
-# d'une taille voulue
+# return a justified string according to the font and
+# a desired size
 def ljust(text, size):
     if generalFontFixed == 1:
         # for mono fonts (faster)
@@ -349,7 +349,7 @@ def ljust(text, size):
 # IN: coverage: nouveau coverage
 # IN: tag: nouveau tag
 # IN: status: nouveau status
-# Recupere les anciennes donnees dans les fichiers time & star
+# Retrieve the old data from the time & star files
 #==============================================================================
 def buildString(module, test, CPUtime='...', coverage='...%', status='...',
                 tag=' '):
@@ -459,23 +459,23 @@ def setPaths():
                                           'Cassiopee', f'Valid{DATA}')
 
 #==============================================================================
-# Retourne la liste des modules situes dans Cassiopee, PModules, CFDBase, etc.
+# Return the list of modules located in Cassiopee, PModules, CFDBase, etc.
 #==============================================================================
 def getModules():
     return sorted(MODULESDIR[BASE4COMPARE].keys())
 
 #==============================================================================
-# Retourne la liste des tests unitaires ou de validation CFD d'un module
-# suivant l'etat de PREFS["validType"].
+# Return the list of unit or CFD validation tests of a module
+# according to the state of PREFS["validType"].
 #==============================================================================
 def getTests(module):
     if PREFS["validType"] == "validation": return getCFDBaseTests(module)
     return getUnitaryTests(module)
 
 #==============================================================================
-# Retourne la liste des tests unitaires pour un module donne
-# Les tests unitaires doivent etre dans module/test
-# La variable globale TESTS_FILTER permet de filtrer tests sequentiels et tests
+# Return the list of unit tests for a given module
+# The unit tests must be in module/test
+# The global variable TESTS_FILTER allows filtering sequential tests and tests
 # distribues
 #==============================================================================
 def getUnitaryTests(module):
@@ -496,8 +496,8 @@ def getUnitaryTests(module):
     return sorted(tests)
 
 #==============================================================================
-# Retourne la liste des cas de validation CFD (CFDBase)
-# Il doivent etre dans PREFS["CFDBaseRelPath"]
+# Return the list of CFD validation cases (CFDBase)
+# They must be in PREFS["CFDBaseRelPath"]
 #==============================================================================
 def getCFDBaseTests(module):
     path = MODULESDIR[BASE4COMPARE][module]
@@ -515,7 +515,7 @@ def getCFDBaseTests(module):
     return sorted(tests)
 
 #==============================================================================
-# Ecrit un fichier contenant date, CPUtime, coverage
+# Write a file containing date, CPUtime, coverage
 #==============================================================================
 def writeTime(fileTime, CPUtime, coverage):
     try:
@@ -527,8 +527,8 @@ def writeTime(fileTime, CPUtime, coverage):
     except: pass
 
 #==============================================================================
-# Ecrit un fichier contenant date, machine, nbre de threads, git info
-# et logTxt
+# Write a file containing date, machine, number of threads, git info
+# and logTxt
 #==============================================================================
 def writeFinal(filename, gitInfo="", logTxt=None, append=False):
     execTime = time.strftime('%d/%m/%y %Hh%M', time.localtime())
@@ -576,7 +576,7 @@ def getCPUAndThreadFromUsageLine(fileName, ncpus=2):
     return str(ncpus), str(nthreads)
 
 #==============================================================================
-# Lance un seul test unitaire ou un cas de la base de validation
+# Run a single unit test or a case of the validation base
 #==============================================================================
 def runSingleTest(no, module, test, update=False):
     global TESTS
@@ -594,7 +594,7 @@ def runSingleTest(no, module, test, update=False):
         seq = True if ncpus == 1 else False
     else:
         path = os.path.join(modulesDir, module, 'test')
-        seq = expTest1.search(test)  # seq (True) ou distribue (False)
+        seq = expTest1.search(test)  # seq (True) or distributed (False)
         if seq:
             nthreads = KCore.kcore.getOmpMaxThreads()
             nthreads = str(Threads.get())
@@ -636,7 +636,7 @@ def runSingleTest(no, module, test, update=False):
         if regFailed.search(output) is not None: success = 1
         if regError.search(output) is not None: success = 1
 
-        # Recupere le coverage
+        # Retrieve the coverage
         i1 = output.find('coverage=')
         if i1 == -1: coverage = '0%'
         else:
@@ -662,7 +662,7 @@ def runSingleTest(no, module, test, update=False):
         print(e)
         success = 1; CPUtime = 'Unknown'; coverage='0%' # Core dump/error
 
-    # update le fichier .time (si non present)
+    # update the .time file (if not present)
     if PREFS["validType"] == "validation":
         fileTime = os.path.join(
             MODULESDIR['LOCAL'][module], testr[0], DATA,
@@ -679,7 +679,7 @@ def runSingleTest(no, module, test, update=False):
     if update or (testName not in TESTMETA) or (not TESTMETA[testName]['ref']):  # Update test metadata
         updateTestMetadata(*testName.split("/"), CPUtime)
 
-    # Recupere le tag local
+    # Retrieve the local tag
     tag = TESTMETA[testName]['tag']
 
     # update status
@@ -713,7 +713,7 @@ def formatCPUTime(cpuTime):
     return cpuTimeStr
 
 #==============================================================================
-# Recupere le nbre de tests selectionnes et le temps total correspondant
+# Retrieve the number of selected tests and the corresponding total time
 #==============================================================================
 def getTestsTime():
     selection = Listbox.curselection()
@@ -876,7 +876,7 @@ def writeTestMetadata():
             json.dump(TESTMETA, f, indent=4, sort_keys=True)
 
 #==============================================================================
-# Supprime un fichier
+# Delete a file
 # IN: path: file path
 # IN: file: file name
 #==============================================================================
@@ -888,8 +888,8 @@ def rmFile(path, fileName):
         pass
 
 #==============================================================================
-# Construit la liste des tests
-# Update TESTS et la listBox
+# Build the list of tests
+# Update TESTS and the listBox
 #==============================================================================
 def buildTestList(sessionName=None, modules=[]):
     global TESTS
@@ -1065,8 +1065,8 @@ def updateSortingOrderLabel(event=None):
     sortTestList(event=event, entry=SORT_BY, force=True)
 
 #==============================================================================
-# Filtre la liste des tests avec la chaine de filter
-# Update la listbox
+# Filter the list of tests with the filter string
+# Update the listbox
 #==============================================================================
 def filterTestList(event=None):
     def _rmSubstrings(filters):
@@ -1168,7 +1168,7 @@ def filterTestList(event=None):
     return True
 
 #==============================================================================
-# Ouvre un editeur sur le test
+# Open an editor on the test
 #==============================================================================
 def viewTest(event=None):
     editor = PREFS.get("editor", "emacs")
@@ -1192,8 +1192,8 @@ def viewTest(event=None):
         )
 
 #==============================================================================
-# Selectionne les tests affiche
-# Met a jour les infos de progression
+# Select the displayed tests
+# Update the progression info
 #==============================================================================
 def selectAll(event=None):
     Listbox.selection_set(0, 'end')
@@ -1201,7 +1201,7 @@ def selectAll(event=None):
     displayProgress(0, total, remaining, 0.)
 
 #==============================================================================
-# Affiche les test FAILED ou MEMLEAK dans la listbox
+# Display the FAILED or MEMLEAK tests in the listbox
 #==============================================================================
 def showFilter(filter='FAILED'):
     Listbox.delete(0, 'end')
@@ -1214,7 +1214,7 @@ def showFilter(filter='FAILED'):
     return True
 
 #==============================================================================
-# Affiche les tests qui ont deja tourne dans la listbox
+# Display the tests that have already run in the listbox
 #==============================================================================
 def showRunCases():
     filter = r'\.\.\.'
@@ -1228,7 +1228,7 @@ def showRunCases():
     return True
 
 #==============================================================================
-# Affiche les tests qui n'ont deja tourne dans la listbox
+# Display the tests that have not already run in the listbox
 #==============================================================================
 def showUnrunCases():
     filter = r'\.\.\.'
@@ -1242,7 +1242,7 @@ def showUnrunCases():
     return True
 
 #=============================================================================
-# Affiche les tests couverts
+# Display the covered tests
 #==============================================================================
 def showCovered():
     filter = '100%'
@@ -1256,7 +1256,7 @@ def showCovered():
     return True
 
 #=============================================================================
-# Affiche les tests non couverts (0%)
+# Display the uncovered tests (0%)
 #==============================================================================
 def showUncovered():
     filter = ' 0%'
@@ -1270,7 +1270,7 @@ def showUncovered():
     return True
 
 #==============================================================================
-# Affiche les tests partiellement couverts
+# Display the partially covered tests
 #==============================================================================
 def showPartialCovered():
     filter1 = '100%'
@@ -1287,7 +1287,7 @@ def showPartialCovered():
     return True
 
 #==============================================================================
-# Converti une chaine de type 0m0.12s (CPU time) en secondes
+# Convert a string of type 0m0.12s (CPU time) to seconds
 #==============================================================================
 def string2Time(s):
     s = s.split('m')
@@ -1298,7 +1298,7 @@ def string2Time(s):
     return ret
 
 #==============================================================================
-# Converti un temps en secondes en une chaine 0h00m00s
+# Convert a time in seconds to a string 0h00m00s
 #==============================================================================
 def time2String(time):
     secs = time
@@ -1310,7 +1310,7 @@ def time2String(time):
     return "%1dh%2dm%2ds"%(hours,mins,secs)
 
 #==============================================================================
-# Affiche les tests plus rapide que ref CPUtime dans la listbox
+# Display the tests faster than ref CPUtime in the listbox
 #==============================================================================
 def showFaster():
     Listbox.delete(0, 'end')
@@ -1341,7 +1341,7 @@ def showFasterP():
     return True
 
 #==============================================================================
-# Affiche les tests plus lent que la reference de 15%
+# Display the tests slower than the reference by 15%
 #==============================================================================
 def showSlower():
     Listbox.delete(0, 'end')
@@ -1373,14 +1373,14 @@ def showSlowerP():
 
 
 #==============================================================================
-# Affiche tous les tests
+# Display all the tests
 #==============================================================================
 def showAll():
     Filter.set(''); TextFilter.update()
     filterTestList()
 
 #==============================================================================
-# Stop l'execution des tests
+# Stop the execution of the tests
 #==============================================================================
 def stopTests():
     global STOP, THREAD, PROCESS
@@ -1408,7 +1408,7 @@ def stopTests():
         displayStatus(0)
 
 #==============================================================================
-# Affiche le status: running/stopped
+# Display the status: running/stopped
 #==============================================================================
 def displayStatus(status):
     if status == 0: Status.set('Stopped'); StatusLabel.config(bg='red')
@@ -1416,11 +1416,11 @@ def displayStatus(status):
     StatusLabel.update()
 
 #==============================================================================
-# Affiche la progression
-# IN: current: le nbre de tests restants
-# IN: total: nbre total de tests
-# IN: remaining: temps restant avant la fin
-# IN: elapsed: temps passe
+# Display the progression
+# IN: current: the number of remaining tests
+# IN: total: total number of tests
+# IN: remaining: time remaining before the end
+# IN: elapsed: elapsed time
 #==============================================================================
 def displayProgress(current, total, remaining, elapsed):
     Progress.set("%3d/%3d [%s/%s]"%
@@ -1428,7 +1428,7 @@ def displayProgress(current, total, remaining, elapsed):
     ProgressLabel.update()
 
 #==============================================================================
-# Modifie le nbre de threads utilises pour la valid
+# Modify the number of threads used for the validation
 #==============================================================================
 def setThreads(event=None):
     nt = Threads.get()
@@ -1440,7 +1440,7 @@ def setThreads(event=None):
         print('Info: Bad thread number.\n')
 
 #==============================================================================
-# Recupere le nbre de threads (OMP_NUM_THREADS)
+# Retrieve the number of threads (OMP_NUM_THREADS)
 #==============================================================================
 def getThreads():
     nt = KCore.kcore.getOmpMaxThreads()
@@ -1448,7 +1448,7 @@ def getThreads():
     TextThreads.update()
 
 #==============================================================================
-# Exporte les resultats de la valid dans un fichier texte
+# Export the validation results to a text file
 #==============================================================================
 def export2Text():
     import tkinter.filedialog as tkFileDialog
@@ -1477,8 +1477,8 @@ def writeSessionLog():
     messageText = "Base from {}\n{}\n".format(cassiopeeIncDir, gitInfo)
     for t in TESTS: messageText += t+'\n'
 
-    # Write time stamp dans ValidData/base.time et
-    # log dans ValidData/SESSION_NAME.log
+    # Write time stamp in ValidData/base.time and
+    # log in ValidData/SESSION_NAME.log
     writeFinal(os.path.join(VALIDDIR['LOCAL'], 'base.time'), gitInfo=gitInfo)
     writeFinal(
         os.path.join(VALIDDIR['LOCAL'], f'{SESSION_NAME}.log'),
@@ -1525,10 +1525,10 @@ def Quit(event=None):
     os._exit(0)
 
 #==============================================================================
-# Ajoute une etoile a la selection. Tagger plusieurs fois une selection permet
-# de changer de symbole: *, r, g, b
-# Les tags sont locaux, cad, propres a l'utilisateur meme quand la base choisie
-# est globale
+# Add a star to the selection. Tagging a selection several times allows
+# to change symbol: *, r, g, b
+# The tags are local, i.e., specific to the user even when the chosen base
+# is global
 #==============================================================================
 def tagSelection(event=None):
     global TESTS, TESTMETA, TESTMETA_UPDATE
