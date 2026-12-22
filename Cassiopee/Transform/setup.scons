@@ -9,7 +9,11 @@
 import os
 import KCore.Dist as Dist
 
-# Python 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+    
+# Python
 pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
 # Test if numpy exists
@@ -18,14 +22,11 @@ numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 # Test if kcore exists 
 kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
-
 # Setting library paths
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
 includeDirs = [pythonIncDir, numpyIncDir, kcoreIncDir]
 libraries = ["kcore"]
+
 ok, libs, paths = Dist.checkFortranLibs()
 libraryDirs += paths
 libraries += libs

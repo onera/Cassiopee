@@ -8,8 +8,10 @@
 import os
 import KCore.Dist as Dist
 
-additionalIncludePaths = Dist.getAdditionalIncludePaths()
-
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+    
 # Python
 pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
@@ -19,17 +21,24 @@ numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 # Test if kcore exists
 kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
+# Test if adolc exists
+adolc = Dist.getFromConfigDict("ADOLC")
+if adolc:
+    adolc, adolcIncDir, adolcLibDir, adolcLib = Dist.checkAdolc()
 
 # Setting library paths
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
 includeDirs = [pythonIncDir, numpyIncDir, kcoreIncDir]
 libraries = ["kcore"]
+ADDITIONALCPPFLAGS = []
+
 ok, libs, paths = Dist.checkCppLibs()
 libraryDirs += paths
 libraries += libs
+
+if adolc:
+    includeDirs += [adolcIncDir]
+    ADDITIONALCPPFLAGS += ["-DE_ADOLC"]
 
 # Env
 env = Dist.createSConsEnvironment(
@@ -38,6 +47,8 @@ env = Dist.createSConsEnvironment(
     libraryDirs=libraryDirs,
     libraries=libraries
 )
+env.Append(CXXFLAGS=ADDITIONALCPPFLAGS)
+env.Append(CFLAGS=ADDITIONALCPPFLAGS)
 
 #==============================================================================
 
@@ -47,18 +58,17 @@ modDir = 'build/'+prod
 cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
 myMod1 = env.StaticLibrary('geom', cpp_srcs)
 dp1 = env.Install(modDir, myMod1)
+dps = [dp1]
 
 #==============================================================================
-adolc, adolcIncDir, adolcLibDir, adolcLib = Dist.checkAdolc()
-if adolc:
-    env.Replace(CFLAGS=Dist.getCArgs()+["-DE_ADOLC"])
-    env.Replace(CXXFLAGS=Dist.getCppArgs()+["-DE_ADOLC"])
-    env.Replace(CPPPATH=["Geom"]+additionalIncludePaths+includeDirs+[adolcIncDir])
+
+adolc_srcs = srcs["cpp"].get("adolc", [])
+if adolc and adolc_srcs:
     env2 = env.Clone()
-    env2.Replace(CFLAGS=Dist.getCArgs()+["-DE_ADOLC", "-DE_ADOUBLE"])
-    env2.Replace(CXXFLAGS=Dist.getCppArgs()+["-DE_ADOLC", "-DE_ADOUBLE"])
-    myMod2 = env.StaticLibrary('dgeom', srcs["cpp"].get("adolc", []))
-    dp2 = env.Install(modDir, myMod2)
-    env.Alias(target="install", source=[dp1,dp2])
-else:
-    env.Alias(target="install", source=[dp1])
+    env2.Append(CXXFLAGS=["-DE_ADOUBLE"])
+    env2.Append(CFLAGS=["-DE_ADOUBLE"])
+    myMod2 = env2.StaticLibrary('dgeom', adolc_srcs)
+    dp2 = env2.Install(modDir, myMod2)
+    dps.append(dp2)
+
+env.Alias(target="install", source=dps)

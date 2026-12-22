@@ -9,7 +9,11 @@
 import os
 import KCore.Dist as Dist
 
-# Python 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+    
+# Python
 pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
 # Test if numpy exists
@@ -18,14 +22,11 @@ numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 # Test if kcore exists
 kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
-
 # Setting library paths
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
 includeDirs = [pythonIncDir, numpyIncDir, kcoreIncDir]
 libraries = ["kcore"]
+
 ok, libs, paths = Dist.checkFortranLibs()
 libraryDirs += paths
 libraries += libs
@@ -81,19 +82,12 @@ elif Cppcompiler.startswith('clang') or Cppcompiler.startswith('clang++'):
         if v in files:
             other_srcs[i] = env.Object(v, CXXFLAGS=flags+'-O0')
 
-# Suppression vectorisation pour T3mesher et gapfixer
-files = ["Generator/T3mesher2D.cpp", "Generator/gapfixer.cpp"]
-flags = ''
-for i in cppOpts:
-    if not Dist.isSimd(i): flags += i+' '
-if Cppcompiler.startswith('clang') or Cppcompiler.startswith('clang++') or \
-    Cppcompiler.startswith('gcc') or Cppcompiler.startswith('g++') or Cppcompiler == 'x86_64-w64-mingw32-gcc':
-    # gcc/clang: disable FMA contraction (breaks exact predicates on ARM64)
-    flags += '-ffp-contract=off'
-
-for i, v in enumerate(base_srcs):
-    if v in files:
-       base_srcs[i] = env.Object(v, CXXFLAGS=flags)
+# Disable vectorization for T3mesher and gapfixer
+files = [
+    "Generator/T3mesher2D.cpp",
+    "Generator/gapfixer.cpp"
+]
+Dist._disableVectorizationForFiles(env, base_srcs, files)
 
 #==============================================================================
 

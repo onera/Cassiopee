@@ -8,7 +8,11 @@
 import os
 import KCore.Dist as Dist
 
-# Python 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+    
+# Python
 pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
 # Test if numpy exists
@@ -24,23 +28,19 @@ kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 mpi, mpiIncDir, mpiLibDir, mpiLibs = Dist.checkMpi()
 mpi4py, mpi4pyIncDir, mpi4pyLibDir = Dist.checkMpi4py()
 
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
-
 # Setting library paths
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
 includeDirs = [numpyIncDir, kcoreIncDir, pythonIncDir]
 libraries = ["kcore", "ptscotch", "scotch1", "scotch2"]
 ADDITIONALCPPFLAGS = []
+
 if mpi:
     libraryDirs.append(mpiLibDir)
     includeDirs.append(mpiIncDir)
+    libraries += mpiLibs
     ADDITIONALCPPFLAGS = ['-D_MPI']
 if mpi4py:
     includeDirs.append(mpi4pyIncDir)
-
-if mpi: libraries += mpiLibs
     
 ok, libs, paths = Dist.checkFortranLibs()
 libraryDirs += paths
@@ -69,17 +69,9 @@ ppf = Dist.createFortranFilesNew(env, srcs)
 #==============================================================================
 
 cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
-cppOpts = Dist.getCppArgs()
 
-# Suppression vectorisation pour tous les fichiers
-flags = ''
-for i in cppOpts: 
-    if not Dist.isSimd(i): flags += i+' '
-for i, v in enumerate(cpp_srcs):
-    #print('altering', v, flags)
-    cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
-       
-#==============================================================================	
+# Disable vectorization for all files
+Dist._disableVectorizationForFiles(env, cpp_srcs)
 
 myMod = env.StaticLibrary('intersector', cpp_srcs+ppf)
 modDir = 'build/'+prod

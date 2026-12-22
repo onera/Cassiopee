@@ -7,7 +7,11 @@
 import os
 import KCore.Dist as Dist
 
-# Python 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+    
+# Python
 pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
 
 # Test if numpy exists
@@ -16,20 +20,17 @@ numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 # Test if kcore exists
 kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
-
 # Setting library paths
 libraryDirs = [pythonLibDir, kcoreLibDir]
 includeDirs = [pythonIncDir, numpyIncDir, kcoreIncDir]
 libraries = ["kcore"]
+ADDITIONALCFLAGS = []
+
 ok, libs, paths = Dist.checkCppLibs()
 libraryDirs += paths
 libraries += libs
 
-ADDITIONALCFLAGS = []
-if Dist.getFromConfigDict("ZFP", False):
+if Dist.getFromConfigDict("ZFP"):
     ADDITIONALCFLAGS += [
         "-DZFP_INT64='long long'",
         "-DZFP_INT64_SUFFIX='ll'",
@@ -38,11 +39,11 @@ if Dist.getFromConfigDict("ZFP", False):
     ]
 # Attention a renommer Compressor/zstd/common/bitstream.h en zstd_bitstream.h
 addIncludes = []
-if Dist.getFromConfigDict("ZSTD", False):
+if Dist.getFromConfigDict("ZSTD"):
     addIncludes += ["Compressor/zstd", "Compressor/zstd/common"]
-if Dist.getFromConfigDict("SZ", False):
+if Dist.getFromConfigDict("SZ"):
     addIncludes += ["Compressor/sz/include"]
-if Dist.getFromConfigDict("ZFP", False):
+if Dist.getFromConfigDict("ZFP"):
     addIncludes += ["Compressor/zfp/include"]
 
 # Env
@@ -69,15 +70,15 @@ if base_srcs:
     myMod = env.StaticLibrary('compressor', base_srcs)
     dps.append(env.Install(modDir, myMod))
 zstd_srcs = cpp_srcs.pop("zstd", [])
-if Dist.getFromConfigDict("ZSTD", False) and zstd_srcs:
+if Dist.getFromConfigDict("ZSTD") and zstd_srcs:
     myMod2 = env.StaticLibrary('kzstd', zstd_srcs)
     dps.append(env.Install(modDir, myMod2))
 sz_srcs = cpp_srcs.pop("sz", [])
-if Dist.getFromConfigDict("SZ", False) and sz_srcs:
+if Dist.getFromConfigDict("SZ") and sz_srcs:
     myMod3 = env.StaticLibrary('ksz', sz_srcs)
     dps.append(env.Install(modDir, myMod3))
 zfp_srcs = cpp_srcs.pop("zfp", [])
-if Dist.getFromConfigDict("ZFP", False) and zfp_srcs:
+if Dist.getFromConfigDict("ZFP") and zfp_srcs:
     myMod4 = env.StaticLibrary('kzfp', zfp_srcs)
     dps.append(env.Install(modDir, myMod4))
 env.Alias(target="install", source=dps)

@@ -12,6 +12,10 @@ import KCore.Dist as Dist
 
 installPath = Dist.getInstallPath()
 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+    
 # Get compilers from Distutils
 cc, cxx, opt, basecflags, ccshared, ldshared, so_ext = Dist.getDistUtilsCompilers()
 
@@ -24,20 +28,18 @@ numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 # Test if kcore exists
 kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
-
 # Setting library paths
 libraries = ["kcore"]
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir, '/usr/X11R6/lib64']
 includeDirs = [pythonIncDir, numpyIncDir, kcoreIncDir, kcoreLibDir+'/../include']
+ADDITIONALCPPFLAGS = ['-D__SHADERS__']
+
 ok, libs, paths = Dist.checkCppLibs()
 libraryDirs += paths
 libraries += libs
 
 # Test if MPEG exists
-if Dist.getFromConfigDict("MPEG", False):
+if Dist.getFromConfigDict("MPEG"):
     mpeg, mpegIncDir, mpegLib = Dist.checkMpeg()
     if mpeg:
         libraries += ["avcodec"]
@@ -50,6 +52,7 @@ mpi, mpiIncDir, mpiLibDir, mpiLibs = Dist.checkMpi()
 if mpi:
     libraryDirs.append(mpiLibDir)
     includeDirs.append(mpiIncDir)
+    ADDITIONALCPPFLAGS += ['-D_MPI']
 
 # Test if GL exists
 #isGL, GLIncDir, GLLibDir = Dist.checkGL()
@@ -65,13 +68,6 @@ shadersDir1 = Dist.getShadersDir("OpenGL")
 shadersDir2 = Dist.getShadersDir("OSMesa")
 
 # Env - libcplot.a
-mySystem = Dist.getSystem()[0]
-if mySystem == 'mingw': tools = ['mingw']
-else: tools = None
-AR = Dist.getAR()
-
-ADDITIONALCPPFLAGS = ['-D__SHADERS__']
-if mpi: ADDITIONALCPPFLAGS += ['-D_MPI']
 env = Dist.createSConsEnvironment(
     module="CPlot",
     f77compiler=Dist.getCompiler("f77"),
@@ -82,8 +78,6 @@ env = Dist.createSConsEnvironment(
 env.Append(CPPFLAGS=ADDITIONALCPPFLAGS)
 
 # Env - libcplot1.a (openGL/glsl4)
-ADDITIONALCPPFLAGS = ['-D__SHADERS__']
-if mpi: ADDITIONALCPPFLAGS += ['-D_MPI']
 env1 = Dist.createSConsEnvironment(
     module="CPlot",
     includeDirs=includeDirs + [GLIncDir],
@@ -93,11 +87,9 @@ env1 = Dist.createSConsEnvironment(
 env1.Prepend(CPPPATH=shadersDir1)
 env1.Append(CPPFLAGS=ADDITIONALCPPFLAGS)
 
-# Env - libcplot2.a (OSMEsa/glsl2)
-ADDITIONALCPPFLAGS = ['-D__SHADERS__']
+# Env - libcplot2.a (OSMesa/glsl2)
 ADDITIONALCPPFLAGS += ['-D__MESA__'] 
 ADDITIONALCPPFLAGS += ['-DGLEW_OSMESA'] # pour que GLEW ne reference pas X11
-if mpi: ADDITIONALCPPFLAGS += ['-D_MPI']
 env2 = Dist.createSConsEnvironment(
     module="CPlot",
     includeDirs=includeDirs + [OSMesaIncDir],
