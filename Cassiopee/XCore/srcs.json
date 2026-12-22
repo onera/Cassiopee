@@ -315,7 +315,7 @@
       "XCore/paradigma/ppart/pdm_part_coarse_mesh.c",
       "XCore/paradigma/ppart/pdm_part.c",
       "XCore/paradigma/io/pdm_printf.c",
-      "io/pdm_error.c",
+      "XCore/paradigma/io/pdm_error.c",
       "XCore/paradigma/pario/pdm_file_seq.c",
       "XCore/paradigma/pario/pdm_io.c",
       "XCore/paradigma/pario/pdm_writer_ensight_case.c",
@@ -823,18 +823,18 @@
   "f90": {
     "base": [],
     "zoltan": [
-      "fdriver/fdr_chaco_io.f90",
-      "fdriver/fdr_const.f90",
-      "fdriver/fdr_input.f90",
-      "fdriver/fdr_loadbal.f90",
-      "fdriver/fdr_main.f90",
-      "fdriver/fdr_migrate.f90",
-      "fdriver/fdr_mm_io.f90",
-      "fdriver/fdr_param_file.f90",
-      "fdriver/fdr_sort.f90",
-      "fort/fwrap.f90",
-      "fort/zoltan_user_data.f90",
-      "fort/ztypes.f90"
+      "XCore/zoltan/fdriver/fdr_chaco_io.f90",
+      "XCore/zoltan/fdriver/fdr_const.f90",
+      "XCore/zoltan/fdriver/fdr_input.f90",
+      "XCore/zoltan/fdriver/fdr_loadbal.f90",
+      "XCore/zoltan/fdriver/fdr_main.f90",
+      "XCore/zoltan/fdriver/fdr_migrate.f90",
+      "XCore/zoltan/fdriver/fdr_mm_io.f90",
+      "XCore/zoltan/fdriver/fdr_param_file.f90",
+      "XCore/zoltan/fdriver/fdr_sort.f90",
+      "XCore/zoltan/fort/fwrap.f90",
+      "XCore/zoltan/fort/zoltan_user_data.f90",
+      "XCore/zoltan/fort/ztypes.f90"
     ]
   },
   "pyx": {
