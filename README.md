@@ -65,10 +65,9 @@ Additional modules and submodules provide capabilities such as rigid-body motion
 
 ## Installation
 
-Choose the installation method that best fits your environment.
-
-Building from source may require a suitable compiler toolchain and external libraries. Follow the platform-specific instructions for the required dependencies and environment setup.  
-Binary availability depends on the target platform and Python version.
+Choose the installation method that best fits your environment:
+- Building from source may require a suitable compiler toolchain and external libraries. Follow the platform-specific instructions for the required dependencies and environment setup.
+- Binary availability depends on the target platform and Python version.
 
 | Setup method | Windows MSYS2 | Ubuntu | macOS |
 |:---|:---:|:---:|:---:|
