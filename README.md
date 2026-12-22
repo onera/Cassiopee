@@ -112,7 +112,7 @@ For more examples, explore the [tutorials](https://github.com/onera/Cassiopee/bl
 
 ## License
 
-Cassiopee is distributed under the **GNU Lesser General Public License v3.0 (LGPL-3.0)**. See [LICENSE](LICENSE) for the full license text.
+Cassiopee is distributed under the **GNU Lesser General Public License v3.0 (LGPL-3.0-or-later)**. See [LICENSE](LICENSE) for the full license text.
 
 <br>
 
