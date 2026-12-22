@@ -37,7 +37,7 @@ void main()
   vec3 Nv = v2f_out.view_normal.xyz;
   vec3 P  = v2f_out.mv_position.xyz;
   vec4 initColor = v2f_out.color;
-  vec4 vertex    = v2f_out.position;
+  vec4 vertex = v2f_out.position;
   vec3 noisevec = vec3(texture3D(Noise, MCposition*NoiseScale)*Noisiness);
   vec3 location = MCposition + noisevec;
 

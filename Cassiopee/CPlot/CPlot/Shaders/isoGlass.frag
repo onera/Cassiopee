@@ -102,7 +102,6 @@ void main (void)
   // that's OK, because we've set the texture to wrap.
   
   // Do a lookup into the environment map.
-
   vec3 envColor = vec3 (texture2D(EnvMap, index));
     
   // calc fresnels term.  This allows a view dependant blend of reflection/refraction

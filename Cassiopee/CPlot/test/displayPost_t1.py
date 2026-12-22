@@ -2,8 +2,8 @@
 # Test post-processing shaders
 import Geom.PyTree as D
 import CPlot.PyTree as CPlot
-import Converter.PyTree as C
 import KCore.test as test
+import os
 
 LOCAL = test.getLocal()
 
@@ -42,3 +42,5 @@ test.testF(LOCAL+'/out5.png', 5)
 CPlot.display(a, toneMapping=3, offscreen=2, export=LOCAL+'/out6.png')
 CPlot.finalizeExport(2)
 test.testF(LOCAL+'/out6.png', 6)
+
+os._exit(0)

@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <filesystem>
 #include "Data.h"
 
 // fopen for write with check of dirname existence (one level only)
@@ -34,21 +35,29 @@ FILE* Data::fopenw(const char* path, const char* mode)
   }
   if (start > 0) // dirname exists
   {
+    // one level creation of directory
     char* dirname = new char [end+1];
     for (E_Int i = 0; i < start; i++) dirname[i] = path[i];
     dirname[start] = '\0';
-    
-    r = fopen(dirname, "rb");
-    if (r == NULL) 
-    { 
-      printf("Info: CPlot: directory %s not found. creating.\n", dirname); 
+   
+    if (strcmp(dirname, ".") != 0) // dont check for .
+    {
+      r = fopen(dirname, "rb");
+      if (r == NULL) 
+      { 
+        printf("Info: CPlot: directory %s not found. creating.\n", dirname); 
 #ifdef _WIN32
-      mkdir(dirname);
+        mkdir(dirname);
 #else
-      mkdir(dirname, 0755);
+        mkdir(dirname, 0755);
 #endif
+      }
+      else fclose(r);
     }
-    else fclose(r);
+    
+    // when c++17
+    //std::filesystem::create_directories(dirname);
+    
     delete [] dirname;
   }
 
