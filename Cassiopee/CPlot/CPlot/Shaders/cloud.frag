@@ -22,9 +22,9 @@ uniform sampler2D ShadowMap;
 void main (void)
 {
   float LightIntensity = v2f_out.vdata1.w;
-  vec3  MCposition     = v2f_out.vdata1.xyz;
-  vec4 initColor       = v2f_out.color;
-  vec4 vertex          = v2f_out.position;
+  vec3  MCposition = v2f_out.vdata1.xyz;
+  vec4 initColor = v2f_out.color;
+  vec4 vertex = v2f_out.position;
     
   vec3 SkyColor = vec3(initColor.r, initColor.g, initColor.b); 
   vec4 noisevec = texture3D(Noise, 1.2 * (vec3(0.5) + MCposition + Offset));

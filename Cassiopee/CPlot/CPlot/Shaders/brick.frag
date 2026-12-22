@@ -23,10 +23,10 @@ in V2F_OUT
 void main(void)
 {
   vec2 MCposition = v2f_out.position.xy;
-  vec3 Nv         = v2f_out.view_normal.xyz;
-  vec3 P          = v2f_out.mv_position.xyz;
-  vec4 initColor  = v2f_out.color;
-  vec4 vertex     = v2f_out.position;
+  vec3 Nv = v2f_out.view_normal.xyz;
+  vec3 P = v2f_out.mv_position.xyz;
+  vec4 initColor = v2f_out.color;
+  vec4 vertex = v2f_out.position;
 
   vec3 color;
   vec2 position, useBrick;

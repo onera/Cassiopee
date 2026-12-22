@@ -19,13 +19,13 @@ uniform sampler2D ShadowMap;
 
 void main (void)
 {
-  float NdotL     = v2f_out.vdata2.w;
+  float NdotL = v2f_out.vdata2.w;
   vec3 ReflectVec = v2f_out.vdata1.xyz;
-  vec3 ViewVec    = v2f_out.vdata2.xyz;
-  vec4 color      = v2f_out.color;
-  vec3 ecPos      = v2f_out.mv_position.xyz;
-  vec3 tnorm      = v2f_out.nrm_view_normal.xyz;
-  vec4 vertex     = v2f_out.position;
+  vec3 ViewVec = v2f_out.vdata2.xyz;
+  vec4 color = v2f_out.color;
+  vec3 ecPos = v2f_out.mv_position.xyz;
+  vec3 tnorm = v2f_out.nrm_view_normal.xyz;
+  vec4 vertex = v2f_out.position;
 
   vec4 colorf;
   vec3 SurfaceColor = vec3(color.r, color.g, color.b);
@@ -34,15 +34,15 @@ void main (void)
   float DiffuseWarm = 0.45;
   float DiffuseCool = 0.45;
 
-  vec3 kcool   = min(CoolColor + DiffuseCool*SurfaceColor, 1.0);
-  vec3 kwarm   = min(WarmColor + DiffuseWarm*SurfaceColor, 1.0); 
-  vec3 kfinal  = mix(kcool, kwarm, NdotL);
+  vec3 kcool = min(CoolColor + DiffuseCool*SurfaceColor, 1.0);
+  vec3 kwarm = min(WarmColor + DiffuseWarm*SurfaceColor, 1.0); 
+  vec3 kfinal = mix(kcool, kwarm, NdotL);
 
   vec3 nreflect = normalize(ReflectVec);
-  vec3 nview    = normalize(ViewVec);
+  vec3 nview = normalize(ViewVec);
 
-  float spec    = max(dot(nreflect, nview), 0.0);
-  spec          = pow(spec, 32.0*(2.-specularFactor));
+  float spec = max(dot(nreflect, nview), 0.0);
+  spec = pow(spec, 32.0*(2.-specularFactor));
        
   colorf = vec4(min(kfinal+spec, 1.0), 1.0);
 

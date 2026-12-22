@@ -21,12 +21,12 @@ uniform sampler2D ShadowMap;
 void main(void) 
 {
   vec3 MCposition = v2f_out.vdata1.xyz;
-  vec4 color      = v2f_out.color;
-  vec3 normal     = v2f_out.nrm_view_normal.xyz;
-  vec3 tangent    = v2f_out.vdata2.xyz;
-  vec3 light      = v2f_out.vdata3.xyz;
-  vec3 eye        = -v2f_out.mv_position.xyz;
-  vec4 vertex     = v2f_out.position;
+  vec4 color = v2f_out.color;
+  vec3 normal = v2f_out.nrm_view_normal.xyz;
+  vec3 tangent = v2f_out.vdata2.xyz;
+  vec3 light = v2f_out.vdata3.xyz;
+  vec3 eye = -v2f_out.mv_position.xyz;
+  vec4 vertex = v2f_out.position;
 
   vec3 ambient = 0.00001 * vec3(gl_LightSource[0].ambient);
   vec3 diffuse = 0.1 * vec3(gl_LightSource[0].diffuse); // 0.2

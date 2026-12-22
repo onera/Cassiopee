@@ -13,7 +13,7 @@ qwen4-35b: OK
 
 Read @tools/agents/AGENTS_doc.md for generic instructions.
 Go to @Cassiopee/Generator/Generator/PyTree.py. Check all 
-function docstrings. If docstring is missing, add one.
+function docstrings. If docstring is missing, add a short one.
 
 LLM tested:
 qwen4-35b: OK
@@ -22,7 +22,8 @@ qwen4-35b: OK
 
 Read @tools/agents/AGENTS_doc.md for generic instructions.
 Go to @Cassiopee/Generator/Generator/PyTree.py. Check all 
-function for IN/OUT documentation. If docstring is missing, add one.
+function for IN/OUT documentation. If IN/OUT documentation is missing, add one.
+If it is not following the rules, correct it.
 
 LLM tested:
 qwen4-35b: OK

@@ -30,16 +30,16 @@ void main(void)
   vec3 Nv = gl_NormalMatrix * gl_Normal;
   vec3 N = normalize(Nv);
   if (dot(N, L) < 0.) N = -N;
-  float LightIntensity  = dot(normalize(L), N)*1.5;
+  float LightIntensity = dot(normalize(L), N)*1.5;
   v2f_out.vdata1 = vec4(vec3(gl_Vertex) * Scale, LightIntensity);
   // initColor
   v2f_out.color = gl_Color;
   v2f_out.position = gl_Vertex;
 
   v2ct_out.position = gl_Vertex;
-  v2ct_out.color    = gl_Color ;
-  v2ct_out.data_comp= ivec4(1,0,0,0);
-  v2ct_out.vdata1   = vec4(vec3(gl_Vertex) * Scale, LightIntensity);
+  v2ct_out.color = gl_Color;
+  v2ct_out.data_comp = ivec4(1,0,0,0);
+  v2ct_out.vdata1 = vec4(vec3(gl_Vertex) * Scale, LightIntensity);
     
   gl_Position = ftransform();
 }

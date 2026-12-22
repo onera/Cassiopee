@@ -17,8 +17,8 @@ uniform sampler2D ShadowMap;
 
 void main (void)
 { 
-  vec3 Nv     = v2f_out.view_normal.xyz;
-  vec3 P      = v2f_out.mv_position.xyz;
+  vec3 Nv = v2f_out.view_normal.xyz;
+  vec3 P = v2f_out.mv_position.xyz;
   vec4 vertex = v2f_out.position;
 
   float shadowValue = 1.;
