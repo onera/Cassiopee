@@ -28,7 +28,7 @@ if prod is None:
 # Setting library paths
 libraryDirs = ["build/" + prod, kcoreLibDir]
 includeDirs = [numpyIncDir, kcoreIncDir]
-libraries = ["rigidMotion", "kcore"]
+libraries = ["rigidmotion", "kcore"]
 ok, libs, paths = Dist.checkFortranLibs()
 libraryDirs += paths
 libraries += libs

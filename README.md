@@ -19,6 +19,7 @@ Its modular API provides building blocks for geometry processing, mesh generatio
 
 **Explore the documentation, run an example, ask for help, or install Cassiopee using the links below.**
 
+- [Installation](https://github.com/onera/Cassiopee#installation)
 - [Documentation](https://onera.github.io/Cassiopee/latest/)
 - [Tutorials](https://github.com/onera/Cassiopee/blob/dev/docs/Tutorials/Tutorials.md) (work in progress)
 - [Release notes](https://onera.github.io/Cassiopee/latest/ReleaseNotes.html)
@@ -49,6 +50,37 @@ Additional modules and submodules provide capabilities such as rigid-body motion
 
 <br>
 
+## Executables
+
+| Application | Description |
+|---|---|
+| `cassiopee` | Main graphical user interface (GUI) for pyTree visualization and pre-/post-processing. |
+| `cplot` | Cassiopee's lightweight display application, supporting a wide range of mesh and visualization formats. |
+| `kcgnsview` | Cassiopee's lightweight pyTree display application, for displaying tree structure and loading data on demand. |
+| `kdiff` | Cassiopee's own diff tool for comparing two files across a wide range of file formats. |
+| `kpython` | Cassiopee's Python executable wrapper to facilitate the launch of Python scripts sequentially or in parallel via MPI and OpenMP. Additional options include profiling, sanitizer, and GNU Debugger (GDB) support. |
+| `validCassiopee` | Cassiopee's continuous integration (CI) tool for running regression tests and CFD validation cases, comparing results against local/global references, and tracking test status and execution times. |
+
+<br>
+
+## Installation
+
+Choose the installation method that best fits your environment:
+- Building from source may require a suitable compiler toolchain and external libraries. Follow the platform-specific instructions for the required dependencies and environment setup.
+- Binary availability depends on the target platform and Python version.
+
+| Setup method | Windows MSYS2 | Ubuntu | macOS |
+|:---|:---:|:---:|:---:|
+| System Python | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/msys2.md) <br> [From binaries](https://github.com/onera/Cassiopee/releases) | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#system-installation-from-source) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#system-installation-from-binaries) | coming soon |
+| `venv` | | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-venv) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-venv) | |
+| `pyenv` | | [From source](hhttps://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-pyenv) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-pyenv) | |
+| Conda | | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-conda) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-conda) | |
+| Mamba | | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-mamba) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-mamba) | |
+| Docker | | [Docker Hub](https://github.com/onera/Cassiopee/blob/main/docs/developers/Docker/UsingDocker.md) | |
+| Apptainer | | | |
+
+<br>
+
 ## Designed for Python workflows
 
 Cassiopee offers two complementary data interfaces:
@@ -75,54 +107,6 @@ C.convertPyTree2File(tree, "mesh.cgns")
 ```
 
 For more examples, explore the [tutorials](https://github.com/onera/Cassiopee/blob/dev/docs/Tutorials/Tutorials.md) and the tests provided for each Cassiopee module.
-
-<br>
-
-## Installation
-
-Choose the installation method that best fits your environment.
-
-### Install from binaries
-
-#### Linux — pip
-
-```bash
-python -m pip install cassiopee  # int32
-python -m pip install cassiopee-i8  # int64
-```
-
-Binary availability depends on the Python version and target platform. See the installation documentation if no compatible package is available for your setup.
-
-#### Windows
-
-See the available [Windows releases](https://github.com/onera/Cassiopee/releases).
-
-#### Docker
-
-For a container-based installation, follow the [Docker instructions](https://github.com/onera/Cassiopee/blob/main/docs/developers/Docker/UsingDocker.md).
-
-### Build from source
-
-Building from source is supported on the following platforms:
-
-- [Windows — MSYS2](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/msys2.md)
-- [Linux — Ubuntu](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md)
-- Apple — macOS (coming soon)
-
-Building from source may require a suitable compiler toolchain and external libraries. Follow the platform-specific instructions for the required dependencies and environment setup.
-
-<br>
-
-## Executables
-
-| Application | Description |
-|---|---|
-| `cassiopee` | Main graphical user interface (GUI) for pyTree visualization and pre-/post-processing. |
-| `cplot` | Cassiopee's lightweight display application, supporting a wide range of mesh and visualization formats. |
-| `kcgnsview` | Cassiopee's lightweight pyTree display application, for displaying tree structure and loading data on demand. |
-| `validCassiopee` | Cassiopee's continuous integration (CI) tool for running regression tests and CFD validation cases, comparing results against local/global references, and tracking test status and execution times. |
-| `kpython` | Cassiopee's Python executable wrapper to facilitate the launch of Python scripts sequentially or in parallel via MPI and OpenMP. Additional options include profiling, sanitizer, and GNU Debugger (GDB) support. |
-| `kdiff` | Cassiopee's own diff tool for comparing two files across a wide range of file formats. |
 
 <br>
 

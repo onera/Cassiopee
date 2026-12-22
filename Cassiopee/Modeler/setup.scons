@@ -42,12 +42,7 @@ env = Dist.createSConsEnvironment(
 )
 env.Append(CXXFLAGS=['-D_USE_MATH_DEFINES'])
 
-#==============================================================================
-
 srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "Modeler", "srcs.json")
 srcs = Dist.readSourceFiles(srcfile)
 cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
-myMod = env.StaticLibrary('modeler', source=cpp_srcs)
-modDir = 'build/'+prod
-dp1 = env.Install(modDir, myMod)
-env.Alias(target="install", source=[dp1])
+Dist._copyBuiltFiles(env, "Modeler", 'build/'+prod, cpp_srcs)

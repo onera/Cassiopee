@@ -44,14 +44,7 @@ env = Dist.createSConsEnvironment(
 
 srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "Connector", "srcs.json")
 srcs = Dist.readSourceFiles(srcfile)
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
 env = Dist.createFortranBuilder(env, [kcoreIncDir, './Connector/Fortran'])
 ppf = Dist.createFortranFilesNew(env, srcs)
-
-#==============================================================================
-
-installPath = Dist.getInstallPath()
-cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
-myMod = env.StaticLibrary('connector', cpp_srcs+ppf)
-modDir = installPath+'/Connector/'
-dp1 = env.Install(modDir, myMod)
-env.Alias(target="install", source=[dp1])
+Dist._copyBuiltFiles(env, "Connector", Dist.getInstallPath(), cpp_srcs+ppf)

@@ -44,13 +44,7 @@ env = Dist.createSConsEnvironment(
 
 srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "Template", "srcs.json")
 srcs = Dist.readSourceFiles(srcfile)
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
 env = Dist.createFortranBuilder(env, [kcoreIncDir])
 ppf = Dist.createFortranFilesNew(env, srcs)
-
-#==============================================================================
-
-cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
-myMod = env.StaticLibrary('template', cpp_srcs+ppf)
-modDir = 'build/'+prod
-dp1 = env.Install(modDir, myMod)
-env.Alias(target="install", source=[dp1])
+Dist._copyBuiltFiles(env, "Template", 'build/'+prod, cpp_srcs+ppf)
