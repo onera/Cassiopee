@@ -10,15 +10,15 @@ Tested on ubuntu 24.04.
   - [System-installation from source](#system-installation-from-source)
   - [Installation from source using `venv`](#installation-from-source-using-venv)
   - [Installation from source using `pyenv`](#installation-from-source-using-pyenv)
-  - [Installation from source using `conda`](#installation-from-source-using-conda)
-  - [Installation from source using `mamba`](#installation-from-source-using-mamba)
+  - [Installation from source using Conda](#installation-from-source-using-conda)
+  - [Installation from source using Mamba](#installation-from-source-using-mamba)
 
 - [Installation from binaries](#installation-from-binaries)
   - [System-installation from binaries](#system-installation-from-binaries)
   - [Installation from binaries using `venv`](#installation-from-binaries-using-venv)
   - [Installation from binaries using `pyenv`](#installation-from-binaries-using-pyenv)
-  - [Installation from binaries using `conda`](#installation-from-binaries-using-conda)
-  - [Installation from binaries using `mamba`](#installation-from-binaries-using-mamba)
+  - [Installation from binaries using Conda](#installation-from-binaries-using-conda)
+  - [Installation from binaries using Mamba](#installation-from-binaries-using-mamba)
 
 <br>
 
@@ -108,7 +108,7 @@ See also: [GitHub Actions workflow that tests this install](/.github/workflows/t
 
 First review the [installation dependencies](#installation-dependencies).
 
-Then install the required packages and build Cassiopee:
+Then create a Python virtual environment and build Cassiopee:
 
 ```sh
 mkdir -p $HOME/.virtualenvs
@@ -142,7 +142,7 @@ See also: [GitHub Actions workflow that tests this install](/.github/workflows/t
 
 First review the [installation dependencies](#installation-dependencies).
 
-Then install the required packages and build Cassiopee:
+Then install the required packages, create a virtual environment to install a Python version with `pyenv`, and build Cassiopee:
 
 ```sh
 sudo apt update
@@ -189,11 +189,11 @@ See also: [GitHub Actions workflow that tests this install](/.github/workflows/t
 
 <br>
 
-### Installation from source using `conda`
+### Installation from source using Conda
 
 First review the [installation dependencies](#installation-dependencies).
 
-Then install the required packages and build Cassiopee:
+To create a Conda environment and build Cassiopee:
 
 ```sh
 eval "$(conda shell.bash hook)"
@@ -217,7 +217,7 @@ cd $CASSIOPEE && ./install
 conda deactivate
 ```
 
-To activate the Cassiopee `conda` environment for subsequent use:
+To activate the Cassiopee Conda environment for subsequent use:
 ```sh
 eval "$(conda shell.bash hook)"
 conda activate cassiopee
@@ -227,11 +227,11 @@ See also: [GitHub Actions workflow that tests this install](/.github/workflows/t
 
 <br>
 
-### Installation from source using `mamba`
+### Installation from source using Mamba
 
 First review the [installation dependencies](#installation-dependencies).
 
-Then install the required packages and build Cassiopee:
+To create a Mamba environment and build Cassiopee:
 
 ```sh
 eval "$(mamba shell hook --shell bash)"
@@ -255,7 +255,7 @@ cd $CASSIOPEE && ./install
 mamba deactivate
 ```
 
-To activate the Cassiopee `mamba` environment for subsequent use:
+To activate the Cassiopee Mamba environment for subsequent use:
 ```sh
 eval "$(mamba shell hook --shell bash)"
 mamba activate cassiopee
@@ -297,7 +297,7 @@ python3 -m pip install cassiopee  # int32, append -i8 for int64
 
 First review the [installation dependencies](#installation-dependencies).
 
-Then install the required system packages and Cassiopee:
+To create a Python virtual environment and install Cassiopee:
 
 ```sh
 mkdir -p $HOME/.virtualenvs
@@ -318,7 +318,7 @@ source $HOME/.virtualenvs/cassiopee/bin/activate
 
 First review the [installation dependencies](#installation-dependencies).
 
-Then install the required system packages and Cassiopee:
+Then create a virtual environment to install a Python version with `pyenv`, and install Cassiopee:
 
 ```sh
 sudo apt update
@@ -352,11 +352,11 @@ pyenv activate cassiopee-3.12.16
 
 <br>
 
-### Installation from binaries using `conda`
+### Installation from binaries using Conda
 
 First review the [installation dependencies](#installation-dependencies).
 
-Then install the required system packages and Cassiopee:
+To create a Conda environment and install Cassiopee:
 
 ```sh
 eval "$(conda shell.bash hook)"
@@ -376,7 +376,7 @@ python3 -m pip install cassiopee  # int32, append -i8 for int64
 conda deactivate
 ```
 
-To activate the Cassiopee `conda` environment for subsequent use:
+To activate the Cassiopee Conda environment for subsequent use:
 ```sh
 eval "$(conda shell.bash hook)"
 conda activate cassiopee
@@ -384,11 +384,11 @@ conda activate cassiopee
 
 <br>
 
-### Installation from binaries using `mamba`
+### Installation from binaries using Mamba
 
 First review the [installation dependencies](#installation-dependencies).
 
-Then install the required system packages and Cassiopee:
+To create a Mamba environment and install Cassiopee:
 
 ```sh
 eval "$(mamba shell hook --shell bash)"
@@ -408,7 +408,7 @@ python3 -m pip install cassiopee  # int32, append -i8 for int64
 mamba deactivate
 ```
 
-To activate the Cassiopee `mamba` environment for subsequent use:
+To activate the Cassiopee Mamba environment for subsequent use:
 ```sh
 eval "$(mamba shell hook --shell bash)"
 mamba activate cassiopee
