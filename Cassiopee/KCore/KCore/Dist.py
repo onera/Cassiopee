@@ -52,6 +52,7 @@ def setConfigDict(installDict=None):
         "additionalLibs": [],
         "NUGA": True,              # KCore
         "EXPRESSION": True,        # Converter
+        "STREAMLINE2": True,       # Post
         # build
         "DEBUG": False,
         "EDOUBLEINT": False,
@@ -70,7 +71,6 @@ def setConfigDict(installDict=None):
         "TETGEN": True,            # Generator
         "MMGS": True,              # Generator
         "USURP": False,            # Post
-        "STREAMLINE2": True,       # Post
         "ZSTD": True,              # Compressor
         "SZ": True,                # Compressor
         "ZFP": True,               # Compressor
@@ -3035,21 +3035,19 @@ def createFortranFilesNew(env, srcsDict, deps={}):
 
 # Disable vectorization for a given list of files or pattern in the cpp sources.
 # If files is None, disable for all files
-def _disableVectorizationForFiles(env, cppSrcs, files=None,
-                                  disableFMAContraction=False):
+def _disableVectorizationForFiles(env, cppSrcs, files=None):
     cppOpts = getCppArgs()
     flags = "".join(i + " " for i in cppOpts if not isSimd(i))
-    if disableFMAContraction:
-        # gcc/clang: disable FMA contraction (breaks exact predicates on ARM64)
-        Cppcompiler = getCompiler("Cpp")
-        if (
-            Cppcompiler.startswith('clang')
-            or Cppcompiler.startswith('clang++')
-            or Cppcompiler.startswith('gcc')
-            or Cppcompiler.startswith('g++')
-            or Cppcompiler == 'x86_64-w64-mingw32-gcc'
-        ):
-            flags += '-ffp-contract=off'
+    # gcc/clang: disable FMA contraction (breaks exact predicates on ARM64)
+    Cppcompiler = getCompiler("Cpp")
+    if (
+        Cppcompiler.startswith('clang')
+        or Cppcompiler.startswith('clang++')
+        or Cppcompiler.startswith('gcc')
+        or Cppcompiler.startswith('g++')
+        or Cppcompiler == 'x86_64-w64-mingw32-gcc'
+    ):
+        flags += '-ffp-contract=off'
     if files is None: files = cppSrcs
     for i, v in enumerate(cppSrcs):
         if v in files:

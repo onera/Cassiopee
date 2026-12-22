@@ -87,7 +87,7 @@ files = [
     "Generator/T3mesher2D.cpp",
     "Generator/gapfixer.cpp"
 ]
-Dist._disableVectorizationForFiles(env, base_srcs, files, disableFMAContraction=True)
+Dist._disableVectorizationForFiles(env, base_srcs, files)
 
 #==============================================================================
 
