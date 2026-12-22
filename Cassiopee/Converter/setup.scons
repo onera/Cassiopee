@@ -8,7 +8,7 @@
 import os
 import KCore.Dist as Dist
 
-Cppcompiler = Dist.getCppCompiler()
+Cppcompiler = Dist.getCompiler("Cpp")
 
 # Python 
 pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
@@ -73,7 +73,7 @@ libraries += libs
 # Env
 env = Dist.createSConsEnvironment(
     module="Converter",
-    f77compiler=Dist.getf77Compiler(),
+    f77compiler=Dist.getCompiler("f77"),
     includeDirs=includeDirs,
     libraryDirs=libraryDirs,
     libraries=libraries
@@ -82,12 +82,14 @@ env = Dist.createSConsEnvironment(
 env.Append(CXXFLAGS=ADDITIONALCPPFLAGS)
 env.Append(CFLAGS=ADDITIONALCPPFLAGS)
 
-import srcs
+srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "Converter", "srcs.json")
+srcs = Dist.readSourceFiles(srcfile)
 env = Dist.createFortranBuilder(env, [kcoreIncDir])
-ppf = Dist.createFortranFiles(env, srcs)
+ppf = Dist.createFortranFilesNew(env, srcs)
 
 #==============================================================================
 # Modification pour compiler certains fichiers specifiquement
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
 cppOpts = Dist.getCppArgs()
 files = ["Converter/hook.cpp", "Converter/identify.cpp", "Converter/nearest.cpp"]
 if Cppcompiler.startswith('icc') or Cppcompiler.startswith('icpc') or Cppcompiler.startswith('icx'):
@@ -95,8 +97,8 @@ if Cppcompiler.startswith('icc') or Cppcompiler.startswith('icpc') or Cppcompile
     for i in cppOpts:
         if i[0:2] != '-O' and i[0:9] != '-fp-model': flags += i+' '
     flags += '-fp-model=strict -O2'
-    for i, v in enumerate(srcs.cpp_srcs):
-        if v in files: srcs.cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
+    for i, v in enumerate(cpp_srcs):
+        if v in files: cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
 elif Cppcompiler.startswith('clang') or Cppcompiler.startswith('clang++') or \
     Cppcompiler.startswith('gcc') or Cppcompiler.startswith('g++') or Cppcompiler == 'x86_64-w64-mingw32-gcc':
     # gcc/clang: disable FMA contraction (breaks exact predicates on ARM64)
@@ -104,20 +106,20 @@ elif Cppcompiler.startswith('clang') or Cppcompiler.startswith('clang++') or \
     for i in cppOpts:
         if i[0:2] != '-O': flags += i+' '
     flags += '-ffp-contract=off -O2'
-    for i, v in enumerate(srcs.cpp_srcs):
-        if v in files: srcs.cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
+    for i, v in enumerate(cpp_srcs):
+        if v in files: cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
 
 # Suppression vectorisation pour certains fichiers
 files = ['Converter/cpyGhost2Real.cpp', 'Converter/fillCornerGhostCells.cpp',]
 flags = ''
 for i in cppOpts:
     if not Dist.isSimd(i): flags += i+' '
-for i, v in enumerate(srcs.cpp_srcs):
+for i, v in enumerate(cpp_srcs):
     if v in files:
        #print('altering',v,flags)
-       srcs.cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
+       cpp_srcs[i] = env.Object(v, CXXFLAGS=flags)
 
-myMod = env.StaticLibrary('converter', srcs.cpp_srcs+ppf)
+myMod = env.StaticLibrary('converter', cpp_srcs+ppf)
 modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
 env.Alias(target="install", source=[dp1])

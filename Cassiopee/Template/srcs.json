@@ -1,0 +1,15 @@
+{
+  "cpp": {
+    "base": [
+      "Template/intFloatExample.cpp",
+      "Template/numpyExample.cpp",
+      "Template/arrayExample.cpp",
+      "Template/pyTreeExample.cpp"
+    ]
+  },
+  "f77": {
+    "base": [
+      "Template/myFunction.for"
+    ]
+  }
+}

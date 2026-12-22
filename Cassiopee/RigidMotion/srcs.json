@@ -1,0 +1,15 @@
+{
+  "cpp": {
+    "base": [
+      "RigidMotion/move.cpp",
+      "RigidMotion/evalSpeed.cpp",
+      "RigidMotion/rotorMotion.cpp",
+      "RigidMotion/copyCoords.cpp"
+    ]
+  },
+  "f77": {
+    "base": [
+      "RigidMotion/Fortran/EvalRotF.for"
+    ]
+  }
+}

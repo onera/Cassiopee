@@ -37,8 +37,7 @@ libraryDirs += paths
 libraries += libs
 
 # Test if MPEG exists
-import srcs
-if srcs.MPEG:
+if Dist.getFromConfigDict("MPEG", False):
     mpeg, mpegIncDir, mpegLib = Dist.checkMpeg()
     if mpeg:
         libraries += ["avcodec"]
@@ -61,9 +60,9 @@ OSMesa, OSMesaIncDir, OSMesaLibDir, OSMesaLibname = Dist.checkOSMesa()
 
 # libraries += ["GLU", "Xi", "Xmu"] # only for GL??
 
-# get Shader directories
-shadersDir1 = srcs.getShadersDir(srcs.SHADERS1)
-shadersDir2 = srcs.getShadersDir(srcs.SHADERS2)
+# Get shaders directories
+shadersDir1 = Dist.getShadersDir("OpenGL")
+shadersDir2 = Dist.getShadersDir("OSMesa")
 
 # Env - libcplot.a
 mySystem = Dist.getSystem()[0]
@@ -75,7 +74,7 @@ ADDITIONALCPPFLAGS = ['-D__SHADERS__']
 if mpi: ADDITIONALCPPFLAGS += ['-D_MPI']
 env = Dist.createSConsEnvironment(
     module="CPlot",
-    f77compiler=Dist.getf77Compiler(),
+    f77compiler=Dist.getCompiler("f77"),
     includeDirs=includeDirs + [shadersDir1],
     libraryDirs=libraryDirs,
     libraries=libraries
@@ -110,9 +109,15 @@ env2.Append(CPPFLAGS=ADDITIONALCPPFLAGS)
 
 #==============================================================================
 
-cplotLib = env.StaticLibrary('cplot', srcs.cpp_srcs)
-cplotLib1 = env1.StaticLibrary('cplot1', srcs.cpp_srcs1)
-cplotLib2 = env2.StaticLibrary('cplot2', srcs.cpp_srcs2)
+srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "CPlot", "srcs.json")
+srcs = Dist.readSourceFiles(srcfile)
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp", grouped=False)
+gl_srcs = cpp_srcs.pop("opengl", [])
+mesa_srcs = cpp_srcs.pop("osmesa", [])
+other_srcs = [src for v in cpp_srcs.values() for src in v]
+cplotLib = env.StaticLibrary('cplot', other_srcs)
+cplotLib1 = env1.StaticLibrary('cplot1', gl_srcs)
+cplotLib2 = env2.StaticLibrary('cplot2', mesa_srcs)
 
 modDir = os.path.join(installPath, 'CPlot')
 dp0 = env.Install(modDir, cplotLib)

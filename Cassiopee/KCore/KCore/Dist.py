@@ -6,14 +6,7 @@ import glob
 import subprocess
 import shutil
 import json
-
-# Toggle to True for compiling for debug (valgrind, inspector, sanitizer)
-_DEBUG = False
-
-# Toggle to True for compiling all integers in i8
-_EDOUBLEINT = False
-# Toggle to True for compiling global index in i8
-_GDOUBLEINT = False
+from copy import deepcopy
 
 # System configuration dictionary
 CONFIGDICT = {}
@@ -22,24 +15,74 @@ CONFIGDICT = {}
 # Getter functions for DEBUG and EDOUBLEINT/GDOUBLEINT
 #==============================================================================
 def DEBUG():
+    """Toggle to True for compiling for debug (valgrind, inspector, sanitizer)"""
     elsaprod = os.getenv("ELSAPROD", "")
-    return _DEBUG or "_DBG" in elsaprod
+    return "_DBG" in elsaprod or getFromConfigDict("DEBUG", False)
 
 def EDOUBLEINT():
+    """Toggle to True for compiling all integers in i8"""
     elsaprod = os.getenv("ELSAPROD", "")
-    return _EDOUBLEINT or "_i8" in elsaprod
+    return "_i8" in elsaprod or getFromConfigDict("EDOUBLEINT", False)
 
 def GDOUBLEINT():
+    """Toggle to True for compiling global index in i8"""
     elsaprod = os.getenv("ELSAPROD", "")
-    return _GDOUBLEINT or "_i8" in elsaprod
+    return "_i8" in elsaprod or getFromConfigDict("GDOUBLEINT", False)
 
 #==============================================================================
 # System configuration using installBase.json / installBaseUser.json
 #==============================================================================
 def setConfigDict(installDict=None):
     global CONFIGDICT
-    prod = os.getenv("ELSAPROD")
+    # Template
+    installDictTemplate = {
+        "description": "Default",
+        # compilers
+        "f77compiler": "gfortran",
+        "f90compiler": "gfortran",
+        "Cppcompiler": "gcc",
+        # compiler options
+        "CppAdditionalOptions": [],
+        "f77AdditionalOptions": [],
+        "NvccAdditionalOptions": [],
+        # paths
+        "additionalIncludePaths": [],
+        "additionalLibPaths": [],
+        # libraries
+        "additionalLibs": [],
+        "NUGA": True,              # KCore
+        "EXPRESSION": True,        # Converter
+        # build
+        "DEBUG": False,
+        "EDOUBLEINT": False,
+        "GDOUBLEINT": False,
+        "useOMP": True,
+        "static": False,
+        "useCuda": False,
+        # third parties - bundled
+        "METIS": True,             # KCore
+        "PNG": True,               # KCore
+        "JPEG": True,              # KCore
+        "SCOTCH": True,            # XCore
+        "ZOLTAN": False,           # XCore
+        "PARADIGMA": 0,            # XCore
+        "NETGEN": True,            # Generator
+        "TETGEN": True,            # Generator
+        "MMGS": True,              # Generator
+        "USURP": False,            # Post
+        "STREAMLINE2": True,       # Post
+        "ZSTD": True,              # Compressor
+        "SZ": True,                # Compressor
+        "ZFP": True,               # Compressor
+        "MPEG": False,             # CPlot
+        "SHADERS_OPENGL_VER": 400, # CPlot
+        "SHADERS_OSMESA_VER": 150, # CPlot
+        "GORDON": True,            # OCC
+        # third parties - external
+    }
+
     if installDict is None:
+        # Read installBase
         distDir = os.path.dirname(__file__)
         filename = os.path.join(distDir, "installBase.json")
         try:
@@ -56,22 +99,15 @@ def setConfigDict(installDict=None):
             pass
         installDict = {**installDict, **installDictUser}
 
-        # Expand environment variables in the include and library paths
-        for config in installDict.values():
-            for key in ("additionalIncludePaths", "additionalLibPaths"):
-                if key in config:
-                    config[key] = [
-                        os.path.expandvars(path) for path in config[key]
-                    ]
-
+    # Check if the prod is listed in installDict
     cassProd = None
-    # prod est tout d'abord cherche dans le dictionnaire
+    prod = os.getenv("ELSAPROD", None)
     if prod is not None:
         prod = prod.replace('_i8', '').replace('_DBG', '')
         # check if machine contains a branch name and if so, remove it from the prod
         # this cannot be detected using the ELSAPROD alone as the prefix '_b-' is
         # replaced with '_' in Envs/sh_Cassiopee_local
-        mac = os.getenv("MACHINE")
+        mac = os.getenv("MACHINE", None)
         if mac is not None:
             mac = mac.replace('_i8', '').replace('_DBG', '').split('_b-')
             if len(mac) == 2:
@@ -83,7 +119,7 @@ def setConfigDict(installDict=None):
         else:
             if prod in installDict: cassProd = prod
 
-    if cassProd is None:  # not found in installDict
+    if cassProd is None:  # prod not found in installDict, use default
         print(f"Warning: {prod} not found in KCore/installBase.json nor "
               "in $CASSIOPEE/etc/installBaseUser.json.\n"
               "Warning: using default compilers and options.\n"
@@ -91,7 +127,17 @@ def setConfigDict(installDict=None):
               "$CASSIOPEE/etc/installBaseUser.json.")
         cassProd = 'default'
 
-    CONFIGDICT = installDict[cassProd]
+    # Combine template and installDict
+    CONFIGDICT = {**installDictTemplate, **installDict[cassProd]}
+
+    # Expand environment variables in paths and compiler options
+    for key in (
+        "CppAdditionalOptions",
+        "f77AdditionalOptions",
+        "additionalIncludePaths",
+        "additionalLibPaths",
+    ):
+        CONFIGDICT[key] = [os.path.expandvars(path) for path in CONFIGDICT[key]]
 
 def getConfigDict():
     global CONFIGDICT
@@ -509,7 +555,7 @@ def writeEnvs(installPath, libPath):
 # setup.cfg est utilise par setup de python pour choisir le compilo.
 #==============================================================================
 def writeSetupCfg():
-    Cppcompiler = getCppCompiler()
+    Cppcompiler = getCompiler("Cpp")
     mySystem = getSystem()
 
     # Windows + mingw
@@ -569,7 +615,7 @@ def writeSetupCfg():
 #==============================================================================
 def getDistUtilsCompilers():
     from setuptools._distutils import sysconfig
-    Cppcompiler = getCppCompiler()
+    Cppcompiler = getCompiler("Cpp")
 
     vars = sysconfig.get_config_vars('CC', 'CXX', 'OPT',
                                      'BASECFLAGS', 'CCSHARED',
@@ -628,7 +674,7 @@ def getDistUtilsCompilers():
 # Retourne le pre-processeur utilise pour les fichiers fortrans
 #==============================================================================
 def getPP():
-    Cppcompiler = getCppCompiler()
+    Cppcompiler = getCompiler("Cpp")
     sizes = '-DREAL_E="REAL*8"'
     if EDOUBLEINT(): sizes += ' -DINTEGER_E="INTEGER*8"'
     else: sizes += ' -DINTEGER_E="INTEGER*4"'
@@ -645,7 +691,7 @@ def getPP():
 # Retourne l'achiveur pour faire les librairies statiques
 #==============================================================================
 def getAR():
-    Cppcompiler = getCppCompiler()
+    Cppcompiler = getCompiler("Cpp")
     if Cppcompiler == "icl.exe": return 'ar.exe '
     elif Cppcompiler == "x86_64-w64-mingw32-gcc":
         return 'x86_64-w64-mingw32-ar'
@@ -711,11 +757,11 @@ def getVersion(compiler):
     return (major, minor)
 
 def getCppVersion():
-    Cppcompiler = getCppCompiler()
+    Cppcompiler = getCompiler("Cpp")
     return getVersion(Cppcompiler)
 
 def getForVersion():
-    f77compiler = getf77Compiler()
+    f77compiler = getCompiler("f77")
     return getVersion(f77compiler)
 
 #=============================================================================
@@ -743,7 +789,7 @@ def getSimd():
 # Retourne les options SIMD pour les compilateurs
 # Se base sur les options precedentes qui doivent contenir -DSIMD
 def getSimdOptions():
-    Cppcompiler = getCppCompiler()
+    Cppcompiler = getCompiler("Cpp")
     if Cppcompiler is None: return []
     options = getCppAdditionalOptions()
     simd = ''
@@ -907,17 +953,26 @@ def sortFileListByUse(files):
 #==============================================================================
 # Retourne les options additionelles des compilos definies dans config
 #==============================================================================
-def getCppAdditionalOptions():
-    return getFromConfigDict("CppAdditionalOptions", []).copy()
+def getCompiler(language):
+    return getFromConfigDict(language + "compiler", None)
 
 def getCppCompiler():
-    return getFromConfigDict("Cppcompiler", None)
-
-def getf77AdditionalOptions():
-    return getFromConfigDict("f77AdditionalOptions", []).copy()
+    return getCompiler("Cpp")
 
 def getf77Compiler():
-    return getFromConfigDict("f77compiler", None)
+    return getCompiler("f77")
+
+def getAdditionalOptions(language):
+    return getFromConfigDict(language + "AdditionalOptions", []).copy()
+
+def getCppAdditionalOptions():
+    return getAdditionalOptions("Cpp")
+
+def getf77AdditionalOptions():
+    return getAdditionalOptions("f77")
+
+def getNvccAdditionalOptions():
+    return getAdditionalOptions("Nvcc")
 
 def getAdditionalLibs():
     return getFromConfigDict("additionalLibs", []).copy()
@@ -928,14 +983,11 @@ def getAdditionalLibPaths():
 def getAdditionalIncludePaths():
     return getFromConfigDict("additionalIncludePaths", []).copy()
 
-def getNvccAdditionalOptions():
-    return getFromConfigDict("NvccAdditionalOptions", []).copy()
-
 #==============================================================================
 # Retourne les arguments pour le compilateur C (utilise aussi pour Cpp)
 #==============================================================================
 def getCArgs():
-    Cppcompiler = getCppCompiler()
+    Cppcompiler = getCompiler("Cpp")
     if Cppcompiler is None: return []
     useOMP = getFromConfigDict("useOMP", True)
     useStatic = getFromConfigDict("useStatic", False)
@@ -1062,7 +1114,7 @@ def getCArgs():
 # Options pour le compilateur C++
 def getCppArgs():
     opt = getCArgs()
-    Cppcompiler = getCppCompiler()
+    Cppcompiler = getCompiler("Cpp")
     if Cppcompiler == "icl.exe": opt += ["/std=c++11"]
     else: opt += ["-std=c++11"]
     return opt
@@ -1080,7 +1132,7 @@ def getCudaArgs():
 # Retourne les arguments pour le compilateur Fortran
 #==============================================================================
 def getForArgs():
-    f77compiler = getf77Compiler()
+    f77compiler = getCompiler("f77")
     useOMP = getFromConfigDict("useOMP", True)
     useStatic = getFromConfigDict("useStatic", False)
     simdOptions = getSimdOptions()
@@ -1203,7 +1255,7 @@ def getForArgs():
 # Retourne les arguments pour le linker
 #==============================================================================
 def getLinkArgs():
-    Cppcompiler = getCppCompiler()
+    Cppcompiler = getCompiler("Cpp")
     useOMP = getFromConfigDict("useOMP", True)
     useStatic = getFromConfigDict("useStatic", False)
     useCuda = getFromConfigDict("useCuda", False)
@@ -1986,7 +2038,7 @@ def checkParadigma():
 # option de compile, nom de la librarie)
 #=============================================================================
 def checkBlas():
-    Cppcompiler = getCppCompiler()
+    Cppcompiler = getCompiler("Cpp")
     additionalLibPaths = getAdditionalLibPaths()
     additionalIncludePaths = getAdditionalIncludePaths()
 
@@ -2037,7 +2089,7 @@ def checkBlas():
 # option de compile, nom de la librarie)
 #=============================================================================
 def checkLapack():
-    Cppcompiler = getCppCompiler()
+    Cppcompiler = getCompiler("Cpp")
     additionalLibPaths = getAdditionalLibPaths()
     additionalIncludePaths = getAdditionalIncludePaths()
 
@@ -2112,7 +2164,7 @@ def cythonize(src):
 def checkFortranLibs():
     additionalLibs = getAdditionalLibs()
     additionalLibPaths = getAdditionalLibPaths()
-    f77compiler = getf77Compiler()
+    f77compiler = getCompiler("f77")
     useOMP = getFromConfigDict("useOMP", True)
 
     ret = True; libs = []; paths = []
@@ -2241,7 +2293,7 @@ def checkCppLibs():
     from setuptools._distutils import sysconfig
     additionalLibs = getAdditionalLibs()
     additionalLibPaths = getAdditionalLibPaths()
-    Cppcompiler = getCppCompiler()
+    Cppcompiler = getCompiler("Cpp")
     useOMP = getFromConfigDict("useOMP", True)
 
     ret = True; libs = []; paths = []
@@ -2832,13 +2884,151 @@ def findAllDeps(filename, deps={}, cache=None):
     cache[filename] = allIncludes
     return sorted(allIncludes) # sorting is important, recompiles all otherwise
 
-# Ajoute les dependances au Fortran builder
+# Add dependencies to Fortran builder
 def envFortranWithDeps(env, filename, deps={}):
     if filename.endswith('90'): target = filename
     else: target = env.FPROC(target=filename)
     includes = findAllDeps(filename, deps=deps)
     for inc in includes: env.Depends(target, env.File(inc))
     return env.Fortran(target=target)
+
+# Read source files listed in JSON dict(s)
+def readSourceFiles(*filenames):
+    def mergeDicts__(default, override):
+        result = deepcopy(default)
+        for key, value in override.items():
+            if isinstance(value, dict) and isinstance(result.get(key), dict):
+                result[key] = mergeDicts__(result[key], value)
+            else:
+                result[key] = deepcopy(value)
+        return result
+
+    srcs = {}
+    for filename in filenames:
+        with open(filename, "r", encoding="utf-8") as f:
+            srcs = mergeDicts__(srcs, json.load(f))
+    return srcs
+
+# Get source files for a language and return either
+#   - a list or a list of lists (grouped=True)
+#   - a dict containing lists or lists of lists (grouped=False)
+# Source files are filtered using a condition. If it is not met, search *_stub
+def getSourceFiles(srcsDict, language="cpp", chunkSize=None, maxChunks=None,
+                   grouped=True):
+    if language not in ("cpp", "f77", "f90", "pyx"):
+        raise ValueError("Source files can either be 'cpp', 'f77/f90' or 'pyx.")
+    if language not in srcsDict:
+        return [] if grouped else {"base": []}
+
+    def _addSrcs__(srcs, key, language, condition):
+        if condition:
+            if grouped:
+                srcs += srcsDict[language][key]
+            else:
+                srcs[key] = srcsDict[language][key]
+        else:
+            if grouped:
+                srcs += srcsDict[language].get(key + "_stub", [])
+            else:
+                srcs[key] = srcsDict[language].get(key + "_stub", [])
+        return None
+    
+    conditionalKeys = [
+        k.replace("_stub", "") for k in srcsDict[language].keys()
+        if k not in ("base", "adolc")
+    ]
+    if grouped:
+        srcs = srcsDict[language].get("base", [])
+    else:
+        srcs = {"base": srcsDict[language].get("base", [])}
+    for key in list(dict.fromkeys(conditionalKeys)):
+        if key == "shaders":
+            if grouped:
+                print("Warning: shaders directory not added to source files.")
+                continue
+            glSrcs = getShadersSourceFiles("OpenGL")
+            mesaSrcs = getShadersSourceFiles("OSMesa")
+            # if GL and OSMESA use the same SHADERS version,
+            # compile the sources once in the same lib
+            # otherwise, use two separated libs
+            if getShadersVersion("OpenGL") == getShadersVersion("OSMesa"):
+                srcs["base"] += glSrcs + mesaSrcs
+            else:
+                srcs["opengl"] += glSrcs
+                srcs["osmesa"] += mesaSrcs
+        else:
+            if key == "mpi":
+                condition = checkMpi()[0]
+            elif key == "mpi4py":
+                condition = checkMpi()[0] and checkMpi4py()[0]
+            elif key == "hdf":
+                condition = checkHdf()[0]
+            elif key == "netcdf":
+                condition = checkNetcdf()[0]
+            elif key == "mpeg":
+                condition = getFromConfigDict(key.upper(), False) and checkMpeg()[0]
+            elif key == "opengl":
+                condition = True  # checkGL()[0]
+            elif key == "osmesa":
+                condition = checkOSMesa()[0]
+            elif key == "ptscotch":
+                condition = getFromConfigDict("SCOTCH", False)
+            else:
+                condition = getFromConfigDict(key.upper(), False)
+            _addSrcs__(srcs, key, language, condition)
+
+    if grouped and isinstance(chunkSize, int):
+        nfiles = len(srcs)
+        if isinstance(maxChunks, int):
+            n = chunkSize*(maxChunks - 1)
+            chunks = [
+                srcs[i:i+chunkSize]
+                for i in range(0, min(nfiles, n), chunkSize)
+            ]
+            if nfiles > n: chunks.append(srcs[n:])
+        else:
+            chunks = [srcs[i:i+chunkSize] for i in range(0, nfiles, chunkSize)]
+        srcs = chunks
+    return srcs
+
+def getShadersVersion(backend):
+    if backend.upper() in ("OPENGL", "OSMESA"):
+        version = getFromConfigDict(f"SHADERS_{backend.upper()}_VER")
+    else:
+        raise ValueError('Info: unknown graphics backend: %s.' % backend)
+    mySystem = getSystem()
+    if mySystem[0] == 'Darwin':
+        version = 120
+        print("Info: Apple environment detected. Reverting to legacy shaders "
+                f"for {backend}: version {version}.")
+    return version
+
+def getShadersDir(backend):
+    version = getShadersVersion(backend)
+    if version == 400: return 'CPlot/Shaders'
+    elif version == 150: return 'CPlot/Shaders150'
+    elif version == 120: return 'CPlot/Shaders120'
+    raise ValueError('Info: unknown SHADERS version: %s.' % version)
+
+def getShadersSourceFiles(backend):
+    srcs = []
+    shadersDir = getShadersDir(backend)
+    if getShadersVersion(backend) == 400:
+        srcs += [
+            os.path.join(shadersDir, 'TesselationShaderManager.cpp'),
+            os.path.join(shadersDir, 'TesselationControlShader.cpp'),
+            os.path.join(shadersDir, 'TesselationEvaluationShader.cpp')
+        ]
+    srcs += [
+        os.path.join(shadersDir, 'triggerShader.cpp'),
+        os.path.join(shadersDir, 'FragmentShader.cpp'),
+        os.path.join(shadersDir, 'VertexShader.cpp'),
+        os.path.join(shadersDir, 'GeomShader.cpp'),
+        os.path.join(shadersDir, 'ShaderObject.cpp'),
+        os.path.join(shadersDir, 'Shader.cpp'),
+        os.path.join(shadersDir, 'ShaderManager.cpp')
+    ]
+    return srcs
 
 # Cree les noms des fichiers
 def createFortranFiles(env, srcs, deps={}):
@@ -2851,6 +3041,17 @@ def createFortranFiles(env, srcs, deps={}):
     except: pass
     ppf = []
     for f in for_srcs:
+        ofile = envFortranWithDeps(env=env, filename=f, deps=deps)
+        ppf.append(ofile[0])
+    return ppf
+
+def createFortranFilesNew(env, srcsDict, deps={}):
+    srcs = []
+    for language in ("f77", "f90"):
+        if language in srcsDict:
+            srcs += getSourceFiles(srcsDict, language=language)
+    ppf = []
+    for f in srcs:
         ofile = envFortranWithDeps(env=env, filename=f, deps=deps)
         ppf.append(ofile[0])
     return ppf
@@ -3016,6 +3217,15 @@ def createCythonScanner(env):
 # Cree les targets des fichiers CPP
 def createCythonFiles(env, srcs):
     cythonCpp = env.GenerateCython(srcs.pyx_srcs)
+    deps = []
+    for i in cythonCpp:
+        base = os.path.dirname(str(i))
+        deps += env.Install('../../'+base, i)
+    return deps
+
+def createCythonFilesNew(env, srcsDict):
+    srcs = getSourceFiles(srcsDict, language="pyx")
+    cythonCpp = env.GenerateCython(srcs)
     deps = []
     for i in cythonCpp:
         base = os.path.dirname(str(i))

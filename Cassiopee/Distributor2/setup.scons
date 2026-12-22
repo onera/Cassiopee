@@ -38,8 +38,10 @@ env = Dist.createSConsEnvironment(
 
 #==============================================================================
 
-import srcs
-myMod = env.StaticLibrary('distributor2', srcs.cpp_srcs)
+srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "Distributor2", "srcs.json")
+srcs = Dist.readSourceFiles(srcfile)
+cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
+myMod = env.StaticLibrary('distributor2', cpp_srcs)
 modDir = 'build/'+prod
 dp1 = env.Install(modDir, myMod)
 env.Alias(target="install", source=[dp1])

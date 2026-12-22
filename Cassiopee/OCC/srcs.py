@@ -1,29 +1,5 @@
 GORDON = True
 
-import os, glob
-
-exceptions = ['../../OCC/occ_src/TKXSBase/stepread.c',
-              '../../OCC/occ_src/TKXSBase/step.tab.c',
-              '../../OCC/occ_src/TKXSBase/lex.step.c']
-def getFiles(module):
-    if os.path.exists('../../OCC/occ_src/%s/PACKAGES'%module):
-        f = open('../../OCC/occ_src/%s/PACKAGES'%module, 'r')
-        lines = f.readlines()
-        f.close()
-        dirs = []
-        for l in lines:
-            l = l[:-1]
-            dirs.append('../../OCC/occ_src/%s'%l)
-    else: dirs = ['../../OCC/occ_src/%s'%module]
-    files = []
-    for d in dirs:
-        files += glob.glob(d+'/*.cxx')
-        files += glob.glob(d+'/*.c')
-    srcs = []
-    for f in files:
-        if f not in exceptions: srcs.append(f.replace('../../',''))
-    return srcs
-
 srcs = ['OCC/import_OCC_CAD_wrapper.cpp',
         'OCC/CADviaOCC.cpp',
         'OCC/OCCSurface.cpp',

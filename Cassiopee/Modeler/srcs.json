@@ -1,0 +1,7 @@
+{
+  "cpp": {
+    "base": [
+      "Modeler/CPACS/exportCAD_stub.cpp"
+    ]
+  }
+}
