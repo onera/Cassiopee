@@ -48,10 +48,4 @@ srcs = Dist.readSourceFiles(srcfile)
 cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
 env = Dist.createFortranBuilder(env, [kcoreIncDir])
 ppf = Dist.createFortranFilesNew(env, srcs)
-
-#==============================================================================
-
-myMod = env.StaticLibrary('transform', source=cpp_srcs+ppf)
-modDir = 'build/'+prod
-dp1 = env.Install(modDir, myMod)
-env.Alias(target="install", source=[dp1])
+Dist._copyBuiltFiles(env, "Transform", 'build/'+prod, cpp_srcs+ppf)

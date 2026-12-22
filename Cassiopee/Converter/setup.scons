@@ -111,7 +111,4 @@ files = [
 ]
 Dist._disableVectorizationForFiles(env, cpp_srcs, files)
 
-myMod = env.StaticLibrary('converter', cpp_srcs+ppf)
-modDir = 'build/'+prod
-dp1 = env.Install(modDir, myMod)
-env.Alias(target="install", source=[dp1])
+Dist._copyBuiltFiles(env, "Converter", 'build/'+prod, cpp_srcs+ppf)

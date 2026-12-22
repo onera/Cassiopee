@@ -3237,6 +3237,14 @@ def copyBuiltFiles(env, staticLib, moduleName, installPath):
     dp2 = env.Install(modDir, glob.glob('{}/*.py'.format(moduleName)))
     env.Alias(target="install", source=[dp1, dp2])
 
+def _copyBuiltFiles(env, moduleName, installPath, builtFiles):
+    # Copy built files to the install folder
+    staticLib = env.StaticLibrary(moduleName.lower(), builtFiles)
+    modDir = os.path.join(installPath, moduleName)
+    dp1 = env.Install(modDir, staticLib)
+    env.Alias(target="install", source=[dp1])
+    return None
+
 def copyModuleLibrary(modname):
     """
     Copie de libmodname pour etre accessible par les autres modules

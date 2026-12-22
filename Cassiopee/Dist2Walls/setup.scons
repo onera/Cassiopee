@@ -42,7 +42,4 @@ env = Dist.createSConsEnvironment(
 srcfile = os.path.join(os.getenv("CASSIOPEE"), "Cassiopee", "Dist2Walls", "srcs.json")
 srcs = Dist.readSourceFiles(srcfile)
 cpp_srcs = Dist.getSourceFiles(srcs, language="cpp")
-myMod = env.StaticLibrary('dist2walls', cpp_srcs)
-modDir = 'build/'+prod
-dp1 = env.Install(modDir, myMod)
-env.Alias(target="install", source=[dp1])
+Dist._copyBuiltFiles(env, "Dist2Walls", 'build/'+prod, cpp_srcs)
