@@ -19,6 +19,7 @@ Its modular API provides building blocks for geometry processing, mesh generatio
 
 **Explore the documentation, run an example, ask for help, or install Cassiopee using the links below.**
 
+- [Installation](https://github.com/onera/Cassiopee#installation)
 - [Documentation](https://onera.github.io/Cassiopee/latest/)
 - [Tutorials](https://github.com/onera/Cassiopee/blob/dev/docs/Tutorials/Tutorials.md) (work in progress)
 - [Release notes](https://onera.github.io/Cassiopee/latest/ReleaseNotes.html)
