@@ -22,7 +22,7 @@ Tested on ubuntu 24.04.
 
 <br>
 
-## Install dependencies
+## Installation dependencies
 
 ### Native dependencies
 
@@ -52,17 +52,17 @@ sudo apt install -y \
 
 ### Need more apt-get commands?
 
-Find package from keyword:
+Find a package from a keyword:
 ```sh
 apt-cache search <keyword>
 ```
 
-Install package:
+Install a package:
 ```sh
 sudo apt-get install <package>
 ```
 
-Remove package:
+Remove a package:
 ```sh
 sudo apt-get remove <package>
 ```
@@ -72,6 +72,10 @@ sudo apt-get remove <package>
 ## Installation from source
 
 ### System-installation from source
+
+First review the [installation dependencies](#installation-dependencies).
+
+Then install the required packages and build Cassiopee:
 
 ```sh
 sudo apt-get install -y \
@@ -89,7 +93,7 @@ source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
 cd $CASSIOPEE && ./install
 ```
 
-Using Cassiopee
+To configure your shell to use the system installation of Cassiopee:
 ```sh
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu
@@ -101,6 +105,10 @@ See also: [GitHub Actions workflow that tests this install](/.github/workflows/t
 <br>
 
 ### Installation from source using `venv`
+
+First review the [installation dependencies](#installation-dependencies).
+
+Then install the required packages and build Cassiopee:
 
 ```sh
 mkdir -p $HOME/.virtualenvs
@@ -121,7 +129,7 @@ cd $CASSIOPEE && ./install
 deactivate
 ```
 
-Using the Cassiopee `venv` environment
+To activate the Cassiopee `venv` environment for subsequent use:
 ```sh
 source $HOME/.virtualenvs/cassiopee/bin/activate
 ```
@@ -131,6 +139,10 @@ See also: [GitHub Actions workflow that tests this install](/.github/workflows/t
 <br>
 
 ### Installation from source using `pyenv`
+
+First review the [installation dependencies](#installation-dependencies).
+
+Then install the required packages and build Cassiopee:
 
 ```sh
 sudo apt update
@@ -165,7 +177,7 @@ cd $CASSIOPEE && ./install
 pyenv deactivate
 ```
 
-Using the Cassiopee `pyenv` environment
+To activate the Cassiopee `pyenv` environment for subsequent use:
 ```sh
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
@@ -178,6 +190,10 @@ See also: [GitHub Actions workflow that tests this install](/.github/workflows/t
 <br>
 
 ### Installation from source using `conda`
+
+First review the [installation dependencies](#installation-dependencies).
+
+Then install the required packages and build Cassiopee:
 
 ```sh
 eval "$(conda shell.bash hook)"
@@ -201,7 +217,7 @@ cd $CASSIOPEE && ./install
 conda deactivate
 ```
 
-Using the Cassiopee `conda` environment
+To activate the Cassiopee `conda` environment for subsequent use:
 ```sh
 eval "$(conda shell.bash hook)"
 conda activate cassiopee
@@ -212,6 +228,10 @@ See also: [GitHub Actions workflow that tests this install](/.github/workflows/t
 <br>
 
 ### Installation from source using `mamba`
+
+First review the [installation dependencies](#installation-dependencies).
+
+Then install the required packages and build Cassiopee:
 
 ```sh
 eval "$(mamba shell hook --shell bash)"
@@ -235,7 +255,7 @@ cd $CASSIOPEE && ./install
 mamba deactivate
 ```
 
-Using the Cassiopee `mamba` environment
+To activate the Cassiopee `mamba` environment for subsequent use:
 ```sh
 eval "$(mamba shell hook --shell bash)"
 mamba activate cassiopee
@@ -254,10 +274,14 @@ See also: [GitHub Actions workflow that tests this install](/.github/workflows/t
 
 ### System-installation from binaries
 
+First review the [installation dependencies](#installation-dependencies).
+
+Then install the required system packages and Cassiopee:
+
 ```sh
 sudo apt-get install -y \
-  pip \
   scons \
+  python3-pip \
   python3-dev \
   python3-distutils-extra \
   python3-numpy \
@@ -271,6 +295,10 @@ python3 -m pip install cassiopee  # int32, append -i8 for int64
 
 ### Installation from binaries using `venv`
 
+First review the [installation dependencies](#installation-dependencies).
+
+Then install the required system packages and Cassiopee:
+
 ```sh
 mkdir -p $HOME/.virtualenvs
 python3 -m venv $HOME/.virtualenvs/cassiopee
@@ -279,7 +307,7 @@ python3 -m pip install cassiopee  # int32, append -i8 for int64
 deactivate
 ```
 
-Using the Cassiopee `venv` environment
+To activate the Cassiopee `venv` environment for subsequent use:
 ```sh
 source $HOME/.virtualenvs/cassiopee/bin/activate
 ```
@@ -287,6 +315,10 @@ source $HOME/.virtualenvs/cassiopee/bin/activate
 <br>
 
 ### Installation from binaries using `pyenv`
+
+First review the [installation dependencies](#installation-dependencies).
+
+Then install the required system packages and Cassiopee:
 
 ```sh
 sudo apt update
@@ -310,7 +342,7 @@ python3 -m pip install cassiopee  # int32, append -i8 for int64
 pyenv deactivate
 ```
 
-Using the Cassiopee `pyenv` environment
+To activate the Cassiopee `pyenv` environment for subsequent use:
 ```sh
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
@@ -321,6 +353,10 @@ pyenv activate cassiopee-3.12.16
 <br>
 
 ### Installation from binaries using `conda`
+
+First review the [installation dependencies](#installation-dependencies).
+
+Then install the required system packages and Cassiopee:
 
 ```sh
 eval "$(conda shell.bash hook)"
@@ -340,7 +376,7 @@ python3 -m pip install cassiopee  # int32, append -i8 for int64
 conda deactivate
 ```
 
-Using the Cassiopee `conda` environment
+To activate the Cassiopee `conda` environment for subsequent use:
 ```sh
 eval "$(conda shell.bash hook)"
 conda activate cassiopee
@@ -349,6 +385,10 @@ conda activate cassiopee
 <br>
 
 ### Installation from binaries using `mamba`
+
+First review the [installation dependencies](#installation-dependencies).
+
+Then install the required system packages and Cassiopee:
 
 ```sh
 eval "$(mamba shell hook --shell bash)"
@@ -368,7 +408,7 @@ python3 -m pip install cassiopee  # int32, append -i8 for int64
 mamba deactivate
 ```
 
-Using the Cassiopee `mamba` environment
+To activate the Cassiopee `mamba` environment for subsequent use:
 ```sh
 eval "$(mamba shell hook --shell bash)"
 mamba activate cassiopee
