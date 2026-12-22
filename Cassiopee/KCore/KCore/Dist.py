@@ -445,8 +445,10 @@ def getPyprojectLicenseOptions():
 def getEggModuleDirName(moduleName, version):
     import platform
     pversion = sys.version_info
-    #mod = __import__(moduleName)
-    fullName = moduleName+'-'+version+'-py%d.%d'%(pversion[0],pversion[1])+'-'+platform.system().lower()+'-'+platform.processor()+'.egg'
+    fullName = (
+        f"{moduleName}-{version}-py{pversion[0]}.{pversion[1]}-"
+        f"{platform.system().lower()}-{platform.processor()}.egg"
+    )
     return fullName
 
 #==============================================================================
@@ -467,7 +469,7 @@ def writeEnvs(installPath, libPath):
     try:
         import multiprocessing
         mt = multiprocessing.cpu_count()
-    except: mt = 1
+    except ImportError: mt = 1
 
     # sh ou bash
     # usage: source $CASSIOPEE/Dist/bin/$ELSAPROD/env_Cassiopee.sh
@@ -558,57 +560,29 @@ def writeEnvs(installPath, libPath):
 def writeSetupCfg():
     Cppcompiler = getCompiler("Cpp")
     mySystem = getSystem()
-
     # Windows + mingw
-    if mySystem[0] == 'mingw' and mySystem[1] == '32':
-        p = open("./setup.cfg", 'w')
-        p.write('[build_ext]\ncompiler=mingw32\n')
-        p.close(); return
-    if mySystem[0] == 'mingw' and mySystem[1] == '64':
-        p = open("./setup.cfg", 'w')
-        p.write('[build_ext]\ncompiler=mingw32\n')
-        p.close(); return
-
-    # Unix
-    if Cppcompiler is None or Cppcompiler == "":
-        a = os.access("./setup.cfg", os.F_OK)
-        if a: os.remove("./setup.cfg")
-    elif Cppcompiler == 'icc' or Cppcompiler == 'icpc':
-        p = open("./setup.cfg", 'w')
-        p.write('[build_ext]\ncompiler=unix\n')
-        p.close()
-    elif Cppcompiler == 'icx' or Cppcompiler == 'icpx':
-        p = open("./setup.cfg", 'w')
-        p.write('[build_ext]\ncompiler=unix\n')
-        p.close()
-    elif Cppcompiler == 'gcc' or Cppcompiler == 'g++':
-        p = open("./setup.cfg", 'w')
-        p.write('[build_ext]\ncompiler=unix\n')
-        p.close()
-    elif Cppcompiler == 'pgcc' or Cppcompiler == 'pgc++':
-        p = open("./setup.cfg", 'w')
-        p.write('[build_ext]\ncompiler=unix\n')
-        p.close()
-    elif Cppcompiler == 'nvc' or Cppcompiler == 'nvc++':
-        p = open("./setup.cfg", 'w')
-        p.write('[build_ext]\ncompiler=unix\n')
-        p.close()
-    elif Cppcompiler == 'craycc' or Cppcompiler == 'craycxx':
-        p = open("./setup.cfg", 'w')
-        p.write('[build_ext]\ncompiler=unix\n')
-        p.close()
-    elif Cppcompiler == 'cc' or Cppcompiler == 'cc':
-        p = open("./setup.cfg", 'w')
-        p.write('[build_ext]\ncompiler=unix\n')
-        p.close()
-    elif Cppcompiler == 'clang' or Cppcompiler == 'clang++':
-        p = open("./setup.cfg", 'w')
-        p.write('[build_ext]\ncompiler=unix\n')
-        p.close()
+    isMingw = mySystem[0] == 'mingw' and mySystem[1] in ('32', '64')
+    if isMingw:
+        compiler = 'mingw32'
+    elif Cppcompiler is None or Cppcompiler == "":
+        compiler = None
+    elif Cppcompiler in (
+        'icc', 'icpc', 'icx', 'icpx',
+        'gcc', 'g++', 'pgcc', 'pgc++',
+        'nvc', 'nvc++', 'craycc', 'craycxx',
+        'cc', 'clang', 'clang++'
+    ):
+        compiler = 'unix'
     else:
-        p = open("./setup.cfg", 'w')
-        p.write('[build_ext]\ncompiler=%s\n'%Cppcompiler)
-        p.close()
+        compiler = Cppcompiler
+
+    if compiler is None:
+        if os.path.exists("./setup.cfg"):
+            os.remove("./setup.cfg")
+    else:
+        with open("./setup.cfg", 'w') as p:
+            p.write('[build_ext]\ncompiler=%s\n' % compiler)
+    return None
 
 #==============================================================================
 # Retourne le compilo c, c++ et ses options tels que definis dans distutils
@@ -617,7 +591,6 @@ def writeSetupCfg():
 def getDistUtilsCompilers():
     from setuptools._distutils import sysconfig
     Cppcompiler = getCompiler("Cpp")
-
     vars = sysconfig.get_config_vars('CC', 'CXX', 'OPT',
                                      'BASECFLAGS', 'CCSHARED',
                                      'LDSHARED', 'SO')
@@ -795,12 +768,7 @@ def getSimdOptions():
 
 # Retourne True si opt est une option Simd
 def isSimd(opt):
-    if opt[0:7] == '-xCORE-': return True
-    if opt[0:7] == '-axCORE': return True
-    if opt[0:6] == '-xMIC-' : return True
-    if opt[0:6] == '-xHost' : return True
-    if opt[0:5] == '-mavx'  : return True
-    return False
+    return opt.startswith(('-xCORE-', '-axCORE', '-xMIC-', '-xHost', '-mavx'))
 
 #=============================================================================
 # Retourne le nbre de socket du noeud
@@ -809,7 +777,7 @@ def isSimd(opt):
 def getNbSocket():
     opts = getCppArgs()
     for i in opts:
-        if i[0:11] == '-DNB_SOCKET':
+        if i.startswith("-DNB_SOCKET"):
             val = int(i[12:]); return val
     return 1
 
@@ -820,7 +788,7 @@ def getNbSocket():
 def getCorePerSocket():
     opts = getCppArgs()
     for i in opts:
-        if i[0:15] == '-DCORE_PER_SOCK':
+        if i.startswith("-DCORE_PER_SOCK"):
             val = int(i[16:]); return val
     return 1
 
@@ -1894,7 +1862,7 @@ def checkMpi4py(installPath=None):
     additionalIncludePaths = getAdditionalIncludePaths()
     additionalLibPaths = getAdditionalLibPaths()
     try: import mpi4py
-    except:
+    except ImportError:
         print('Info: mpi4py or mpi4py.MPI.h was not found on your system. No Mpi support.')
         return (False, '', '')
 
@@ -1983,10 +1951,8 @@ def checkCuda():
 # Retourne: (True/False, chemin des includes, chemin de la librairie)
 #=============================================================================
 def checkPyParadigma():
-    additionalIncludePaths = getAdditionalIncludePaths()
-    additionalLibPaths = getAdditionalLibPaths()
     try: import XCore.Pypdm
-    except:
+    except ImportError:
         print('Info: python module for paradigma was not found on your system.')
         return (False, '', '')
 
@@ -2124,8 +2090,8 @@ def checkCython():
         try:
             import Cython
             cythonVersion = Cython.__version__
-        except: cythonVersion = True
-    except: cythonVersion = False
+        except ImportError: cythonVersion = True
+    except ImportError: cythonVersion = False
     if cythonVersion != False:
         print('Info: found Cython version '+cythonVersion)
     return cythonVersion
@@ -3034,7 +3000,7 @@ def createFortranFilesNew(env, srcsDict, deps={}):
     return ppf
 
 # Disable vectorization for a given list of files or pattern in the cpp sources.
-# If files is None, disable for all files
+# cppSrcs is modified in place. If files is None, disable for all files
 def _disableVectorizationForFiles(env, cppSrcs, files=None):
     cppOpts = getCppArgs()
     flags = "".join(i + " " for i in cppOpts if not isSimd(i))
