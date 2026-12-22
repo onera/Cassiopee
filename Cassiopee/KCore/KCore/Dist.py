@@ -2927,10 +2927,10 @@ def getSourceFiles(srcsDict, language="cpp", chunkSize=None, maxChunks=None,
         "mpi4py": lambda: checkMpi()[0] and checkMpi4py()[0],
         "hdf": lambda: checkHdf()[0],
         "netcdf": lambda: checkNetcdf()[0],
-        "mpeg": lambda: getFromConfigDict("MPEG", False) and checkMpeg()[0],
+        "mpeg": lambda: getFromConfigDict("MPEG") and checkMpeg()[0],
         "opengl": lambda: True,  # checkGL()[0]
         "osmesa": lambda: checkOSMesa()[0],
-        "ptscotch": lambda: getFromConfigDict("SCOTCH", False),
+        "ptscotch": lambda: getFromConfigDict("SCOTCH"),
     }
 
     for key in list(dict.fromkeys(conditionalKeys)):
