@@ -79,8 +79,8 @@ void Data::triggerShader(Zone& z, int material, float scale, float* color)
        glActiveTexture(GL_TEXTURE1);
        glBindTexture(GL_TEXTURE_3D, _texNoise);
        if (_shaders.currentShader() != shader) _shaders.activate(shader);
-       _shaders[shader]->setUniform("Scale", (float)0.3*scale*z.shaderParam2);
-       _shaders[shader]->setUniform("bump", (float)(20.*(z.shaderParam2)+10.));
+       _shaders[shader]->setUniform("Scale", (float)20.*scale*z.shaderParam2);
+       _shaders[shader]->setUniform("bump", (float)(30.*(z.shaderParam2)+10.));
        _shaders[shader]->setUniform("Noise", (int)1);
        _shaders[shader]->setUniform("intensity", (float)(3.*z.shaderParam1+0.5), (float)(3.*z.shaderParam1+0.5), (float)(3.*z.shaderParam1+0.5));
        _shaders[shader]->setUniform("shadow", (int)ptrState->shadow);

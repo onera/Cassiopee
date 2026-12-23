@@ -20,7 +20,7 @@ To install shaders, use @Cassiopee/CPlot/install.
 The test is @Cassiopee/CPlot/test/displayPost.py.
 After executing the test, wait for user feedback.
 
-## heavy dev
+## 1.4 replace DL by VBO
 
 Read @tools/agents/AGENTS_code.md for generic instructions.
 In CPlot code (@Cassiopee/CPlot/CPlot), replace

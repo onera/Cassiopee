@@ -33,57 +33,43 @@ void main(void)
   vec3 specular = 0.7 * vec3(gl_LightSource[0].specular); // 0.6
   float exponent = 0.4 * gl_FrontMaterial.shininess; // 0.5
 
-  vec3 n = normalize(normal);
+  vec3 n = length(normal) > 1.e-6 ? normalize(normal) : vec3(0., 0., 1.);
   vec3 t = normalize(tangent);
-  
-  if (bump > 0.) // bump map, modifie tangent
-  {  
-    // granite noise
-    /*
-    vec4  noisevec = texture3D(Noise, MCposition);
-    float val = min(1.0, noisevec[3] * 18.0);
-    noisevec = texture3D(Noise, MCposition+vec3(0.001,0.,0.));
-    float nx = min(1.0, noisevec[3] * 18.0) - val;
-    noisevec = texture3D(Noise, MCposition+vec3(0.,0.001,0.));
-    float ny = min(1.0, noisevec[3] * 18.0) - val;
-    noisevec = texture3D(Noise, MCposition+vec3(0.,0.,0.001));
-    float nz = min(1.0, noisevec[3] * 18.0) - val;
-    */
 
-    // cloud noise
-    vec4  noisevec = texture3D(Noise, MCposition);
-    float val = (noisevec[0] + noisevec[1] + noisevec[2]+ noisevec[3])*1.7;
-    val = abs(2.0 * val - 1.0);
-    noisevec = texture3D(Noise, MCposition+vec3(0.001,0.,0.));
-    float val2 = (noisevec[0] + noisevec[1] + noisevec[2] + noisevec[3])*1.7;
-    val2 = abs(2.0 * val2 - 1.0);
-    float nx = val2 - val;
-    noisevec = texture3D(Noise, MCposition+vec3(0.,0.001,0.));
-    val2 = (noisevec[0] + noisevec[1] + noisevec[2] + noisevec[3])*1.7;
-    val2 = abs(2.0 * val2 - 1.0);
-    float ny = val2 - val;
-    noisevec = texture3D(Noise, MCposition+vec3(0.,0.,0.001));
-    val2 = (noisevec[0] + noisevec[1] + noisevec[2] + noisevec[3])*1.7;
-    val2 = abs(2.0 * val2 - 1.0);
-    float nz = val2 - val;
+  if (bump > 0.) // brushed metal: fine streaks along the tangent direction
+  {
+    // Tangent frame: t (along the strands), b (across the strands), n (normal)
+    vec3 b = cross(n, t);
+    float bl = length(b);
+    if (bl > 1.e-6)
+    {
+      b = b / bl;
+      // Position in the tangent frame. The noise is stretched along the
+      // tangent (low frequency) and compressed across it (high frequency),
+      // which produces fine streaks parallel to the brush direction.
+      vec3 p = v2f_out.mv_position.xyz;
+      float u = dot(p, t); // along the strands
+      float v = dot(p, b); // across the strands
+      // Two noise samples at different scales/offsets: the first gives the
+      // main streaks, the second breaks their regularity.
+      vec4 nv1 = texture3D(Noise, vec3(u * 1.0, v * 10.0, 0.0));
+      vec4 nv2 = texture3D(Noise, vec3(u * 1.0 + 0.5, v * 10.0 + 0.5, 0.5));
+      float streak = nv1.r * 1.5 + nv2.g * 1.5 + nv1.a * 4.0; // ~[0,1.4]
+      streak = clamp(streak, 0.0, 1.0);
 
-    // Theoriquement juste 
-    //vec3 bumpN = n + bump * 0.5 * gl_NormalMatrix * vec3(nx, ny ,nz);
-    //bumpN = normalize(bumpN);
-    //t = t-dot(bumpN,t)*bumpN;
-    //t = normalize(t);
-
-    // joli
-    vec3 bumpN = bump * 1.5 * gl_NormalMatrix * vec3(nx, ny ,nz);
-    t = t-dot(bumpN,t)*bumpN;
-    t = normalize(t);
+      // Perturb the tangent within the tangent plane (along the bitangent).
+      // This slightly rotates the brush direction and makes the anisotropic
+      // highlight wobble, producing the brushed streaks.
+      float strength = 0.01 * bump; // bump = 30 -> 0.3
+      t = normalize(t + (streak - 0.5) * strength * b);
+    }
   }
 
   vec3 l = normalize(light);
   vec3 e = normalize(eye);
   float dl = dot(t, l);
   float de = dot(t, e);
-  float dr = sqrt(1.0 - dl*dl);
+  float dr = sqrt(max(0.0, 1.0 - dl*dl));
 
   //vec3 colorl = vec3(color.r, color.g, color.b)*0.25;
   //vec3 col = ambient + intensity * diffuse * max(0.0, dr) + specular * intensity * pow(max(dr*sqrt(1.0 - de*de)-dl*de,0.), exponent);

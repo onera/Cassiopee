@@ -26,24 +26,26 @@ void main(void)
 {
   //MCposition = vec3(gl_Vertex) * Scale;
   v2f_out.vdata1 = gl_Vertex * Scale;
-  vec3 t = vec3(1.,0.1,.1);
-  t = normalize(t);
+  // Brush direction in model space, transformed to view space
+  vec3 t = normalize(gl_NormalMatrix * vec3(0.,1.,0.));
   v2f_out.view_normal = vec4(gl_NormalMatrix * gl_Normal,0.);
-  v2f_out.nrm_view_normal = normalize(v2f_out.view_normal);
 
-  //vec3 t = vec3(normal.z,normal.z,-normal.x-normal.y);
-  //t = normalize(t);
+  // Normalize the view normal, guarding against degenerate (zero) normals
+  // that occur at collapsed mesh points (e.g. sphere poles).
+  vec3 vn = v2f_out.view_normal.xyz;
+  float vn2 = dot(vn, vn);
+  vec3 n = vn2 > 1.e-12 ? vn * inversesqrt(vn2) : vec3(0., 0., 1.);
+  v2f_out.nrm_view_normal = vec4(n, 0.);
 
   // tangent = t - dot(t,normal)*normal; // strand dir
-  // tangent = normalize(tangent);
-  v2f_out.vdata2 = normalize(vec4(t - dot(t,v2f_out.view_normal.xyz)*v2f_out.view_normal.xyz, 0.));
-
-  //if (dot(tangent, tangent) < 1.e-12)
-  //{
-  //  t = vec3(0,1.,0.);
-  //  tangent = t - dot(t,normal)*normal;
-  //}   
-  //bitangent = normalize(cross(tangent, normal));
+  vec3 tangent = t - dot(t, n) * n;
+  if (dot(tangent, tangent) < 1.e-12)
+  {
+    // brush direction parallel to the normal: use another direction
+    vec3 t2 = normalize(gl_NormalMatrix * vec3(0.,0.,1.));
+    tangent = t2 - dot(t2, n) * n;
+  }
+  v2f_out.vdata2 = normalize(vec4(tangent, 0.));
 
   v2f_out.mv_position = gl_ModelViewMatrix * gl_Vertex;
   v2f_out.vdata3 = gl_LightSource[0].position - v2f_out.mv_position;

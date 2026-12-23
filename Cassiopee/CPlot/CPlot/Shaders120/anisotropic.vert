@@ -15,21 +15,25 @@ uniform float Scale;
 void main(void) 
 {
   MCposition = vec3(gl_Vertex) * Scale;
-  vec3 t = vec3(1.,0.1,.1);
-  t = normalize(t);
-  normal = normalize(gl_NormalMatrix * gl_Normal);
+  // Brush direction in model space, transformed to view space
+  vec3 t = normalize(gl_NormalMatrix * vec3(0.,1.,0.));
 
-  //vec3 t = vec3(normal.z,normal.z,-normal.x-normal.y);
-  //t = normalize(t);
+  // Normalize the view normal, guarding against degenerate (zero) normals
+  // that occur at collapsed mesh points (e.g. sphere poles).
+  vec3 vn = gl_NormalMatrix * gl_Normal;
+  float vn2 = dot(vn, vn);
+  vec3 n = vn2 > 1.e-12 ? vn * inversesqrt(vn2) : vec3(0., 0., 1.);
+  normal = n;
 
-  tangent = t - dot(t,normal)*normal; // strand dir
-  //if (dot(tangent, tangent) < 1.e-12)
-  //{
-  //  t = vec3(0,1.,0.);
-  //  tangent = t - dot(t,normal)*normal;
-  //}   
-  tangent = normalize(tangent);
-  //bitangent = normalize(cross(tangent, normal));
+  // tangent = t - dot(t,normal)*normal; // strand dir
+  vec3 tangent0 = t - dot(t, n) * n;
+  if (dot(tangent0, tangent0) < 1.e-12)
+  {
+    // brush direction parallel to the normal: use another direction
+    vec3 t2 = normalize(gl_NormalMatrix * vec3(0.,0.,1.));
+    tangent0 = t2 - dot(t2, n) * n;
+  }
+  tangent = normalize(tangent0);
     
   vec3 P = vec3(gl_ModelViewMatrix * gl_Vertex);
   vec3 lightPosition = gl_LightSource[0].position.xyz;
