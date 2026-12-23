@@ -57,7 +57,7 @@ test.testF(LOCAL+'/out2.png', 2)
 
 # Addition of blending
 CPlot._addRender2Zone(t, meshOverlay=0)
-    
+
 CPlot._addRender2Zone(t, blending=0.5)
 CPlot.display(t, mode=2, offscreen=2, export=LOCAL+'/out3.png')
 CPlot.finalizeExport(2)

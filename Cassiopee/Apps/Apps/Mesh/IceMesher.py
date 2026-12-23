@@ -348,7 +348,7 @@ def normaliseDensity(profile, chord, targetDensity, factor=None, te_protect_frac
             rebuilt = D.line(
                 (float(x_new[0]),  float(y_new[0]),  0.),
                 (float(x_new[-1]), float(y_new[-1]), 0.),
-                N = npts_new
+                N=npts_new
             )
             Internal.getNodeFromName2(rebuilt, 'CoordinateX')[1].flat[:] = x_new
             Internal.getNodeFromName2(rebuilt, 'CoordinateY')[1].flat[:] = y_new
