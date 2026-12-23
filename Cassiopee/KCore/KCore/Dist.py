@@ -3000,8 +3000,8 @@ def createFortranFilesNew(env, srcsDict, deps={}):
     return ppf
 
 # Disable vectorization for a given list of files or pattern in the cpp sources.
-# cppSrcs is modified in place. If files is None, disable for all files
-def _disableVectorizationForFiles(env, cppSrcs, files=None):
+# If files and pattern are None, disable for all files
+def _disableVectorizationForFiles(env, cppSrcs, files=None, pattern=None):
     cppOpts = getCppArgs()
     flags = "".join(i + " " for i in cppOpts if not isSimd(i))
     # gcc/clang: disable FMA contraction (breaks exact predicates on ARM64)
@@ -3014,10 +3014,15 @@ def _disableVectorizationForFiles(env, cppSrcs, files=None):
         or Cppcompiler == 'x86_64-w64-mingw32-gcc'
     ):
         flags += '-ffp-contract=off'
-    if files is None: files = cppSrcs
-    for i, v in enumerate(cppSrcs):
-        if v in files:
-            cppSrcs[i] = env.Object(v, CXXFLAGS=flags)
+    if pattern is not None:
+        for i, v in enumerate(cppSrcs):
+            if pattern in v:
+                cppSrcs[i] = env.Object(v, CXXFLAGS=flags)
+    else:
+        if files is None: files = cppSrcs  # all files
+        for i, v in enumerate(cppSrcs):
+            if v in files:
+                cppSrcs[i] = env.Object(v, CXXFLAGS=flags)
     return None
 
 # Decoupe une liste de fichiers object en morceaux de taille egale a chunkSize

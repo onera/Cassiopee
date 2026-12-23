@@ -17,7 +17,7 @@ Cassiopee is a collection of 19 Python modules developed by ONERA, the French Ae
 Its modular API provides building blocks for geometry processing, mesh generation and transformation, data conversion, and solution post-processing. Cassiopee is solver-agnostic and supports workflows involving structured and unstructured meshes, including advanced overset-grid and immersed-boundary methods.
 
 
-**Explore the documentation, run an example, ask for help, or install Cassiopee using the links below.**
+**Install Cassiopee, explore the documentation, run an example, or ask for help using the links below.**
 
 - [Installation](https://github.com/onera/Cassiopee#installation)
 - [Documentation](https://onera.github.io/Cassiopee/latest/)
@@ -27,7 +27,7 @@ Its modular API provides building blocks for geometry processing, mesh generatio
 
 <br>
 
-## What can you do with Cassiopee?
+## What you can do with Cassiopee
 
 Cassiopee provides specialized modules that can be combined into scripts and application-specific workflows. Most functionalities can run efficiently in parallel, on both shared-memory and distributed-memory systems.
 
@@ -73,7 +73,7 @@ Choose the installation method that best fits your environment:
 |:---|:---:|:---:|:---:|
 | System Python | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/msys2.md) <br> [From binaries](https://github.com/onera/Cassiopee/releases) | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#system-installation-from-source) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#system-installation-from-binaries) | coming soon |
 | `venv` | | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-venv) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-venv) | |
-| `pyenv` | | [From source](hhttps://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-pyenv) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-pyenv) | |
+| `pyenv` | | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-pyenv) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-pyenv) | |
 | Conda | | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-conda) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-conda) | |
 | Mamba | | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-mamba) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-mamba) | |
 | Docker | | [Docker Hub](https://github.com/onera/Cassiopee/blob/main/docs/developers/Docker/UsingDocker.md) | |
@@ -112,7 +112,7 @@ For more examples, explore the [tutorials](https://github.com/onera/Cassiopee/bl
 
 ## License
 
-Cassiopee is distributed under the **GNU Lesser General Public License v3.0 (LGPL-3.0)**. See [LICENSE](LICENSE) for the full license text.
+Cassiopee is distributed under the **GNU Lesser General Public License v3.0 (LGPL-3.0-or-later)**. See [LICENSE](LICENSE) for the full license text.
 
 <br>
 
