@@ -17,6 +17,7 @@
     along with Cassiopee.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "../DataDL.h"
+#include "../VBOBuilder.h"
 
 //=============================================================================
 /*
@@ -52,7 +53,7 @@ void DataDL::renderUIsoSolidZone(UnstructZone* zonep, E_Int zonet, E_Int nofield
   }
 #endif
   
-  glCallList(zoneImpl->_DLiso);
+  drawVBO(zoneImpl->_VBOiso);
 
 #ifdef __SHADERS__
   if (is1D)
@@ -91,5 +92,5 @@ void DataDL::renderUIsoSolidZone(UnstructZone* zonep, E_Int zonet,
   glColor4f(0.,0.,0., blend); // pour imposer blend
 #endif
   
-  glCallList(zoneImpl->_DLiso);
+  drawVBO(zoneImpl->_VBOiso);
 }

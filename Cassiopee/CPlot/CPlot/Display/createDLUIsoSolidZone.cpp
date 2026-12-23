@@ -18,6 +18,7 @@
 */
 
 #include "../DataDL.h"
+#include "../VBOBuilder.h"
 
 //=============================================================================
 /*
@@ -38,10 +39,11 @@ void DataDL::createGPUUIsoSolidZone(UnstructZone* zonep, E_Int zone, E_Int zonet
   offb = 0.;
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
 
-  zImpl->_DLiso = glGenLists(1);
-  glNewList(zImpl->_DLiso, GL_COMPILE);
+  VBOBuilder builder(true, true, false);
+#include "../VBOShims.h"
 #include "displayUIsoSolidZone.h"
-  glEndList();
+#include "../VBOShimsUndef.h"
+  builder.upload(zImpl->_VBOiso);
 }
 
 //=============================================================================
@@ -62,8 +64,7 @@ void DataDL::createGPUUIsoSolidZone(UnstructZone* zonep, E_Int zone, E_Int zonet
   offb = 0.;
 
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
-  zImpl->_DLiso = glGenLists(1);
-  glNewList(zImpl->_DLiso, GL_COMPILE);
+  VBOBuilder builder(true, true, false);
 #undef PLOTTRI
 #undef PLOTTRI2
 #undef PLOTQUAD
@@ -80,6 +81,8 @@ void DataDL::createGPUUIsoSolidZone(UnstructZone* zonep, E_Int zone, E_Int zonet
 #define GL_QUADS_ARE GL_TRIANGLES
 #define PLOTQUAD PLOTQUADT
 #define PLOTQUAD2 PLOTQUADT2
+#include "../VBOShims.h"
 #include "displayUVectSolidZone.h"
-  glEndList();
+#include "../VBOShimsUndef.h"
+  builder.upload(zImpl->_VBOiso);
 }

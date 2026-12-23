@@ -90,9 +90,9 @@ void DataDL::displayUMesh()
     if (zonep->active == 1 && isInFrustum(zonep, _view) == 1)
     {
 #if (USEDLMESH == 1)
-      isDL = zoneImpl->_DLmesh;
+      isDL = (E_Int)zoneImpl->_VBOmesh.vao;
 #else
-      isDL = zoneImpl->_DLsolid;
+      isDL = (E_Int)zoneImpl->_VBOsolid.vao;
 #endif
       if (ptrState->simplifyOnDrag == 1 && ptrState->ondrag == 1) displayUBBZone(zonep);
       else

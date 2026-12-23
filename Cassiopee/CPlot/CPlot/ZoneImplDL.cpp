@@ -19,40 +19,51 @@
 #if defined (_WIN32) ||defined(_WIN64)
 #  include <windows.h>
 #endif
-#if defined(__APPLE__)
-#include <OpenGL/gl.h>
-#else
-#include <GL/gl.h>
-#endif
 
 # include "CPlotStateDL.h"
 # include "ZoneImplDL.h"
 
 ZoneImplDL::ZoneImplDL() : ZoneImpl(),
-			   _DLmesh(0), _DLsolid(0), _DLiso(0),
-			   _DLisoField(-1), _DLisoField2(-1), _DLisoField3(-1)
+			   _VBOisoField(-1), _VBOisoField2(-1), _VBOisoField3(-1)
 {}
 // ========================================================================
 void ZoneImplDL::freeGPURes(CPlotState* pt_state, bool freeIso)
 {
   CPlotStateDL& state = *static_cast<CPlotStateDL*>(pt_state);
-  if (_DLmesh != 0) state.freeDLList.push_back(_DLmesh);
-  if (_DLsolid != 0) state.freeDLList.push_back(_DLsolid);
+  if (_VBOmesh.valid())
+  {
+    VBOHandle h = {_VBOmesh.vao, _VBOmesh.vbo, _VBOmesh.vboAttr};
+    state.freeVBOList.push_back(h);
+    _VBOmesh.clear();
+  }
+  if (_VBOsolid.valid())
+  {
+    VBOHandle h = {_VBOsolid.vao, _VBOsolid.vbo, _VBOsolid.vboAttr};
+    state.freeVBOList.push_back(h);
+    _VBOsolid.clear();
+  }
   if (freeIso) 
   {
-    if (_DLiso != 0) state.freeDLList.push_back(_DLiso);
-    _DLiso = 0;
+    if (_VBOiso.valid())
+    {
+      VBOHandle h = {_VBOiso.vao, _VBOiso.vbo, _VBOiso.vboAttr};
+      state.freeVBOList.push_back(h);
+      _VBOiso.clear();
+    }
   }
-  _GPUResUse = 1; _DLmesh = 0; _DLsolid = 0;
+  _GPUResUse = 1;
   state.freeGPURes = 1;
 }
 // ========================================================================
 void
 ZoneImplDL::destroyIsoField()
 {
-  if (_DLiso != 0) 
+  if (_VBOiso.valid()) 
   { 
-    glDeleteLists(_DLiso, 1); 
-    _DLisoField = -1; _DLiso = 0; 
+    glDeleteBuffers(1, &_VBOiso.vbo);
+    if (_VBOiso.vboAttr != 0) glDeleteBuffers(1, &_VBOiso.vboAttr);
+    glDeleteVertexArrays(1, &_VBOiso.vao);
+    _VBOiso.clear();
+    _VBOisoField = -1; 
   }
 }

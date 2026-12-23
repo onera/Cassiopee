@@ -6,8 +6,8 @@ Data* Data::getInstance()
 {
   switch(Data::_renderID) {
   case Data::DL:
-    return DataDL::getInstance();
   case Data::VBO:
+    return DataDL::getInstance();
   default:
     exit(EXIT_FAILURE);
     return NULL;

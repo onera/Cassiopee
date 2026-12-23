@@ -23,7 +23,7 @@
 # include <direct.h>
 #endif
 
-Data::RenderID Data::_renderID = Data::DL;
+Data::RenderID Data::_renderID = Data::VBO;
 Data* Data::_instance = NULL;
 
 //=============================================================================

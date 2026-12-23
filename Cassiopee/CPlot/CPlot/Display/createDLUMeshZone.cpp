@@ -18,6 +18,7 @@
 */
 #include "../DataDL.h"
 #include "../ZoneImplDL.h"
+#include "../VBOBuilder.h"
 
 //=============================================================================
 /*
@@ -34,8 +35,9 @@ void DataDL::createGPUUMeshZone(UnstructZone* zonep, E_Int zone, E_Int zonet)
   E_Int i, n1, n2, ret1, ret2;
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
   
-  zImpl->_DLmesh = glGenLists(1);
-  glNewList(zImpl->_DLmesh, GL_COMPILE);
+  VBOBuilder builder(false, false, false);
+#include "../VBOShims.h"
 #include "displayUMeshZone.h"
-  glEndList();
+#include "../VBOShimsUndef.h"
+  builder.upload(zImpl->_VBOmesh);
 }

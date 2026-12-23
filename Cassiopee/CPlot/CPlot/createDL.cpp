@@ -20,6 +20,7 @@
 # include "DataDL.h"
 # include "CPlotStateDL.h"
 # include "ZoneImplDL.h"
+# include "VBOBuilder.h"
 
 //=============================================================================
 /*
@@ -42,7 +43,7 @@ void DataDL::createGPURes()
   {
     StructZone* z    = _szones[zone];
     ZoneImplDL& zImpl = *static_cast<ZoneImplDL*>(z->ptrImpl);
-    if (zImpl._GPUResUse == 1 && zImpl._DLsolid == 0)
+    if (zImpl._GPUResUse == 1 && !zImpl._VBOsolid.valid())
     { createGPUSSolidZone(z, zone); goto end; }
     zone++;
   }
@@ -52,7 +53,7 @@ void DataDL::createGPURes()
   {
     UnstructZone* z = _uzones[zone];
     ZoneImplDL& zImpl = *static_cast<ZoneImplDL*>(z->ptrImpl);
-    if (zImpl._GPUResUse == 1 && zImpl._DLsolid == 0)
+    if (zImpl._GPUResUse == 1 && !zImpl._VBOsolid.valid())
     {
       zonet = zone + _numberOfStructZones;
       if ( not z->_isHighOrder)
@@ -72,7 +73,7 @@ void DataDL::createGPURes()
   {
     StructZone* z = _szones[zone];
     ZoneImplDL& zImpl = *static_cast<ZoneImplDL*>(z->ptrImpl);
-    if (zImpl._GPUResUse == 1 && zImpl._DLmesh == 0)
+    if (zImpl._GPUResUse == 1 && !zImpl._VBOmesh.valid())
     { createGPUSMeshZone(z, zone); goto end; }
     zone++;
   }
@@ -82,7 +83,7 @@ void DataDL::createGPURes()
   {
     UnstructZone* z = _uzones[zone];
     ZoneImplDL& zImpl = *static_cast<ZoneImplDL*>(z->ptrImpl);
-    if (zImpl._GPUResUse == 1 && zImpl._DLmesh == 0)
+    if (zImpl._GPUResUse == 1 && !zImpl._VBOmesh.valid())
     {
       zonet = zone + _numberOfStructZones;
       { createGPUUMeshZone(z, zone, zonet); goto end; }
@@ -95,7 +96,7 @@ void DataDL::createGPURes()
   {
     UnstructZone* z = _uzones[zone];
     ZoneImplDL& zImpl = *static_cast<ZoneImplDL*>(z->ptrImpl);
-    if (zImpl._GPUResUse == 1 && zImpl._DLmesh == 0 && z->_isHighOrder == true )
+    if (zImpl._GPUResUse == 1 && !zImpl._VBOmesh.valid() && z->_isHighOrder == true )
     {
       zonet = zone + _numberOfStructZones;
       { createGPUUMeshZone(z, zone, zonet); goto end; }
@@ -121,14 +122,14 @@ void DataDL::createIsoGPURes(E_Int nofield)
     
     if (zImpl._GPUResUse == 1)
     {
-      if (zImpl._DLisoField != nofield)
+      if (zImpl._VBOisoField != nofield)
       {
-        if (zImpl._DLiso != 0) 
-        { glDeleteLists(zImpl._DLiso, 1); zImpl._DLiso = 0; }
+        if (zImpl._VBOiso.valid()) 
+        { deleteVBO(zImpl._VBOiso); }
         createGPUSIsoSolidZone(z, zone, nofield);
-        zImpl._DLisoField = nofield;
-        zImpl._DLisoField2 = -1;
-        zImpl._DLisoField3 = -1;
+        zImpl._VBOisoField = nofield;
+        zImpl._VBOisoField2 = -1;
+        zImpl._VBOisoField3 = -1;
       }
     }
     zone++;
@@ -141,14 +142,14 @@ void DataDL::createIsoGPURes(E_Int nofield)
     if (zImpl._GPUResUse == 1)
     {
       zonet = zone + _numberOfStructZones;
-      if (zImpl._DLisoField != nofield) 
+      if (zImpl._VBOisoField != nofield) 
       {
-        if (zImpl._DLiso != 0) 
-        { glDeleteLists(zImpl._DLiso, 1); zImpl._DLiso = 0; }
+        if (zImpl._VBOiso.valid()) 
+        { deleteVBO(zImpl._VBOiso); }
         createGPUUIsoSolidZone(z, zone, zonet, nofield);
-        zImpl._DLisoField = nofield;
-        zImpl._DLisoField2 = -1;
-        zImpl._DLisoField3 = -1;
+        zImpl._VBOisoField = nofield;
+        zImpl._VBOisoField2 = -1;
+        zImpl._VBOisoField3 = -1;
       }
     }
     zone++;
@@ -170,14 +171,14 @@ void DataDL::createIsoGPUResForRender()
     if (zImpl._GPUResUse == 1 && color < -1.5)
     {
       int nofield = (int)(-color-2);
-      if (zImpl._DLisoField != nofield)
+      if (zImpl._VBOisoField != nofield)
       {
-        if (zImpl._DLiso != 0) 
-        { glDeleteLists(zImpl._DLiso, 1); zImpl._DLiso = 0; }
+        if (zImpl._VBOiso.valid()) 
+        { deleteVBO(zImpl._VBOiso); }
         createGPUSIsoSolidZone(z, zone, nofield);
-        zImpl._DLisoField = nofield;
-        zImpl._DLisoField2 = -1;
-        zImpl._DLisoField3 = -1;
+        zImpl._VBOisoField = nofield;
+        zImpl._VBOisoField2 = -1;
+        zImpl._VBOisoField3 = -1;
       }
     }
     zone++;
@@ -192,14 +193,14 @@ void DataDL::createIsoGPUResForRender()
     {
       int nofield = (int)(-color-2);
       zonet = zone + _numberOfStructZones;
-      if (zImpl._DLisoField != nofield) 
+      if (zImpl._VBOisoField != nofield) 
       {
-        if (zImpl._DLiso != 0) 
-        { glDeleteLists(zImpl._DLiso, 1); zImpl._DLiso = 0; }
+        if (zImpl._VBOiso.valid()) 
+        { deleteVBO(zImpl._VBOiso); }
         createGPUUIsoSolidZone(z, zone, zonet, nofield);
-        zImpl._DLisoField = nofield;
-        zImpl._DLisoField2 = -1;
-        zImpl._DLisoField3 = -1;
+        zImpl._VBOisoField = nofield;
+        zImpl._VBOisoField2 = -1;
+        zImpl._VBOisoField3 = -1;
       }
     }
     zone++;
@@ -219,14 +220,14 @@ void DataDL::createIsoGPURes(E_Int nofield1, E_Int nofield2, E_Int nofield3)
     ZoneImplDL& zImpl = *static_cast<ZoneImplDL*>(z->ptrImpl);
     if (zImpl._GPUResUse == 1)
     {
-      if (zImpl._DLisoField != nofield1 || zImpl._DLisoField2 != nofield2 
-          || zImpl._DLisoField3 != nofield3)
+      if (zImpl._VBOisoField != nofield1 || zImpl._VBOisoField2 != nofield2 
+          || zImpl._VBOisoField3 != nofield3)
       {
-        if (zImpl._DLiso != 0) glDeleteLists(zImpl._DLiso, 1);
+        if (zImpl._VBOiso.valid()) deleteVBO(zImpl._VBOiso);
         createGPUSIsoSolidZone(z, zone, nofield1, nofield2, nofield3);
-        zImpl._DLisoField = nofield1;
-        zImpl._DLisoField2 = nofield2;
-        zImpl._DLisoField3 = nofield3;
+        zImpl._VBOisoField = nofield1;
+        zImpl._VBOisoField2 = nofield2;
+        zImpl._VBOisoField3 = nofield3;
       }
     }
     zone++;
@@ -239,14 +240,14 @@ void DataDL::createIsoGPURes(E_Int nofield1, E_Int nofield2, E_Int nofield3)
     if (zImpl._GPUResUse == 1)
     {
       zonet = zone + _numberOfStructZones;
-      if (zImpl._DLisoField != nofield1 || zImpl._DLisoField2 != nofield2
-          || zImpl._DLisoField3 != nofield3) 
+      if (zImpl._VBOisoField != nofield1 || zImpl._VBOisoField2 != nofield2
+          || zImpl._VBOisoField3 != nofield3) 
       {
-        if (zImpl._DLiso != 0) glDeleteLists(zImpl._DLiso, 1);
+        if (zImpl._VBOiso.valid()) deleteVBO(zImpl._VBOiso);
         createGPUUIsoSolidZone(z, zone, zonet, nofield1, nofield2, nofield3);
-        zImpl._DLisoField = nofield1;
-        zImpl._DLisoField2 = nofield2;
-        zImpl._DLisoField3 = nofield3;
+        zImpl._VBOisoField = nofield1;
+        zImpl._VBOisoField2 = nofield2;
+        zImpl._VBOisoField3 = nofield3;
       }
     }
     zone++;
@@ -270,7 +271,7 @@ void DataDL::freeGPURes(int mode, int start, int end, int permanent)
     { 
       Zone* z = _zones[i];
       ZoneImplDL& zImpl = *static_cast<ZoneImplDL*>(z->ptrImpl);
-      if (zImpl._DLmesh != 0) {glDeleteLists(zImpl._DLmesh, 1); zImpl._DLmesh = 0;}
+      if (zImpl._VBOmesh.valid()) {deleteVBO(zImpl._VBOmesh);}
       if (permanent == 1) zImpl._GPUResUse = 0;
     }
   }
@@ -280,7 +281,7 @@ void DataDL::freeGPURes(int mode, int start, int end, int permanent)
     { 
       Zone* z = _zones[i];
       ZoneImplDL& zImpl = *static_cast<ZoneImplDL*>(z->ptrImpl);
-      if (zImpl._DLsolid != 0) {glDeleteLists(zImpl._DLsolid, 1); zImpl._DLsolid = 0;}
+      if (zImpl._VBOsolid.valid()) {deleteVBO(zImpl._VBOsolid);}
       if (permanent == 1) zImpl._GPUResUse = 0;
     }
   }
@@ -301,7 +302,7 @@ void DataDL::freeGPURes(int mode, int size, int* ptr, int permanent)
       {
         Zone* z = _zones[ptr[i]];
         ZoneImplDL& zImpl = *static_cast<ZoneImplDL*>(z->ptrImpl);
-        if (zImpl._DLmesh != 0) {glDeleteLists(zImpl._DLmesh, 1); zImpl._DLmesh = 0;}
+        if (zImpl._VBOmesh.valid()) {deleteVBO(zImpl._VBOmesh);}
         if (permanent == 1) zImpl._GPUResUse = 0;
       }
     }
@@ -314,7 +315,7 @@ void DataDL::freeGPURes(int mode, int size, int* ptr, int permanent)
       {
         Zone* z = _zones[ptr[i]];
         ZoneImplDL& zImpl = *static_cast<ZoneImplDL*>(z->ptrImpl);
-        if (zImpl._DLsolid != 0) {glDeleteLists(zImpl._DLsolid, 1); zImpl._DLsolid = 0;}
+        if (zImpl._VBOsolid.valid()) {deleteVBO(zImpl._VBOsolid);}
         if (permanent == 1) zImpl._GPUResUse = 0;
       }
     }

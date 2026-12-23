@@ -20,6 +20,7 @@
 #include "../DataDL.h"
 #include "../ZoneImplDL.h"
 #include "../Data.h"
+#include "../VBOBuilder.h"
 
 #define PLOTHO                                    \
                glVertex3d(x[n1], y[n1], z[n1]);   \
@@ -39,8 +40,9 @@ void DataDL::createGPUUMeshZoneHO(UnstructZone* zonep, E_Int zone, E_Int zonet)
   E_Int i, n1, n2, n3, ret1, ret2;
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
 
-  zImpl->_DLmesh = glGenLists(1);
-  glNewList(zImpl->_DLmesh, GL_COMPILE);
+  VBOBuilder builder(false, false, false);
+#include "../VBOShims.h"
   #include "displayUMeshZone_ho.h"
-  glEndList();
+#include "../VBOShimsUndef.h"
+  builder.upload(zImpl->_VBOmesh);
 }

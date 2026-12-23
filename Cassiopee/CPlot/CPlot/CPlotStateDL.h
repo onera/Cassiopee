@@ -25,16 +25,36 @@
 # include <vector>
 # include "CPlotState.h"
 # include "Def/DefTypes.h"
+# ifdef __SHADERS__
+#  include "GL/glew.h"
+# else
+#  if defined(__APPLE__)
+#   include <OpenGL/gl.h>
+#  else
+#   include <GL/gl.h>
+#  endif
+# endif
+
+struct VBOHandle
+{
+  unsigned int vao;
+  unsigned int vbo;
+  unsigned int vboAttr;
+};
 
 struct CPlotStateDL : public CPlotState
 {
-  // Display lists  
-  std::vector<unsigned int> freeDLList; // list des DL a liberer
+  // VBO/VAO resources waiting for deletion on the render thread
+  std::vector<VBOHandle> freeVBOList;
 
   virtual void freeGPUResources() {
-    for (std::vector<unsigned int>::iterator itr = freeDLList.begin(); itr != freeDLList.end(); itr++)
-      glDeleteLists(*itr, 1);
-    freeDLList.clear();
+    for (std::vector<VBOHandle>::iterator itr = freeVBOList.begin(); itr != freeVBOList.end(); itr++)
+    {
+      if (itr->vbo != 0) glDeleteBuffers(1, &itr->vbo);
+      if (itr->vboAttr != 0) glDeleteBuffers(1, &itr->vboAttr);
+      if (itr->vao != 0) glDeleteVertexArrays(1, &itr->vao);
+    }
+    freeVBOList.clear();
     freeGPURes = 0; // nothing to clean any more
   }
 };

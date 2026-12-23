@@ -19,6 +19,7 @@
 
 #include "../DataDL.h"
 #include "../ZoneImplDL.h"
+#include "../VBOBuilder.h"
 
 //=============================================================================
 /*
@@ -39,10 +40,11 @@ void DataDL::createGPUSIsoSolidZone(StructZone* zonep, E_Int zone, E_Int nofield
   E_Int stepi, stepj, stepk;
   stepi = 1; stepj = 1; stepk = 1;
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
-  zImpl->_DLiso = glGenLists(1);
-  glNewList(zImpl->_DLiso, GL_COMPILE);
+  VBOBuilder builder(true, true, false);
+#include "../VBOShims.h"
 #include "displaySIsoSolidZone.h"
-  glEndList();
+#include "../VBOShimsUndef.h"
+  builder.upload(zImpl->_VBOiso);
 }
 
 //=============================================================================
@@ -65,8 +67,7 @@ void DataDL::createGPUSIsoSolidZone(StructZone* zonep, E_Int zone,
   stepi = 1; stepj = 1; stepk = 1;
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
 
-  zImpl->_DLiso = glGenLists(1);
-  glNewList(zImpl->_DLiso, GL_COMPILE);
+  VBOBuilder builder(true, true, false);
 #undef PLOT
   double* f1 = zonep->f[nofield1];
   double* f2 = zonep->f[nofield2];
@@ -77,6 +78,8 @@ void DataDL::createGPUSIsoSolidZone(StructZone* zonep, E_Int zone,
   fmax3 = maxf[nofield3]; fmin3 = minf[nofield3];
 #define GL_QUADS_ARE GL_TRIANGLES
 #define PLOT PLOTT  
+#include "../VBOShims.h"
 #include "displaySVectSolidZone.h"
-  glEndList();
+#include "../VBOShimsUndef.h"
+  builder.upload(zImpl->_VBOiso);
 }

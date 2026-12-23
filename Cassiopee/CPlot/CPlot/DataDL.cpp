@@ -40,7 +40,7 @@ Data* DataDL::getInstance()
 {
   if (_instance == NULL) 
   {
-    Data::_renderID = Data::DL;
+    Data::_renderID = Data::VBO;
     _instance = new DataDL;
   }
   return _instance;

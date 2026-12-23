@@ -18,6 +18,7 @@
 */
 #include "../DataDL.h"
 #include "../ZoneImplDL.h"
+#include "../VBOBuilder.h"
 
 //=============================================================================
 /*
@@ -29,8 +30,10 @@ void DataDL::createGPUUSolidZone(UnstructZone* zonep, E_Int zone, E_Int zonet)
   E_Int i, n1, n2, n3, n4, n5, n6, n7, n8;
   E_Int ret1, ret2, ret3, ret4, f;
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
-  zImpl->_DLsolid = glGenLists(1);
-  glNewList(zImpl->_DLsolid, GL_COMPILE);
+  bool useTexCoord = (zonep->material == 6);
+  VBOBuilder builder(true, false, useTexCoord);
+#include "../VBOShims.h"
 #include "displayUSolidZone.h"
-  glEndList();
+#include "../VBOShimsUndef.h"
+  builder.upload(zImpl->_VBOsolid);
 }

@@ -106,7 +106,7 @@ void DataDL::displaySSolid()
         if (ptrState->simplifyOnDrag == 1 && ptrState->ondrag == 1) displaySBBZone(zonep);
         else
         {
-          if (zoneImpl->_DLsolid != 0) renderGPUSSolidZone(zonep, zone);
+          if (zoneImpl->_VBOsolid.valid()) renderGPUSSolidZone(zonep, zone);
           else displaySSolidZone(zonep, zone);
         }
       }

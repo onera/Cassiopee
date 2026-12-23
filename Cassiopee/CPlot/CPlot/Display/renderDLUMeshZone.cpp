@@ -18,6 +18,7 @@
 */
 #include "../DataDL.h"
 #include "../ZoneImplDL.h"
+#include "../VBOBuilder.h"
 #include "shaders_id.h"
 
 #define PLOTNODE                          \
@@ -64,7 +65,7 @@
 void DataDL::renderGPUUMeshZone(UnstructZone* zonep, E_Int zone, E_Int zonet)
 {
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
-  if (zImpl->_DLmesh == 0)
+  if (!zImpl->_VBOmesh.valid())
   {
     displayUMeshZone(zonep, zone, zonet);
     return;
@@ -124,7 +125,7 @@ void DataDL::renderGPUUMeshZone(UnstructZone* zonep, E_Int zone, E_Int zonet)
 
     glPatchParameteri( GL_PATCH_VERTICES, GLint(3) );
   }
-  glCallList(zImpl->_DLmesh);
+  drawVBO(zImpl->_VBOmesh);
 
   // For BARS, NODE, 1D NGONS: display node
   if (is1D) 

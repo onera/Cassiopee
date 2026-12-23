@@ -18,6 +18,7 @@
 */
 #include "../DataDL.h"
 #include "../ZoneImplDL.h"
+#include "../VBOBuilder.h"
 
 //=============================================================================
 /*
@@ -33,7 +34,6 @@ void DataDL::createGPUUSolidHOZone(UnstructZone *zonep, E_Int zone, E_Int zonet)
     {
         std::cerr << __PRETTY_FUNCTION__ << ": get error 0 n°0x" << std::hex << error << std::dec << std::flush << std::endl;
     }
-    zImpl->_DLsolid = glGenLists( 1 );
     E_Int* connect = zonep->connect[0];
     E_Int stride = zonep->nec[0];
     E_Int eltSize = zonep->eltSize[0];
@@ -43,9 +43,9 @@ void DataDL::createGPUUSolidHOZone(UnstructZone *zonep, E_Int zone, E_Int zonet)
     double* y = zonep->y;
     double* z = zonep->z;
     
-    glNewList(zImpl->_DLsolid, GL_COMPILE);
-    glPatchParameteri(GL_PATCH_VERTICES, GLint(eltSize));
-    glBegin(GL_PATCHES);
+    VBOBuilder builder(false, false, false);
+    builder.patchParameteri(eltSize);
+    builder.begin(GL_PATCHES);
 
     for (E_Int ielts = 0; ielts < ne; ++ielts) 
     {
@@ -53,9 +53,9 @@ void DataDL::createGPUUSolidHOZone(UnstructZone *zonep, E_Int zone, E_Int zonet)
         for ( E_Int inode = 0; inode < eltSize; inode++ ) 
         {
             ind = connect[ ind_elt + inode * stride ] - 1;
-            glVertex3f( (float)x[ ind ], (float)y[ ind ], (float)z[ ind ] );
+            builder.vertex3d( x[ ind ], y[ ind ], z[ ind ] );
         }
     }
-    glEnd();
-    glEndList();
+    builder.end();
+    builder.upload(zImpl->_VBOsolid);
 }

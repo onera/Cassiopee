@@ -18,6 +18,7 @@
 */
 #include "../DataDL.h"
 #include "../ZoneImplDL.h"
+#include "../VBOBuilder.h"
 
 //=============================================================================
 /*
@@ -33,8 +34,10 @@ void DataDL::createGPUSSolidZone(StructZone* zonep, E_Int zone)
   stepi = 1; stepj = 1; stepk = 1;
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
 
-  zImpl->_DLsolid = glGenLists(1);
-  glNewList(zImpl->_DLsolid, GL_COMPILE);
+  bool useTexCoord = (zonep->material == 6);
+  VBOBuilder builder(true, false, useTexCoord);
+#include "../VBOShims.h"
 #include "displaySSolidZone.h"
-  glEndList();
+#include "../VBOShimsUndef.h"
+  builder.upload(zImpl->_VBOsolid);
 }

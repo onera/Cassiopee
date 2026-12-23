@@ -19,17 +19,18 @@
 #ifndef _CPLOT_ZONEIMPLDL_H_
 #define _CPLOT_ZONEIMPLDL_H_
 # include "ZoneImpl.h"
+# include "VBORes.h"
 
 class ZoneImplDL : public ZoneImpl
 {
  public:
   ZoneImplDL();
-  unsigned int _DLmesh; // Display list for mesh lines
-  unsigned int _DLsolid; // Display list for solid
-  unsigned int _DLiso; // Display list pour les isos
-  E_Int _DLisoField; // Champ actuellement contenu dans la DLiso
-  E_Int _DLisoField2; // champ 2 si champ vectoriel dans DLiso
-  E_Int _DLisoField3; // champ 3 si champ vectoriel dans DLiso
+  VBORes _VBOmesh; // VBO/VAO for mesh lines
+  VBORes _VBOsolid; // VBO/VAO for solid
+  VBORes _VBOiso; // VBO/VAO pour les isos
+  E_Int _VBOisoField; // Champ actuellement contenu dans le VBOiso
+  E_Int _VBOisoField2; // champ 2 si champ vectoriel dans VBOiso
+  E_Int _VBOisoField3; // champ 3 si champ vectoriel dans VBOiso
 
   virtual void freeGPURes(CPlotState* pt_state, bool freeIso=true);
   virtual void destroyIsoField();

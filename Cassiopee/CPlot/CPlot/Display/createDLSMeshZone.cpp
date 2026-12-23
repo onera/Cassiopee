@@ -18,6 +18,7 @@
 */
 #include "../DataDL.h"
 #include "../ZoneImplDL.h"
+#include "../VBOBuilder.h"
 
 //=============================================================================
 void DataDL::createGPUSMeshZone(StructZone* zonep, E_Int zone)
@@ -39,8 +40,9 @@ void DataDL::createGPUSMeshZone(StructZone* zonep, E_Int zone)
   stepi = 1; stepj = 1; stepk = 1;
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
 
-  zImpl->_DLmesh = glGenLists(1);
-  glNewList(zImpl->_DLmesh, GL_COMPILE);
+  VBOBuilder builder(false, false, false);
+#include "../VBOShims.h"
 #include "displaySMeshZone.h"
-  glEndList();
+#include "../VBOShimsUndef.h"
+  builder.upload(zImpl->_VBOmesh);
 }

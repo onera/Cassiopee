@@ -18,6 +18,7 @@
 */
 #include "../DataDL.h"
 #include "../ZoneImplDL.h"
+#include "../VBOBuilder.h"
 
 #define PLOTNODE xi = x[i]; yi = y[i]; zi = z[i];               \
   dx = xi - xcam; dy = yi - ycam; dz = zi - zcam;               \
@@ -110,10 +111,10 @@ void DataDL::renderGPUSMeshZone(StructZone* zonep, E_Int zone)
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
 
 #if (USEDLMESH == 1)
-  glCallList(zImpl->_DLmesh);
+  drawVBO(zImpl->_VBOmesh);
 #else
   glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-  glCallList(zImpl->_DLsolid);
+  drawVBO(zImpl->_VBOsolid);
   glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 #endif
   glLineWidth(1.);

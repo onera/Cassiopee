@@ -170,14 +170,14 @@ void DataDL::displayUIsoSolid()
       {
         if (ptrState->mode == SCALARFIELD)
         {
-          if (zoneImpl->_DLiso != 0)
+          if (zoneImpl->_VBOiso.valid())
             renderUIsoSolidZone(zonep, zonet, ptrState->scalarField);
           else
             displayUIsoSolidZone(zonep, zonet, ptrState->scalarField);
         }
         else // VECTORFIELD
         {
-          if (zoneImpl->_DLiso != 0)
+          if (zoneImpl->_VBOiso.valid())
             renderUIsoSolidZone(zonep, zone, ptrState->vectorField1, 
                                 ptrState->vectorField2, ptrState->vectorField3);
           else

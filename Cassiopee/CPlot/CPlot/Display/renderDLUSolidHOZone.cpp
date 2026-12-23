@@ -19,6 +19,7 @@
 #include <ios>
 #include "../DataDL.h"
 #include "../ZoneImplDL.h"
+#include "../VBOBuilder.h"
 
 //=============================================================================
 /*
@@ -107,6 +108,6 @@ void DataDL::renderGPUUSolidHOZone(UnstructZone *zonep, E_Int zone, E_Int zonet)
   this->_shaders[ idShader ]->setUniform( "patch_size", (int)zonep->eltSize[0] );
   ZoneImplDL *zImpl = static_cast<ZoneImplDL *>(zonep->ptrImpl);
   glPatchParameteri(GL_PATCH_VERTICES, GLint(zonep->eltSize[0]));
-  glCallList(zImpl->_DLsolid);
+  drawVBO(zImpl->_VBOsolid);
   glLineWidth(1.);
 }

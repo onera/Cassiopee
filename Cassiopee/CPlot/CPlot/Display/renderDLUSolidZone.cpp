@@ -18,6 +18,7 @@
 */
 #include "../DataDL.h"
 #include "../ZoneImplDL.h"
+#include "../VBOBuilder.h"
 
 //=============================================================================
 /*
@@ -90,7 +91,7 @@ void DataDL::renderGPUUSolidZone(UnstructZone* zonep, E_Int zone, E_Int zonet)
 #endif
 
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
-  glCallList(zImpl->_DLsolid);
+  drawVBO(zImpl->_VBOsolid);
   GLenum error = glGetError();
   if (error != GL_NO_ERROR)
   {

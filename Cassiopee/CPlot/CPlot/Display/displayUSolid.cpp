@@ -109,12 +109,12 @@ void DataDL::displayUSolid()
                 {
                     if (zonep->_isHighOrder == false)
                     {
-                        if (zoneImpl->_DLsolid != 0) renderGPUUSolidZone(zonep, zone, zonet);
+                        if (zoneImpl->_VBOsolid.valid()) renderGPUUSolidZone(zonep, zone, zonet);
                         else displayUSolidZone(zonep, zone, zonet);  // Direct
                     } 
                     else // High-order
                     {
-                        if (zoneImpl->_DLsolid != 0) renderGPUUSolidHOZone(zonep, zone, zonet);
+                        if (zoneImpl->_VBOsolid.valid()) renderGPUUSolidHOZone(zonep, zone, zonet);
                         else displayUSolidHOZone(zonep, zone, zonet);  // Direct
                     }
                 }

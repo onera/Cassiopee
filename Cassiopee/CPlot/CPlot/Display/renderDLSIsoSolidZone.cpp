@@ -18,6 +18,7 @@
 */
 #include "../DataDL.h"
 #include "../ZoneImplDL.h"
+#include "../VBOBuilder.h"
 
 //=============================================================================
 /*
@@ -58,7 +59,7 @@ void DataDL::renderSIsoSolidZone(StructZone* zonep, E_Int zone, E_Int nofield)
   }
 #endif
 
-  glCallList(zoneImpl->_DLiso);
+  drawVBO(zoneImpl->_VBOiso);
       
 #ifdef __SHADERS__
   if (is1D)
@@ -106,5 +107,5 @@ void DataDL::renderSIsoSolidZone(StructZone* zonep, E_Int zone, E_Int nofield1,
   glColor4f(0.,0.,0., blend); // pour imposer blend
 #endif
 
-  glCallList(zoneImpl->_DLiso);      
+  drawVBO(zoneImpl->_VBOiso);      
 }

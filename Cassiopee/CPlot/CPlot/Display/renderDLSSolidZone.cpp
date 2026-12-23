@@ -18,6 +18,7 @@
 */
 #include "../DataDL.h"
 #include "../ZoneImplDL.h"
+#include "../VBOBuilder.h"
 
 //=============================================================================
 /*
@@ -89,6 +90,6 @@ void DataDL::renderGPUSSolidZone(StructZone* zonep, E_Int zone)
 #endif
 
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
-  glCallList(zImpl->_DLsolid);
+  drawVBO(zImpl->_VBOsolid);
   glLineWidth(1.);
 }
