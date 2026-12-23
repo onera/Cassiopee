@@ -29,11 +29,6 @@ void DataDL::createGPUUSolidHOZone(UnstructZone *zonep, E_Int zone, E_Int zonet)
 {
     E_Int ind, ind_elt;
     ZoneImplDL *zImpl = static_cast<ZoneImplDL *>( zonep->ptrImpl );
-    GLenum error = glGetError();
-    if (error != GL_NO_ERROR)
-    {
-        std::cerr << __PRETTY_FUNCTION__ << ": get error 0 n°0x" << std::hex << error << std::dec << std::flush << std::endl;
-    }
     E_Int* connect = zonep->connect[0];
     E_Int stride = zonep->nec[0];
     E_Int eltSize = zonep->eltSize[0];

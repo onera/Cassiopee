@@ -16,7 +16,6 @@
     You should have received a copy of the GNU General Public License
     along with Cassiopee.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include <ios>
 #include "../DataDL.h"
 #include "../ZoneImplDL.h"
 #include "../VBOBuilder.h"
@@ -93,11 +92,6 @@ void DataDL::renderGPUUSolidHOZone(UnstructZone *zonep, E_Int zone, E_Int zonet)
       triggerShader(*zonep, 0, s, color2);
     else
       triggerShader(*zonep, 0, s, color1);
-  }
-  GLenum error = glGetError();
-  if (error != GL_NO_ERROR)
-  {
-    std::cerr << __PRETTY_FUNCTION__ << ": get error n°0x" << std::hex << error << std::dec << std::flush << std::endl;
   }
   // Pour eviter de tracer le low order sans faire expres :-)
   unsigned short idShader = this->_shaders.currentShader();

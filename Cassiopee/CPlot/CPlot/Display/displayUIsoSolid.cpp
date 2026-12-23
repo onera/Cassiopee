@@ -168,16 +168,17 @@ void DataDL::displayUIsoSolid()
       if (ptrState->simplifyOnDrag == 1 && ptrState->ondrag == 1) displayUBBZone(zonep);
       else
       {
+        bool hasVBO = zoneImpl->_VBOiso.valid();
         if (ptrState->mode == SCALARFIELD)
         {
-          if (zoneImpl->_VBOiso.valid())
+          if (hasVBO)
             renderUIsoSolidZone(zonep, zonet, ptrState->scalarField);
           else
             displayUIsoSolidZone(zonep, zonet, ptrState->scalarField);
         }
         else // VECTORFIELD
         {
-          if (zoneImpl->_VBOiso.valid())
+          if (hasVBO)
             renderUIsoSolidZone(zonep, zone, ptrState->vectorField1, 
                                 ptrState->vectorField2, ptrState->vectorField3);
           else

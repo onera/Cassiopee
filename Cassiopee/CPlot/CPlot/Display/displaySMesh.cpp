@@ -30,7 +30,7 @@
 void DataDL::displaySMesh()
 {
   if (_numberOfStructZones == 0) return;
-  E_Int zone, isDL;
+  E_Int zone;
 
   // Enable blending
   glEnable(GL_BLEND);
@@ -88,14 +88,14 @@ void DataDL::displaySMesh()
     if (zonep->active == 1 && isInFrustum(zonep, _view) == 1)
     {
 #if (USEDLMESH == 1)
-      isDL = (E_Int)zoneImpl->_VBOmesh.vao;
+      bool hasVBO = zoneImpl->_VBOmesh.valid();
 #else
-      isDL = (E_Int)zoneImpl->_VBOsolid.vao;
+      bool hasVBO = zoneImpl->_VBOsolid.valid();
 #endif
       if (ptrState->simplifyOnDrag == 1 && ptrState->ondrag == 1) displaySBBZone(zonep);
       else
       {
-        if (isDL == 0) displaySMeshZone(zonep, zone);
+        if (!hasVBO) displaySMeshZone(zonep, zone);
         else renderGPUSMeshZone(zonep, zone);
       }
     }

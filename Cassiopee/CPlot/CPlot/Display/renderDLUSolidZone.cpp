@@ -92,10 +92,5 @@ void DataDL::renderGPUUSolidZone(UnstructZone* zonep, E_Int zone, E_Int zonet)
 
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
   drawVBO(zImpl->_VBOsolid);
-  GLenum error = glGetError();
-  if (error != GL_NO_ERROR)
-  {
-    std::cerr << __PRETTY_FUNCTION__ << ": get error n°0x" << std::hex << error << std::dec << std::flush << std::endl;
-  }
   glLineWidth(1.);
 }

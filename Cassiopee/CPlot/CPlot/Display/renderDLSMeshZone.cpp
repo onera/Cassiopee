@@ -72,15 +72,8 @@ void DataDL::renderGPUSMeshZone(StructZone* zonep, E_Int zone)
   double dref = 0.004;
   double xi, yi, zi;
   double viewMatrix[16];
-  glGetDoublev(GL_MODELVIEW_MATRIX, viewMatrix);
   double right[3];
-  right[0] = viewMatrix[0];
-  right[1] = viewMatrix[4];
-  right[2] = viewMatrix[8];
   double up[3];
-  up[0] = viewMatrix[1];
-  up[1] = viewMatrix[5];
-  up[2] = viewMatrix[9];
   double xcam = _view.xcam;
   double ycam = _view.ycam;
   double zcam = _view.zcam;
@@ -104,10 +97,6 @@ void DataDL::renderGPUSMeshZone(StructZone* zonep, E_Int zone)
   #include "meshStyles.h"
   #include "selection.h"
   
-  d = dist2BB(_view.xcam, _view.ycam, _view.zcam,
-              zonep->xmin, zonep->ymin, zonep->zmin,
-              zonep->xmax, zonep->ymax, zonep->zmax);
-  
   ZoneImplDL* zImpl = static_cast<ZoneImplDL*>(zonep->ptrImpl);
 
 #if (USEDLMESH == 1)
@@ -122,6 +111,10 @@ void DataDL::renderGPUSMeshZone(StructZone* zonep, E_Int zone)
   // Zones 1D: on ajoute les noeuds
   if (is1D)
   {
+    // Camera axes, only needed to build the node quads
+    glGetDoublev(GL_MODELVIEW_MATRIX, viewMatrix);
+    right[0] = viewMatrix[0]; right[1] = viewMatrix[4]; right[2] = viewMatrix[8];
+    up[0] = viewMatrix[1]; up[1] = viewMatrix[5]; up[2] = viewMatrix[9];
     glBegin(GL_QUADS);  
     if (zonep->blank == 0)
     {

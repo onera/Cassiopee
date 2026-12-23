@@ -107,14 +107,15 @@ void DataDL::displayUSolid()
                 if (ptrState->simplifyOnDrag == 1 && ptrState->ondrag == 1) displayUBBZone(zonep);
                 else
                 {
+                    bool hasVBO = zoneImpl->_VBOsolid.valid();
                     if (zonep->_isHighOrder == false)
                     {
-                        if (zoneImpl->_VBOsolid.valid()) renderGPUUSolidZone(zonep, zone, zonet);
+                        if (hasVBO) renderGPUUSolidZone(zonep, zone, zonet);
                         else displayUSolidZone(zonep, zone, zonet);  // Direct
                     } 
                     else // High-order
                     {
-                        if (zoneImpl->_VBOsolid.valid()) renderGPUUSolidHOZone(zonep, zone, zonet);
+                        if (hasVBO) renderGPUUSolidHOZone(zonep, zone, zonet);
                         else displayUSolidHOZone(zonep, zone, zonet);  // Direct
                     }
                 }

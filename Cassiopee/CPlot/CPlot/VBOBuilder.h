@@ -80,13 +80,34 @@ public:
     int count = vertexCount() - curFirst;
     if (count > 0)
     {
-      VBOCmd c;
-      c.type = VBO_CMD_DRAW;
-      c.mode = curMode;
-      c.first = curFirst;
-      c.count = count;
-      cmds.push_back(c);
+      // Merge with the previous draw command when the mode is made of
+      // independent primitives and the vertices are contiguous: this
+      // reduces the number of glDrawArrays calls.
+      if (!cmds.empty() && cmds.back().type == VBO_CMD_DRAW &&
+          cmds.back().mode == curMode &&
+          cmds.back().first + cmds.back().count == curFirst &&
+          mergeable(curMode))
+      {
+        cmds.back().count += count;
+      }
+      else
+      {
+        VBOCmd c;
+        c.type = VBO_CMD_DRAW;
+        c.mode = curMode;
+        c.first = curFirst;
+        c.count = count;
+        cmds.push_back(c);
+      }
     }
+  }
+
+  // Modes whose primitives are independent: two consecutive blocks of the
+  // same mode can be drawn as a single block.
+  static bool mergeable(unsigned int mode)
+  {
+    return (mode == GL_TRIANGLES || mode == GL_QUADS || mode == GL_LINES ||
+            mode == GL_POINTS || mode == GL_PATCHES);
   }
 
   void normal3f(float x, float y, float z)
@@ -209,15 +230,12 @@ inline void drawVBO(const VBORes& res)
 {
   if (res.vao == 0) return;
   glBindVertexArray(res.vao);
+  if (res.patchSize > 0) glPatchParameteri(GL_PATCH_VERTICES, res.patchSize);
   for (size_t i = 0; i < res.cmds.size(); i++)
   {
     const VBOCmd& c = res.cmds[i];
     if (c.type == VBO_CMD_DRAW)
-    {
-      if (c.mode == GL_PATCHES)
-        glPatchParameteri(GL_PATCH_VERTICES, res.patchSize);
       glDrawArrays(c.mode, c.first, c.count);
-    }
     else if (c.type == VBO_CMD_LINEWIDTH)
       glLineWidth(c.f1);
     else if (c.type == VBO_CMD_POLYGONOFFSET)
