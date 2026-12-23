@@ -115,7 +115,7 @@ PyObject* K_CPLOT::deletez(PyObject* self, PyObject* args)
     return NULL;
   }
 
-  // Suppression DL
+  // Suppression des VBO
   d->ptrState->syncGPURes();
   for (E_Int i = 0; i < size; i++)
   {

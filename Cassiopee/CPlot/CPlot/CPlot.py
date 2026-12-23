@@ -34,12 +34,11 @@ __slot__ = None
 #==============================================================================
 
 # Configure the type of renderer used internally
-# IN: useRender: renderer type (direct rendering, display lists, or VBO)
+# IN: useRender: renderer type (direct rendering or VBO)
 # IN: offscreen: offscreen rendering mode (default=0)
 # OUT: None
 def configure(useRender, offscreen=0):
-    """Configure CPlot for direct rendering (cplot.useDirect), display Lists (cplot.useDL)
-        or VBO (cplot.useVBO)"""
+    """Configure CPlot for direct rendering (cplot.useDirect) or VBO (cplot.useVBO)"""
     getModule(offscreen)
     cplotm.configure(useRender)
 

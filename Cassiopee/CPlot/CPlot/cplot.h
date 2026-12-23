@@ -27,8 +27,8 @@
 #include "Zone.h"
 #include <vector>
 
-// Si USEDLMESH=1, on cree des DL pour le maillage
-// sinon, on utilise la DLsolid en mode GL_LINE
+// Si USEDLMESH=1, on cree un VBO dedie pour le maillage
+// sinon, on utilise le VBOsolid en mode GL_LINE
 #define USEDLMESH 0
 
 namespace K_CPLOT

@@ -159,7 +159,7 @@ PyObject* K_CPLOT::displayNew(PyObject* self, PyObject* args)
     d->ptrState->preClip = 1;
     d->ptrState->render = 0;
     d->ptrState->shootScreen = 0;
-    gdisplay(); // build DL
+    gdisplay(); // build VBO
     
     // print current renderer
     const char* renderer = (const char*)glGetString(GL_RENDERER);

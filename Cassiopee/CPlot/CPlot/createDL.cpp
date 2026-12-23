@@ -24,12 +24,12 @@
 
 //=============================================================================
 /*
-  Create Display Lists (solid et mesh si USEDLMESH == 1)
-  Cette fonction cree une seule display list pour la premiere zone
+  Create VBO/VAO (solid et mesh si USEDLMESH == 1)
+  Cette fonction cree un seul VBO pour la premiere zone
   telle que:
-  - sa display list n'a pas encore ete calculee
-  - _DLuse = 1
-  Pour creer les DL de toutes les zones, il faut donc l'appeler
+  - son VBO n'a pas encore ete calcule
+  - _GPUResUse = 1
+  Pour creer les VBO de toutes les zones, il faut donc l'appeler
   plusieurs fois.
 */
 //=============================================================================
@@ -109,7 +109,7 @@ void DataDL::createGPURes()
 }
 
 //=============================================================================
-// Cree les DL pour le champ scalaire nofield
+// Cree les VBO pour le champ scalaire nofield
 //=============================================================================
 void DataDL::createIsoGPURes(E_Int nofield)
 {
@@ -157,7 +157,7 @@ void DataDL::createIsoGPURes(E_Int nofield)
 }
 
 //=============================================================================
-// Cree les DL pour le mode render et pour les zones le necessitant
+// Cree les VBO pour le mode render et pour les zones le necessitant
 //=============================================================================
 void DataDL::createIsoGPUResForRender()
 {
@@ -208,7 +208,7 @@ void DataDL::createIsoGPUResForRender()
 }
 
 //=============================================================================
-// Cree les DL pour le champ vector nofield1, nofield2, nofield3
+// Cree les VBO pour le champ vector nofield1, nofield2, nofield3
 //=============================================================================
 void DataDL::createIsoGPURes(E_Int nofield1, E_Int nofield2, E_Int nofield3)
 {
@@ -254,13 +254,13 @@ void DataDL::createIsoGPURes(E_Int nofield1, E_Int nofield2, E_Int nofield3)
   }
 }
 //=============================================================================
-// Free the DL
-// mode=0 -> DLmesh
-// mode=1 -> DLsolid
-// mode=-1 -> DLmesh et DLsolid
+// Free the VBO
+// mode=0 -> VBOmesh
+// mode=1 -> VBOsolid
+// mode=-1 -> VBOmesh et VBOsolid
 // start: debut des zones nettoyees
 // end: fin des zones nettoyees (numerotation dans zone)
-// permanent=1: met useDL de la zone a 0, la DL ne sera plus calculee
+// permanent=1: met _GPUResUse de la zone a 0, le VBO ne sera plus calcule
 //=============================================================================
 void DataDL::freeGPURes(int mode, int start, int end, int permanent)
 {
@@ -288,7 +288,7 @@ void DataDL::freeGPURes(int mode, int start, int end, int permanent)
 }
 
 //=============================================================================
-// Delete les DL d'une liste de zone definis par ptr. 
+// Delete les VBO d'une liste de zone definis par ptr. 
 // Cette fonction delete ptr
 //=============================================================================
 void DataDL::freeGPURes(int mode, int size, int* ptr, int permanent)

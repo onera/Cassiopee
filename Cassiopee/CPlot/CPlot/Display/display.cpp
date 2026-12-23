@@ -238,7 +238,7 @@ void gdisplay()
   }
   else
   {
-    // update DL quand on a le temps
+    // update VBO quand on a le temps
     //d->ptrState->lockDisplay();
     d->createGPURes();
     //d->ptrState->unlockDisplay();

@@ -48,7 +48,7 @@ E_Int DataDL::initZoneData(vector<FldArrayF*>& structF,
   E_Int referenceNfield,
   char** referenceVarNames)
 {
-  // Dit a display de liberer les DL des zones
+  // Dit a display de liberer les VBO des zones
   ptrState->syncGPURes();
   for (E_Int i = 0; i < _numberOfZones; i++) 
   {

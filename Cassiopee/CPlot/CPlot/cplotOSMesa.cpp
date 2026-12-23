@@ -104,7 +104,6 @@ extern "C"
     PyObject* m = Py_InitModule("cplotOSMesa", PycplotOSMesa);
 #endif
     PyModule_AddIntConstant(m, "useDirect", long(Data::Direct));
-    PyModule_AddIntConstant(m, "useDL",     long(Data::DL));
     PyModule_AddIntConstant(m, "useVBO",    long(Data::VBO));
 #if PY_MAJOR_VERSION >= 3
     return m;

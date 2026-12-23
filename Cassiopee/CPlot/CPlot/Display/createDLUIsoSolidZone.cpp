@@ -22,8 +22,8 @@
 
 //=============================================================================
 /*
-  Cree la DL pour un champ scalaire.
-  Cette DL depend de:
+  Cree le VBO pour un champ scalaire.
+  Ce VBO depend de:
   - nofield
   - minf, maxf (min/max globaux de nofield)
   - la colormap (si pas de shader)
@@ -48,8 +48,8 @@ void DataDL::createGPUUIsoSolidZone(UnstructZone* zonep, E_Int zone, E_Int zonet
 
 //=============================================================================
 /*
-  Cree la DL pour un champ vectoriel.
-  Cette DL depend de:
+  Cree le VBO pour un champ vectoriel.
+  Ce VBO depend de:
   - nofield1, nofield2, nofield3
   - minf, maxf (min/max globaux de nofield1, nofield2, nofield3)
   - offb=0 (couleur de selection)

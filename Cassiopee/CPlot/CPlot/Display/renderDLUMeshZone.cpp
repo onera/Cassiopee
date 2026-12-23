@@ -55,7 +55,7 @@
 
 //=============================================================================
 /*
-  Display une zone en mesh avec une display list
+  Display une zone en mesh avec un VBO
   IN: zonep: pointeur sur la zone a afficher
   IN: zone: le no de zone non structure
   IN: zonet: le no de la zone dans liste globale des zones

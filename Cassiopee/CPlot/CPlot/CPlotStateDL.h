@@ -18,7 +18,7 @@
 */
 
 //=============================================================================
-// Keep information on the transcient software state for DL lists
+// Keep information on the transcient software state for VBO/VAO resources
 //=============================================================================
 #ifndef _CPLOT_STATEDL_H_
 # define _CPLOT_STATEDL_H_

@@ -29,8 +29,8 @@ using namespace K_FLD;
 
 //========================================================================
 /*
-  configure : Permet de choisir entre un rendu en display list ou bien en
-              VBO. Par defaut, le rendu est en VBO
+  configure : Permet de choisir entre un rendu direct, en VBO ou en
+              display list (alias de VBO). Par defaut, le rendu est en VBO
 */
 //========================================================================
 PyObject* K_CPLOT::configure(PyObject* self, PyObject* args)

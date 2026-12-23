@@ -17,7 +17,7 @@
     along with Cassiopee.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Display List OpenGL 2.0 treatement for one shot display
+// VBO/VAO OpenGL treatement for one shot display
 #ifndef _CPLOT_DATADL_H_
 # define _CPLOT_DATADL_H_
 # include "Data.h"

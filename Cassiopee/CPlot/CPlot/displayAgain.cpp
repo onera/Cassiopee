@@ -141,7 +141,7 @@ PyObject* K_CPLOT::displayAgain(PyObject* self, PyObject* args)
   d->ptrState->preClip = 1;
   d->ptrState->render = 0; // 1 ou pas?
   d->ptrState->shootScreen = 0;
-  gdisplay(); // build DL
+  gdisplay(); // build VBO
 
   if (posCamList == Py_None)
   {
