@@ -106,6 +106,7 @@ PyObject* K_CPLOT::displayNew(PyObject* self, PyObject* args)
   if (dofPower != -1.) d->ptrState->dofPower = dofPower;
   if (gamma != -1.) d->ptrState->gamma = gamma;
   if (toneMapping != -1) d->ptrState->toneMapping = toneMapping;
+  if (whiteBalance != -1.) d->ptrState->whiteBalance = whiteBalance;
   if (lightOffsetX != -999.) d->ptrState->lightOffsetX = lightOffsetX;
   if (lightOffsetY != -999.) d->ptrState->lightOffsetY = lightOffsetY;
 

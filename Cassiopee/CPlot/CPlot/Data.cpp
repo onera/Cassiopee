@@ -303,6 +303,7 @@ void Data::initState()
   ptrState->dofPower = 0.; // inactif par defaut
   ptrState->gamma = 1.; // inactif par defaut
   ptrState->toneMapping = 0; // rien par defaut
+  ptrState->whiteBalance = 0.4; // white balance par defaut
   ptrState->sobelThreshold = -0.5; // inactif par defaut
   ptrState->sharpenPower = -0.5; // inactif par defaut
   ptrState->ssaoPower = -0.5; // inactif par defaut

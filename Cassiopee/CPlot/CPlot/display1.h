@@ -18,9 +18,9 @@
   char* backgroundFile;
   int bgColor, shadow, dof, offscreen, stereo, frameBuffer, panorama;
   E_Float lightOffsetX, lightOffsetY;
-  E_Float dofPower, gamma; int toneMapping;
+  E_Float dofPower, gamma, whiteBalance; int toneMapping;
   PyObject* posCamList; PyObject* posEyeList; PyObject* dirCamList; // only for ODS
-  if (!PyArg_ParseTuple(args, "OiOOOOOiiiiiiiddiiiiisssOidO(ii)(ddd)(ddd)(ddd)disi(dd)iddiidissiOOiiOOO",
+  if (!PyArg_ParseTuple(args, "OiOOOOOiiiiiiiddiiiiisssOidO(ii)(ddd)(ddd)(ddd)disi(dd)iddididissiOOiiOOO",
                         &arrays, &dim, &modeObject, &scalarFieldObject,
                         &vectorFieldObject1, &vectorFieldObject2, &vectorFieldObject3,
                         &displayBB, &displayInfo, &displayIsoLegend,
@@ -35,7 +35,8 @@
                         &dirx, &diry, &dirz, &viewAngle, 
                         &bgColor, &backgroundFile,
                         &shadow, &lightOffsetX, &lightOffsetY,
-                        &dof, &dofPower, &gamma, &toneMapping, 
+                        &dof, &dofPower, 
+                        &gamma, &toneMapping, &whiteBalance, 
                         &stereo, &stereoDist, &panorama,
                         &exportFile, &exportResolution, &exportAA,
                         &zoneNamesObject, &renderTagsObject,

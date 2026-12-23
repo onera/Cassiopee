@@ -53,14 +53,14 @@ PyObject* K_CPLOT::setState(PyObject* self, PyObject* args)
   PyObject* materials; PyObject* bumpMaps;
   int gridSizeI, gridSizeJ;
   E_Float lightOffsetX, lightOffsetY; 
-  E_Float dofPower; E_Float gamma; E_Int toneMapping; 
+  E_Float dofPower; E_Float gamma; E_Int toneMapping; E_Float whiteBalance; 
   E_Float sobelThreshold; E_Float sharpenPower; E_Float ssaoPower;
   int timer; int selectionStyle; int frameBuffer; int offscreen;
   int continuousExport; int activateShortCuts;
   char* backgroundFile;
   E_Float billBoardSize;
   if (!PyArg_ParseTuple(args, 
-	    "iOOiiiiiiiiiiddiiiiisssOidO(ii)(ddd)(ddd)(ddd)d(dd)isiiddidddiiiissiissidi(ii)iiiOdOOii",
+	    "iOOiiiiiiiiiiddiiiiisssOidO(ii)(ddd)(ddd)(ddd)d(dd)isiiddiddddiiiissiissidi(ii)iiiOdOOii",
         &dim, &modeObject, &scalarFieldObject, 
         &vectorField1, &vectorField2, &vectorField3,
         &displayBB, &displayInfo, &displayIsoLegend,
@@ -76,7 +76,7 @@ PyObject* K_CPLOT::setState(PyObject* self, PyObject* args)
         &dirx, &diry, &dirz, &viewAngle,
         &lightOffsetX, &lightOffsetY,
         &bgColor, &backgroundFile,
-        &shadow, &dof, &dofPower, &gamma, &toneMapping,
+        &shadow, &dof, &dofPower, &gamma, &toneMapping, &whiteBalance,
         &sobelThreshold, &sharpenPower, &ssaoPower,
         &ghostifyDeactivatedZones, &edgifyActivatedZones,
         &edgifyDeactivatedZones, &simplifyOnDrag,
@@ -142,6 +142,7 @@ PyObject* K_CPLOT::setState(PyObject* self, PyObject* args)
   if (dofPower != -1.) d->ptrState->dofPower = dofPower;
   if (gamma != -1.) d->ptrState->gamma = gamma;
   if (toneMapping != -1) d->ptrState->toneMapping = toneMapping;
+  if (whiteBalance != -1.) d->ptrState->whiteBalance = whiteBalance;
   if (sharpenPower != -1) d->ptrState->sharpenPower = sharpenPower;
   if (ssaoPower != -1) d->ptrState->ssaoPower = ssaoPower;
   

@@ -103,6 +103,9 @@ struct CPlotState
   // Tone Mapping type
   E_Int toneMapping;
 
+  // White balance (exposure before tone mapping, white point = whiteBalance)
+  double whiteBalance;
+
   // Sobel threshold
   double sobelThreshold;
 

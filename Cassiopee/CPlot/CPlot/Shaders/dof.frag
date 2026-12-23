@@ -10,6 +10,7 @@ uniform float ext; // DOF: extension du blur
 
 uniform int toneMapping; // TONE: type de tone mapping
 uniform float gamma; // TONE: gamma correction
+uniform float whiteBalance; // TONE: white balance (exposure before tone mapping)
 
 uniform float sobelThreshold; // SOBEL: threshold for sobel
 
@@ -92,7 +93,7 @@ vec4 sobel(vec2 coords)
 }
 
 // Narkowicz 2015, "ACES Filmic Tone Mapping Curve"
-vec3 aces(vec3 x) 
+vec3 acesCurve(vec3 x)
 {
   const float a = 2.51;
   const float b = 0.03;
@@ -102,12 +103,30 @@ vec3 aces(vec3 x)
   return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
 }
 
+// white balance: exposure applied before the curve, white point = whiteBalance
+// so that white (1,1,1) maps to white (1,1,1)
+vec3 aces(vec3 x, float wb)
+{
+  float w = max(wb, 1e-3);
+  float white = max(acesCurve(vec3(w)).r, 1e-6);
+  return clamp(acesCurve(x * w) / white, 0.0, 1.0);
+}
+
 // Filmic Tonemapping Operators http://filmicworlds.com/blog/filmic-tonemapping-operators/
-vec3 filmic(vec3 x) 
+vec3 filmicCurve(vec3 x)
 {
   vec3 X = max(vec3(0.0), x - 0.004);
   vec3 result = (X * (6.2 * X + 0.5)) / (X * (6.2 * X + 1.7) + 0.06);
   return pow(result, vec3(2.2));
+}
+
+// white balance: exposure applied before the curve, white point = whiteBalance
+// so that white (1,1,1) maps to white (1,1,1)
+vec3 filmic(vec3 x, float wb)
+{
+  float w = max(wb, 1e-3);
+  float white = max(filmicCurve(vec3(w)).r, 1e-6);
+  return clamp(filmicCurve(x * w) / white, 0.0, 1.0);
 }
 
 // Uchimura 2017, "HDR theory and practice"
@@ -129,7 +148,9 @@ vec3 uchimura(vec3 x, float P, float a, float m, float l, float c, float b)
   return T * w0 + L * w1 + S * w2;
 }
 
-vec3 uchimura(vec3 x) 
+// white balance: exposure applied before the curve, white point = whiteBalance
+// so that white (1,1,1) maps to white (1,1,1)
+vec3 uchimura(vec3 x, float wb)
 {
   const float P = 1.0;  // max display brightness
   const float a = 1.0;  // contrast
@@ -138,7 +159,9 @@ vec3 uchimura(vec3 x)
   const float c = 1.33; // black
   const float b = 0.0;  // pedestal
 
-  return uchimura(x, P, a, m, l, c, b);
+  float w = max(wb, 1e-3);
+  float white = max(uchimura(vec3(w), P, a, m, l, c, b).r, 1e-6);
+  return clamp(uchimura(x * w, P, a, m, l, c, b) / white, 0.0, 1.0);
 }
 
 // on doit compter les voisins dont le depth est plus petit
@@ -217,17 +240,17 @@ void main()
   }
   else if (toneMapping == 1) // ACES
   {
-    res.rgb = aces(res.rgb);
+    res.rgb = aces(res.rgb, whiteBalance);
     if (gamma != 1.0) res.rgb = pow(res.rgb, vec3(invGamma));
   }
   else if (toneMapping == 2) // Filmic
   {
-    res.rgb = filmic(res.rgb);
+    res.rgb = filmic(res.rgb, whiteBalance);
     if (gamma != 1.0) res.rgb = pow(res.rgb, vec3(invGamma));
   }
   else if (toneMapping == 3) // Uchimura
   {
-    res.rgb = uchimura(res.rgb);
+    res.rgb = uchimura(res.rgb, whiteBalance);
     if (gamma != 1.0) res.rgb = pow(res.rgb, vec3(invGamma));
   }
 

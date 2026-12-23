@@ -19,3 +19,14 @@ Try to optimize the shader code.
 To install shaders, use @Cassiopee/CPlot/install. 
 The test is @Cassiopee/CPlot/test/displayPost.py.
 After executing the test, wait for user feedback.
+
+## heavy dev
+
+Move CPlot code (@Cassiopee/CPlot/CPlot) from display lists to 
+vertex buffer objet and vertex array object. Keep the 
+memory usage as low as possible. Try to minimize the number of
+push to the GPU.
+Test with 
+@Cassiopee/CPlot/test/displayOSGL_t1.py,
+@Cassiopee/CPlot/test/displayPost_t1.py,
+@Cassiopee/CPlot/test/displayShaders_t1.py for non regression.
