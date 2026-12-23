@@ -72,8 +72,7 @@ else:
 #==============================================================================
 # Disable vectorization for Nuga
 if Dist.getFromConfigDict("NUGA"):
-    files = "KCore/Nuga"
-    Dist._disableVectorizationForFiles(env, cpp_srcs[2], files)
+    Dist._disableVectorizationForFiles(env, cpp_srcs[2], pattern="KCore/Nuga")
 
 # libpng: disable ARM NEON optimizations on Darwin via -DPNG_ARM_NEON_OPT=0
 # Apple clang defines __ARM_NEON__ but the bundled NEON code does not build with it
