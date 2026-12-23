@@ -807,9 +807,9 @@ def booleanUnion(a1, a2, tol=0., jtol=0., preserve_right=1, solid_right=1, agg_m
     res = XOR.booleanUnionWithHisto(s1, s2, tol, preserve_right, solid_right, agg_mode, improve_qual, extrudepgs, simplify_pgs, hard_mode, itermax)
 
     is_zone_list  = 0
-    if (len(res) != 5) : is_zone_list = 1
-    elif (res[0][3] != 'NGON' and res[0][3] != 'TRI' and res[0][3] != 'BAR') : is_zone_list = 1
-    if (len(res) == 1) : is_zone_list = 2 # Not NGON and not DEBUG
+    if len(res) != 5: is_zone_list = 1
+    elif res[0][3] != 'NGON' and res[0][3] != 'TRI' and res[0][3] != 'BAR': is_zone_list = 1
+    if len(res) == 1: is_zone_list = 2 # Not NGON and not DEBUG
 
     if is_zone_list  == 0:
 
@@ -820,24 +820,22 @@ def booleanUnion(a1, a2, tol=0., jtol=0., preserve_right=1, solid_right=1, agg_m
 
         # Restore BCs
         # ===========
-        newz    = C.convertArrays2ZoneNode('union', [res[0]])
+        newz = C.convertArrays2ZoneNode('union', [res[0]])
 
-        BC1s    = Internal.getNodesFromType(a1, "BC_t")
-        BC2s    = Internal.getNodesFromType(a2, "BC_t")
+        BC1s = Internal.getNodesFromType(a1, "BC_t")
+        BC2s = Internal.getNodesFromType(a2, "BC_t")
 
-        if (BC1s != []) or (BC2s != []):
-            zoneBC  = Internal.createUniqueChild(newz, "ZoneBC", 'ZoneBC_t')
-            zs      = Internal.getZones(newz)
-            zs      = zs[0]
+        if BC1s != [] or BC2s != []:
+            zoneBC = Internal.createUniqueChild(newz, "ZoneBC", 'ZoneBC_t')
+            zs = Internal.getZones(newz)
+            zs = zs[0]
 
             # Check name to prevent collision
             name1s  = []
-            for bc1 in BC1s:
-                name1s.append(bc1[0])
+            for bc1 in BC1s: name1s.append(bc1[0])
 
             name2s  = []
-            for bc2 in BC2s:
-                name2s.append(bc2[0])
+            for bc2 in BC2s: name2s.append(bc2[0])
 
             for name1 in name1s:
                 if name1 in name2s:

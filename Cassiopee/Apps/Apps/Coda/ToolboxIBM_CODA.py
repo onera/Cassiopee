@@ -21,7 +21,7 @@ TOL = 1.e-6
 rank = Cmpi.rank; size = Cmpi.size
 
 # suppose 1 connect quad par zone
-def extractBCOfType(t,bndType):
+def extractBCOfType(t, bndType):
     res = []
     for z in Internal.getZones(t):
         zp = Internal.copyRef(z)
@@ -32,7 +32,7 @@ def extractBCOfType(t,bndType):
             val = Internal.getValue(cn)[0]
             if val == 7 and cnQUAD is None:  # QUAD
                 cnQUAD = cn
-                ER = Internal.getNodeFromName(cnQUAD,'ElementRange')
+                ER = Internal.getNodeFromName(cnQUAD, 'ElementRange')
                 ER[1][1] = ER[1][1]-ER[1][0]+1
                 ER[1][0] = 1
                 Internal.getValue(cn)[1] = 0
@@ -42,18 +42,18 @@ def extractBCOfType(t,bndType):
         # physical BCs
         for bc in Internal.getNodesFromType2(z, 'BC_t'):
             if Internal.getValue(bc) == bndType:
-                PL = Internal.getNodeFromName(bc,'PointList')
-                GridLoc = Internal.getNodeFromType(bc,'GridLocation_t')
+                PL = Internal.getNodeFromName(bc, 'PointList')
+                GridLoc = Internal.getNodeFromType(bc, 'GridLocation_t')
                 GridLoc = Internal.getValue(GridLoc)
-                if PL is not None and GridLoc=='FaceCenter':
+                if PL is not None and GridLoc == 'FaceCenter':
                     PL = Internal.getValue(PL)[0].tolist() # list of elements
                     array = C.getFields(Internal.__GridCoordinates__, zp, api=1)[0]
                     array = Transform.transform.subzoneElements(array, PL)
                     res.append(C.convertArrays2ZoneNode(bc[0],[array]))
         # connect 1to1
         if bndType=='BCMatch':
-            for gc in Internal.getNodesFromType2(z,'GridConnectivity1to1_t'):
-                PL = Internal.getNodeFromName(gc,'PointList')
+            for gc in Internal.getNodesFromType2(z, 'GridConnectivity1to1_t'):
+                PL = Internal.getNodeFromName(gc, 'PointList')
                 GridLoc = Internal.getNodeFromType(gc,'GridLocation_t')
                 GridLoc = Internal.getValue(GridLoc)
                 if PL is not None and GridLoc == 'FaceCenter':
@@ -783,7 +783,7 @@ def prepareOctree(t_case, t_out, vmin=5, dfarList=[], dfar=10., snears=0.01, NP=
             PLD = rcvDataM[origProc][1]
             lsize = len(PLD.shape)
             if lsize == 1: PLD = numpy.reshape(PLD,(1, PLD.shape[0]), order='F')
-            gcnode = Internal.getNodeFromName(z,matchname)
+            gcnode = Internal.getNodeFromName(z, matchname)
             gcnode[2].append(Internal.createNode('PointListDonor','IndexArray_t',value=PLD))
     mergeQuadConn0(z)
     EltRange2FaceCenter(z)
@@ -791,14 +791,15 @@ def prepareOctree(t_case, t_out, vmin=5, dfarList=[], dfar=10., snears=0.01, NP=
     #Cmpi._setProc(z,rank)
     t[2][1][2]=[z]
 
-    Internal._rmNodesFromName(t,".Solver#Param")
-    Internal._renameNode(t,'FlowSolution#Centers','FlisWallDistance')
+    Internal._rmNodesFromName(t, ".Solver#Param")
+    Internal._renameNode(t, 'FlowSolution#Centers', 'FlisWallDistance')
     # identify elements per processor
     if t_out is not None: Cmpi.convertPyTree2File(t, t_out)
 
     return t
-# IN: zoneS : zone structured with BCs
-# IN: zoneU : zone HEXA without BCs - to be recovered as a single QUAD conn + BCs with FaceCenter
+
+# IN: zoneS: zone structured with BCs
+# IN: zoneU: zone HEXA without BCs - to be recovered as a single QUAD conn + BCs with FaceCenter
 # zoneU is modified in place
 def _recoverBCsStruct2QUAD(zoneS, zoneU):
     # externalBCs:
@@ -999,7 +1000,7 @@ def mergeQuadConn(z):
         typeEt = Internal.getValue(elts_t)[0]
         if typeEt == 7:
             name = Internal.getName(elts_t)
-            eltRange = Internal.getNodeFromName1(elts_t,"ElementRange")
+            eltRange = Internal.getNodeFromName1(elts_t, "ElementRange")
             rangeMinT[name] = Internal.getValue(eltRange)[0]
             rangeMaxT[name] = Internal.getValue(eltRange)[1]
 
@@ -1010,7 +1011,7 @@ def mergeQuadConn(z):
 
     # first quad conn
     for name in rangeMinT:
-        if rangeMinT[name]==rminglob:
+        if rangeMinT[name] == rminglob:
             rmaxnext = rangeMaxT[name]+1
             EltsT = Internal.getNodeFromName(allElts_t,name)
             rangeMinT[name]=-1; rangeMaxT[name]=-1
@@ -1019,7 +1020,6 @@ def mergeQuadConn(z):
                 PL = Internal.getNodeFromName(bc2,'PointList')[1]
                 nfaces = PL.shape[1]
                 for indf in range(nfaces): PL[0,indf] += rminglob
-
             break
 
     # searching for next elts
@@ -1027,10 +1027,10 @@ def mergeQuadConn(z):
     while found:
         found = False
         for name in rangeMinT:
-            if rangeMinT[name]==rmaxnext:
+            if rangeMinT[name] == rmaxnext:
                 found = True
                 name2 = name
-                EltsT2 = Internal.getNodeFromName(allElts_t,name2)
+                EltsT2 = Internal.getNodeFromName(allElts_t, name2)
                 # merge
                 rmaxnext = rangeMaxT[name2]+1
 

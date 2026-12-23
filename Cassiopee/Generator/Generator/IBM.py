@@ -1312,29 +1312,29 @@ def extrudeCartesianZDir(t, tb, check=False, extrusion="cart", dz=0.01, NPas=10,
         for dim in Internal.getNodesFromName(tree,'EquationDimension'): dim[1]=3
 
         dz_loc={}; Nk={}
-        if c ==0:
+        if c == 0:
             Nk_min = int(10e09)
             for z in Internal.getZones(tree):
                 name_zone = z[0]
                 if not isCartesianExtrude:
                     if dictNz is not None:
-                        Nk[z[0]]     = int(dictNz[name_zone])
+                        Nk[z[0]] = int(dictNz[name_zone])
                         dz_loc[z[0]] = span/float(Ntranche*Nk[z[0]])
                     else:
-                        Nk[z[0]]     = NPas-1
+                        Nk[z[0]] = NPas-1
                         dz_loc[z[0]] = dz
                 else:
                     h = abs(C.getValue(z,'CoordinateX',0)-C.getValue(z,'CoordinateX',1))
                     NPas_local = int(round(span/h))
                     if NPas_local<4:
-                        print("WARNING:: Zone %s has Nz=%d and is being clipped to Nz=4"%(z[0],NPas_local))
+                        print("WARNING: Zone %s has Nz=%d and is being clipped to Nz=4"%(z[0],NPas_local))
                         NPas_local=4
-                    Nk[z[0]]     = NPas_local
+                    Nk[z[0]] = NPas_local
                     dz_loc[z[0]] = span/float(Ntranche*Nk[z[0]])
                 if Nk[z[0]] < Nk_min: Nk_min =Nk[z[0]]
         else:
             for z in Internal.getZones(tree):
-                Nk[z[0]]     =  Nk_min
+                Nk[z[0]] =  Nk_min
                 dz_loc[z[0]] = span/float(Ntranche*Nk_min)
 
         ##Adding ghost cells in K direction
@@ -1346,7 +1346,7 @@ def extrudeCartesianZDir(t, tb, check=False, extrusion="cart", dz=0.01, NPas=10,
             zz_2d = Internal.getNodeFromName(z, "CoordinateZ")[1]
             sh_2d = numpy.shape(yy_2d)
 
-            T._addkplane(z   ,N=Nk[z[0]])
+            T._addkplane(z, N=Nk[z[0]])
 
             zz = Internal.getNodeFromName(z, "CoordinateZ")[1]
             yy = Internal.getNodeFromName(z, "CoordinateY")[1]
@@ -1428,14 +1428,14 @@ def extrudeCartesianZDir(t, tb, check=False, extrusion="cart", dz=0.01, NPas=10,
                     datap[0,0]=1+nghost;datap[1,0]=1+nghost;datap[2,0]=ktgD
                     datap[0,1]=zdim[0,0]-nghost;datap[1,1]=zdim[1,0]-nghost;datap[2,1]= ktgD
                     Internal.createUniqueChild(tmp1 ,'PointRangeDonor', 'IndexRange_t',datap)
-                    datap = numpy.empty( 3 , numpy.int32)
-                    datap[0]=1;datap[1]=2;datap[2]=3
+                    datap = numpy.empty(3, numpy.int32)
+                    datap[0]=1; datap[1]=2; datap[2]=3
                     Internal.createUniqueChild(tmp1 ,'Transform', '"int[IndexDimension]"',datap)
                     Internal.createUniqueChild(tmp1 ,'GridConnectivityProperty', 'GridConnectivityProperty_t')
 
-                    prop     = Internal.getNodeFromName(tmp1, 'GridConnectivityProperty')
+                    prop = Internal.getNodeFromName(tmp1, 'GridConnectivityProperty')
                     Internal.createUniqueChild(prop ,'Periodic', 'Periodic_t')
-                    period    = Internal.getNodeFromName(prop, 'Periodic')
+                    period = Internal.getNodeFromName(prop, 'Periodic')
                     datap = numpy.zeros( 3 , numpy.float64)
                     Internal.createUniqueChild(period ,'RotationCenter', 'DataArray_t',datap)
                     datap = numpy.zeros( 3 , numpy.float64)
@@ -1445,7 +1445,7 @@ def extrudeCartesianZDir(t, tb, check=False, extrusion="cart", dz=0.01, NPas=10,
                     datap[2]= trans
                     Internal.createUniqueChild(period ,'Translation', 'DataArray_t',datap)
 
-                    rot     = Internal.getNodeFromName(period, 'RotationAngle')
+                    rot = Internal.getNodeFromName(period, 'RotationAngle')
                     Units=['Kilogram','Meter','Second','Kelvin','Radian']
                     Internal.createUniqueChild(rot ,'DimensionalUnits' ,'DimensionalUnits_t',Units)
 
@@ -1456,7 +1456,7 @@ def extrudeCartesianZDir(t, tb, check=False, extrusion="cart", dz=0.01, NPas=10,
                 C._addBC2Zone(z, z[0]+'periodKmax', 'BCautoperiod', 'kmax')
             BCs = Internal.getNodesFromType(t, "BC_t")
             for bc in BCs:
-                if Internal.getValue(bc)=='BCautoperiod':
+                if Internal.getValue(bc) == 'BCautoperiod':
                     ptrg = Internal.getNodeFromName(bc, "PointRange")[1]
                     ptrg[0,0] = 3
                     ptrg[0,1] = ptrg[0,1]-2

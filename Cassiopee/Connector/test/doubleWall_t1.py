@@ -9,7 +9,7 @@ import KCore.test as test
 # full cylinder
 a = G.cylinder((0,0,0), 0.5, 1., 0., 360, 1., (50,50,50)); a[0] = 'cyl1'
 C._addBC2Zone(a, 'wall1', 'BCWall', 'jmin')
-bc = Internal.getNodeFromName(a, 'wall1')
+bc = Internal.getNodeFromName2(a, 'wall1')
 C._tagWithFamily(bc, 'WALL1')
 a = X.connectMatch(a)
 C._fillEmptyBCWith(a, 'far', 'BCFarfield')
@@ -17,7 +17,7 @@ C._fillEmptyBCWith(a, 'far', 'BCFarfield')
 # small cylinder
 b = G.cylinder((0,0,0.2), 0.5, 0.7, 20., 50, 0.5, (20,20,20)); b[0] = 'cyl2'
 C._addBC2Zone(b, 'wall2', 'BCWall', 'jmin')
-bc = Internal.getNodeFromName(b, 'wall2')
+bc = Internal.getNodeFromName2(b, 'wall2')
 C._tagWithFamily(bc, 'WALL2')
 C._fillEmptyBCWith(b, 'ov', 'BCOverlap')
 

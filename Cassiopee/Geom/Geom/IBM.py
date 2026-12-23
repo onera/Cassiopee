@@ -66,13 +66,12 @@ def computeBestModelisationHeight(Re, h, Cf_law='ANSYS', L=1., q=1.2):
     hmod = (h0-q*h)/(1.-q)
     return hmod, hmod/h0
 
-
-def computeYplusOpt(Re=None,tb=None,Lref=1.,q=1.2,snear=None,Cf_law='ANSYS'):
-    fail=0
+def computeYplusOpt(Re=None, tb=None, Lref=1., q=1.2, snear=None, Cf_law='ANSYS'):
+    fail = 0
     if Re is None:
         if tb is not None:
-            Re = Internal.getNodeFromName(tb,"Reynolds")
-            if Re is None: fail=1
+            Re = Internal.getNodeFromName(tb, "Reynolds")
+            if Re is None: fail = 1
             else:
                 Re = Internal.getValue(Re)
         else: fail = 1
@@ -80,8 +79,8 @@ def computeYplusOpt(Re=None,tb=None,Lref=1.,q=1.2,snear=None,Cf_law='ANSYS'):
         raise ValueError("computeYplusOpt: requires Reynolds number as a float or in tb.")
     fail = 0
     if snear is None:
-        snear = Internal.getNodeFromName(tb,"snear")
-        if snear is None: fail=1
+        snear = Internal.getNodeFromName(tb, "snear")
+        if snear is None: fail = 1
         else: snear = Internal.getValue(snear)
     if fail:
         raise ValueError("computeYlusOpt: requires snear as a float or in tb.")
@@ -97,19 +96,17 @@ def computeYplusOpt(Re=None,tb=None,Lref=1.,q=1.2,snear=None,Cf_law='ANSYS'):
     # print('yplus_opti = %d\n'%(int(math.ceil(yplus_opti))))
     return yplus_opti
 
-
 # compute the near wall spacing in agreement with the yplus target at image points - front42
-def computeSnearOpt(Re=None,tb=None,Lref=1.,q=1.2,yplus=300.,Cf_law='ANSYS'):
-    fail=0
+def computeSnearOpt(Re=None, tb=None, Lref=1., q=1.2, yplus=300., Cf_law='ANSYS'):
+    fail = 0
     if Re is None:
         if tb is not None:
-            Re = Internal.getNodeFromName(tb,"Reynolds")
-            if Re is None: fail=1
+            Re = Internal.getNodeFromName(tb, "Reynolds")
+            if Re is None: fail = 1
             else: Re = Internal.getValue(Re)
         else: fail = 1
     if fail:
         raise ValueError("computeSnearOpt: requires Reynolds number as a float or in tb.")
-
 
     print("Estimation of the optimum near-wall spacing at Reynolds number ", Re, " and yplus target at image point ", yplus)
     h_mod = (yplus*Lref*math.sqrt(2.))/(Re*math.sqrt(compute_Cf(Re,Cf_law)))

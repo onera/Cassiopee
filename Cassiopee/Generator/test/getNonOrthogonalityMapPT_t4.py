@@ -1,10 +1,9 @@
 # - getNonOrthogonalityMap (pyTree) -
 import Generator.PyTree as G
 import Converter.PyTree as C
-import KCore.test as test
-
 import Converter.Internal as Internal
 import numpy
+import KCore.test as test
 
 # check 45-degree non-ortho faces
 

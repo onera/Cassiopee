@@ -48,7 +48,7 @@ test.testT(t,2)
 N = 10; dim = 3
 a = G.cart((0,0,0), (1,1,1), (N,N,N))
 C._addBC2Zone(a, 'wall', 'BCWall', 'imin')
-b = Internal.getNodeFromName(a, 'wall')
+b = Internal.getNodeFromName2(a, 'wall')
 d = Internal.newBCDataSet(name='BCDataSet', value='UserDefined',
                           gridLocation='Vertex', parent=b)
 d = Internal.newBCData('BCNeumann', parent=d)

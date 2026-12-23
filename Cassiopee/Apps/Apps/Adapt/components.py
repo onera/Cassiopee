@@ -201,8 +201,8 @@ def _buildComponent(configDict):
 
     if dim == 2:
         # switch to Y/Z (necessary)
-        yp = Internal.getNodeFromName(p, "CoordinateY")
-        zp = Internal.getNodeFromName(p, "CoordinateZ")
+        yp = Internal.getNodeFromName2(p, "CoordinateY")
+        zp = Internal.getNodeFromName2(p, "CoordinateZ")
         temp = zp[1]; zp[1] = yp[1]; yp[1] = -temp
 
     C.convertPyTree2File(p, "start.cgns")
@@ -294,8 +294,8 @@ def _buildComponent(configDict):
 
     if dim == 2:
         # shift to XZ
-        yp = Internal.getNodeFromName(z, "CoordinateY")
-        zp = Internal.getNodeFromName(z, "CoordinateZ")
+        yp = Internal.getNodeFromName2(z, "CoordinateY")
+        zp = Internal.getNodeFromName2(z, "CoordinateZ")
         temp = zp[1]
         zp[1] = yp[1]
         yp[1] = -temp
@@ -512,8 +512,8 @@ def _buildComponent3(configDict):
 
     if dim == 2:
         # switch Y/Z
-        yp = Internal.getNodeFromName(p, "CoordinateY")
-        zp = Internal.getNodeFromName(p, "CoordinateZ")
+        yp = Internal.getNodeFromName2(p, "CoordinateY")
+        zp = Internal.getNodeFromName2(p, "CoordinateZ")
         temp = zp[1]
         zp[1] = yp[1]
         yp[1] = -temp
@@ -577,8 +577,8 @@ def _buildComponent3(configDict):
 
     #Internal.printTree(z)
     if dim == 2:
-        yp = Internal.getNodeFromName(z, "CoordinateY")
-        zp = Internal.getNodeFromName(z, "CoordinateZ")
+        yp = Internal.getNodeFromName2(z, "CoordinateY")
+        zp = Internal.getNodeFromName2(z, "CoordinateZ")
         temp = zp[1]
         zp[1] = yp[1]
         yp[1] = -temp

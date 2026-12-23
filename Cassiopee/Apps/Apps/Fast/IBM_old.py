@@ -544,19 +544,19 @@ def extrudeCartesian(t, tb, check=False, extrusion="cart", dz=0.01, NPas=10, spa
                 Internal.createUniqueChild(tmp1 ,'Transform', '"int[IndexDimension]"',datap)
                 Internal.createUniqueChild(tmp1 ,'GridConnectivityProperty', 'GridConnectivityProperty_t')
 
-                prop     = Internal.getNodeFromName(tmp1, 'GridConnectivityProperty')
+                prop = Internal.getNodeFromName(tmp1, 'GridConnectivityProperty')
                 Internal.createUniqueChild(prop ,'Periodic', 'Periodic_t')
-                period    = Internal.getNodeFromName(prop, 'Periodic')
+                period = Internal.getNodeFromName(prop, 'Periodic')
                 datap = numpy.zeros( 3 , numpy.float64)
-                Internal.createUniqueChild(period ,'RotationCenter', 'DataArray_t',datap)
+                Internal.createUniqueChild(period, 'RotationCenter', 'DataArray_t',datap)
                 datap = numpy.zeros( 3 , numpy.float64)
-                datap[0]= angle
-                Internal.createUniqueChild(period ,'RotationAngle' ,'DataArray_t',datap)
+                datap[0] = angle
+                Internal.createUniqueChild(period, 'RotationAngle' ,'DataArray_t',datap)
                 datap = numpy.zeros( 3 , numpy.float64)
-                datap[2]= trans
-                Internal.createUniqueChild(period ,'Translation', 'DataArray_t',datap)
+                datap[2] = trans
+                Internal.createUniqueChild(period, 'Translation', 'DataArray_t',datap)
 
-                rot     = Internal.getNodeFromName(period, 'RotationAngle')
+                rot = Internal.getNodeFromName(period, 'RotationAngle')
                 Units=['Kilogram','Meter','Second','Kelvin','Radian']
                 Internal.createUniqueChild(rot ,'DimensionalUnits' ,'DimensionalUnits_t',Units)
 
@@ -570,29 +570,29 @@ def extrudeCartesian(t, tb, check=False, extrusion="cart", dz=0.01, NPas=10, spa
 #==================================================
 def setInterpData_Hybride(t_3d, tc_3d, t_curvi, extrusion=None, interpDataType=1):
 
-    overlap     ='14'
-    InterpOrder =2
-    root_racHybride='joinIBC'
+    overlap = '14'
+    InterpOrder = 2
+    root_racHybride = 'joinIBC'
 
     #ajout 2 ghost maillag curvi
     Internal._addGhostCells(t_curvi, t_curvi, 2, adaptBCs=1, fillCorner=0)
-    C._initVars(t_curvi,"centers:cellN",1.)
-    t_curvi = TBX.modifyBCOverlapsForGhostMesh(t_curvi,2)
+    C._initVars(t_curvi, "centers:cellN",1.)
+    t_curvi = TBX.modifyBCOverlapsForGhostMesh(t_curvi, 2)
 
     dimPb = Internal.getValue(Internal.getNodeFromName(t_3d, 'EquationDimension'))
 
     for z in Internal.getZones(t_curvi):
         if root_racHybride in z[0]:
             C._fillEmptyBCWith(z,'inactive','BCExtrapolated',dim=dimPb)
-            C._rmBCOfType(z,'BCOverlap')
-            C._fillEmptyBCWith(z,'trou','BCOverlap',dim=dimPb)
-            X._applyBCOverlaps(z,loc='centers',depth=2, val=0)
-            X._applyBCOverlaps(z,loc='centers',depth=4, val=2)
+            C._rmBCOfType(z, 'BCOverlap')
+            C._fillEmptyBCWith(z, 'trou', 'BCOverlap', dim=dimPb)
+            X._applyBCOverlaps(z, loc='centers', depth=2, val=0)
+            X._applyBCOverlaps(z, loc='centers', depth=4, val=2)
 
-    if extrusion =='cyl':
+    if extrusion == 'cyl':
         T._cart2Cyl(t_3d , (0,0,0),(1,0,0))
         T._cart2Cyl(tc_3d, (0,0,0),(1,0,0))
-        T._cart2Cyl(t_curvi   , (0,0,0),(1,0,0))
+        T._cart2Cyl(t_curvi, (0,0,0),(1,0,0))
 
     tBB2 = G.BB(t_curvi)
     tBB  = G.BB(t_3d)
@@ -603,8 +603,8 @@ def setInterpData_Hybride(t_3d, tc_3d, t_curvi, extrusion=None, interpDataType=1
 
     C._initVars(t_3d,"{centers:cellN#Init}={centers:cellN}")
 
-    for var in ['wall','racChimer']:
-        C._initVars(t_3d,"centers:cellN",1.)
+    for var in ['wall', 'racChimer']:
+        C._initVars(t_3d, "centers:cellN", 1.)
         if var == 'wall': itype ="3"
         else: itype = overlap
         for zc in Internal.getZones(tc_3d):
@@ -613,12 +613,12 @@ def setInterpData_Hybride(t_3d, tc_3d, t_curvi, extrusion=None, interpDataType=1
                 zsrname = zsrname.split('_')
                 if zsrname[0] == 'IBCD' and zsrname[1] == itype:
                     zrname = Internal.getValue(zsr)
-                    ptlistD= Internal.getNodeFromName(zsr,'PointListDonor')[1]
-                    zloc   = Internal.getNodeFromName(t_3d,zrname)
-                    sol    = Internal.getNodeFromName(zloc,'FlowSolution#Centers')
-                    cellN  = Internal.getNodeFromName(sol,'cellN')[1]
-                    sh     = numpy.shape(cellN)
-                    ni= sh[0]; ninj = sh[0]*sh[1]
+                    ptlistD = Internal.getNodeFromName(zsr,'PointListDonor')[1]
+                    zloc = Internal.getNodeFromName(t_3d,zrname)
+                    sol = Internal.getNodeFromName(zloc,'FlowSolution#Centers')
+                    cellN = Internal.getNodeFromName(sol,'cellN')[1]
+                    sh = numpy.shape(cellN)
+                    ni = sh[0]; ninj = sh[0]*sh[1]
                     for l0 in range(numpy.size(ptlistD)):
                         l = ptlistD[ l0]
                         k = l//ninj
@@ -632,17 +632,17 @@ def setInterpData_Hybride(t_3d, tc_3d, t_curvi, extrusion=None, interpDataType=1
     Internal._rmNodesFromName(tc_3d,'IBCD_'+overlap+'_*')
 
     for z in Internal.getZones(t_3d):
-        sol            = Internal.getNodeFromName(z,'FlowSolution#Centers')
-        cellNRac       = Internal.getNodeFromName(sol,'cellN#racChim')[1]
-        cellN          = Internal.getNodeFromName(sol,'cellN')[1]
-        C._initVars(z,"{centers:cellN}={centers:cellN#racChim}")
-        sh             = numpy.shape(cellN)
+        sol = Internal.getNodeFromName(z,'FlowSolution#Centers')
+        cellNRac = Internal.getNodeFromName(sol,'cellN#racChim')[1]
+        cellN = Internal.getNodeFromName(sol,'cellN')[1]
+        C._initVars(z, "{centers:cellN}={centers:cellN#racChim}")
+        sh = numpy.shape(cellN)
 
         if sh[2]> 1:
             for k in [0,1, sh[2]-2, sh[2]-1]:
                 for j in range(sh[1]):
                     for i in range(sh[0]):
-                        if  cellN[i,j,k] != 0:  cellN[i,j,k] =1
+                        if  cellN[i,j,k] != 0: cellN[i,j,k] = 1
 
     interDict = X.getIntersectingDomains(tBB, t2=tBB2, method='AABB', taabb=tBB, taabb2=tBB2)
     print(" Interp Cartesian from curvilinear")
@@ -661,7 +661,7 @@ def setInterpData_Hybride(t_3d, tc_3d, t_curvi, extrusion=None, interpDataType=1
     interDict_curvi = X.getIntersectingDomains(tBB2, t2=tBB, method='AABB', taabb=tBB2, taabb2=tBB)
     print(" Interp curvi from Cartesian")
     for z in Internal.getZones(t_curvi):
-        if C.getMaxValue(z,'centers:cellN')==2:
+        if C.getMaxValue(z, 'centers:cellN') == 2:
             #if 'join' in z[0]:
             dnrZones = []
             for zdname in interDict_curvi[z[0]]:
@@ -676,7 +676,6 @@ def setInterpData_Hybride(t_3d, tc_3d, t_curvi, extrusion=None, interpDataType=1
             #z = X.getOversetInfo(z, dnrZones, loc='center',type='orphan')
             #zonelist.append(z)
             #C.convertPyTree2File(z,"rcv2.cgns")
-
 
     C._initVars(t_3d,'{centers:cellN}={centers:cellN#Init}')
 

@@ -2,10 +2,8 @@
 import Generator.PyTree as G
 import Converter.PyTree as C
 import Geom.PyTree as D
-import KCore.test as test
-
 import Converter.Internal as Internal
-import numpy
+import KCore.test as test
 
 # --- BE ---
 # 1D unstructured bar

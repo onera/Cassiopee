@@ -29,7 +29,7 @@ for z in zones:
 
     for gc in gcs:
         zname = Internal.getValue(gc)
-        zdonor = Internal.getNodeFromName(t, zname)
+        zdonor = Internal.getNodeFromName2(t, zname)
 
         [indFaceR,fldFace] = C.extractBCMatch(zdonor,gc,dim,['centers:G','centers:H','centers:M'])
         test.testO([indFaceR,fldFace], it)

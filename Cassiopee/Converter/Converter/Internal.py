@@ -5420,11 +5420,11 @@ def gatherInStructPatch2D__(listIndices, indirWin, niw, njw, dirf, niZ, njZ, nkZ
   out = []; noblks = []
   for r in res:
     istart = r[0]; iend = r[1]; jstart = r[2]; jend = r[3]
-    if dirf==1: range0 = [1,1,istart+1,iend+1,jstart+1,jend+1]
-    elif dirf==2: range0 = [niZ,niZ,istart+1,iend+1,jstart+1,jend+1]
-    elif dirf==3: range0 = [istart+1,iend+1,1,1,jstart+1,jend+1]
-    elif dirf==4: range0 = [istart+1,iend+1,njZ,njZ,jstart+1,jend+1]
-    elif dirf==5: range0 = [istart+1,iend+1,jstart+1,jend+1,1,1]
+    if dirf == 1: range0 = [1,1,istart+1,iend+1,jstart+1,jend+1]
+    elif dirf == 2: range0 = [niZ,niZ,istart+1,iend+1,jstart+1,jend+1]
+    elif dirf == 3: range0 = [istart+1,iend+1,1,1,jstart+1,jend+1]
+    elif dirf == 4: range0 = [istart+1,iend+1,njZ,njZ,jstart+1,jend+1]
+    elif dirf == 5: range0 = [istart+1,iend+1,jstart+1,jend+1,1,1]
     else: range0 = [istart+1,iend+1,jstart+1,jend+1,nkZ,nkZ]
     out.append(range0); noblks.append(r[4])
   return out, noblks
@@ -5442,7 +5442,7 @@ def getRotationAngleValueInDegrees(RotationAngleNode):
       print('Warning: getRotationAngleInDegrees: AngleUnits must be Radian or Degree. Assuming Degree')
       alpha = 1.
   else:
-    alpha=1.#__RAD2DEG__
+    alpha = 1. #__RAD2DEG__
     print('Warning: getRotationAngleInDegrees: no angle units defined in RotationAngle node: assuming angle unit is Degree.')
 
   anglev = getValue(RotationAngleNode)
@@ -5450,20 +5450,19 @@ def getRotationAngleValueInDegrees(RotationAngleNode):
   anglev = [v*alpha for v in anglev]
   return anglev
 
-
 #=============================================================================
 # Get the periodic connectivity information (rotation or translation)
 # IN: gcnode: GridConnectivity node
 # OUT: [xc,yc,zc,axisX,axisY,axisZ,angleDeg],[translX,translY,translZ]
-#      avec angleDeg en degres !
+#      with angleDeg in degrees !
 #=============================================================================
 def getPeriodicInfo__(gcnode):
   cont = getNodeFromName1(gcnode, 'GridConnectivityProperty')
   if cont is None: return [],[]
-  per = getNodeFromName2(gcnode, 'Periodic')
+  per = getNodeFromName1(cont, 'Periodic')
   if per is None: return [],[]
   translVect = []; rotationData = []
-  transl = getNodeFromName2(cont, 'Translation')
+  transl = getNodeFromName1(per, 'Translation')
   tx = 0.; ty = 0.; tz = 0. # translation
   if transl is not None:
     transl = getValue(transl)
@@ -5472,27 +5471,26 @@ def getPeriodicInfo__(gcnode):
     if tx != 0. or ty != 0. or tz != 0.: translVect=[tx,ty,tz]
 
   angle=0.; xc=0.; yc=0.; zc=0.; vx=0.; vy=0.; vz=0. # rotation
-  center = getNodeFromName2(cont, 'RotationCenter')
-  anglev = getNodeFromName2(cont, 'RotationAngle')
+  center = getNodeFromName1(per, 'RotationCenter')
+  anglev = getNodeFromName1(per, 'RotationAngle')
   if center is not None and anglev is not None:
     (xc,yc,zc) = getValue(center)
     if anglev[1] is None: return [],[]
     anglev = getRotationAngleValueInDegrees(anglev)
-    if   anglev[0] != 0: angle = anglev[0]; vx = 1.
+    if anglev[0] != 0: angle = anglev[0]; vx = 1.
     elif anglev[1] != 0: angle = anglev[1]; vy = 1.
     elif anglev[2] != 0: angle = anglev[2]; vz = 1.
     if angle != 0.: rotationData = [xc,yc,zc,vx,vy,vz,angle]
 
   return rotationData, translVect
 
-# Idem for zones
+# Same thing for zones
 def getPeriodicInfo(t):
   zones = getZones(t)
   for z in zones:
     gcnodes = getNodesFromType2(z, 'GridConnectivity1to1_t')
     ret = []
     for gc in gcnodes: ret += [getPeriodicInfo__(gc)]
-  # Synthetisation
   return ret
 
 # merge Elements_t nodes for BE per elt type

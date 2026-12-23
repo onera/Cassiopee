@@ -96,7 +96,7 @@ def sigmaFunctionInv__(s, gamma=1.4, range='subsonic'):
 ## Σ′:: sigma_function_inv
 
 def getInfo(tcase,familyName):
-    familyNameExists=False
+    familyNameExists = False
     for z in Internal.getZones(tcase):
         FamNode = Internal.getNodeFromType(z, 'FamilyName_t')
         if FamNode is not None:

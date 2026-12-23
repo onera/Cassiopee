@@ -5,7 +5,7 @@ import Converter.Internal as Internal
 import numpy
 
 a = G.cartNGon((0,0,0), (1,1,1), (10,10,10))
-n = Internal.getNodeFromName(a,"ElementConnectivity")[1]
+n = Internal.getNodeFromName(a, "ElementConnectivity")[1]
 print(n)
 print(f"Original data size : {n.size*4}")
 comp = Co.compressNGonIndices(n)

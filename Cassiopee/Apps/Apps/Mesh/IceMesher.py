@@ -273,8 +273,8 @@ def mesherT3(BAR1, BAR3, bl, dz):
 
     # Reorientation axes (Y↔Z swap)
     for z in Internal.getZones(merged):
-        yp = Internal.getNodeFromName(z, 'CoordinateY')
-        zp = Internal.getNodeFromName(z, 'CoordinateZ')
+        yp = Internal.getNodeFromName2(z, 'CoordinateY')
+        zp = Internal.getNodeFromName2(z, 'CoordinateZ')
         temp = zp[1]
         zp[1] = yp[1]
         yp[1] = -temp
@@ -348,11 +348,11 @@ def normaliseDensity(profile, chord, targetDensity, factor=None, te_protect_frac
             rebuilt = D.line(
                 (float(x_new[0]),  float(y_new[0]),  0.),
                 (float(x_new[-1]), float(y_new[-1]), 0.),
-                N=npts_new
+                N = npts_new
             )
-            Internal.getNodeFromName(rebuilt, 'CoordinateX')[1].flat[:] = x_new
-            Internal.getNodeFromName(rebuilt, 'CoordinateY')[1].flat[:] = y_new
-            Internal.getNodeFromName(rebuilt, 'CoordinateZ')[1].flat[:] = numpy.zeros(npts_new)
+            Internal.getNodeFromName2(rebuilt, 'CoordinateX')[1].flat[:] = x_new
+            Internal.getNodeFromName2(rebuilt, 'CoordinateY')[1].flat[:] = y_new
+            Internal.getNodeFromName2(rebuilt, 'CoordinateZ')[1].flat[:] = numpy.zeros(npts_new)
             profile = C.convertArray2Tetra(rebuilt)
         else:
             profile = C.convertArray2Tetra(p_coarse)

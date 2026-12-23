@@ -28,8 +28,8 @@ for z in zones:
     gcs = Internal.getNodesFromType2(z, 'GridConnectivity_t')
 
     for gc in gcs:
-        zname  = Internal.getValue(gc)
-        zdonor = Internal.getNodeFromName(t, zname)
+        zname = Internal.getValue(gc)
+        zdonor = Internal.getNodeFromName2(t, zname)
 
         [indFaceR,fldFace]  = C.extractBCMatch(zdonor,gc,dim,varL)
         test.testO([indFaceR,fldFace], it)

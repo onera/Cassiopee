@@ -31,7 +31,7 @@ test.testT(t, 2)
 # Wrong shape on field
 a = G.cart((0,0,0), (1,1,1), (5,5,5))
 C._initVars(a, '{F}=1.')
-n = Internal.getNodeFromName(a, 'F')
+n = Internal.getNodeFromName2(a, 'F')
 n[1] = n[1].reshape((n[1].size))
 #print(Internal.checkPyTree(a))
 Internal._correctPyTree(a)

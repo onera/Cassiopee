@@ -792,6 +792,32 @@ def saveTreeFromFilter(fileName, distTree, hdfFilter):
     cleanDistributionInfo(copyDistTree)
     C.convertPyTree2FilePartial(copyDistTree, fileName, Cmpi.KCOMM, hdfFilterWithDim, ParallelHDF=True)
 
+# force full load of certain nodes
+def loadSpecificNodes(fileName, distTree):
+    """Force full load of specific nodes."""
+    # force load of periodic BCs nodes
+    zones = Internal.getZones(distTree)
+    paths = []
+    for b in Internal.getBases(distTree):
+        for z in Internal.getZones(b):
+            zgcs = Internal.getNodesFromType1(z, 'ZoneGridConnectivity_t')
+            for zgc in zgcs:
+                gcs = Internal.getNodesFromType1(zgc, 'GridConnectivity_t')
+                for gc in gcs:
+                    cont = Internal.getNodeFromName1(gc, 'GridConnectivityProperty')
+                    if cont is None: continue
+                    per = Internal.getNodeFromName1(cont, 'Periodic')
+                    if per is None: continue
+                    transl = Internal.getNodeFromName1(per, 'Translation')
+                    if transl is not None:
+                        paths.append(f"{b[0]}/{z[0]}/{gc[0]}/{cont[0]}/{per[0]}/{transl[0]}")
+                    center = Internal.getNodeFromName1(per, 'RotationCenter')
+                    anglev = Internal.getNodeFromName1(per, 'RotationAngle')
+                    if center is not None and anglev is not None:
+                        paths.append(f"{b[0]}/{z[0]}/{gc[0]}/{cont[0]}/{per[0]}/{center[0]}")
+                        paths.append(f"{b[0]}/{z[0]}/{gc[0]}/{cont[0]}/{per[0]}/{anglev[0]}")
+    C.Filter.readPyTreeFromPaths(distTree, fileName, paths)
+
 #========================================================
 # resume
 #========================================================

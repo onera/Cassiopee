@@ -216,8 +216,6 @@ def createPyTreeForIBMWallFieldsExtraction(donorPoints_numpy,wallPoints_numpy,au
     return pytree
 
 def extractIBMWallFields(pytree,tb,discSelectionParaDict,tempViscFlag=False):
-    from numpy.linalg import norm
-
     print("Extracting Wall Fields..")
     z = Internal.getZones(pytree)[0]
     zname = Internal.getName(z)
@@ -226,7 +224,7 @@ def extractIBMWallFields(pytree,tb,discSelectionParaDict,tempViscFlag=False):
 
     ibctype = 3 # 3 = Musker
     nameSubRegion = 'IBCD_%d_%s'%(ibctype,zname)
-    FS = Internal.getNodeFromType(z,"FlowSolution_t")
+    FS = Internal.getNodeFromType(z, "FlowSolution_t")
 
     v = numpy.fromstring(zname, 'c')
     z[2].append([nameSubRegion, v, [],'ZoneSubRegion_t'])
@@ -235,7 +233,7 @@ def extractIBMWallFields(pytree,tb,discSelectionParaDict,tempViscFlag=False):
     info[2] = info[2][0]
     #This is a workaround for the function P_IBM.extractIBMWallFields, which projects the variable "Temperature" and not the "ViscosityMolecular". -> We put then the viscosity into a node called "Temperature".
     if tempViscFlag:
-        Internal.getNodeFromName(info,"Temperature")[1] = Internal.getNodeFromName(info,"ViscosityMolecular")[1]
+        Internal.getNodeFromName(info, "Temperature")[1] = Internal.getNodeFromName(info,"ViscosityMolecular")[1]
     zw = P_IBM.extractIBMWallFields(z, tb=tb, famZones=[], isRevertToOld=True, isPreProjectOrtho=True)#, front=1)
     if discSelectionParaDict["PDE"]=="Euler":
         C._initVars(zw,"utau",0)
@@ -622,12 +620,12 @@ def _loads0(ts, Sref=None, Pref=None, Qref=None, alpha=0., beta=0., dimPb=3, ver
         calpha = math.cos(alpha); cbeta = math.cos(beta)
         salpha = math.sin(alpha); sbeta = math.sin(beta)
         if dimPb == 3:
-            cdp =   res[0]*calpha*cbeta + res[1]*salpha*cbeta - res[2]*sbeta
-            clp =   res[1]*calpha       - res[0]*salpha
+            cdp = res[0]*calpha*cbeta + res[1]*salpha*cbeta - res[2]*sbeta
+            clp = res[1]*calpha       - res[0]*salpha
             clatp = res[0]*calpha*sbeta + res[1]*salpha*sbeta + res[2]*cbeta
 
-            cdf =   res2[0]*calpha*cbeta + res2[1]*salpha*cbeta - res2[2]*sbeta
-            clf =   res2[1]*calpha       - res2[0]*salpha
+            cdf = res2[0]*calpha*cbeta + res2[1]*salpha*cbeta - res2[2]*sbeta
+            clf = res2[1]*calpha       - res2[0]*salpha
             clatf = res2[0]*calpha*sbeta + res2[1]*salpha*sbeta + res2[2]*cbeta
 
         else:
@@ -638,12 +636,12 @@ def _loads0(ts, Sref=None, Pref=None, Qref=None, alpha=0., beta=0., dimPb=3, ver
             clf = res2[1]*calpha - res2[0]*salpha
             clatf = 0.0
 
-        if verbose and Cmpi.rank==0:
+        if verbose and Cmpi.rank == 0:
             print("Normalized pressure drag = %.4e, lift = %.4e and lateral force = %.4e"%(cdp, clp, clatp))
             print("Vector of pressure loads: (Fx_P,Fy_P,Fz_P)=(%.4e, %.4e, %.4e)"%(res[0],res[1],res[2]))
 
 
-            if time==0:time=-1
+            if time == 0: time=-1
             print("****************************************")
             print("Total Drag (time/nit=%.4e) : %.4e"%(time,(cdp+cdf)))
             print("Total Lift (time/nit=%.4e) : %.4e"%(time,(clp+clf)))

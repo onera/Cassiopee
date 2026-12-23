@@ -499,20 +499,20 @@ def extrudeCartesian(t,tb, check=False, extrusion="cart", dz=0.01, NPas=10, span
             Nk[z[0]] += 2*ific-1 #+c  # -1, car un plan de maillage deja ajoute dans le cas 2D
 
         for z in Internal.getZones(tree):
-            yy_2d   = Internal.getNodeFromName(z, "CoordinateY")[1]
-            zz_2d   = Internal.getNodeFromName(z, "CoordinateZ")[1]
+            yy_2d = Internal.getNodeFromName(z, "CoordinateY")[1]
+            zz_2d = Internal.getNodeFromName(z, "CoordinateZ")[1]
 
-            sh_2d   = numpy.shape(yy_2d)
+            sh_2d = numpy.shape(yy_2d)
 
-            T._addkplane(z   ,N=Nk[z[0]])
+            T._addkplane(z, N=Nk[z[0]])
 
-            zz   = Internal.getNodeFromName(z, "CoordinateZ")[1]
-            yy   = Internal.getNodeFromName(z, "CoordinateY")[1]
+            zz = Internal.getNodeFromName(z, "CoordinateZ")[1]
+            yy = Internal.getNodeFromName(z, "CoordinateY")[1]
 
             r    = numpy.sqrt( zz**2+yy**2)
 
             perio_loc = perio
-            if c==1: period_loc= perio*1.5
+            if c == 1: period_loc = perio*1.5
 
             sh = numpy.shape(yy)
 
@@ -531,13 +531,13 @@ def extrudeCartesian(t,tb, check=False, extrusion="cart", dz=0.01, NPas=10, span
                     for k in range(sh[2]):
                         zz[:,:,k] = (k-ific)* dz_loc[z[0]]
                 else:
-                    theta0  = numpy.arctan(zz_2d/yy_2d)
+                    theta0 = numpy.arctan(zz_2d/yy_2d)
                     for k in range(sh[2]):
                         shift = perio_loc/float(sh[2]-5.)*(k-ific)
                         zz[:,:,k] = r[:,:,0]*numpy.sin(theta0[:,:,0] + shift)
                         yy[:,:,k] = r[:,:,0]*numpy.cos(theta0[:,:,0] + shift)
 
-        if c==1: break
+        if c == 1: break
         c += 1
         ng = 0
         #Modif Ivan 11/10/24
@@ -623,7 +623,6 @@ def extrudeCartesian(t,tb, check=False, extrusion="cart", dz=0.01, NPas=10, span
 
                     ptrg[1,0] = 3
                     ptrg[1,1] = ptrg[1,1]-2
-
 
     return t, tb
 
@@ -943,18 +942,17 @@ def setInterpData_Hybride(t_octree, tc_octree, t_curvi, blankingMatrix=None, bla
     C._initVars(t_curvi ,"{centers:cellN#Init}={centers:cellN}")
 
     #
-    #tag les points interpoles cartesion de type wall et overlap a l'aide du pointListD du tc cartesian
+    # tag les points interpoles cartesion de type wall et overlap a l'aide du pointListD du tc cartesian
     #
     for var in ['wall','racChimer']:
         for z in Internal.getZones(t_octree):
-            sol            = Internal.getNodeFromName(z,'FlowSolution#Centers')
-            cellN          = Internal.getNodeFromName(sol,'cellN')[1]
-            sh             = numpy.shape(cellN)
-
+            sol = Internal.getNodeFromName(z, 'FlowSolution#Centers')
+            cellN = Internal.getNodeFromName(sol, 'cellN')[1]
+            sh = numpy.shape(cellN)
             for k in range(sh[2]):
                 for j in range(sh[1]):
                     for i in range(sh[0]):
-                        if  cellN[i,j,k] != 0:  cellN[i,j,k] =1
+                        if cellN[i,j,k] != 0: cellN[i,j,k] = 1
 
         if var == 'wall': itype ="3"
         else: itype = overlap
@@ -964,7 +962,7 @@ def setInterpData_Hybride(t_octree, tc_octree, t_curvi, blankingMatrix=None, bla
             for zsr in Internal.getNodesFromType(zc, "ZoneSubRegion_t"):
                 zsrname = Internal.getName(zsr)
                 zsrname = zsrname.split('_')
-                if zsrname[0]!='IBCD' or zsrname[1] != itype:
+                if zsrname[0] != 'IBCD' or zsrname[1] != itype:
                     Internal._rmNodesFromName(zc,zsr[0])
 
         #construction arbre skeleton global (tcs) pour calcul graph
@@ -981,18 +979,18 @@ def setInterpData_Hybride(t_octree, tc_octree, t_curvi, blankingMatrix=None, bla
                 ptlistD= Internal.getNodeFromName(zsr,'PointListDonor')[1]
                 proc   = procDict[zrname]
                 if proc == rank:
-                    zloc   = Internal.getNodeFromName(t_octree,zrname)
-                    sol    = Internal.getNodeFromName(zloc,'FlowSolution#Centers')
+                    zloc = Internal.getNodeFromName(t_octree,zrname)
+                    sol = Internal.getNodeFromName(zloc,'FlowSolution#Centers')
                     #print("shape", zrname, zloc[0], numpy.shape(ptlistD),  numpy.size(ptlistD), ptlistD[0], flush=True)
                     cellN  = Internal.getNodeFromName(sol,'cellN')[1]
-                    sh     = numpy.shape(cellN)
+                    sh = numpy.shape(cellN)
                     ni= sh[0]; ninj = sh[0]*sh[1]
                     for l0 in range(numpy.size(ptlistD)):
                         l = ptlistD[ l0]
                         k = l//ninj
                         j = (l-k*ninj)//ni
                         i =  l-k*ninj - j*ni
-                        cellN[ i,j,k ]=2
+                        cellN[ i,j,k ] = 2
                 else:
                     #print("shapeD", numpy.shape(ptlistD),  numpy.size(ptlistD),flush=True)
                     if proc not in datas: datas[proc] = [[zrname, ptlistD]]
@@ -1008,13 +1006,13 @@ def setInterpData_Hybride(t_octree, tc_octree, t_curvi, blankingMatrix=None, bla
                 rcvName = n[0]
                 #print('reception', Cmpi.rank, rcvName, flush=True)
                 ptlistD = n[1]
-                zloc    = Internal.getNodeFromName(t_octree,rcvName)
+                zloc = Internal.getNodeFromName(t_octree,rcvName)
                 #if zloc is not None: print('la zone', zloc[0],'est OK, size PtlistD=', numpy.size(ptlistD) , flush=True)
                 #else: print('aille', flush=True)
 
-                sol    = Internal.getNodeFromName(zloc,'FlowSolution#Centers')
-                cellN  = Internal.getNodeFromName(sol,'cellN')[1]
-                sh     = numpy.shape(cellN)
+                sol = Internal.getNodeFromName(zloc,'FlowSolution#Centers')
+                cellN = Internal.getNodeFromName(sol,'cellN')[1]
+                sh = numpy.shape(cellN)
                 ni= sh[0]; ninj = sh[0]*sh[1]
                 for l0 in range(numpy.size(ptlistD)):
                     l = ptlistD[ l0]

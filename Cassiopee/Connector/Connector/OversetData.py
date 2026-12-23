@@ -168,7 +168,7 @@ def getIntersectingDomains(t, t2=None, method='AABB', taabb=None, tobb=None,
             for z2 in zonesNames2:
                 if z1 != z2:
                     obb2 = Internal.getZones(tobb2)
-                    obb2 = Internal.getNodeFromName(obb2,z2)
+                    obb2 = Internal.getNodeFromName(obb2, z2)
                     if G.bboxIntersection(obb1, obb2, tol=tol, isBB=True, method='OBB') == 1:
                         IntDict[z1].append(z2) # saves the intersected zones names
                         #TotInter += 1
