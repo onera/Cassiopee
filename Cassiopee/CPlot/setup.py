@@ -29,6 +29,10 @@ class build_py_copy_scons(build_py):
                 outputs.extend(os.path.join(root, f) for f in files)
         return list(dict.fromkeys(outputs))
 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+
 # Write setup.cfg file
 Dist.writeSetupCfg()
 
@@ -41,15 +45,22 @@ numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 # Test if kcore exists
 kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
+# Test if libmpi exists
+mpi, mpiIncDir, mpiLibDir, mpiLibs = Dist.checkMpi()
+
+# Test if GL exists
+#(isGL, GLIncDir, GLLibDir) = Dist.checkGL()
+isGL = True; GLIncDir = []; GLLibDir = []
+
+# Test if OSMesa exists
+OSMesa, OSMesaIncDir, OSMesaLibDir, OSMesaLibname = Dist.checkOSMesa()
 
 # Setting library paths
 libraryDirs = ["build/" + prod]
 includeDirs = [numpyIncDir, kcoreIncDir, kcoreLibDir + '/../include']
-
 libraries = []
+ADDITIONALCPPFLAGS = []
+
 ok, libs, paths = Dist.checkCppLibs()
 libraryDirs += paths
 libraries += libs
@@ -58,7 +69,7 @@ libraryDirs += paths
 libraries += libs
 
 # Test if MPEG exists
-if Dist.getFromConfigDict("MPEG", False):
+if Dist.getFromConfigDict("MPEG"):
     mpeg, mpegIncDir, mpegLib = Dist.checkMpeg()
     if mpeg:
         libraries += ["avcodec", "avutil"]
@@ -67,13 +78,6 @@ if Dist.getFromConfigDict("MPEG", False):
 
 libraryDirs += [kcoreLibDir]
 libraries += ["kcore"]
-
-# Test if libmpi exists
-mpi, mpiIncDir, mpiLibDir, mpiLibs = Dist.checkMpi()
-
-# Test if GL exists
-#(isGL, GLIncDir, GLLibDir) = Dist.checkGL()
-isGL = True; GLIncDir = []; GLLibDir = []
 
 mySystem = Dist.getSystem()
 if mySystem[0] == 'mingw' and mySystem[1] == '32':
@@ -89,11 +93,8 @@ else:
     libraries += ["Xi", "Xmu", "rt"]
     libGL = ['GL', 'GLU']
 
-# Test if OSMesa exists
-OSMesa, OSMesaIncDir, OSMesaLibDir, OSMesaLibname = Dist.checkOSMesa()
-
 # Extensions
-ADDITIONALCPPFLAGS = ['-D__SHADERS__']
+ADDITIONALCPPFLAGS += ['-D__SHADERS__']
 if mpi:
     libraryDirs.append(mpiLibDir)
     includeDirs.append(mpiIncDir)

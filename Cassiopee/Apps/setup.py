@@ -14,5 +14,5 @@ if prod is None:
 # Write build info to file
 Dist.writeBuildInfo("Apps/App.py")
 
-# setup ======================================================================
+# Setup
 setup(**Dist.getPyprojectLicenseOptions())

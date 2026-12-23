@@ -10,6 +10,10 @@ import os
 from setuptools import setup
 import KCore.Dist as Dist
 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+
 # Write setup.cfg file
 Dist.writeSetupCfg()
 
@@ -41,29 +45,24 @@ if prod is None:
 libraryDirs = ["build/" + prod, kcoreLibDir]
 includeDirs = [numpyIncDir, kcoreIncDir]
 libraries = ["converter", "kcore"]
+ADDITIONALCPPFLAGS = []
+
 if hdf:
     libraryDirs.append(hdfLibDir)
     includeDirs.append(hdfIncDir)
+    for l in hdflibs: libraries.append(l)
 if netcdf:
     libraryDirs.append(netcdfLibDir)
     includeDirs.append(netcdfIncDir)
-
-ADDITIONALCPPFLAGS = []
+    for l in netcdflibs: libraries.append(l)
 if mpi:
     libraryDirs.append(mpiLibDir)
     includeDirs.append(mpiIncDir)
+    libraries += mpiLibs
     ADDITIONALCPPFLAGS += ['-D_MPI']
-
 if mpi4py:
     includeDirs.append(mpi4pyIncDir)
     ADDITIONALCPPFLAGS += ['-D_MPI4PY']
-
-if hdf:
-    for l in hdflibs: libraries.append(l)
-if netcdf:
-    for l in netcdflibs: libraries.append(l)
-
-if mpi: libraries += mpiLibs
 
 ok, libs, paths = Dist.checkFortranLibs()
 libraryDirs += paths
@@ -81,7 +80,7 @@ extensionsList = Dist.createExtension(
     extraCompileArgs=ADDITIONALCPPFLAGS
 )
 
-if Dist.getFromConfigDict("EXPRESSION", False):
+if Dist.getFromConfigDict("EXPRESSION"):
     extensionsList += Dist.createExtension(
         name="Converter.expression",
         sources=["Converter/Expression/Expression.cpp"],

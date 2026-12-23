@@ -9,14 +9,18 @@ import os
 from setuptools import setup
 import KCore.Dist as Dist
 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+
 # Write setup.cfg file
 Dist.writeSetupCfg()
 
 # Write build info to file
 Dist.writeBuildInfo("XCore/XCore.py")
 
-# Get compilers from Distutils
-cc, cxx, opt, basecflags, ccshared, ldshared, so_ext = Dist.getDistUtilsCompilers()
+# Get Cpp compiler from Distutils
+cc = Dist.getDistUtilsCompilers()[0]
 
 # Python
 pythonVersion, pythonIncDir, pythonLibDir, pythonLibs = Dist.checkPython()
@@ -34,41 +38,34 @@ ok, fortranLibs, fortranLibDir = Dist.checkFortranLibs()
 mpi, mpiIncDir, mpiLibDir, mpiLibs = Dist.checkMpi()
 mpi4py, mpi4pyIncDir, mpi4pyLibDir = Dist.checkMpi4py()
 
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
-
 # Setting library paths
 libraryDirs = ["build/" + prod, kcoreLibDir] + fortranLibDir
 includeDirs = [numpyIncDir, kcoreIncDir]
 libraries = ["xcore"]
+ADDITIONALCPPFLAGS = []
 
-PARADIGMA = Dist.getFromConfigDict("PARADIGMA", 0)
-if Dist.getFromConfigDict("ZOLTAN", False) and mpi: libraries += ["zoltan"]
-if Dist.getFromConfigDict("SCOTCH", False): libraries += ["scotch1", "scotch2"]
+PARADIGMA = Dist.getFromConfigDict("PARADIGMA")
+if Dist.getFromConfigDict("ZOLTAN") and mpi: libraries += ["zoltan"]
+if Dist.getFromConfigDict("SCOTCH"): libraries += ["scotch1", "scotch2"]
 if PARADIGMA != 0: libraries += ["pdm"]
-libraries += ["kcore"]
-libraries += fortranLibs
+libraries += ["kcore"] + fortranLibs
 
 mySystem = Dist.getSystem()
 if mySystem[0] == 'mingw':
     libraries += ["wsock32"]
 
 if cc == 'icc':
-    ADDITIONALCPPFLAGS = ['-fpermissive']
+    ADDITIONALCPPFLAGS += ['-fpermissive']
 elif cc == 'gcc':
-    ADDITIONALCPPFLAGS = ['-fpermissive']
-else:
-    ADDITIONALCPPFLAGS = []
+    ADDITIONALCPPFLAGS += ['-fpermissive']
 
 if mpi:
     libraryDirs.append(mpiLibDir)
     includeDirs.append(mpiIncDir)
+    libraries += ["ptscotch", "scotch1", "scotch2", "scotch1"] + mpiLibs
     ADDITIONALCPPFLAGS += ['-D_MPI']
-    libraries += ["ptscotch", "scotch1", "scotch2", "scotch1"]
 if mpi4py:
     includeDirs.append(mpi4pyIncDir)
-if mpi: libraries += mpiLibs
 
 ok, libs, paths = Dist.checkCppLibs()
 libraryDirs += paths
