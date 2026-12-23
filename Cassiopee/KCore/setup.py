@@ -17,6 +17,10 @@ def loadModuleFromPath(modname):
     spec.loader.exec_module(mod)
     return mod
 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+
 # Compiler settings must be set in installBase.py / installBaseUser.py
 Dist = loadModuleFromPath('KCore/Dist')
 
@@ -35,10 +39,6 @@ Dist.writeEnvs(installPath, libPath)
 # Test if numpy exists
 numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
-
 # Setting library paths
 libraryDirs = ["build/" + prod]
 includeDirs = [numpyIncDir]
@@ -47,7 +47,6 @@ libraries = ["kcore"]
 ok, libs, paths = Dist.checkFortranLibs()
 libraryDirs += paths
 libraries += libs
-
 ok, libs, paths = Dist.checkCppLibs()
 libraryDirs += paths
 libraries += libs

@@ -10,6 +10,10 @@ import os
 from setuptools import setup
 import KCore.Dist as Dist
 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+
 # Write setup.cfg file
 Dist.writeSetupCfg()
 
@@ -23,34 +27,32 @@ numpyVersion, numpyIncDir, numpyLibDir = Dist.checkNumpy()
 kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 
 # Test if xcore exists
-#(xcoreVersion, xcoreIncDir, xcoreLibDir) = Dist.checkModuleCassiopee("XCore")
+#xcoreVersion, xcoreIncDir, xcoreLibDir = Dist.checkModuleCassiopee("XCore")
 
 # Test if libmpi exists
-(mpi, mpiIncDir, mpiLibDir, mpiLibs) = Dist.checkMpi()
-(mpi4py, mpi4pyIncDir, mpi4pyLibDir) = Dist.checkMpi4py()
-
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
+mpi, mpiIncDir, mpiLibDir, mpiLibs = Dist.checkMpi()
+mpi4py, mpi4pyIncDir, mpi4pyLibDir = Dist.checkMpi4py()
 
 # Setting library paths
 libraryDirs = ["build/" + prod, kcoreLibDir]
 includeDirs = [numpyIncDir, kcoreIncDir]
 libraries = ["intersector", "kcore"]
 ADDITIONALCPPFLAGS = []
+
 if mpi:
     libraryDirs.append(mpiLibDir)
     includeDirs.append(mpiIncDir)
+    libraries += mpiLibs
     ADDITIONALCPPFLAGS += ['-D_MPI']
 if mpi4py:
     includeDirs.append(mpi4pyIncDir)
 
-if mpi: libraries += mpiLibs
-
 ok, libs, paths = Dist.checkFortranLibs()
-libraryDirs += paths; libraries += libs
+libraryDirs += paths
+libraries += libs
 ok, libs, paths = Dist.checkCppLibs()
-libraryDirs += paths; libraries += libs
+libraryDirs += paths
+libraries += libs
 
 # Extensions
 extensionsList = Dist.createExtension(

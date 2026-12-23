@@ -8,6 +8,10 @@ import os
 from setuptools import setup
 import KCore.Dist as Dist
 
+prod = os.getenv("ELSAPROD")
+if prod is None:
+    raise ValueError("Environment variable ELSAPROD must be set.")
+
 # Write setup.cfg file
 Dist.writeSetupCfg()
 
@@ -29,10 +33,6 @@ OCCPresent, OCCIncDir, OCCLibDir = Dist.checkOCC()
 if not OCCPresent:
     print("Warning: open cascade not found on your system. OCC not installed.")
     os._exit(0)
-
-prod = os.getenv("ELSAPROD")
-if prod is None:
-    raise ValueError("Environment variable ELSAPROD must be set.")
 
 # Setting library paths
 libraryDirs = ["build/" + prod, kcoreLibDir, generatorLibDir]
