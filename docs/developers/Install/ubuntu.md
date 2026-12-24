@@ -73,7 +73,7 @@ sudo apt-get remove <package>
 
 ### System-installation from source
 
-First review the [installation dependencies](#installation-dependencies).
+First review the [installation dependencies](#installation-dependencies) and clone the [Cassiopee GitHub repository](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Git/cloningCassiopee.md).
 
 Then install the required packages and build Cassiopee:
 
@@ -88,7 +88,7 @@ sudo apt-get install -y \
   python3-tk
 
 export CASSIOPEE=<path to git repo>
-export MACHINE=ubuntu
+export MACHINE=ubuntu  # int32, set to ubuntu_i8 for int64
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
 cd $CASSIOPEE && ./install
 ```
@@ -96,7 +96,7 @@ cd $CASSIOPEE && ./install
 To configure your shell to use the system installation of Cassiopee:
 ```sh
 export CASSIOPEE=<path to git repo>
-export MACHINE=ubuntu
+export MACHINE=ubuntu  # int32, set to ubuntu_i8 for int64
 source $CASSIOPEE/Dist/sh_Cassiopee_r8
 ```
 
@@ -106,7 +106,7 @@ See also: [GitHub Actions workflow that tests this install](/.github/workflows/t
 
 ### Installation from source using `venv`
 
-First review the [installation dependencies](#installation-dependencies).
+First review the [installation dependencies](#installation-dependencies) and clone the [Cassiopee GitHub repository](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Git/cloningCassiopee.md).
 
 Then create a Python virtual environment and build Cassiopee:
 
@@ -122,7 +122,7 @@ pip install \
   "matplotlib>=3.5.3"
 
 export CASSIOPEE=<path to git repo>
-export MACHINE=ubuntu
+export MACHINE=ubuntu  # int32, set to ubuntu_i8 for int64
 export CASSIOPEE_INSTALL_PREFIX=$VIRTUAL_ENV
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
 cd $CASSIOPEE && ./install
@@ -140,7 +140,7 @@ See also: [GitHub Actions workflow that tests this install](/.github/workflows/t
 
 ### Installation from source using `pyenv`
 
-First review the [installation dependencies](#installation-dependencies).
+First review the [installation dependencies](#installation-dependencies) and clone the [Cassiopee GitHub repository](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Git/cloningCassiopee.md).
 
 Then install the required packages, create a virtual environment to install a Python version with `pyenv`, and build Cassiopee:
 
@@ -170,7 +170,7 @@ python -m pip install \
   "matplotlib>=3.5.3"
 
 export CASSIOPEE=<path to git repo>
-export MACHINE=ubuntu
+export MACHINE=ubuntu  # int32, set to ubuntu_i8 for int64
 export CASSIOPEE_INSTALL_PREFIX="$(pyenv prefix)"
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
 cd $CASSIOPEE && ./install
@@ -191,7 +191,7 @@ See also: [GitHub Actions workflow that tests this install](/.github/workflows/t
 
 ### Installation from source using Conda
 
-First review the [installation dependencies](#installation-dependencies).
+First review the [installation dependencies](#installation-dependencies) and clone the [Cassiopee GitHub repository](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Git/cloningCassiopee.md).
 
 To create a Conda environment and build Cassiopee:
 
@@ -210,7 +210,7 @@ conda create -y -n cassiopee -c conda-forge --strict-channel-priority \
 
 conda activate cassiopee
 export CASSIOPEE=<path to git repo>
-export MACHINE=ubuntu_conda
+export MACHINE=ubuntu_conda  # int32, set to ubuntu_conda_i8 for int64
 export CASSIOPEE_INSTALL_PREFIX=$CONDA_PREFIX
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
 cd $CASSIOPEE && ./install
@@ -229,7 +229,7 @@ See also: [GitHub Actions workflow that tests this install](/.github/workflows/t
 
 ### Installation from source using Mamba
 
-First review the [installation dependencies](#installation-dependencies).
+First review the [installation dependencies](#installation-dependencies) and clone the [Cassiopee GitHub repository](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Git/cloningCassiopee.md).
 
 To create a Mamba environment and build Cassiopee:
 
@@ -248,7 +248,7 @@ mamba create -y -n cassiopee -c conda-forge --strict-channel-priority \
 
 mamba activate cassiopee
 export CASSIOPEE=<path to git repo>
-export MACHINE=ubuntu_conda
+export MACHINE=ubuntu_conda  # int32, set to ubuntu_conda_i8 for int64
 export CASSIOPEE_INSTALL_PREFIX=$CONDA_PREFIX
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
 cd $CASSIOPEE && ./install
