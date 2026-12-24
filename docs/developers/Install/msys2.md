@@ -4,7 +4,7 @@
 Download and install [MSYS2](https://www.msys2.org).
 
 ## Install dependencies
-In an msys2 mingw64 terminal, first install system dependencies and git:
+In an MSYS2 UCRT64 terminal, first install the required build dependencies and Git
 ```sh
 pacman -S --noconfirm --needed \
   ucrt64/mingw-w64-ucrt-x86_64-gcc \
@@ -19,16 +19,16 @@ pacman -S --noconfirm --needed \
   msys/git
 ```
 
-Clone the [Cassiopee GitHub repository](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Git/cloningCassiopee.md).
+and clone the [Cassiopee GitHub repository](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Git/cloningCassiopee.md).
 
-Install Microsoft MPI redistributable
+Then, install the Microsoft MPI redistributable
 ```sh
 cd Cassiopee
 script=$(cygpath -aw tools/setup-msmpi.ps1)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$script"
 ```
 
-Then, install the related MPI packages:
+and the corresponding MPI packages for MSYS2:
 ```sh
 pacman -S --noconfirm --needed \
   ucrt64/mingw-w64-ucrt-x86_64-msmpi \
