@@ -1,10 +1,10 @@
-# Installation on Windows (using msys2)
+# Installation on Windows (using MSYS2)
 
-## Install msys2
-Download and install msys2 (https://www.msys2.org).
+## Install MSYS2
+Download and install [MSYS2](https://www.msys2.org).
 
 ## Install dependencies
-In an msys2 mingw64 terminal:
+In an msys2 mingw64 terminal, first install system dependencies and git:
 ```sh
 pacman -S --noconfirm --needed \
   ucrt64/mingw-w64-ucrt-x86_64-gcc \
@@ -15,32 +15,37 @@ pacman -S --noconfirm --needed \
   ucrt64/mingw-w64-ucrt-x86_64-python-pip \
   ucrt64/mingw-w64-ucrt-x86_64-python-pip-tools \
   ucrt64/mingw-w64-ucrt-x86_64-hdf5 \
-  ucrt64/mingw-w64-ucrt-x86_64-opencascade
+  ucrt64/mingw-w64-ucrt-x86_64-opencascade \
+  msys/git
 ```
 
-For parallel:
-First install Microsoft mpi redistribution. Then:
+Clone the [Cassiopee GitHub repository](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Git/cloningCassiopee.md).
+
+Install Microsoft MPI redistributable
+```sh
+cd Cassiopee
+script=$(cygpath -aw tools/setup-msmpi.ps1)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$script"
+```
+
+Then, install the related MPI packages:
 ```sh
 pacman -S --noconfirm --needed \
   ucrt64/mingw-w64-ucrt-x86_64-msmpi \
   ucrt64/mingw-w64-ucrt-x86_64-python-mpi4py
 ```
 
-and export system paths (if not already done):
-```sh
-export PATH=/ucrt64/bin:$PATH
-export LD_LIBRARY_PATH=/ucrt64/lib:$LD_LIBRARY_PATH
-```
-
 ## Install Cassiopee
 ```sh
-export CASSIOPEE=<path to git repo>
-export MACHINE=msys2
+export CASSIOPEE="$(cygpath -u "$PWD")"
+export MACHINE=msys2  # int32, set to msys2_i8 for int64
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
-cd $CASSIOPEE && ./install
+./install
 ```
 
 See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-msys2.yml)
+
+<br>
 
 ## Need more pacman commands?
 
@@ -49,12 +54,12 @@ Update system:
 pacman -Syu
 ```
 
-Find package matching keyword:
+Find a package matching a keyword:
 ```sh
 pacman -Ss <keyword>
 ```
 
-Install package:
+Install a package:
 ```sh
 pacman -S <package>
 ```
@@ -64,7 +69,7 @@ List installed packages:
 pacman -Q
 ```
 
-Remove package:
+Remove a package:
 ```sh
 pacman -Rs <package>
 ```

@@ -21,8 +21,14 @@ $hashurl = @{
 }
 $baseurl = $rooturl + $hashurl[$version]
 
-$tempdir    = $Env:RUNNER_TEMP
-$msmpisdk   = Join-Path $tempdir msmpisdk.msi
+$tempdir = $Env:RUNNER_TEMP
+if (-not $tempdir) {
+  $tempdir = $Env:TEMP
+}
+if (-not $tempdir) {
+  $tempdir = [System.IO.Path]::GetTempPath()
+}
+$msmpisdk = Join-Path $tempdir msmpisdk.msi
 $msmpisetup = Join-Path $tempdir msmpisetup.exe
 
 function Download-File($url, $filename) {

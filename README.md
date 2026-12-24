@@ -24,6 +24,7 @@ Its modular API provides building blocks for geometry processing, mesh generatio
 - [Tutorials](https://github.com/onera/Cassiopee/blob/dev/docs/Tutorials/Tutorials.md) (work in progress)
 - [Release notes](https://onera.github.io/Cassiopee/latest/ReleaseNotes.html)
 - [Report a bug or ask a question](https://github.com/onera/Cassiopee/issues)
+- [Contribute](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Git/contributing.md)
 
 <br>
 
@@ -112,7 +113,8 @@ For more examples, explore the [tutorials](https://github.com/onera/Cassiopee/bl
 
 ## License
 
-Cassiopee is distributed under the **GNU Lesser General Public License v3.0 (LGPL-3.0-or-later)**. See [LICENSE](LICENSE) for the full license text.
+Cassiopee is distributed under the **GNU Lesser General Public License v3.0 (LGPL-3.0-or-later)**.  
+See [LICENSE](LICENSE) for the full license text.
 
 <br>
 
