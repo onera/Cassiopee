@@ -20,16 +20,17 @@ jobs:
           update: true
           path-type: minimal
 
-      - name: Install dependencies
+      - name: Install build dependencies
         run: |
           pacman -S --noconfirm --needed \
             ucrt64/mingw-w64-ucrt-x86_64-gcc \
             ucrt64/mingw-w64-ucrt-x86_64-gcc-fortran \
-            ucrt64/mingw-w64-ucrt-x86_64-python \
-            ucrt64/mingw-w64-ucrt-x86_64-python-numpy \
             ucrt64/mingw-w64-ucrt-x86_64-scons \
+            ucrt64/mingw-w64-ucrt-x86_64-python \
             ucrt64/mingw-w64-ucrt-x86_64-python-pip \
             ucrt64/mingw-w64-ucrt-x86_64-python-pip-tools \
+            ucrt64/mingw-w64-ucrt-x86_64-python-numpy \
+            ucrt64/mingw-w64-ucrt-x86_64-python-matplotlib \
             ucrt64/mingw-w64-ucrt-x86_64-hdf5 \
             ucrt64/mingw-w64-ucrt-x86_64-opencascade
 

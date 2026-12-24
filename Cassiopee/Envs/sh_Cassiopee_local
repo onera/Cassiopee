@@ -851,8 +851,8 @@ elif [ "$MAC" = "msys2" ]; then
     export PYTHONEXE=python3
     export PRODMODE=1
     export PIP_DISABLE_PIP_VERSION_CHECK=1
-    export PROD_PATH=/ucrt64/bin:"c:/Program Files/Microsoft MPI/Bin/"
-    export PROD_LD_LIBRARY_PATH=/ucrt64/lib:"c:/Program Files (x86)/Microsoft SDKs/MPI/Lib/x64/"
+    export PROD_PATH="/ucrt64/bin:/c/Program Files/Microsoft MPI/Bin/"
+    export PROD_LD_LIBRARY_PATH="/ucrt64/lib:/c/Program Files (x86)/Microsoft SDKs/MPI/Lib/x64/"
 fi
 fi
 
@@ -879,7 +879,7 @@ fi
 
 #-------------------------- Common to all prods -------------------------------
 # Chemin de l'executable python
-if ! [ -z $PATHL ]; then
+if [ -n "$PATHL" ]; then
     OLD_PATHL=$PATHL
     OLD_LD_LIBRARY_PATHL=$LD_LIBRARY_PATHL
     OLD_PYTHONPATHL=$PYTHONPATHL
@@ -904,14 +904,14 @@ else
     fi
 fi
 
-if [ -z $CASSIOPEE_INSTALL_PREFIX ]; then
+if [ -z "$CASSIOPEE_INSTALL_PREFIX" ]; then
     INSTALLPATH="$INSTALLPATH/$ELSAPROD"
 fi
-export PATHL="$INSTALLPATH/$pybin":$PROD_PATH
-export LD_LIBRARY_PATHL="$INSTALLPATH/$pylib":$PROD_LD_LIBRARY_PATH
-export PYTHONPATHL="$INSTALLPATH/$pysite":$PROD_PYTHONPATH
+export PATHL="$INSTALLPATH/$pybin:$PROD_PATH"
+export LD_LIBRARY_PATHL="$INSTALLPATH/$pylib:$PROD_LD_LIBRARY_PATH"
+export PYTHONPATHL="$INSTALLPATH/$pysite:$PROD_PYTHONPATH"
 
-if ! [ -z $OLD_PATHL ]; then
+if [ -n "$OLD_PATHL" ]; then
     # Remove all occurences of old paths
     PATH="${PATH//$OLD_PATHL/}"
     LD_LIBRARY_PATH="${LD_LIBRARY_PATH//$OLD_LD_LIBRARY_PATHL/}"
@@ -920,19 +920,19 @@ fi
 
 # Prefix with new paths
 if [ -n "$PATH" ]; then
-    export PATH=$PATHL:$PATH
+    export PATH="$PATHL:$PATH"
 else
-    export PATH=$PATHL
+    export PATH="$PATHL"
 fi
 if [ -n "$LD_LIBRARY_PATH" ]; then
-    export LD_LIBRARY_PATH=$LD_LIBRARY_PATHL:$LD_LIBRARY_PATH
+    export LD_LIBRARY_PATH="$LD_LIBRARY_PATHL:$LD_LIBRARY_PATH"
 else
-    export LD_LIBRARY_PATH=$LD_LIBRARY_PATHL
+    export LD_LIBRARY_PATH="$LD_LIBRARY_PATHL"
 fi
 if [ -n "$PYTHONPATH" ]; then
-    export PYTHONPATH=$PYTHONPATHL:$PYTHONPATH
+    export PYTHONPATH="$PYTHONPATHL:$PYTHONPATH"
 else
-    export PYTHONPATH=$PYTHONPATHL
+    export PYTHONPATH="$PYTHONPATHL"
 fi
 
 # Remove empty paths

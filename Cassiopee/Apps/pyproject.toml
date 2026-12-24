@@ -45,6 +45,7 @@ kadapt = "Apps.Adapt.Adapt:main"
 
 [tool.setuptools]
 package-dir = {"" = "."}
+include-package-data = false
 packages = [
   "Apps",
   "Apps.Chimera",
