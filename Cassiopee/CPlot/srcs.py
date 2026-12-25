@@ -44,6 +44,7 @@ cpp_srcs = [
     'CPlot/keyboard.cpp',
     'CPlot/mouse.cpp',
     'CPlot/hide.cpp',
+    'CPlot/close.cpp',
     'CPlot/Slot1D.cpp',
     'CPlot/Zone1D.cpp',
     'CPlot/display1D.cpp',
