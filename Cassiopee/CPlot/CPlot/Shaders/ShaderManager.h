@@ -87,6 +87,8 @@ namespace CPlot
        default opengl pipeline ( sauf si tesselation actif... )
     */
     void deactivate();
+    /* Forget all loaded shaders (used when the GL context is lost) */
+    void clear();
     
   private:
     ShaderManager(const ShaderManager& shadMan);

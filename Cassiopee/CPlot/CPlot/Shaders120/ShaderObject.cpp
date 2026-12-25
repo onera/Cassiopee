@@ -111,6 +111,7 @@ void ShaderObject::load(const char* fileName)
   while (c != EOF) { shadersource[i] = c; i++; c = fgetc(ptrFile); }
   shadersource[i] = '\0';
   shadersource[lgth] = 0;// Max value for end of file...
+  fclose(ptrFile);
 
   if (!compile(shadersource))
     throw std::runtime_error("Failed to compile shader source!");

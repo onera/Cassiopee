@@ -64,6 +64,13 @@ namespace CPlot
       _currentActiveShader = 0;
     }
 
+    /* Forget all loaded tesselation shaders (used when the GL context is lost) */
+    void clear()
+    {
+      _currentActiveShader = 0;
+      _shaderList.clear();
+    }
+
     unsigned short currentShader() const
     { return _currentActiveShader; }
     

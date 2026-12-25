@@ -171,6 +171,7 @@ Data::Data(CPlotState* ptState)
   // Init cam
   initCam();
   _CDisplayIsLaunched = 0;
+  _closeRequested = 0;
 
 }
 

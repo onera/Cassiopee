@@ -194,7 +194,6 @@ def display(arrays,
                      export, exportResolution, exportAA,
                      zoneNames, renderTags, frameBuffer, offscreen,
                      posCamList, posEyeList, dirCamList)
-        __slot__ = 1
     else:
         displayAgain__(arrays, dim, mode, scalarField, vectorField1,
                        vectorField2, vectorField3, displayBB, displayInfo,
@@ -210,6 +209,23 @@ def display(arrays,
                        export, exportResolution, exportAA,
                        zoneNames, renderTags, frameBuffer, offscreen,
                        posCamList, posEyeList, dirCamList)
+
+# Close the display window and terminate the display thread
+# IN: None
+# OUT: None
+def close():
+    """Close the display window and terminate the display thread.
+    Usage: close()"""
+    global __slot__
+    if __slot__ is None: return
+    if __slot__ != 1: # a display thread is running (OpenGL)
+        # wait for the display thread to be launched
+        while cplotm.isDisplayRunning() == 0 and __slot__.is_alive():
+            time.sleep(__timeStep__)
+        if __slot__.is_alive():
+            cplotm.close()
+            __slot__.join()
+    __slot__ = None
 
 # Force rendering of the current scene
 # IN: None

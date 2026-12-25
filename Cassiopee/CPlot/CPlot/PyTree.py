@@ -438,6 +438,10 @@ def show():
     """Show window if it has been hidden with flush."""
     CPlot.show()
 
+def close():
+    """Close the display window and terminate the display thread."""
+    CPlot.close()
+
 def moveCamera(posCams, posEyes=None, dirCams=None, moveEye=False, N=100, speed=1., pos=-1):
     """Move camera.
     Usage: moveCamera(checkPoints, moveEye, N, speed, pos)."""
@@ -1414,7 +1418,7 @@ def display360ODS__(t, posCam, posEye, dirCam, offscreen, exportRez, stereoShift
         posCam0 = Vector.add(posCam, dv)
         posEye0 = Vector.add(v1p, posCam)
         dirCam0 = dirCam
-        print('front %d / %d'%(i,nangles))
+        #print('front %d / %d'%(i,nangles))
 
         lkwargs['posCam'] = posCam0
         lkwargs['posEye'] = posEye0
@@ -1435,7 +1439,7 @@ def display360ODS__(t, posCam, posEye, dirCam, offscreen, exportRez, stereoShift
 
         posEye0 = Vector.add(v1z, posCam)
         dirCam0 = v2z
-        print('top %d / %d'%(i,nangles))
+        #print('top %d / %d'%(i,nangles))
 
         lkwargs['posCam'] = posCam0
         lkwargs['posEye'] = posEye0
@@ -1456,7 +1460,7 @@ def display360ODS__(t, posCam, posEye, dirCam, offscreen, exportRez, stereoShift
 
         posEye0 = Vector.add(v1z, posCam)
         dirCam0 = v2z
-        print('bot %d / %d'%(i,nangles))
+        #print('bot %d / %d'%(i,nangles))
 
         lkwargs['posCam'] = posCam0
         lkwargs['posEye'] = posEye0

@@ -81,6 +81,8 @@ namespace CPlot
        default opengl pipeline
     */
     void deactivate();
+    /* Forget all loaded shaders (used when the GL context is lost) */
+    void clear();
     
     // Fake functions
     void set_tesselation(unsigned short idTes);

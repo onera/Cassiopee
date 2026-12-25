@@ -39,6 +39,7 @@ List of functions
    CPlot.add
    CPlot.replace
    CPlot.finalizeExport
+   CPlot.close
    CPlot.PyTree.display360
 
 **-- Set / Get functions**
@@ -574,6 +575,20 @@ Actions
     * `Finalize an export (array) <Examples/CPlot/displayOffScreen2.py>`_:
 
     .. literalinclude:: ../build/Examples/CPlot/displayOffScreen2.py
+
+
+-----------------------------------------------
+
+.. py:function:: CPlot.close()
+
+    Close the display window and terminate the display thread created by display.
+    Usefull only in openGL mode. 
+
+    *Example of use:*
+
+    * `Close the display (array) <Examples/CPlot/close.py>`_:
+
+    .. literalinclude:: ../build/Examples/CPlot/close.py
 
 
 ---------------------------------------------------------------------------

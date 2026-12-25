@@ -94,6 +94,7 @@ class Data
   ViewInfo _view;
   CPlotState* ptrState;
   volatile int _CDisplayIsLaunched;
+  volatile int _closeRequested; // set when close() is called
     
   E_Int _numberOfZones; // all zones
   Zone** _zones;

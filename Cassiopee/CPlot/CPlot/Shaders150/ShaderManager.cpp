@@ -203,6 +203,20 @@ void ShaderManager::deactivate()
   activate( (unsigned short)0 );
   _currentActiveShader = 0;
 }
+//=============================================================================
+void ShaderManager::clear()
+{
+  deactivate();
+  for ( std::vector<Shader *>::iterator itShad = _shaderList.begin();
+        itShad != _shaderList.end(); itShad++ )
+  {
+    (*itShad)->invalidate();
+    delete ( *itShad );
+  }
+  _shaderList.clear();
+  m_previous_shader = nullptr;
+  _currentActiveShader = 0;
+}
 
 //=============================================================================
 int ShaderManager::init()

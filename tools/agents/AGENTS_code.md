@@ -127,28 +127,8 @@ The system is msys, you can use linux style file paths.
 ## Coding rules
 When writing scripts or c/c++ code, use camel case notation for functions and variables.
 
-
-## Possible tasks
-
-### Function creation
-To create a function, you should mimic an existing function architecture.
-A good example is Converter.getMeanValue.
-The function exists in Converter/Converter.py (array interface) and COnverter/PyTree.py (pytree interface).
-Python functions calls the same C function implemented in getMeanValue.cpp.
-The C function takes generally an array as input and uses getFromArray3
-to get pointers on the data. To generate an array, you should use
-buildArray3.
-
-### Function modification (optimization)
-You must modify the function.cpp or module.py to complete the described task.
-
-### Find cause of leaks
-Inspects proposed code to find potential leaks. Use asan if available.
-
-### 
-
 ## Installation
-To install a module, you should go in the module directory and simply type "install".
+To install a module, you should go in the module directory and simply type "./install".
 You should fix compilation problems.
 
 ## Testing
@@ -166,3 +146,19 @@ new test with _t2, _t3, ... to cover the new development.
 
 ## Adding the documentation
 Finaly, when creating a new function, you should add the documentation of the new function in the module/doc/module.rst file. You should not try to build the documentation.
+## Possible tasks
+
+### Function creation
+To create a function, you should mimic an existing function architecture.
+A good example is Converter.getMeanValue.
+The function exists in Converter/Converter.py (array interface) and COnverter/PyTree.py (pytree interface).
+Python functions calls the same C function implemented in getMeanValue.cpp.
+The C function takes generally an array as input and uses getFromArray3
+to get pointers on the data. To generate an array, you should use buildArray3.
+
+### Function modification (optimization)
+You must modify the function.cpp or module.py to complete the described task.
+
+### Find cause of leaks
+Inspects proposed code to find potential leaks. Use asan if available.
+

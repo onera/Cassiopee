@@ -66,6 +66,7 @@ static PyMethodDef Pycplot [] =
   {"finalizeExport", K_CPLOT::finalizeExport, METH_VARARGS},
   {"hide", K_CPLOT::hide, METH_VARARGS},
   {"show", K_CPLOT::show, METH_VARARGS},
+  {"close", K_CPLOT::close, METH_VARARGS},
   {"display1D", K_CPLOT::display1D, METH_VARARGS},
   {"configure", K_CPLOT::configure, METH_VARARGS},
   {"panorama", K_CPLOT::panorama, METH_VARARGS},

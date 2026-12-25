@@ -21,6 +21,8 @@
 # include "cplot.h"
 # include "Data.h"
 
+extern "C" void fgDeinitialize(void);
+
 #ifndef _WIN32
 #include <X11/Xlib.h>
 #define INITTHREADS XInitThreads()
@@ -60,6 +62,7 @@ PyObject* K_CPLOT::displayNew(PyObject* self, PyObject* args)
   d->getAllVars(structVarString, unstrVarString,
                 referenceNfield, referenceVarNames);
 
+  d->_closeRequested = 0;
   d->_CDisplayIsLaunched = 1;
 
   d->initZoneData(structF, structVarString, nit, njt, nkt,
@@ -227,7 +230,9 @@ PyObject* K_CPLOT::displayNew(PyObject* self, PyObject* args)
     INITTHREADS;
     glutInit(&argc, &com);
     d->openGfx();
-    glutMainLoop();
+    if (d->_closeRequested == 0) glutMainLoop();
+    else fgDeinitialize(); // close requested before the main loop started
+    d->_CDisplayIsLaunched = 0;
     Py_END_ALLOW_THREADS;
   }
 

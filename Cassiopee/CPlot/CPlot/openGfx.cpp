@@ -67,6 +67,7 @@ void Data::init(void)
 
   // Init des shaders
 #ifdef __SHADERS__
+  _shaders.clear(); // forget shaders from a previous GL context (after close)
   _shaders.init();
   _shaders.load();
 #endif

@@ -86,6 +86,8 @@ namespace CPlot
     bool start(); // Activate the shader. If not linked, link this shader before
     std::string getLinkerLog() const; // Return error log of the linker.
     void end(); // Deactivate the shader. OpenGL calls with the standard pipeline.
+    // Forget the GL program without calling OpenGL (used when the GL context is lost)
+    void invalidate();
 
     unsigned int getAttributeLocation(const char* attributeName) const;
     unsigned int getUniformLocation  (const char* uniformName  ) const;

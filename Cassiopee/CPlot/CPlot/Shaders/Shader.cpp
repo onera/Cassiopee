@@ -214,6 +214,14 @@ void Shader::end()
     glUseProgramObjectARB( 0 );
     CHECK_GL_ERROR();
 }
+//==============================================================================
+void Shader::invalidate()
+{
+    _isActive = false;
+    _isLinked = false;
+    _isModified = false;
+    _programId = 0;
+}
 // ============================================================================
 unsigned int
 Shader::getAttributeLocation( const char *attributeName ) const

@@ -73,6 +73,7 @@ namespace K_CPLOT
   PyObject* finalizeExport(PyObject* self, PyObject* args);
   PyObject* hide(PyObject* self, PyObject* args);
   PyObject* show(PyObject* self, PyObject* args);
+  PyObject* close(PyObject* self, PyObject* args);
   PyObject* display1D(PyObject* self, PyObject* args);
   PyObject* configure(PyObject* self, PyObject* args);
   PyObject* panorama(PyObject* self, PyObject* args);
