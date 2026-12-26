@@ -3,18 +3,15 @@
 //
 #version 150 compatibility
 
-varying vec3 MCposition;
 varying vec4 color;
 varying vec3 normal;
 varying vec3 tangent;
 varying vec3 light;
 varying vec3 eye;
 varying vec4 vertex;
-uniform float Scale;
 
 void main(void) 
 {
-  MCposition = vec3(gl_Vertex) * Scale;
   // Brush direction in model space, transformed to view space
   vec3 t = normalize(gl_NormalMatrix * vec3(0.,1.,0.));
 

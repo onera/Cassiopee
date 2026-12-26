@@ -1,7 +1,6 @@
 // Metal (anisotropic)
 #version 150 compatibility
 
-varying vec3 MCposition;
 varying vec4 color;
 varying vec3 normal;
 varying vec3 tangent;

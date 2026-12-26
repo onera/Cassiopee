@@ -20,7 +20,6 @@ uniform sampler2D ShadowMap;
 
 void main(void) 
 {
-  vec3 MCposition = v2f_out.vdata1.xyz;
   vec4 color = v2f_out.color;
   vec3 normal = v2f_out.nrm_view_normal.xyz;
   vec3 tangent = v2f_out.vdata2.xyz;
