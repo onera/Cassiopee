@@ -7,7 +7,8 @@ import Converter.PyTree as C
 import time
 
 a = D.sphere((0,0,0),1.)
-a = CPlot.addRender2Zone(a, material='Chrome', color='White')
+a = C.initVars(a, '{F}={CoordinateX}*{CoordinateX}+{CoordinateY}*{CoordinateY}')
+a = CPlot.addRender2Zone(a, material='Solid', color='White')
 
 b = T.translate(a, (0,2.5,0))
 b = CPlot.addRender2Zone(b, material='Glass', color='Blue')
@@ -16,30 +17,15 @@ c = T.translate(a, (0,5.,0))
 c = CPlot.addRender2Zone(c, material='Wood', color='Brown')
 
 d = T.translate(a, (0,0,-2.5))
-d = CPlot.addRender2Zone(d, material='Marble', color='Yellow')
+d = CPlot.addRender2Zone(d, material='Solid', color='Iso:F')
 
 e = T.translate(a, (0,2.5,-2.5))
-e = CPlot.addRender2Zone(e, material='XRay', color='Blue')
+e = CPlot.addRender2Zone(e, material='Glass', color='Iso:F')
 
 f = T.translate(a, (0,5,-2.5))
-f = CPlot.addRender2Zone(f, material='Metal', color='Blue')
+f = CPlot.addRender2Zone(f, material='Wood', color='Iso:F')
 
-i = T.translate(a, (0,0,-5))
-i = CPlot.addRender2Zone(i, material='Granite', color='White')
-
-g = T.translate(a, (0,2.5,-5.))
-g = C.initVars(g, '{F}={CoordinateX}*{CoordinateX}+{CoordinateY}*{CoordinateY}')
-g = C.node2Center(g, 'F')
-g = CPlot.addRender2Zone(g, material='Solid', color='Iso:F')
-
-h = T.translate(a, (0,2.5,-5.))
-h = C.initVars(h, '{F}={CoordinateX}*{CoordinateX}+{CoordinateY}*{CoordinateY}')
-h = C.node2Center(h, 'F')
-h = C.rmVars(h, ['F'])
-h = T.translate(h, (0,2.5,0))
-h = CPlot.addRender2Zone(h, material='Solid', color='Iso:centers:F')
-
-t = C.newPyTree(['Base',a,b,c,d,e,f,g,h,i])
+t = C.newPyTree(['Base',a,b,c,d,e,f])
 
 # Shader tests
 CPlot.display(t, mode=2) # mode=2 activates shaders
