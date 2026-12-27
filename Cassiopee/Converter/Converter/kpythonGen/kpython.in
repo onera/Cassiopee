@@ -16,7 +16,7 @@ fi
 
 
 # python executable (may contain several words, e.g. "vglrun python")
-PYTHONEXE=${PYTHONEXE:-python}
+PYTHONEXE=${PYTHONEXE:-$(command -v python)}
 PYCMD=($PYTHONEXE)   # intentional word splitting
 
 # OMP_NUM_THREADS init
