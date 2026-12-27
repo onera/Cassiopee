@@ -27,6 +27,12 @@ kcoreVersion, kcoreIncDir, kcoreLibDir = Dist.checkModuleCassiopee("KCore")
 mpi, mpiIncDir, mpiLibDir, mpiLibs = Dist.checkMpi()
 mpi4py, mpi4pyIncDir, mpi4pyLibDir = Dist.checkMpi4py()
 
+# Test if paradigma exists
+PARADIGMA = Dist.getFromConfigDict("PARADIGMA")
+if PARADIGMA != 0:
+    pdm, pdmIncDir, pdmLibDir = Dist.checkParadigma()
+    if not pdm: PARADIGMA = 0
+
 # Setting library paths
 libraryDirs = ['..', '.', pythonLibDir, kcoreLibDir]
 includeDirs = [numpyIncDir, kcoreIncDir, pythonIncDir]
@@ -85,7 +91,6 @@ if SCOTCH:
     elif cc == 'icc': opt1 += ['-restrict']
 
 # Specific options for paradigma - paradigma install path
-PARADIGMA = Dist.getFromConfigDict("PARADIGMA")
 paradigma_srcs = []
 paradigmaDir = ""
 if PARADIGMA != 0: 
@@ -155,48 +160,23 @@ env.PrependUnique(CPPPATH=["XCore", "XCore/CMP/include"], delete_existing=True)
 env.Append(CFLAGS=ADDITIONALCFLAGS)
 env.Append(CXXFLAGS=ADDITIONALCFLAGS)
 
-# Optimisation en -O0 pour certains fichiers pour l'intersection
+# Set optimisation to -O0 for intersection algo files
 cppOpts = Dist.getCppArgs()
 Cppcompiler = Dist.getCompiler("Cpp")
-files = ['XCore/intersectMesh/dcel.cpp', 'XCore/intersectMesh/ray.cpp']
-if Cppcompiler.find('icc') == 0 or Cppcompiler.find('icpc') == 0:
-    flags = ''
-    for i in cppOpts:
-        if i[0:2] != '-O' and i[0:9] != '-fp-model': flags += i+' '
-    flags += '-fp-model=strict -O0'
-    for i, v in enumerate(base_srcs):
-       	if v in files:
-           #print('altering', v, flags)
-           base_srcs[i] = env.Object(v, CXXFLAGS=flags)
-if Cppcompiler.find('gcc') == 0 or Cppcompiler.find('g++') == 0:
-    flags = ''
-    for i in cppOpts: 
-        if i[0:2] != '-O': flags += i+' '
-    for i, v in enumerate(base_srcs):
-        if v in files:
-            #print('altering', v, flags)
-            base_srcs[i] = env.Object(v, CXXFLAGS=flags+'-O0')
-elif Cppcompiler.find('clang') == 0 or Cppcompiler.find('clang++') == 0:
-    flags = ''
-    for i in cppOpts:
-        if i[0:2] != '-O': flags += i+' '
-    for i, v in enumerate(base_srcs):
-        if v in files:
-            #print('altering', v, flags)
-            base_srcs[i] = env.Object(v, CXXFLAGS=flags+'-O0')
-
-            
-modDir = 'build/'+prod
-deps = []
+files = [
+    "XCore/intersectMesh/dcel.cpp",
+    "XCore/intersectMesh/ray.cpp"
+]
+Dist._setOptimizationForFiles(env, base_srcs, files, fpmodel="strict -O0")
 
 # XCore
+deps = []
+modDir = 'build/'+prod
 myMod = env.StaticLibrary('xcore1', base_srcs)
-
 deps.append('libxcore1.a')
 
 # Paradigma
 if PARADIGMA != 0 and paradigma_srcs:
-    #(pdm, pdmIncDir, pdmLibDir) = Dist.checkParadigma(additionalLibPaths, additionalIncludePaths)
     # suppression mpi ou no_mpi pour paradigma
     if mpi:
         paradigma_srcs = [x for x in paradigma_srcs if 'mpi_wrapper/no_mpi' not in x]

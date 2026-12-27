@@ -54,33 +54,13 @@ ppf = Dist.createFortranFilesNew(env, srcs)
 cpp_srcs = Dist.getSourceFiles(srcs, language="cpp", grouped=False)
 base_srcs = cpp_srcs.pop("base", [])
 other_srcs = [src for v in cpp_srcs.values() for src in v]
-cppOpts = Dist.getCppArgs()
-Cppcompiler = Dist.getCompiler("Cpp")
 
-# Optimisation en -O0 pour les fichiers de tetgen
-files = ["Generator/Tetgen/predicates.cxx", "Generator/Tetgen/tetgen.cxx"]
-if Cppcompiler.startswith('icc') or Cppcompiler.startswith('icpc') or Cppcompiler.startswith('icx'):
-    flags = ''
-    for i in cppOpts:
-        if i[0:2] != '-O' and i[0:9] != '-fp-model': flags += i+' '
-    flags += '-fp-model=strict -O2'
-    for i, v in enumerate(other_srcs):
-       	if v in files:
-           other_srcs[i] = env.Object(v, CXXFLAGS=flags)
-elif Cppcompiler.startswith('gcc') or Cppcompiler.startswith('g++') or Cppcompiler == 'x86_64-w64-mingw32-gcc':
-    flags = ''
-    for i in cppOpts: 
-        if i[0:2] != '-O': flags += i+' '
-    for i, v in enumerate(other_srcs):
-        if v in files:
-            other_srcs[i] = env.Object(v, CXXFLAGS=flags+'-O0')
-elif Cppcompiler.startswith('clang') or Cppcompiler.startswith('clang++'):
-    flags = ''
-    for i in cppOpts:
-        if i[0:2] != '-O': flags += i+' '
-    for i, v in enumerate(other_srcs):
-        if v in files:
-            other_srcs[i] = env.Object(v, CXXFLAGS=flags+'-O0')
+# Set optimisation to -O0 for Tetgen
+files = [
+    "Generator/Tetgen/predicates.cxx",
+    "Generator/Tetgen/tetgen.cxx"
+]
+Dist._setOptimizationForFiles(env, other_srcs, files, fpmodel="strict -O2")
 
 # Disable vectorization for T3mesher and gapfixer
 files = [
