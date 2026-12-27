@@ -7598,7 +7598,7 @@ class editGraphWindow(TK.Toplevel):
         val = graph.subgraph_background_alpha
         self.graphicAlpha.set('%3d %%'%(int(val)*100))
         # Link this string var to the function alphaChange
-        self.graphicAlpha.trace("w",lambda a,b,c,loc="graphic",var=self.graphicAlpha: self.alphaChange(loc,var))
+        self.graphicAlpha.trace_add("write",lambda a,b,c,loc="graphic",var=self.graphicAlpha: self.alphaChange(loc,var))
         # Create the slider linked to the string var
         alphaSlider = TTK.Scale(alphaFrame,from_=0,to=100,orient=TK.HORIZONTAL,showvalue=0,command=lambda s:self.graphicAlpha.set('%3d %%'%float(s)))
         alphaSlider.set(val*100)
@@ -7645,7 +7645,7 @@ class editGraphWindow(TK.Toplevel):
         val = graph.image_background_alpha
         self.borderAlpha.set('%3d %%'%(val*100))
         # Link the modification of its vlue to the function alphaChange
-        self.borderAlpha.trace("w",lambda a,b,c,loc="border",var=self.borderAlpha: self.alphaChange(loc,var))
+        self.borderAlpha.trace_add("write",lambda a,b,c,loc="border",var=self.borderAlpha: self.alphaChange(loc,var))
         # Create the slider linked to the string var
         alphaSlider = TTK.Scale(alphaFrame,from_=0,to=100,orient=TK.HORIZONTAL,showvalue=0,command=lambda s:self.borderAlpha.set('%3d %%'%float(s)))
         alphaSlider.set(int(val*100))
@@ -8734,8 +8734,8 @@ class input_dialogSelectZoneWindow(TK.Toplevel):
         self.entry_filter = TK.Entry(label,textvariable=self.entry_filterSV)
         self.entry_filter.val = ''
         self.entry_filter.insert(TK.END, self.entry_filter.val)
-#        self.entry_filterSV.trace('w',lambda nm, idx, mode,var=self.marker_sampling_startSV: self.cmd_editStep(var,self.marker_sampling_start))
-        self.entry_filterSV.trace('w',lambda nm, idx, mode,var=self.entry_filterSV: self.cmd_editFilter(var,self.entry_filter))
+#        self.entry_filterSV.trace_add("write",lambda nm, idx, mode,var=self.marker_sampling_startSV: self.cmd_editStep(var,self.marker_sampling_start))
+        self.entry_filterSV.trace_add("write",lambda nm, idx, mode,var=self.entry_filterSV: self.cmd_editFilter(var,self.entry_filter))
         self.entry_filter.grid(row=0,column=0,sticky='NSEW')
         re_filter = re.compile(self.entry_filterSV.get())
         ########################################################################
@@ -9408,7 +9408,7 @@ class list_dialogWindow(TK.Toplevel):
         self.entry_filter = TK.Entry(filterframe,textvariable=self.entry_filterSV)
         self.entry_filter.val = ''
         self.entry_filter.insert(TK.END, self.entry_filter.val)
-        self.entry_filterSV.trace('w',lambda nm, idx, mode,var=self.entry_filterSV: self.cmd_editFilter(var,self.entry_filter))
+        self.entry_filterSV.trace_add("write",lambda nm, idx, mode,var=self.entry_filterSV: self.cmd_editFilter(var,self.entry_filter))
         self.entry_filter.grid(row=0,column=0,sticky='NSEW')
         re_filter = re.compile(self.entry_filterSV.get())
         #

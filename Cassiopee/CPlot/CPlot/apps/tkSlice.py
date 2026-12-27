@@ -316,7 +316,7 @@ def createApp(win):
     # -1- position
     V = TK.StringVar(win); V.set('0'); VARS.append(V)
     #V.trace_add("write", unselect)
-    V.trace("w", lambda name, index, mode, V=V: unselect(V))
+    V.trace_add("write", lambda name, index, mode, V=V: unselect(V))
     # -2- epsilon for 2D slices
     V = TK.StringVar(win); V.set('1.e-6'); VARS.append(V)
     # -3- Order
