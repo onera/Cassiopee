@@ -1,3 +1,25 @@
-# Compiled python modules.
-*.pyc
-__pycache__
+# Git
+.git
+**/.git
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python environments
+.venv/
+venv/
+env/
+
+# Python packaging artifacts
+*.egg-info/
+.eggs/
+dist/
+
+# IDE and OS files
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*~

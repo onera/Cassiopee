@@ -35,9 +35,9 @@ groups ${USER}
 docker pull cassiopee486/cassiopee:<tag>-<pyversion>
 ```
 
-where _tag_ is a Cassiopee version tag (e.g.,`v4.1`) and _pyversion_ is a version of python (e.g., `py3.12.4`).
+where _tag_ is a Cassiopee version tag (e.g.,`2026.11`) and _pyversion_ is a version of python (e.g., `py3.12.4`).
 Available tags are recalled [on this page](https://hub.docker.com/r/cassiopee486/cassiopee/tags).
-In the remainder of these notes, `v4.1-py3.12.4` is used.
+In the remainder of these notes, `2026.11-py3.12.4` is used.
 
 
 - Verify that the image is now present in the list of downloaded images
@@ -52,16 +52,18 @@ docker images
 
 ### 3.1 Manual configuration
 
-The Cassiopee container can be run interactively for version `v4.1` with:
+The Cassiopee container can be run interactively for version `2026.11` with:
 
 ```sh
 xhost +local:docker
-docker run -it --rm --network=host --privileged \
-    --volume="$HOME/.Xauthority:/root/.Xauthority:rw" \
-    -v /tmp/.X11-unix:/tmp/.X11-unix \
+docker run -it --rm \
+    --network=host \
+    -e DISPLAY="$DISPLAY" \
+    -e XAUTHORITY=/root/.Xauthority \
+    -v "$HOME/.Xauthority:/root/.Xauthority:ro" \
+    -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
     -v /dev/dri:/dev/dri \
-    -e DISPLAY=unix$DISPLAY \
-    cassiopee486/cassiopee:v4.1-py3.12.4
+    cassiopee486/cassiopee:2026.11-py3.12.4
 ```
 
 - The `--rm` flag ensures that the container is automatically removed after it exits.  
@@ -71,13 +73,15 @@ For example, to map a local folder `/home/user/git/io` to `/io` in the container
 
 ```sh
 xhost +local:docker
-docker run -it --rm --network=host --privileged \
-    --volume="$HOME/.Xauthority:/root/.Xauthority:rw" \
-    -v /tmp/.X11-unix:/tmp/.X11-unix \
+docker run -it --rm \
+    --network=host \
+    -e DISPLAY="$DISPLAY" \
+    -e XAUTHORITY=/root/.Xauthority \
+    -v "$HOME/.Xauthority:/root/.Xauthority:ro" \
+    -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
     -v /dev/dri:/dev/dri \
     -v $HOME/io:/io \
-    -e DISPLAY=unix$DISPLAY \
-    cassiopee486/cassiopee:v4.1-py3.12.4
+    cassiopee486/cassiopee:2026.11-py3.12.4
 ```
 
 After execution, you can verify that no containers are still running:
