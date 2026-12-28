@@ -2959,7 +2959,7 @@ def _setOptimizationForFiles(env, cppSrcs, files=None, fpmodel="strict -O2"):
         or Cppcompiler == 'x86_64-w64-mingw32-gcc'
     ):
         flags = ''
-        for i in cppOpts: 
+        for i in cppOpts:
             if not i.startswith('-O'): flags += i + ' '
         for i, v in enumerate(cppSrcs):
             if v in files:
