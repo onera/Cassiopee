@@ -51,4 +51,4 @@ jobs:
           export CASSIOPEE=$GITHUB_WORKSPACE
           export MACHINE=ubuntu
           source $CASSIOPEE/Dist/sh_Cassiopee_r8
-          python3 -c "import Converter.PyTree as C; print('OK')"
+          kpython -c "import Converter.PyTree as C; print('OK')"

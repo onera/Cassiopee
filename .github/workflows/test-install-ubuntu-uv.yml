@@ -1,0 +1,57 @@
+name: Test Ubuntu install (uv)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  install-uv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install native dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y \
+            build-essential \
+            gfortran \
+            libopenmpi-dev \
+            libhdf5-openmpi-dev \
+            libocct-foundation-dev \
+            libocct-modeling-algorithms-dev \
+            libocct-modeling-data-dev \
+            libocct-data-exchange-dev \
+            libocct-draw-dev \
+            libglu1-mesa-dev \
+            mesa-common-dev \
+            libosmesa6-dev \
+            xorg-dev
+
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+
+      - name: Install Cassiopee (uv)
+        run: |
+          uv python install 3.12
+          uv venv --seed --python 3.12 $HOME/.virtualenvs/cassiopee
+          source $HOME/.virtualenvs/cassiopee/bin/activate
+          uv pip install \
+            "setuptools>=61" \
+            "scons>=4.4.0" \
+            "numpy>=2.0" \
+            "mpi4py>=3.1.3" \
+            "matplotlib>=3.5.3"
+
+          export CASSIOPEE=$GITHUB_WORKSPACE
+          export MACHINE=ubuntu
+          export CASSIOPEE_INSTALL_PREFIX=$VIRTUAL_ENV
+          source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
+          cd $CASSIOPEE && ./install
+          deactivate
+
+      - name: Smoke test
+        run: |
+          source $HOME/.virtualenvs/cassiopee/bin/activate
+          kpython -c "import Converter.PyTree as C; print('OK')"
