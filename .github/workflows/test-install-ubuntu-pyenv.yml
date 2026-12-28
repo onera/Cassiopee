@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  install-venv:
+  install-pyenv:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -52,6 +52,7 @@ jobs:
           export CASSIOPEE_INSTALL_PREFIX="$(pyenv prefix)"
           source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
           cd $CASSIOPEE && ./install
+          pyenv deactivate
 
       - name: Smoke test
         run: |
@@ -59,6 +60,4 @@ jobs:
           [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
           eval "$(pyenv init - bash)"
           pyenv activate cassiopee-3.12.16
-          export CASSIOPEE=$GITHUB_WORKSPACE
-          export MACHINE=ubuntu
-          python -c "import Converter.PyTree as C; print('OK')"
+          kpython -c "import Converter.PyTree as C; print('OK')"

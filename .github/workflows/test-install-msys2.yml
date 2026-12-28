@@ -58,4 +58,4 @@ jobs:
           export CASSIOPEE="$(cygpath -u "$GITHUB_WORKSPACE")"
           export MACHINE=msys2
           source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
-          python -c "import Converter.PyTree as C; print('OK')"
+          kpython -c "import Converter.PyTree as C; print('OK')"

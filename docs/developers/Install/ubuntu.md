@@ -10,6 +10,7 @@ Tested on ubuntu 24.04.
   - [System-installation from source](#system-installation-from-source)
   - [Installation from source using `venv`](#installation-from-source-using-venv)
   - [Installation from source using `pyenv`](#installation-from-source-using-pyenv)
+  - [Installation from source using `uv`](#installation-from-source-using-uv)
   - [Installation from source using Conda](#installation-from-source-using-conda)
   - [Installation from source using Mamba](#installation-from-source-using-mamba)
 
@@ -17,6 +18,7 @@ Tested on ubuntu 24.04.
   - [System-installation from binaries](#system-installation-from-binaries)
   - [Installation from binaries using `venv`](#installation-from-binaries-using-venv)
   - [Installation from binaries using `pyenv`](#installation-from-binaries-using-pyenv)
+  - [Installation from binaries using `uv`](#installation-from-binaries-using-uv)
   - [Installation from binaries using Conda](#installation-from-binaries-using-conda)
   - [Installation from binaries using Mamba](#installation-from-binaries-using-mamba)
 
@@ -123,7 +125,7 @@ pip install \
 
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu  # int32, set to ubuntu_i8 for int64
-export CASSIOPEE_INSTALL_PREFIX=$VIRTUAL_ENV
+export CASSIOPEE_INSTALL_PREFIX="$VIRTUAL_ENV"
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
 cd $CASSIOPEE && ./install
 deactivate
@@ -132,6 +134,7 @@ deactivate
 To activate the Cassiopee `venv` environment for subsequent use:
 ```sh
 source $HOME/.virtualenvs/cassiopee/bin/activate
+kpython script.py  # run user script
 ```
 
 See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubuntu-venv.yml)
@@ -148,7 +151,7 @@ Then install the required packages, create a virtual environment to install a Py
 sudo apt update
 sudo apt install -y \
   tk-dev \
-  libncursesw5-dev \
+  libncurses-dev \
   libreadline-dev \
   libsqlite3-dev \
   liblzma-dev
@@ -183,9 +186,53 @@ export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
 eval "$(pyenv init - bash)"
 pyenv activate cassiopee-3.12.16
+kpython script.py  # run user script
 ```
 
 See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubuntu-pyenv.yml)
+
+<br>
+
+### Installation from source using `uv`
+
+First review the [installation dependencies](#installation-dependencies) and clone the [Cassiopee GitHub repository](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Git/cloningCassiopee.md).
+
+Then install `uv`:
+```sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.bashrc  # Reload your shell
+```
+
+Create a `uv` virtual environment and build Cassiopee:
+
+```sh
+# Install Python through uv
+uv python install 3.12
+# Create a virtual environment named cassiopee
+uv venv --seed --python 3.12 $HOME/.virtualenvs/cassiopee
+source $HOME/.virtualenvs/cassiopee/bin/activate
+uv pip install \
+  "setuptools>=61" \
+  "scons>=4.4.0" \
+  "numpy>=2.0" \
+  "mpi4py>=3.1.3" \
+  "matplotlib>=3.5.3"
+
+export CASSIOPEE=<path to git repo>
+export MACHINE=ubuntu  # int32, set to ubuntu_i8 for int64
+export CASSIOPEE_INSTALL_PREFIX="$VIRTUAL_ENV"
+source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
+cd $CASSIOPEE && ./install
+deactivate
+```
+
+To activate the Cassiopee `uv` environment for subsequent use:
+```sh
+source $HOME/.virtualenvs/cassiopee/bin/activate
+kpython script.py  # run user script
+```
+
+See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubuntu-uv.yml)
 
 <br>
 
@@ -211,7 +258,7 @@ conda create -y -n cassiopee -c conda-forge --strict-channel-priority \
 conda activate cassiopee
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu_conda  # int32, set to ubuntu_conda_i8 for int64
-export CASSIOPEE_INSTALL_PREFIX=$CONDA_PREFIX
+export CASSIOPEE_INSTALL_PREFIX="$CONDA_PREFIX"
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
 cd $CASSIOPEE && ./install
 conda deactivate
@@ -221,6 +268,7 @@ To activate the Cassiopee Conda environment for subsequent use:
 ```sh
 eval "$(conda shell.bash hook)"
 conda activate cassiopee
+kpython script.py  # run user script
 ```
 
 See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubuntu-conda.yml)
@@ -249,7 +297,7 @@ mamba create -y -n cassiopee -c conda-forge --strict-channel-priority \
 mamba activate cassiopee
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu_conda  # int32, set to ubuntu_conda_i8 for int64
-export CASSIOPEE_INSTALL_PREFIX=$CONDA_PREFIX
+export CASSIOPEE_INSTALL_PREFIX="$CONDA_PREFIX"
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
 cd $CASSIOPEE && ./install
 mamba deactivate
@@ -259,6 +307,7 @@ To activate the Cassiopee Mamba environment for subsequent use:
 ```sh
 eval "$(mamba shell hook --shell bash)"
 mamba activate cassiopee
+kpython script.py  # run user script
 ```
 
 See also: [GitHub Actions workflow that tests this install](/.github/workflows/test-install-ubuntu-mamba.yml)
@@ -310,6 +359,7 @@ deactivate
 To activate the Cassiopee `venv` environment for subsequent use:
 ```sh
 source $HOME/.virtualenvs/cassiopee/bin/activate
+kpython script.py  # run user script
 ```
 
 <br>
@@ -324,7 +374,7 @@ Then create a virtual environment to install a Python version with `pyenv`, and 
 sudo apt update
 sudo apt install -y \
   tk-dev \
-  libncursesw5-dev \
+  libncurses-dev \
   libreadline-dev \
   libsqlite3-dev \
   liblzma-dev
@@ -348,11 +398,45 @@ export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
 eval "$(pyenv init - bash)"
 pyenv activate cassiopee-3.12.16
+kpython script.py  # run user script
+```
+
+<br>
+
+### Installation from binaries using `uv`
+
+First review the [installation dependencies](#installation-dependencies).
+
+Then install `uv`:
+```sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.bashrc  # Reload your shell
+uv self update  # Update uv
+```
+
+To create a `uv` virtual environment and install Cassiopee:
+
+```sh
+# Install Python through uv
+uv python install 3.12
+# Create a virtual environment named cassiopee
+uv venv --python 3.12 $HOME/.virtualenvs/cassiopee
+source $HOME/.virtualenvs/cassiopee/bin/activate
+uv pip install cassiopee  # int32, append -i8 for int64
+deactivate
+```
+
+To activate the Cassiopee `uv` environment for subsequent use:
+```sh
+source $HOME/.virtualenvs/cassiopee/bin/activate
+kpython script.py  # run user script
 ```
 
 <br>
 
 ### Installation from binaries using Conda
+
+Note: Cassiopee is not yet available on conda-forge. Prebuilt binaries are installed from PyPI using pip.
 
 First review the [installation dependencies](#installation-dependencies).
 
@@ -380,11 +464,14 @@ To activate the Cassiopee Conda environment for subsequent use:
 ```sh
 eval "$(conda shell.bash hook)"
 conda activate cassiopee
+kpython script.py  # run user script
 ```
 
 <br>
 
 ### Installation from binaries using Mamba
+
+Note: Cassiopee is not yet available on conda-forge. Prebuilt binaries are installed from PyPI using pip.
 
 First review the [installation dependencies](#installation-dependencies).
 
@@ -412,4 +499,5 @@ To activate the Cassiopee Mamba environment for subsequent use:
 ```sh
 eval "$(mamba shell hook --shell bash)"
 mamba activate cassiopee
+kpython script.py  # run user script
 ```

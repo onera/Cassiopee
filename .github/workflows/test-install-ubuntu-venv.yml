@@ -30,7 +30,6 @@ jobs:
 
       - name: Install Cassiopee (venv)
         run: |
-          mkdir -p $HOME/.virtualenvs
           python3 -m venv $HOME/.virtualenvs/cassiopee
           source $HOME/.virtualenvs/cassiopee/bin/activate
           pip install \
@@ -45,10 +44,9 @@ jobs:
           export CASSIOPEE_INSTALL_PREFIX=$VIRTUAL_ENV
           source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
           cd $CASSIOPEE && ./install
+          deactivate
 
       - name: Smoke test
         run: |
           source $HOME/.virtualenvs/cassiopee/bin/activate
-          export CASSIOPEE=$GITHUB_WORKSPACE
-          export MACHINE=ubuntu
-          python -c "import Converter.PyTree as C; print('OK')"
+          kpython -c "import Converter.PyTree as C; print('OK')"

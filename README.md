@@ -72,13 +72,14 @@ Choose the installation method that best fits your environment:
 
 | Setup method | Windows MSYS2 | Ubuntu | macOS |
 |:---|:---:|:---:|:---:|
-| System Python | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/msys2.md) <br> [From binaries](https://github.com/onera/Cassiopee/releases) | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#system-installation-from-source) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#system-installation-from-binaries) | coming soon |
-| `venv` | | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-venv) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-venv) | |
-| `pyenv` | | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-pyenv) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-pyenv) | |
-| Conda | | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-conda) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-conda) | |
-| Mamba | | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-mamba) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-mamba) | |
-| Docker | | [Docker Hub](https://github.com/onera/Cassiopee/blob/main/docs/developers/Docker/UsingDocker.md) | |
-| Apptainer | | | |
+| System Python | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/msys2.md) <br> [Binaries](https://github.com/onera/Cassiopee/releases) | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#system-installation-from-source) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#system-installation-from-binaries) | coming soon |
+| `venv` | - | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-venv) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-venv) | |
+| `pyenv` | - | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-pyenv) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-pyenv) | |
+| `uv` | - | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-uv) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-uv) | |
+| Conda | - | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-conda) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-conda) | |
+| Mamba | - | [From source](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-source-using-mamba) <br> [From binaries](https://github.com/onera/Cassiopee/blob/dev/docs/developers/Install/ubuntu.md#installation-from-binaries-using-mamba) | |
+| Docker | - | [Docker Hub](https://github.com/onera/Cassiopee/blob/main/docs/developers/Docker/UsingDocker.md) | |
+| Apptainer | - | | |
 
 <br>
 
