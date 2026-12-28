@@ -2940,6 +2940,32 @@ def _disableVectorizationForFiles(env, cppSrcs, files=None, pattern=None):
                 cppSrcs[i] = env.Object(v, CXXFLAGS=flags)
     return None
 
+# Set optimization to O0/O2 for a given list of files in the cpp sources. If
+# files is None, set O0/O2 optimization for all files
+def _setOptimizationForFiles(env, cppSrcs, files=None, fpmodel="strict -O2"):
+    cppOpts = getCppArgs()
+    Cppcompiler = getCompiler("Cpp")
+    if files is None: files = cppSrcs  # all files
+    if Cppcompiler.startswith(('icc', 'icpc', 'icx')):
+        flags = ''
+        for i in cppOpts:
+            if not i.startswith(('-O', '-fp-model')): flags += i + ' '
+        flags += f'-fp-model={fpmodel}'
+        for i, v in enumerate(cppSrcs):
+            if v in files:
+                cppSrcs[i] = env.Object(v, CXXFLAGS=flags)
+    elif (
+        Cppcompiler.startswith(('gcc', 'g++', 'clang', 'clang++'))
+        or Cppcompiler == 'x86_64-w64-mingw32-gcc'
+    ):
+        flags = ''
+        for i in cppOpts: 
+            if not i.startswith('-O'): flags += i + ' '
+        for i, v in enumerate(cppSrcs):
+            if v in files:
+                cppSrcs[i] = env.Object(v, CXXFLAGS=flags+'-O0')
+    return None
+
 # Decoupe une liste de fichiers object en morceaux de taille egale a chunkSize
 def chunkObjectFiles(ppf, chunkSize=100):
     chunked_ppf = []
@@ -3174,17 +3200,17 @@ def copyModuleLibrary(modname):
     prod = os.getenv("ELSAPROD")
     system = getSystem()[0]
     if system == 'Windows':
-        __EXTMODULE__ = '.pyd'
-        __EXTSHARED__ = '.dll'
+        extModule = '.pyd'
+        extShared = '.dll'
     else:
-        __EXTMODULE__ = '.so'
-        __EXTSHARED__ = '.so'
+        extModule = '.so'
+        extShared = '.so'
 
     modname = modname.lower()
     libPath = getLibPath()
     installPathLocal = os.path.join('build', prod)
     staticLibPath = os.path.join(installPathLocal, f"lib{modname}.a")
-    dynLibPath = os.path.join(installPathLocal, modname + __EXTMODULE__)
+    dynLibPath = os.path.join(installPathLocal, modname + extModule)
 
     if os.access(staticLibPath, os.F_OK):
         # Copy static library
@@ -3194,10 +3220,10 @@ def copyModuleLibrary(modname):
             # Copy dynamic library
             shutil.copyfile(
                 dynLibPath,
-                os.path.join(libPath, f"lib{modname}{__EXTSHARED__}")
+                os.path.join(libPath, f"lib{modname}{extShared}")
             )
         else:
-            print(f"Error: {modname}{__EXTMODULE__} not found.")
+            print(f"Error: {modname}{extModule} not found.")
 
 
 #==============================================================================

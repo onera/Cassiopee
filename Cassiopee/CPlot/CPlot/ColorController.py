@@ -153,7 +153,7 @@ class ColorController(object):
         rlblframeNew.grid(row=1,column=1,sticky='EW')
         self.r_new = TK.StringVar()
         self.r_new.set('%d'%(int(round(255.*r))))
-        self.r_new.trace('w',lambda nm, idx, mode,var='rgb': self.event_editNewColorEntry(var))
+        self.r_new.trace_add('write',lambda nm, idx, mode,var='rgb': self.event_editNewColorEntry(var))
         rEntry = TTK.Entry(rlblframeNew,textvariable=self.r_new)
         rEntry.grid(row=0,column=0,sticky="NSEW")
         ### G
@@ -163,7 +163,7 @@ class ColorController(object):
         glblframeNew.grid(row=1,column=2,sticky='EW')
         self.g_new = TK.StringVar()
         self.g_new.set('%d'%(int(round(255.*g))))
-        self.g_new.trace('w',lambda nm, idx, mode,var='rgb': self.event_editNewColorEntry(var))
+        self.g_new.trace_add('write',lambda nm, idx, mode,var='rgb': self.event_editNewColorEntry(var))
         gEntry = TTK.Entry(glblframeNew,textvariable=self.g_new)
         gEntry.grid(row=0,column=0,sticky="NSEW")
         ### B
@@ -173,7 +173,7 @@ class ColorController(object):
         blblframeNew.grid(row=1,column=3,sticky='EW')
         self.b_new = TK.StringVar()
         self.b_new.set('%d'%(int(round(255.*b))))
-        self.b_new.trace('w',lambda nm, idx, mode,var='rgb': self.event_editNewColorEntry(var))
+        self.b_new.trace_add('write',lambda nm, idx, mode,var='rgb': self.event_editNewColorEntry(var))
         bEntry = TTK.Entry(blblframeNew,textvariable=self.b_new)
         bEntry.grid(row=0,column=0,sticky="NSEW")
         # HTML new
@@ -189,7 +189,7 @@ class ColorController(object):
         htmllblframeNew.grid(row=1,column=4,sticky='EW')
         self.html_new = TK.StringVar()
         self.html_new.set('%s'%html_color)
-        self.html_new.trace('w',lambda nm, idx, mode,var='html': self.event_editNewColorEntry(var))
+        self.html_new.trace_add('write',lambda nm, idx, mode,var='html': self.event_editNewColorEntry(var))
         htmlEntry = TTK.Entry(htmllblframeNew,textvariable=self.html_new)
         htmlEntry.grid(row=0,column=0,sticky="NSEW")
 

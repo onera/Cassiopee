@@ -885,6 +885,7 @@ if [ -n "$PATHL" ]; then
     OLD_PYTHONPATHL=$PYTHONPATHL
 fi
 
+PYTHONEXE="${PYTHONEXE:-$(command -v python)}"
 if [ "$PYTHONEXE" = "python3" ]; then
     pybin=$("$PYTHONEXE" -c 'from pathlib import Path; import site; p=Path(site.getsitepackages()[0]); lib=p.parents[1]; print("local/bin" if lib.parent.name == "local" else "bin")')
     pylib=$("$PYTHONEXE" -c 'from pathlib import Path; import site; p=Path(site.getsitepackages()[0]); lib=p.parents[1]; print(str(Path("local") / lib.name) if lib.parent.name == "local" else lib.name)')

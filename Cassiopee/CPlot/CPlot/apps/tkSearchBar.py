@@ -236,7 +236,7 @@ class AutocompleteEntry(TK.Entry):
         if self.var == '':
             self.var = self["textvariable"] = TK.StringVar()
             self.var.set("Ask me...")
-        self.var.trace('w', self.changed)
+        self.var.trace_add('write', self.changed)
         self.bind("<FocusIn>", self.focusin)
         self.bind("<Right>", self.selection)
         self.bind("<Up>", self.up)
