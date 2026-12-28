@@ -4,138 +4,94 @@ FROM ubuntu:24.04
 # Set non-interactive mode for apt-get
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Set the default Python version to 3.12.4, can be passed as an argument
-ARG PYTHON_VERSION=3.12.4
+# Arguments
+# Set the default Python version to 3.12
+ARG PYTHON_VERSION=3.12
+# ARG INT_SIZE=int32
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
+# Install system dependencies, opencascade and remove cache files after
+# installing packages
+RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
-    curl \
-    scons \
-    gcc \
-    g++ \
     gfortran \
     libopenmpi-dev \
     libhdf5-openmpi-dev \
-    mesa-common-dev \
-    libgl1-mesa-dev \
-    libglu1-mesa-dev \
-    libosmesa6-dev \
-    xorg-dev \
-    time
-    
-# Install system dependencies required by pyenv
-RUN apt-get update && apt-get install -y \
-    git \
-    libssl-dev \
-    zlib1g-dev \
-    libbz2-dev \
-    libreadline-dev \
-    libsqlite3-dev \
-    llvm \
-    libncurses5-dev \
-    libncursesw5-dev \
-    xz-utils \
-    tk-dev \
-    libffi-dev \
-    liblzma-dev \
-    python3-openssl \
-    libyaml-dev \
-    libgdbm-dev \
-    libdb-dev \
-    libpcap-dev \
-    libmysqlclient-dev
-
-# Set environment variables for compatibility with amd64 and arm64 architectures
-ARG TARGETARCH
-ENV MPI_HOME=/usr/lib/${TARGETARCH}-linux-gnu/openmpi
-ENV CPATH=${MPI_HOME}/include:${CPATH:-}
-ENV LIBRARY_PATH=${MPI_HOME}/lib:${LIBRARY_PATH:-}
-
-# Set environment variables for PyEnv
-ENV PYENV_ROOT=/root/.pyenv
-ENV PATH=$PYENV_ROOT/shims:$PYENV_ROOT/bin:$PATH
-
-# Install pyenv and the requested Python version
-RUN curl https://pyenv.run | bash \
-    && pyenv update \
-    && pyenv install ${PYTHON_VERSION} \
-    && pyenv global ${PYTHON_VERSION} \
-    && pyenv rehash
-
-# Shadow python3 with pyenv
-RUN pyenv global ${PYTHON_VERSION} \
-    && ln -sf $(pyenv which python) /usr/local/bin/python \
-    && ln -sf $(pyenv which python) /usr/local/bin/python3 \
-    && ln -sf $(pyenv which pip) /usr/local/bin/pip \
-    && ln -sf $(pyenv which pip) /usr/local/bin/pip3
-
-ENV PIP_ROOT_USER_ACTION=ignore
-
-# Install Python dependencies using pip
-RUN python -m pip install --upgrade pip setuptools wheel build
-RUN python -m pip install \
-        "numpy>=1.23.3" \
-        "mpi4py>=3.1.3" \
-        "scons>=4.4.0" \
-        "matplotlib>=3.5.3"
-
-# Verify the version of Python and numpy
-RUN python3 --version && pip3 --version
-RUN python3 -m pip list \
-    && python3 -c "import numpy; print(numpy.__version__)"
-
-# Install opencascade and remove cache files after installing packages
-RUN apt-get update && apt-get install -y \
-    gedit \
-    meld \
-    cmake \
-    git \
     libocct-foundation-dev \
     libocct-modeling-algorithms-dev \
     libocct-data-exchange-dev \
     libocct-modeling-data-dev \
     libocct-draw-dev \
-    && apt-get clean \
+    libglu1-mesa-dev \
+    mesa-common-dev \
+    libosmesa6-dev \
+    xorg-dev \
+    tk-dev \
+    libncurses-dev \
+    libreadline-dev \
+    liblzma-dev \
+    time \
+    curl \
+    libssl-dev \
+    zlib1g-dev \
+    libbz2-dev \
+    libsqlite3-dev \
+    llvm \
+    xz-utils \
+    libffi-dev \
+    libyaml-dev \
+    libgdbm-dev \
+    libdb-dev \
+    libpcap-dev \
+    libmysqlclient-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Install latest versions of HDF5 and CGNS tools
-# Adapted from James Clark's Dockerfile
-# https://github.com/jameshclrk/cgns-hdf5-parmetis-docker/blob/master/Dockerfile
-ENV HDF5_VERSION=1.10.5
-ENV CGNS_VERSION=4.4.0
-ENV HDF5_INSTALL_DIR="/opt/hdf5"
-ENV CGNS_INSTALL_DIR="/opt/cgns"
+# Set environment variables for compatibility with amd64 and arm64 architectures
+ARG TARGETARCH
+ENV MPI_HOME=/usr/lib/${TARGETARCH}-linux-gnu/openmpi
+ENV CPATH=${MPI_HOME}/include
+ENV LIBRARY_PATH=${MPI_HOME}/lib
 
-RUN curl -fSL "https://support.hdfgroup.org/ftp/HDF5/current/src/hdf5-$HDF5_VERSION.tar.gz" -o hdf5.tar.gz \
-	&& mkdir -p /usr/src/hdf5 \
-	&& tar -xf hdf5.tar.gz -C /usr/src/hdf5 --strip-components=1 \
-	&& rm hdf5.tar.gz* \
-	&& cd /usr/src/hdf5 \
-	&& CC=mpicc ./configure --prefix=${HDF5_INSTALL_DIR} --enable-parallel \
-	&& make -j"$(nproc)" \
-	&& make install \
-	&& rm -rf /usr/src/hdf5
-	
-ENV HDF5_DIR="${HDF5_INSTALL_DIR}"
+# Install uv
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /usr/local/bin/
+RUN uv --version
 
-RUN curl -fSL "https://github.com/CGNS/CGNS/archive/refs/tags/v$CGNS_VERSION.tar.gz" -o cgns.tar.gz \
-	&& mkdir -p /usr/src/cgns \
-	&& tar -xf cgns.tar.gz -C /usr/src/cgns --strip-components=1 \
-	&& rm cgns.tar.gz* \
-	&& cd /usr/src/cgns \
-	&& mkdir build && cd build \
-	&& PATH="${HDF5_INSTALL_DIR}/bin:$PATH" cmake -DCGNS_ENABLE_HDF5=ON -DCMAKE_INSTALL_PREFIX:PATH=${CGNS_INSTALL_DIR} -DHDF5_NEED_MPI=ON .. \
-	&& make -j"$(nproc)" \
-	&& make install \
-	&& rm -rf /usr/src/cgns
+# Install latest Python PYTHON_VERSION distribution through uv
+RUN uv python upgrade --reinstall ${PYTHON_VERSION} \
+    && uv python list --only-installed
 
-ENV LD_LIBRARY_PATH="${CGNS_INSTALL_DIR}/lib:${HDF5_INSTALL_DIR}/lib:${LD_LIBRARY_PATH}" PATH="${CGNS_INSTALL_DIR}/bin:${HDF5_INSTALL_DIR}/bin:$PATH"
-ENV CGNS_DIR="${CGNS_INSTALL_DIR}"
+# Create a uv virtual environment
+ENV VIRTUAL_ENV=/root/.virtualenvs/cassiopee
+ENV PATH="${VIRTUAL_ENV}/bin:${PATH}"
+RUN uv venv --seed --python ${PYTHON_VERSION} ${VIRTUAL_ENV} \
+    && uv pip install --no-cache \
+        "setuptools>=61" \
+        "scons>=4.4.0" \
+        "numpy>=2.0" \
+        "mpi4py>=3.1.3" \
+        "matplotlib>=3.5.3"
+
+ENV PIP_ROOT_USER_ACTION=ignore
+
+# Configure Tcl/Tk for uv-managed Python
+RUN python - <<'PY'
+import sys
+from pathlib import Path
+
+root = Path(sys.base_prefix)
+tcl = next(root.rglob("init.tcl"), None)
+tk = next(root.rglob("tk.tcl"), None)
+if tcl is None or tk is None:
+    raise RuntimeError("Tcl/Tk support files not found in uv Python")
+Path("/opt/tcl-library").symlink_to(tcl.parent)
+Path("/opt/tk-library").symlink_to(tk.parent)
+PY
+
+ENV TCL_LIBRARY=/opt/tcl-library
+ENV TK_LIBRARY=/opt/tk-library
     
 # Set environment variables for Cassiopee
 ENV CASSIOPEE=/Cassiopee
-#ENV MACHINE=ubuntu
+ENV CASSIOPEE_INSTALL_PREFIX="$VIRTUAL_ENV"
 RUN case "${TARGETARCH}" in \
         amd64) echo "MACHINE=ubuntu" ;; \
         arm64) echo "MACHINE=ubuntu_arm64" ;; \
@@ -164,4 +120,4 @@ RUN . /etc/cassiopee-machine.env && echo "Using MACHINE=${MACHINE}" \
     && ./install
 
 # Default command to run the application: start an interactive shell session
-ENTRYPOINT ["/bin/bash", "-i", "-c", "source /etc/cassiopee-machine.env && source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8 && exec /bin/bash -i"]
+ENTRYPOINT ["/bin/bash", "-i", "-c", "source $VIRTUAL_ENV/bin/activate && exec /bin/bash -i"]
