@@ -725,7 +725,10 @@ PyObject* K_POST::selectCells(PyObject* self, PyObject* args)
     if (npts2 == 0)
     {
       tpln = K_ARRAY::buildArray3(nfld, varString, 0, 0, "NODE", false, api);
-      if (arrayCenters != NULL) tplc = tpln;
+      if (arrayCenters != NULL)
+      {
+        tplc = K_ARRAY::buildArray3(nfldc, varStringc, 0, 0, "NODE", false, api);
+      }
     }
     else
     {
