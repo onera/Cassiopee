@@ -1,25 +1,20 @@
 # Git
 .git
-**/.git
 
 # Python cache
-__pycache__/
-*.py[cod]
-*$py.class
+**/__pycache__/
+**/*.py[cod]
 
 # Python environments
 .venv/
-venv/
-env/
 
 # Python packaging artifacts
-*.egg-info/
-.eggs/
-dist/
+Dist/
+**/*.egg-info/
+**/build/
 
-# IDE and OS files
-.vscode/
-.DS_Store
-Thumbs.db
-*.swp
-*~
+# Cassiopee
+docs/
+**/doc/
+**/test/Data_*
+**/ValidData*

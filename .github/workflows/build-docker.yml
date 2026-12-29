@@ -15,6 +15,7 @@ jobs:
     strategy:
       matrix:
         python-version: [3.8, 3.9, 3.10, 3.11, 3.12, 3.14]
+        int-size: ["int32"]
 
     steps:
       - name: Checkout repository
@@ -48,5 +49,7 @@ jobs:
           platforms: linux/amd64 #linux/amd64,linux/arm64
           build-args: |
             PYTHON_VERSION=${{ matrix.python-version }}
+            INT_SIZE=${{ matrix.int-size }}
+            INCLUDE_TESTS=1
           tags: |
-            cassiopee486/cassiopee:${{ github.ref_name }}-py${{ matrix.python-version }}
+            cassiopee486/cassiopee:${{ github.ref_name }}-py${{ matrix.python-version }}-${{ matrix.int-size }}
