@@ -15,10 +15,6 @@ in V2F_OUT
   vec4 color;
   vec4 vdata1, vdata2, vdata3, vdata4;
 } v2f_out;
-//varying vec4 color;
-//varying vec4 vertex;
-//varying vec3 Normal;
-//varying vec3 EyeDir;
 
 uniform float MixRatio;
 uniform float intensity;
@@ -30,11 +26,11 @@ void main (void)
 {
   vec3 EyeDir = v2f_out.mv_position.xyz;
   vec3 BaseColor = vec3(v2f_out.color.r, v2f_out.color.g, v2f_out.color.b);
-  vec3 LightPos  = gl_LightSource[0].position.xyz;
+  vec3 LightPos = gl_LightSource[0].position.xyz;
   vec3 L = normalize(LightPos - EyeDir);
   float LightIntensity = dot(v2f_out.nrm_view_normal.xyz, L);
-  vec3 N = v2f_out.nrm_view_normal.xyz;// Normal;
-  if (LightIntensity < 0.) 
+  vec3 N = v2f_out.nrm_view_normal.xyz; // Normal
+  if (LightIntensity < 0.)
   { N = -N; LightIntensity = - LightIntensity; }
 
   // Compute reflection vector
@@ -55,7 +51,7 @@ void main (void)
     index.t = (index.t + 1.0) * 0.5;
     index.s = (-index.s) * 0.5 + 1.0;
   }
-    
+
   // if reflectDir.z >= 0.0, s will go from 0.25 to 0.75
   // if reflectDir.z <  0.0, s will go from 0.75 to 1.25, and
   // that's OK, because we've set the texture to wrap.
@@ -82,11 +78,11 @@ void main (void)
     shadowCoordinateW.z -= (abs(dotNL)+0.1)*0.00001;
 
     // Z buffer du point dans la texture rendu du pt de vue de la lumiere
-    float distanceFromLight = texture2D(ShadowMap, shadowCoordinateW.st).r;
     float s = shadowCoordinateW.s;
     float t = shadowCoordinateW.t;      
     if (ShadowCoord.w > 0.0 && s > 0.001 && s < 0.999 && t > 0.001 && t < 0.999)
     {
+      float distanceFromLight = texture2D(ShadowMap, shadowCoordinateW.st).r;
       //shadowValue = distanceFromLight < shadowCoordinateW.z ? 0.5 : 1.0;
       if (distanceFromLight < shadowCoordinateW.z - 0.001) shadowValue = 0.5;
       else if (distanceFromLight >= shadowCoordinateW.z) shadowValue = 1.;

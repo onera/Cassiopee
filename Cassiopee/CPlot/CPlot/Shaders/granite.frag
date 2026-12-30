@@ -2,6 +2,7 @@
 // Granite shader
 //
 #version 400 compatibility
+
 in V2F_OUT
 {
   vec4 position;
@@ -12,6 +13,7 @@ in V2F_OUT
   vec4 color;
   vec4 vdata1, vdata2, vdata3, vdata4;
 } v2f_out;
+
 uniform float bump;
 uniform sampler3D Noise;
 uniform int shadow;

@@ -8,6 +8,7 @@ varying vec3 light;
 varying vec3 eye;
 varying vec4 vertex;
 
+uniform float Scale;
 uniform vec3 intensity;
 uniform float bump;
 uniform sampler3D Noise;
@@ -39,8 +40,8 @@ void main(void)
     float v = dot(p, b); // across the strands
     // Two noise samples at different scales/offsets: the first gives the
     // main streaks, the second breaks their regularity.
-    vec4 nv1 = texture3D(Noise, vec3(u * 1.0, v * 10.0, 0.0));
-    vec4 nv2 = texture3D(Noise, vec3(u * 1.0 + 0.5, v * 10.0 + 0.5, 0.5));
+    vec4 nv1 = texture3D(Noise, Scale * vec3(u * 1.0, v * 10.0, 0.0));
+    vec4 nv2 = texture3D(Noise, Scale * vec3(u * 1.0 + 0.5, v * 10.0 + 0.5, 0.5));
     float streak = nv1.r * 1.5 + nv2.g * 1.5 + nv1.a * 4.0; // ~[0,1.4]
     streak = clamp(streak, 0.0, 1.0);
 

@@ -2,6 +2,7 @@
 // Anisotropic light (brushed metal)
 //
 #version 400 compatibility
+
 out V2F_OUT
 {
   vec4 position;
@@ -24,8 +25,8 @@ out V2CT_OUT
 void main(void) 
 {
   // Brush direction in model space, transformed to view space
-  vec3 t = normalize(gl_NormalMatrix * vec3(0.,1.,0.));
-  v2f_out.view_normal = vec4(gl_NormalMatrix * gl_Normal,0.);
+  vec3 t = normalize(gl_NormalMatrix * vec3(0.0, 1.0, 0.0));
+  v2f_out.view_normal = vec4(gl_NormalMatrix * gl_Normal, 0.0);
 
   // Normalize the view normal, guarding against degenerate (zero) normals
   // that occur at collapsed mesh points (e.g. sphere poles).

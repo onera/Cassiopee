@@ -13,13 +13,13 @@ varying vec4 vertex;
 void main(void) 
 {
   // Brush direction in model space, transformed to view space
-  vec3 t = normalize(gl_NormalMatrix * vec3(0.,1.,0.));
+  vec3 t = normalize(gl_NormalMatrix * vec3(0.0, 1.0, 0.0));
 
   // Normalize the view normal, guarding against degenerate (zero) normals
   // that occur at collapsed mesh points (e.g. sphere poles).
   vec3 vn = gl_NormalMatrix * gl_Normal;
   float vn2 = dot(vn, vn);
-  vec3 n = vn2 > 1.e-12 ? vn * inversesqrt(vn2) : vec3(0., 0., 1.);
+  vec3 n = vn2 > 1.e-12 ? vn * inversesqrt(vn2) : vec3(0.0, 0.0, 1.0);
   normal = n;
 
   // tangent = t - dot(t,normal)*normal; // strand dir

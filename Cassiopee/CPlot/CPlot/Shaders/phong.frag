@@ -50,12 +50,11 @@ void main (void)
     shadowCoordinateW.z -= (abs(dotNL)+0.1)*0.00001;
 
     // Z buffer du point dans la texture rendu du pt de vue de la lumiere
-    float distanceFromLight = texture2D(ShadowMap, shadowCoordinateW.st).r;
     float s = shadowCoordinateW.s;
     float t = shadowCoordinateW.t;      
     if (ShadowCoord.w > 0.0 && s > 0.001 && s < 0.999 && t > 0.001 && t < 0.999)
     {
-      //shadowValue = distanceFromLight < shadowCoordinateW.z ? 0.5 : 1.0;
+      float distanceFromLight = texture2D(ShadowMap, shadowCoordinateW.st).r;
       if (distanceFromLight < shadowCoordinateW.z - 0.001) shadowValue = 0.5;
       else if (distanceFromLight >= shadowCoordinateW.z) shadowValue = 1.;
       else shadowValue = 500.*distanceFromLight-499.*shadowCoordinateW.z;

@@ -39,6 +39,6 @@ time.sleep(2)
 # Addition of blending
 CPlot._addRender2Zone(t, meshOverlay=0)
 for i in range(30):
-    CPlot._addRender2Zone(t, blending=1.-i*1./30.)
+    CPlot._addRender2Zone(t, blending=i*1./29.)
     CPlot.display(t, mode=2)
     time.sleep(0.1)

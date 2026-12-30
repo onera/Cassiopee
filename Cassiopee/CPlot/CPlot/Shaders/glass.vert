@@ -2,6 +2,7 @@
 // Glass shader
 //
 #version 400 compatibility
+
 out V2F_OUT
 {
   vec4 position;

@@ -37,7 +37,7 @@ void main(void)
 
   v2ct_out.position = gl_Vertex;
   v2ct_out.color = gl_Color;
-  v2ct_out.data_comp= ivec4(1,1,0,0);
+  v2ct_out.data_comp = ivec4(1,1,0,0);
   v2ct_out.vdata1 = vec4(normalize(reflect(-lightVec, tnorm)),0);
   v2ct_out.vdata2 = vec4(normalize(-ecPos.xyz), NdotL);
 

@@ -2,6 +2,7 @@
     Phong (two sides) + shadow
 */
 #version 400 compatibility
+
 in V2F_OUT
 {
   vec4 position;

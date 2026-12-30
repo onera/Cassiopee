@@ -11,7 +11,7 @@ a = C.initVars(a, '{F}={CoordinateX}*{CoordinateX}+{CoordinateY}*{CoordinateY}')
 a = CPlot.addRender2Zone(a, material='Chrome', color='White')
 
 b = T.translate(a, (0,2.5,0))
-b = CPlot.addRender2Zone(b, material='Xray', color='Blue')
+b = CPlot.addRender2Zone(b, material='XRay', color='Blue')
 
 c = T.translate(a, (0,5.,0))
 c = CPlot.addRender2Zone(c, material='Textmat', color='Brown')
@@ -39,6 +39,6 @@ time.sleep(2)
 # Addition of blending
 CPlot._addRender2Zone(t, meshOverlay=0)
 for i in range(30):
-    CPlot._addRender2Zone(t, blending=1.-i*1./30.)
+    CPlot._addRender2Zone(t, blending=i*1./29.)
     CPlot.display(t, mode=2)
     time.sleep(0.1)

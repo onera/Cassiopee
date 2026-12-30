@@ -2,6 +2,7 @@
 // Glass shader
 //
 #version 400 compatibility
+
 const vec3 Xunitvec = vec3(1.0, 0.0, 0.0);
 const vec3 Yunitvec = vec3(0.0, 1.0, 0.0);
 
@@ -52,7 +53,7 @@ void main (void)
 
   // Translate index values into proper range
   if (reflectDir.z >= 0.0)
-      index = (index + 1.0) * 0.5;
+    index = (index + 1.0) * 0.5;
   else
   {
     index.t = (index.t + 1.0) * 0.5;

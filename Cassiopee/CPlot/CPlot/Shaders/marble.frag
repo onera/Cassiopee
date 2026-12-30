@@ -27,7 +27,7 @@ void main()
 {
   vec3 MCposition = v2f_out.vdata1.xyz;
   vec3 Nv = v2f_out.view_normal.xyz;
-  vec3 P  = v2f_out.mv_position.xyz;
+  vec3 P = v2f_out.mv_position.xyz;
   vec4 initColor = v2f_out.color;
   vec4 vertex = v2f_out.position;
 

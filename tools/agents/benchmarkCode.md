@@ -20,7 +20,12 @@ To install shaders, use @Cassiopee/CPlot/install.
 The test is @Cassiopee/CPlot/test/displayPost.py.
 After executing the test, wait for user feedback.
 
-## 1.4 replace DL by VBO
+## 1.4 propagate shader
+
+Read @tools/agents/AGENTS_code.md for generic instructions. Propagate the shader logic of @Cassiopee/CPlot/CPlot/Shaders/anisotropic.frag and vert to isoAnisotropic.frag and vert, that must do the same thing except with field colors. To install shaders, use @Cassiopee/CPlot/install. 
+The test is @/Cassiopee/CPlot/test/displayShaders3.py
+
+## 1.5 replace DL by VBO
 
 Read @tools/agents/AGENTS_code.md for generic instructions.
 In CPlot code (@Cassiopee/CPlot/CPlot), replace

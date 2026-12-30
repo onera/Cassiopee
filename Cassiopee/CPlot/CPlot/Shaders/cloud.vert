@@ -2,7 +2,9 @@
 // Vertex shader for producing clouds (mostly sunny)
 //
 #version 400 compatibility
+
 uniform float Scale;
+
 out V2F_OUT
 {
   vec4 position;

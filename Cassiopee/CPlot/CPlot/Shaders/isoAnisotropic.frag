@@ -68,7 +68,7 @@ void main()
   vec3 e = normalize(eye);
   float dl = dot(t, l);
   float de = dot(t, e);
-  float dr = sqrt(1.0 - dl*dl);
+  float dr = sqrt(max(0.0, 1.0 - dl*dl));
   vec3 colorl = vec3(color2.r, color2.g, color2.b)*0.4;
   vec3 col = ambient + diffuse * intensity * max(0.0, dr) + specular * intensity * pow(max(dr*sqrt(1.0 - de*de)-dl*de,0.) , exponent);
 
@@ -92,12 +92,11 @@ void main()
     shadowCoordinateW.z -= (abs(dotNL)+0.1)*0.00001;
 
     // Z buffer du point dans la texture rendu du pt de vue de la lumiere
-    float distanceFromLight = texture2D(ShadowMap, shadowCoordinateW.st).r;
     float s = shadowCoordinateW.s;
     float t = shadowCoordinateW.t;      
     if (ShadowCoord.w > 0.0 && s > 0.001 && s < 0.999 && t > 0.001 && t < 0.999)
     {
-      //shadowValue = distanceFromLight < shadowCoordinateW.z ? 0.5 : 1.0;
+      float distanceFromLight = texture2D(ShadowMap, shadowCoordinateW.st).r;
       if (distanceFromLight < shadowCoordinateW.z - 0.001) shadowValue = 0.5;
       else if (distanceFromLight >= shadowCoordinateW.z) shadowValue = 1.;
       else shadowValue = 500.*distanceFromLight-499.*shadowCoordinateW.z;

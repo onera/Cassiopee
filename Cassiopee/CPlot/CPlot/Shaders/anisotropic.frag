@@ -12,6 +12,7 @@ in V2F_OUT
   vec4 vdata1, vdata2, vdata3, vdata4;
 } v2f_out;
 
+uniform float Scale;
 uniform vec3 intensity;
 uniform float bump;
 uniform sampler3D Noise;
@@ -50,8 +51,8 @@ void main(void)
     float v = dot(p, b); // across the strands
     // Two noise samples at different scales/offsets: the first gives the
     // main streaks, the second breaks their regularity.
-    vec4 nv1 = texture3D(Noise, vec3(u * 1.0, v * 10.0, 0.0));
-    vec4 nv2 = texture3D(Noise, vec3(u * 1.0 + 0.5, v * 10.0 + 0.5, 0.5));
+    vec4 nv1 = texture3D(Noise, Scale * vec3(u * 1.0, v * 10.0, 0.0));
+    vec4 nv2 = texture3D(Noise, Scale * vec3(u * 1.0 + 0.5, v * 10.0 + 0.5, 0.5));
     float streak = nv1.r * 1.5 + nv2.g * 1.5 + nv1.a * 4.0; // ~[0,1.4]
     streak = clamp(streak, 0.0, 1.0);
 
@@ -110,7 +111,7 @@ void main(void)
     // Z buffer du point dans la texture rendu du pt de vue de la lumiere
     float distanceFromLight = texture2D(ShadowMap, shadowCoordinateW.st).r;
     float s = shadowCoordinateW.s;
-    float t = shadowCoordinateW.t;      
+    float t = shadowCoordinateW.t;
     if (ShadowCoord.w > 0.0 && s > 0.001 && s < 0.999 && t > 0.001 && t < 0.999)
     {
       //shadowValue = distanceFromLight < shadowCoordinateW.z ? 0.5 : 1.0;
