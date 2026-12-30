@@ -16,18 +16,18 @@ esac
 
 if [ "$MANYLINUX_POLICY" = "manylinux2014" ]; then
     PYTHON_ABIS=(
-        # cp39-cp39
-        # cp310-cp310
-        # cp311-cp311
-        # cp312-cp312
+        cp39-cp39
+        cp310-cp310
+        cp311-cp311
+        cp312-cp312
         cp313-cp313
     )
 else
     PYTHON_ABIS=(
-        # cp312-cp312
-        # cp313-cp313
+        cp312-cp312
+        cp313-cp313
         cp314-cp314
-        # cp315-cp315
+        cp315-cp315
     )
 fi
 
