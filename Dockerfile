@@ -96,24 +96,31 @@ RUN . /etc/cassiopee-machine.env && echo "Using MACHINE=${MACHINE}" \
     && ./install \
     && ./clean
 
-# Copy all tests in a temporary folder
-RUN mkdir -p /tmp/cassiopee-tests/Cassiopee \
-    && if [ "$INCLUDE_TESTS" = "1" ]; then \
-        cd "$CASSIOPEE" \
-        && find Cassiopee -type f -path '*/test/*.py' \
-            -exec cp --parents -t /tmp/cassiopee-tests {} + \
-        && cp Cassiopee/Converter/test/tec?*-*.* \
-            /tmp/cassiopee-tests/Cassiopee/Converter/test/ \
-        && cp Cassiopee/Connector/test/naca1DNS.cgns \
-            /tmp/cassiopee-tests/Cassiopee/Connector/test/ \
-        && cp Cassiopee/Post/test/stress_419.cgns \
-            /tmp/cassiopee-tests/Cassiopee/Post/test/ \
-        && cp Cassiopee/Intersector/test/boolNG_M?.tp \
-            /tmp/cassiopee-tests/Cassiopee/Intersector/test/ \
-        && cp Cassiopee/Apps/test/naca1DRANS.cgns Cassiopee/Apps/test/premirabelle.cgns \
-            /tmp/cassiopee-tests/Cassiopee/Apps/test/ \
-        && cp Cassiopee/OCC/test/cube.cgns Cassiopee/OCC/test/*.step Cassiopee/OCC/test/*.iges \
-            /tmp/cassiopee-tests/Cassiopee/OCC/test/ \
+# Copy all tests and data in a temporary folder
+RUN mkdir -p /tmp/cassiopee-tests/Cassiopee; \
+    if [ "$INCLUDE_TESTS" = "1" ]; then \
+        cd "$CASSIOPEE"; \
+        find Cassiopee -type f -path '*/test/*.py' \
+            -exec cp --parents -t /tmp/cassiopee-tests {} +; \
+        cp --parents \
+            Cassiopee/Connector/test/naca1DNS.cgns \
+            Cassiopee/Post/test/stress_419.cgns \
+            Cassiopee/Apps/test/naca1DRANS.cgns \
+            Cassiopee/Apps/test/premirabelle.cgns \
+            Cassiopee/OCC/test/cube.cgns \
+            /tmp/cassiopee-tests; \
+        find Cassiopee/Converter/test -maxdepth 1 -type f \
+            -name 'tec?*-*.*' \
+            -exec cp --parents -t /tmp/cassiopee-tests {} +; \
+        find Cassiopee/Intersector/test -maxdepth 1 -type f \
+            -name 'boolNG_M?.tp' \
+            -exec cp --parents -t /tmp/cassiopee-tests {} +; \
+        find Cassiopee/OCC/test -maxdepth 1 -type f \
+            \( -name '*.step' -o -name '*.iges' \) \
+            -exec cp --parents -t /tmp/cassiopee-tests {} +; \
+    elif [ "$INCLUDE_TESTS" != "0" ]; then \
+        echo "Unsupported INCLUDE_TESTS value: $INCLUDE_TESTS" >&2; \
+        exit 1; \
     fi
 
 
