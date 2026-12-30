@@ -49,7 +49,6 @@ jobs:
 
           export CASSIOPEE=$GITHUB_WORKSPACE
           export MACHINE=ubuntu
-          export CASSIOPEE_INSTALL_PREFIX="$(pyenv prefix)"
           source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
           cd $CASSIOPEE && ./install
           pyenv deactivate

@@ -7,12 +7,25 @@ endif
 if (-e $CASSIOPEE/Cassiopee/Envs/env_Cassiopee_local) then
    bash $CASSIOPEE/Cassiopee/Envs/env_Cassiopee_local
 else
-    if ( $?CASSIOPEE_INSTALL_PREFIX ) then
-        set PREFIX = "$CASSIOPEE_INSTALL_PREFIX"
-    else
-        set PREFIX = "$CASSIOPEE"
+    # Auto-detect installation prefix if not explicitly set
+    if ( ! $?CASSIOPEE_INSTALL_PREFIX ) then
+        if ( $?VIRTUAL_ENV ) then
+            setenv CASSIOPEE_INSTALL_PREFIX "$VIRTUAL_ENV"
+        else if ( $?CONDA_PREFIX ) then
+            setenv CASSIOPEE_INSTALL_PREFIX "$CONDA_PREFIX"
+        else
+            which pyenv >& /dev/null
+            if ( $status == 0 && "`pyenv version-name`" != "system" ) then
+                setenv CASSIOPEE_INSTALL_PREFIX "`pyenv prefix`"
+            endif
+        endif
     endif
-    bash $PREFIX/Dist/env_Cassiopee_local
+
+    if ( $?CASSIOPEE_INSTALL_PREFIX ) then
+        bash $CASSIOPEE_INSTALL_PREFIX/Dist/env_Cassiopee_local
+    else
+        bash $CASSIOPEE/Dist/env_Cassiopee_local
+    endif
 endif
 chmod +x $HOME/.vars.csh
 source $HOME/.vars.csh

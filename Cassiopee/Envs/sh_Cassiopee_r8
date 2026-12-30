@@ -6,7 +6,19 @@ if [ -z "$CASSIOPEE" ]; then
     echo "Environment variable CASSIOPEE must be set."
     echo "CASSIOPEE identifies the root directory of the Cassiopee repository."
 else
+    # Auto-detect installation prefix if not explicitly set
+    if [ -z "$CASSIOPEE_INSTALL_PREFIX" ]; then
+        if [ -n "$VIRTUAL_ENV" ]; then
+            CASSIOPEE_INSTALL_PREFIX="$VIRTUAL_ENV"
+        elif [ -n "$CONDA_PREFIX" ]; then
+            CASSIOPEE_INSTALL_PREFIX="$CONDA_PREFIX"
+        elif command -v pyenv >/dev/null 2>&1 \
+            && [ "$(pyenv version-name 2>/dev/null)" != "system" ]; then
+            CASSIOPEE_INSTALL_PREFIX="$(pyenv prefix)"
+        fi
+    fi
     DEST="${CASSIOPEE_INSTALL_PREFIX:-$CASSIOPEE/Dist}"
+
     if [ -e $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_local ]; then
         . $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_local
     elif [ -e $DEST/sh_Cassiopee_local ]; then
