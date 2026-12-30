@@ -44,7 +44,7 @@ def testA(arrays, number=1, reference=""):
         # Check Data directory
         if not os.access(DATA, os.F_OK):
             print("{} directory doesn't exist. Created.".format(DATA))
-            os.mkdir(DATA)
+            os.makedirs(DATA, exist_ok=True)
         fileName = sys.argv[0]
         baseName = os.path.basename(fileName)
         dirName = os.path.dirname(fileName)
@@ -130,7 +130,7 @@ def testT(t, number=1, reference=""):
         # Check Data directory
         if not os.access(DATA, os.F_OK):
             print("{} directory doesn't exist. Created.".format(DATA))
-            os.mkdir(DATA)
+            os.makedirs(DATA, exist_ok=True)
         fileName = sys.argv[0]
         baseName = os.path.basename(fileName)
         dirName = os.path.dirname(fileName)
@@ -202,7 +202,7 @@ def testF(infile, number=1, reference=""):
         a = os.access(DATA, os.F_OK)
         if not a:
             print("{} directory doesn't exist. Created.".format(DATA))
-            os.mkdir(DATA)
+            os.makedirs(DATA, exist_ok=True)
         fileName = sys.argv[0]
         baseName = os.path.basename(fileName)
         dirName = os.path.dirname(fileName)
@@ -303,7 +303,7 @@ def testO(objet, number=1, reference=""):
         # Check Data directory
         if not os.access(DATA, os.F_OK):
             print("{} directory doesn't exist. Created.".format(DATA))
-            os.mkdir(DATA)
+            os.makedirs(DATA, exist_ok=True)
         fileName = sys.argv[0]
         baseName = os.path.basename(fileName)
         dirName = os.path.dirname(fileName)
