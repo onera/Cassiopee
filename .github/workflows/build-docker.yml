@@ -52,4 +52,4 @@ jobs:
             INT_SIZE=${{ matrix.int-size }}
             INCLUDE_TESTS=1
           tags: |
-            cassiopee486/cassiopee:${{ github.ref_name }}-py${{ matrix.python-version }}-${{ matrix.int-size }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/cassiopee:${{ github.ref_name }}-py${{ matrix.python-version }}-${{ matrix.int-size }}

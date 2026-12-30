@@ -11,7 +11,10 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        manylinux-policy: ['manylinux2014', 'manylinux_2_28']
         
     steps:
       - name: Checkout repository
@@ -20,50 +23,77 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-           python-version: "3.8"
+           python-version: "3.12"
           
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           pip install twine
           
-      - name: Pull manylinux2014 image
-        run: docker pull quay.io/pypa/manylinux2014_x86_64
+      - name: Pull manylinux image
+        run: |
+            docker pull quay.io/pypa/${{ matrix.manylinux-policy }}_x86_64:latest
         
       - name: Build Cassiopee in a Docker container
         run: |
           docker run --rm -v $GITHUB_WORKSPACE/..:/io \
-            quay.io/pypa/manylinux2014_x86_64:latest \
-            /bin/bash /io/Cassiopee/tools/buildWheels.sh
+            quay.io/pypa/${{ matrix.manylinux-policy }}_x86_64:latest \
+            /bin/bash /io/Cassiopee/tools/buildWheels.sh \
+            "${{ matrix.manylinux-policy }}"
 
       # - name: Publish to Test-PyPI
       #   env:
       #     TWINE_USERNAME: __token__
       #     TWINE_PASSWORD: ${{ secrets.TEST_PYPI_TOKEN }}
       #   run: |
-      #     export CASSIOPEE=$GITHUB_WORKSPACE/
-      #     ls $CASSIOPEE/wheels/int32/wheelhouse/
-      #     for kwheel in $(find $CASSIOPEE/wheels/int32/wheelhouse/ -name '*.whl'); do
-      #       twine upload --skip-existing --repository-url https://test.pypi.org/legacy/ --verbose $kwheel;
+      #     CASSIOPEE="$GITHUB_WORKSPACE"
+      #     TEST_PYPI_URL=https://test.pypi.org/legacy/
+      #     for policy in manylinux2014 manylinux_2_28; do
+      #       for intSize in int32 int64; do
+      #         wheelDir="$CASSIOPEE/wheels/$policy/$intSize/wheelhouse"
+      #         metaDir="$CASSIOPEE/wheels/$policy/$intSize/meta"
+
+      #         # Publish binary wheels
+      #         if [ -d "$wheelDir" ]; then
+      #           while IFS= read -r -d '' kwheel; do
+      #             twine upload --skip-existing --repository-url "$TEST_PYPI_URL" --verbose "$kwheel"
+      #           done < <(find "$wheelDir" -name '*.whl' -print0)
+      #         fi
+
+      #         # Publish meta wheels
+      #         if [ -d "$metaDir" ]; then
+      #           for kwheel in "$metaDir"/*.whl; do
+      #             [ -f "$kwheel" ] || continue
+      #             twine upload --skip-existing --repository-url "$TEST_PYPI_URL" --verbose "$kwheel"
+      #           done
+      #         fi
+      #       done
       #     done
-      #     twine upload --skip-existing --repository-url https://test.pypi.org/legacy/ --verbose "$CASSIOPEE"/wheels/int32/meta/*.whl
-      #     ls $CASSIOPEE/wheels/int64/wheelhouse/
-      #     for kwheel in $(find $CASSIOPEE/wheels/int64/wheelhouse/ -name '*.whl'); do
-      #       twine upload --skip-existing --repository-url https://test.pypi.org/legacy/ --verbose $kwheel;
-      #     done
-      #     twine upload --skip-existing --repository-url https://test.pypi.org/legacy/ --verbose "$CASSIOPEE"/wheels/int64/meta/*.whl
 
       - name: Publish to PyPI
         env:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_TOKEN }}
         run: |
-          export CASSIOPEE=$GITHUB_WORKSPACE
-          for kwheel in $(find $CASSIOPEE/wheels/int32/wheelhouse/ -name '*.whl'); do
-            twine upload --skip-existing --verbose $kwheel;
+          CASSIOPEE="$GITHUB_WORKSPACE"
+          for policy in manylinux2014 manylinux_2_28; do
+            for intSize in int32 int64; do
+              wheelDir="$CASSIOPEE/wheels/$policy/$intSize/wheelhouse"
+              metaDir="$CASSIOPEE/wheels/$policy/$intSize/meta"
+
+              # Publish binary wheels
+              if [ -d "$wheelDir" ]; then
+                while IFS= read -r -d '' kwheel; do
+                  twine upload --skip-existing --verbose "$kwheel"
+                done < <(find "$wheelDir" -name '*.whl' -print0)
+              fi
+
+              # Publish meta wheels
+              if [ -d "$metaDir" ]; then
+                for kwheel in "$metaDir"/*.whl; do
+                  [ -f "$kwheel" ] || continue
+                  twine upload --skip-existing --verbose "$kwheel"
+                done
+              fi
+            done
           done
-          twine upload --skip-existing --verbose "$CASSIOPEE"/wheels/int32/meta/*.whl
-          for kwheel in $(find $CASSIOPEE/wheels/int64/wheelhouse/ -name '*.whl'); do
-            twine upload --skip-existing --verbose $kwheel;
-          done
-          twine upload --skip-existing --verbose "$CASSIOPEE"/wheels/int64/meta/*.whl
