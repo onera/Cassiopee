@@ -32,12 +32,16 @@ groups ${USER}
 - Please pull the official image of Cassiopee from DockerHub 
 
 ```sh
-docker pull cassiopee486/cassiopee:<tag>-<pyversion>
+docker pull cassiopee486/cassiopee:<tag>-<pyversion>-<intsize>
 ```
 
-where _tag_ is a Cassiopee version tag (e.g.,`2026.11`) and _pyversion_ is a version of python (e.g., `py3.12.4`).
+where:
+- _tag_ is a Cassiopee version tag (e.g.,`2026.11`);  
+- _pyversion_ is a python version (e.g., `py3.12`);  
+- _intsize_ is either `int32` or `int64`.  
+
 Available tags are recalled [on this page](https://hub.docker.com/r/cassiopee486/cassiopee/tags).
-In the remainder of these notes, `2026.11-py3.12.4` is used.
+In the remainder of these notes, `2026.11-py3.12-int32` is used.
 
 
 - Verify that the image is now present in the list of downloaded images
@@ -63,7 +67,7 @@ docker run -it --rm \
     -v "$HOME/.Xauthority:/root/.Xauthority:ro" \
     -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
     -v /dev/dri:/dev/dri \
-    cassiopee486/cassiopee:2026.11-py3.12.4
+    cassiopee486/cassiopee:2026.11-py3.12-int32
 ```
 
 - The `--rm` flag ensures that the container is automatically removed after it exits.  
@@ -81,7 +85,7 @@ docker run -it --rm \
     -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
     -v /dev/dri:/dev/dri \
     -v $HOME/io:/io \
-    cassiopee486/cassiopee:2026.11-py3.12.4
+    cassiopee486/cassiopee:2026.11-py3.12-int32
 ```
 
 After execution, you can verify that no containers are still running:
