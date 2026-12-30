@@ -1,21 +1,37 @@
 #!/bin/bash
-# Build Cassiopee wheels inside a manylinux2014 container.
+# Build Cassiopee wheels inside a manylinux container.
 # Usage (from the publish-pypi.yml workflow):
 #   docker run --rm -v $GITHUB_WORKSPACE/..:/io \
-#       quay.io/pypa/manylinux2014_x86_64:latest \
-#       /bin/bash /io/Cassiopee/tools/build_wheels.sh
+#       quay.io/pypa/${{ matrix.manylinux-policy }}_x86_64:latest \
+#       /bin/bash /io/Cassiopee/tools/buildWheels.sh \
+#       "${{ matrix.manylinux-policy }}"
 set -e
 
-PYTHON_ABIS=(
-    cp39-cp39
-    cp310-cp310
-    cp311-cp311
-    cp312-cp312
-    cp313-cp313
-)
+export CASSIOPEE=/io/Cassiopee
+MANYLINUX_POLICY=${1:-manylinux2014}
+case "$MANYLINUX_POLICY" in
+    manylinux2014|manylinux_2_28) ;;
+    *) echo "Unsupported manylinux policy: $MANYLINUX_POLICY" >&2; exit 1 ;;
+esac
+
+if [ "$MANYLINUX_POLICY" = "manylinux2014" ]; then
+    PYTHON_ABIS=(
+        cp39-cp39
+        cp310-cp310
+        cp311-cp311
+        cp312-cp312
+        cp313-cp313
+    )
+else
+    PYTHON_ABIS=(
+        cp312-cp312
+        cp313-cp313
+        cp314-cp314
+        cp315-cp315
+    )
+fi
 
 manylinux-interpreters ensure "${PYTHON_ABIS[@]}"
-
 for py in "${PYTHON_ABIS[@]}"; do
     test -x "/opt/python/$py/bin/python" || {
         echo "ERROR: Missing Python interpreter: $py"
@@ -23,6 +39,7 @@ for py in "${PYTHON_ABIS[@]}"; do
     }
 done
 
+# Install build dependencies
 yum update -y && yum install -y \
     gcc \
     gcc-c++ \
@@ -45,16 +62,9 @@ yum update -y && yum install -y \
     libXrender-devel \
     libpng-devel \
     zlib-devel \
-    xorg-x11-server-devel \
-    OCE-devel \
-    OCE-draw \
-    OCE-foundation \
-    OCE-modeling \
-    OCE-ocaf \
-    OCE-visualization
+    xorg-x11-server-devel
 
-# Do not build manylinux2014 wheels for Cassiopee modules Modeler and OCC
-export CASSIOPEE=/io/Cassiopee
+# Do not build manylinux wheels for Modeler and OCC
 cd "$CASSIOPEE/Cassiopee"
 sed -i 's/Modeler//g' MODULES
 sed -i 's/OCC//g' MODULES
@@ -65,7 +75,7 @@ sed -i 's/OCC//g' MODULES
 # ---------------------------------------------------------------------------
 
 # Collect the built wheels from /tmp, repair them, and put the result
-# in $CASSIOPEE/wheels/<int32|int64>/wheelhouse/
+# in $CASSIOPEE/wheels/$MANYLINUX_POLICY/<int32|int64>/wheelhouse/
 repairWheels() {
     local intSize="$1"
     local pythonABI="$2"
@@ -82,8 +92,8 @@ repairWheels() {
         exit 1
     fi
 
-    mkdir -p "$CASSIOPEE/wheels/$intSize/wheelhouse"
-    cd "$CASSIOPEE/wheels/$intSize"
+    mkdir -p "$CASSIOPEE/wheels/$MANYLINUX_POLICY/$intSize/wheelhouse"
+    cd "$CASSIOPEE/wheels/$MANYLINUX_POLICY/$intSize"
 
     for kwheel in "$CASSIOPEE"/tmp/*.whl; do
         if [[ "$kwheel" == *-none-any.whl ]]; then
@@ -98,11 +108,11 @@ repairWheels() {
 # Build the meta-package
 buildMetaWheel() {
     local intSize="$1"
-    mkdir -p "$CASSIOPEE/wheels/$intSize/meta"
+    mkdir -p "$CASSIOPEE/wheels/$MANYLINUX_POLICY/$intSize/meta"
     python -m pip wheel \
         --no-deps \
         --no-build-isolation \
-        --wheel-dir "$CASSIOPEE/wheels/$intSize/meta" \
+        --wheel-dir "$CASSIOPEE/wheels/$MANYLINUX_POLICY/$intSize/meta" \
         "$CASSIOPEE"
 }
 
@@ -133,10 +143,14 @@ buildPythonWheels() {
     "$python" -m pip install --upgrade pip
     "$python" -m pip install wheel auditwheel setuptools scons
 
-    if [[ "$py" == "cp38-cp38" ]]; then
-        "$python" -m pip install --only-binary=numpy "numpy>=1.23.3,<2"
+    if [ "$MANYLINUX_POLICY" = "manylinux2014" ]; then
+        if [[ "$py" == "cp38-cp38" ]]; then
+            "$python" -m pip install --only-binary=numpy "numpy>=1.23.3,<2"
+        else
+            "$python" -m pip install --only-binary=numpy "numpy>=2.0,<2.3"
+        fi
     else
-        "$python" -m pip install --only-binary=numpy "numpy>=2.0,<2.3"
+        "$python" -m pip install --only-binary=numpy "numpy>=2.0"
     fi
 
     MPICC=mpicc CFLAGS="-std=c99" \
