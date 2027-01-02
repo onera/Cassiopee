@@ -322,48 +322,49 @@ namespace
     };
 
 
-    void CheckGradient(math_MultipleVarFunctionWithGradient& func, const math_Vector& X, double step)
-    {
-        int nvars = func.NbVariables();
+    // Only comment in for debugging purposes
+    // void CheckGradient(math_MultipleVarFunctionWithGradient& func, const math_Vector& X, double step)
+    // {
+    //     int nvars = func.NbVariables();
 
-        // Analytical gradient and temporary storage
-        math_Vector analyticalGrad(1, nvars);
-        math_Vector dummy(1, nvars);
-        double baseValue = 0.0;
+    //     // Analytical gradient and temporary storage
+    //     math_Vector analyticalGrad(1, nvars);
+    //     math_Vector dummy(1, nvars);
+    //     double baseValue = 0.0;
 
-        // Evaluate function and analytical gradient at X
-        func.Values(X, baseValue, analyticalGrad);
+    //     // Evaluate function and analytical gradient at X
+    //     func.Values(X, baseValue, analyticalGrad);
 
-        // Compute numerical gradient using finite differences
-        math_Vector numericalGrad(1, nvars);
-        for (int i = 1; i <= nvars; ++i) {
-            math_Vector Xplus(X);
-            math_Vector Xminus(X);
+    //     // Compute numerical gradient using finite differences
+    //     math_Vector numericalGrad(1, nvars);
+    //     for (int i = 1; i <= nvars; ++i) {
+    //         math_Vector Xplus(X);
+    //         math_Vector Xminus(X);
 
-            Xplus.Value(i) += step;
-            Xminus.Value(i) -= step;
+    //         Xplus.Value(i) += step;
+    //         Xminus.Value(i) -= step;
 
-            double f_plus = 0.0, f_minus = 0.0;
-            func.Values(Xplus, f_plus, dummy);
-            func.Values(Xminus, f_minus, dummy);
+    //         double f_plus = 0.0, f_minus = 0.0;
+    //         func.Values(Xplus, f_plus, dummy);
+    //         func.Values(Xminus, f_minus, dummy);
 
-            // Central difference for better accuracy
-            numericalGrad.Value(i) = (f_plus - f_minus) / (2.0 * step);
-        }
+    //         // Central difference for better accuracy
+    //         numericalGrad.Value(i) = (f_plus - f_minus) / (2.0 * step);
+    //     }
 
-        // Compare analytical vs. numerical gradients
-        std::cout << std::fixed << std::setprecision(8);
-        std::cout << "=== Gradient Check ===" << std::endl;
+    //     // Compare analytical vs. numerical gradients
+    //     std::cout << std::fixed << std::setprecision(8);
+    //     std::cout << "=== Gradient Check ===" << std::endl;
 
-        for (int i = 1; i <= nvars; ++i) {
-            double diff = std::abs(numericalGrad.Value(i) - analyticalGrad.Value(i));
-            std::cout << "dF/dX" << i << " | Analytical: " << analyticalGrad.Value(i)
-                      << "  Numerical: " << numericalGrad.Value(i)
-                      << "  | Diff: " << diff << std::endl;
-        }
+    //     for (int i = 1; i <= nvars; ++i) {
+    //         double diff = std::abs(numericalGrad.Value(i) - analyticalGrad.Value(i));
+    //         std::cout << "dF/dX" << i << " | Analytical: " << analyticalGrad.Value(i)
+    //                   << "  Numerical: " << numericalGrad.Value(i)
+    //                   << "  | Diff: " << diff << std::endl;
+    //     }
 
-        std::cout << "======================\n" << std::endl;
-    }
+    //     std::cout << "======================\n" << std::endl;
+    // }
 
 } // namespace
 
