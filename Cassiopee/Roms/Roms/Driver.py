@@ -112,6 +112,35 @@ def writeImages__(m):
     CPlot.finalizeExport(2)
     # kill thread - reset thread?
 
+# IN: P: parameter to interpret
+# IN: name: orig name
+# IN: c: orig counter
+# IN: part: orig part
+def interpretParameter__(P, name, c, part):
+    if isinstance(P, Scalar):
+        ret = P
+    elif isinstance(P, float):
+        ret = Scalar(name+'.P%d'%c, P, part=part)
+    elif isinstance(P, int):
+        ret = Scalar(name+'.P%d'%c, P, part=part)
+    elif isinstance(P, tuple) and len(P) == 3:
+        ret = Point(name+'.P%d'%c, P, part=part)
+    elif isinstance(P, Point):
+        ret = P
+    elif isinstance(P, tuple) and len(P) == 2:
+        ret = Vec2(name+'.P%d'%c, P, part=part)
+    elif isinstance(P, Vec2):
+        ret = P
+    elif isinstance(P, Grid):
+        ret = P
+    elif isinstance(P, str):
+        ret = P
+    elif P is None:
+        ret = None
+    else:
+        raise(ValueError, "Wrong argument.")
+    return ret
+
 #============================================================
 class Transform:
     """Define a rigid transformation."""
@@ -714,11 +743,11 @@ class Entity:
 
     # Create a 1D parametric entity
     # IN: name: entity name (optional, auto-generated if None)
-    # IN: listP: list of parameters (Scalars, Points, Vec2, Grids, or numeric values)
+    # IN: data: dict of entity parameters (Scalars, Points, Vec2, Grids, or numeric values)
     # IN: type: entity type ('line', 'polyline', 'spline1', 'spline2', 'spline3', 'circle',
-    # 'arc', 'ellipse', 'superellipse', 'naca4')
+    # 'arc', 'ellipse', 'superellipse', 'naca4', 'CST')
     # IN: mesh: optional reference mesh for spline3 type
-    def __init__(self, name=None, listP=[], type=None, mesh=None, part=None):
+    def __init__(self, name=None, data={}, type=None, mesh=None, part=None):
         # name
         if name is not None: self.name = name
         else:
@@ -728,32 +757,24 @@ class Entity:
         self.type = type
         # optional reference mesh
         self.mesh = mesh
-        # parameter list
-        self.P = []; c = 1
-        for P in listP:
-            if isinstance(P, Scalar):
-                self.P.append(P)
-            elif isinstance(P, float):
-                self.P.append(Scalar(name+'.P%d'%c, P, part=part))
-            elif isinstance(P, int):
-                self.P.append(Scalar(name+'.P%d'%c, P, part=part))
-            elif isinstance(P, tuple) and len(P) == 3:
-                self.P.append(Point(name+'.P%d'%c, P, part=part))
-            elif isinstance(P, Point):
-                self.P.append(P)
-            elif isinstance(P, tuple) and len(P) == 2:
-                self.P.append(Vec2(name+'.P%d'%c, P, part=part))
-            elif isinstance(P, Vec2):
-                self.P.append(P)
-            elif isinstance(P, Grid):
-                self.P.append(P)
-            elif isinstance(P, str):
-                self.P.append(P)
-            elif P is None:
-                pass # dummy argument
-            else:
-                raise(ValueError, "Wrong argument.")
-            c += 1
+        # parameter interpretation
+        self.data = {}; c = 1
+        for d in data:
+            L = data[d]
+            if isinstance(L, list):
+                self.data[d] = []
+                for P in L:
+                    self.data[d].append(interpretParameter__(P, name, c, part))
+                    c ++ 1
+            elif isinstance(L, tuple):
+                self.data[d] = []
+                for P in L:
+                    self.data[d].append(interpretParameter__(P, name, c, part))
+                    c += 1
+            else: 
+                self.data[d] = interpretParameter__(L, name, c, part)
+                c += 1
+
         # hook on cad
         self.hook = None
         # register
@@ -761,12 +782,12 @@ class Entity:
         if part is not None: part.registerEdge(self)
 
         # special cases
-        if type == "spline3" and listP[0] is None and mesh is not None: # create a default grid
+        if type == "spline3" and data.get("Grid", None) is None and mesh is not None: # create a default grid
             print("creating default grid")
             import Generator
             bbox = Generator.bbox(self.mesh)
             grid1 = Grid(None, bbox[0:3], bbox[3:], N=(2,2,1), part=self.part)
-            self.P.append(grid1)
+            self.data["Grid"] = grid1
 
     # Destructor: free CAD hook
     def __del__(self):
@@ -779,33 +800,33 @@ class Entity:
         self.hook = OCC.createEmptyCAD()
 
         if self.type == "line": # from two parametric points
-            OCC._addLine(self.hook, self.P[0].v(), self.P[1].v())
+            OCC._addLine(self.hook, self.data["P1"].v(), self.data["P2"].v())
 
         elif self.type == "polyline": # from a list of parametric points
-            s = len(self.P)
+            s = len(self.data["Points"])
             n = numpy.zeros((3,s), dtype=numpy.float64)
-            for c, p in enumerate(self.P): n[:,c] = p.v()
+            for c, p in enumerate(self.data["Points"]): n[:,c] = p.v()
             OCC._addSpline(self.hook, n, 0, 1)
 
         elif self.type == "spline1": # from a list of parametric control points
-            s = len(self.P)
+            s = len(self.data["Points"])
             n = numpy.zeros((3,s), dtype=numpy.float64)
-            for c, p in enumerate(self.P): n[:,c] = p.v()
+            for c, p in enumerate(self.data["Points"]): n[:,c] = p.v()
             OCC._addSpline(self.hook, n, 0, 3)
 
         elif self.type == "spline2": # from a list of approximated points
-            s = len(self.P)
+            s = len(self.data["Points"])
             n = numpy.zeros((3,s), dtype=numpy.float64)
-            for c, p in enumerate(self.P): n[:,c] = p.v()
+            for c, p in enumerate(self.data["Points"]): n[:,c] = p.v()
             OCC._addSpline(self.hook, n, 1, 3)
 
         elif self.type == "spline3": # by free form control points + mesh
 
-            # self.P[0] is a Grid, mesh is an array
+            # self.data["Grid"] is a Grid, mesh is an array
 
             # rebuild control points from grid
             import Generator, Transform
-            grid = self.P[0]
+            grid = self.data["Grid"]
             ni, nj, nk = grid.ni, grid.nj, grid.nk
             cp = Generator.cart((0,0,0), (1,1,1), (ni,nj,nk))
             cp = Converter.addVars(cp, ['dx','dy','dz'])
@@ -828,26 +849,45 @@ class Entity:
             OCC._addSpline(self.hook, mesh[1], 1, 3)
 
         elif self.type == "circle": # circle
-            OCC._addCircle(self.hook, self.P[0].v(), (0,0,1), self.P[1].v, 0)
+            OCC._addCircle(self.hook, self.data["Center"].v(), (0,0,1), self.data["R"].v, 0)
 
         elif self.type == "arc": # arc
-            OCC._addArc(self.hook, self.P[0].v(), self.P[1].v(), self.P[2].v())
+            OCC._addArc(self.hook, self.data["P1"].v(), self.data["P2"].v(), self.data["P3"].v())
 
         elif self.type == "ellipse": # ellipse
-            OCC._addEllipse(self.hook, self.P[0].v(), (0,0,1), self.P[1].v, self.P[2].v)
+            OCC._addEllipse(self.hook, self.data["Center"].v(), (0,0,1), self.data["R1"].v, self.data["R2"].v)
 
         elif self.type == "superellipse": # superellipse
-            OCC._addSuperEllipse(self.hook, self.P[0].v(), self.P[1].v, self.P[2].v, self.P[3].v, self.P[4].v)
+            OCC._addSuperEllipse(self.hook, self.data["Center"].v(), self.data["R1"].v, self.data["R2"].v, self.data["N"].v, self.data["Samples"].v)
 
         elif self.type == "naca4": # naca 4 digits
             import Geom
-            naca = Geom.naca("%01d%01d%02d"%(int(self.P[0].v),int(self.P[1].v),int(self.P[2].v)), N=51, sharpte=True)
+            naca = Geom.naca("%01d%01d%02d"%(int(self.data["M"].v),int(self.data["P"].v),int(self.data["e"].v)), N=51, sharpte=True)
             OCC._addSpline(self.hook, naca[1], 1, 3)
 
-        elif self.type == "airfoil": # any airfoil
+        elif self.type == "airfoil": # any airfoil from discrete data base
             import Geom
-            airfoil = Geom.airfoil(self.P[0])
+            airfoil = Geom.airfoil(self.data["type"])
             OCC._addSpline(self.hook, airfoil[1], 1, 3)
+
+        elif self.type == "CST": # CST airfoil
+            import Geom, Transform
+            # y of trailing edge
+            yTeUpper = self.data['yTeUpper']
+            yTeLower = self.data['yTeLower']
+            # Points must be x regular progressing
+            pts = []
+            for P in self.data["upperPoints"]: pts.append(P.v())
+            pts = Geom.polyline(pts)
+            upper = Geom.bezier(pts, N=100)
+            C._initVars(upper, '{yu} = {y}*{x}**0.5*(1.0-{x})+{x}*%g'%yTeUpper)
+            pts = []
+            for P in self.data["lowerPoints"]: pts.append(P.v())
+            pts = Geom.polyline(pts)
+            lower = Geom.bezier(pts, N=100)
+            C._initVars(lower, '{yl} = {y}*{x}**0.5*(1.0-{x})+{x}*%g'%yTeLower)
+            m = Transform.join([lower, upper])
+            OCC._addSpline(self.hook, m[1], 1, 3)
 
         else:
             raise(ValueError, "Unknown entity type %s."%self.type)
@@ -885,47 +925,47 @@ class Entity:
         """Create new entity copied from self."""
         if name is None: name = getName(self.name+'C')
         if self.type == "line":
-            P1 = self.P[0].Copy()
-            P2 = self.P[1].Copy()
+            P1 = self.data["P1"].Copy()
+            P2 = self.data["P2"].Copy()
             return Line(name, P1, P2, self.part)
         elif self.type == "polyline":
             Points = []
-            for P in self.P:
+            for P in self.data["Points"]:
                 Points.append(P.Copy())
             return Polyline(name, Points, self.part)
         elif self.type == "spline1":
             Points = []
-            for P in self.P:
+            for P in self.data["Points"]:
                 Points.append(P.Copy())
             return Spline1(name, Points, self.part)
         elif self.type == "spline2":
             Points = []
-            for P in self.P:
+            for P in self.data["Points"]:
                 Points.append(P.Copy())
             return Spline2(name, Points, self.part)
         elif self.type == "spline3":
             # grid is shared, mesh is shared
-            return Spline3(name, self.P[0], self.mesh, self.part)
+            return Spline3(name, self.data["Grid"], self.mesh, self.part)
         elif self.type == "circle":
-            C = self.P[0].Copy()
-            return Circle(name, C, self.P[1], self.part)
+            C = self.data["Center"].Copy()
+            return Circle(name, C, self.data["R"], self.part)
         elif self.type == "ellipse":
-            C = self.P[0].Copy()
-            return Ellipse(name, C, self.P[1], self.P[2], self.part)
+            C = self.data["Center"].Copy()
+            return Ellipse(name, C, self.data["R1"], self.data["R2"], self.part)
         elif self.type == "superellipse":
-            C = self.P[0].Copy()
-            return SuperEllipse(name, C, self.P[1], self.P[2], self.P[3].v, self.P[4].v, self.part)
+            C = self.data["Center"].Copy()
+            return SuperEllipse(name, C, self.data["R1"], self.data["R2"], self.data["N"], self.data["Samples"], self.part)
         elif self.type == "arc":
-            P1 = self.P[0].Copy()
-            P2 = self.P[1].Copy()
-            P3 = self.P[2].Copy()
+            P1 = self.data["P1"].Copy()
+            P2 = self.data["P2"].Copy()
+            P3 = self.data["P3"].Copy()
             return Arc(name, P1, P2, P3, self.part)
         elif self.type == "naca4":
-            return Naca(name, self.P[0].v, self.P[1].v, self.P[2].v, self.part)
+            return Naca(name, self.data["M"], self.data["P"], self.data["e"], self.part)
         elif self.type == "airfoil":
-            return Airfoil(name, self.P[0], self.part)
+            return Airfoil(name, self.data["type"], self.part)
         else:
-            raise NotImplementedError('no shift for this entity type.')
+            raise NotImplementedError('no copy for this entity type.')
         return None
 
     # Create new entity shifted from self by a given vector
@@ -936,42 +976,42 @@ class Entity:
         """Create new entity shifted from self of a given vector."""
         if name is None: name = getName(self.name+'T')
         if self.type == "line":
-            P1 = self.P[0].Shift(vector=vector)
-            P2 = self.P[1].Shift(vector=vector)
+            P1 = self.data["P1"].Shift(vector=vector)
+            P2 = self.data["P2"].Shift(vector=vector)
             return Line(name, P1, P2, self.part)
         elif self.type == "polyline":
             Points = []
-            for P in self.P:
+            for P in self.data["Points"]:
                 Points.append(P.Shift(vector=vector))
             return Polyline(name, Points, self.part)
         elif self.type == "spline1":
             Points = []
-            for P in self.P:
+            for P in self.data["Points"]:
                 Points.append(P.Shift(vector=vector))
             return Spline1(name, Points, self.part)
         elif self.type == "spline2":
             Points = []
-            for P in self.P:
+            for P in self.data["Points"]:
                 Points.append(P.Shift(vector=vector))
             return Spline2(name, Points, self.part)
         elif self.type == "spline3":
             # grid is shared, mesh is shifted
             import Transform
             mesh = Transform.translate(self.mesh, vector)
-            return Spline3(name, self.P[0], mesh, self.part)
+            return Spline3(name, self.data["Grid"], mesh, self.part)
         elif self.type == "circle":
-            C = self.P[0].Shift(vector=vector)
-            return Circle(name, C, self.P[1], self.part)
+            C = self.data["Center"].Shift(vector=vector)
+            return Circle(name, C, self.data["R"], self.part)
         elif self.type == "ellipse":
-            C = self.P[0].Shift(vector=vector)
-            return Ellipse(name, C, self.P[1], self.P[2], self.part)
+            C = self.data["Center"].Shift(vector=vector)
+            return Ellipse(name, C, self.data["R1"], self.data["R2"], self.part)
         elif self.type == "superellipse":
-            C = self.P[0].Shift(vector=vector)
-            return SuperEllipse(name, C, self.P[1], self.P[2], self.P[3].v, self.P[4].v, self.part)
+            C = self.data["Center"].Shift(vector=vector)
+            return SuperEllipse(name, C, self.data["R1"], self.data["R2"], self.data["N"], self.data["Samples"], self.part)
         elif self.type == "arc":
-            P1 = self.P[0].Shift(vector=vector)
-            P2 = self.P[1].Shift(vector=vector)
-            P3 = self.P[2].Shift(vector=vector)
+            P1 = self.data["P1"].Shift(vector=vector)
+            P2 = self.data["P2"].Shift(vector=vector)
+            P3 = self.data["P3"].Shift(vector=vector)
             return Arc(name, P1, P2, P3, self.part)
         elif self.type == "naca4":
             raise ValueError('naca entity can not be shifted.')
@@ -990,22 +1030,22 @@ class Entity:
         """Create new entity that is the symmetric of self considering a plane."""
         if name is None: name = getName(self.name+'S')
         if self.type == "line":
-            P1 = self.P[0].Symm(plane=plane, center=center)
-            P2 = self.P[1].Symm(plane=plane, center=center)
+            P1 = self.data["P1"].Symm(plane=plane, center=center)
+            P2 = self.data["P2"].Symm(plane=plane, center=center)
             return Line(name, P1, P2, self.part)
         elif self.type == "polyline":
             Points = []
-            for P in self.P:
+            for P in self.data["Points"]:
                 Points.append(P.Symm(plane=plane, center=center))
             return Polyline(name, Points, self.part)
         elif self.type == "spline1":
             Points = []
-            for P in self.P:
+            for P in self.data["Points"]:
                 Points.append(P.Symm(plane=plane, center=center))
             return Spline1(name, Points, self.part)
         elif self.type == "spline2":
             Points = []
-            for P in self.P:
+            for P in self.data["Points"]:
                 Points.append(P.Symm(plane=plane, center=center))
             return Spline2(name, Points, self.part)
         elif self.type == "spline3":
@@ -1017,26 +1057,25 @@ class Entity:
                 mesh = Transform.symmetrize(self.mesh, center, (1,0,0), (0,0,1))
             elif plane == 'xy':
                 mesh = Transform.symmetrize(self.mesh, center, (1,0,0), (0,1,0))
-            return Spline3(name, self.P[0], mesh, self.part)
+            return Spline3(name, self.data["Grid"], mesh, self.part)
         elif self.type == "circle":
-            C = self.P[0].Symm(plane=plane, center=center)
-            return Circle(name, C, self.P[1], self.part)
+            C = self.data["Center"].Symm(plane=plane, center=center)
+            return Circle(name, C, self.data["R"], self.part)
         elif self.type == "ellipse":
-            C = self.P[0].Symm(plane=plane, center=center)
-            return Ellipse(name, C, self.P[1], self.P[2], self.part)
+            C = self.data["Center"].Symm(plane=plane, center=center)
+            return Ellipse(name, C, self.data["R1"], self.data["R2"], self.part)
         elif self.type == "superellipse":
-            C = self.P[0].Symm(plane=plane, center=center)
-            return SuperEllipse(name, C, self.P[1], self.P[2], self.P[3].v, self.P[4].v, self.part)
+            C = self.data["Center"].Symm(plane=plane, center=center)
+            return SuperEllipse(name, C, self.data["R1"], self.data["R2"], self.data["N"], self.data["Samples"], self.part)
         elif self.type == "arc":
-            P1 = self.P[0].Symm(plane=plane, center=center)
-            P2 = self.P[1].Symm(plane=plane, center=center)
-            P3 = self.P[2].Symm(plane=plane, center=center)
+            P1 = self.data["P1"].Symm(plane=plane, center=center)
+            P2 = self.data["P2"].Symm(plane=plane, center=center)
+            P3 = self.data["P3"].Symm(plane=plane, center=center)
             return Arc(name, P1, P2, P3, self.part)
         elif self.type == "naca4":
             raise ValueError('naca entity can not be symmetrized.')
         elif self.type == "airfoil":
             raise ValueError('airfoil entity can not be symmetrized.')
-
         else:
             raise NotImplementedError('no symmetrize for this entity type.')
         return None
@@ -1050,42 +1089,42 @@ class Entity:
         """Create new entity that is the rotation of self."""
         if name is None: name = getName(self.name+'R')
         if self.type == "line":
-            P1 = self.P[0].Rotate(center=center, alpha=alpha)
-            P2 = self.P[1].Rotate(center=center, alpha=alpha)
+            P1 = self.data["P1"].Rotate(center=center, alpha=alpha)
+            P2 = self.data["P2"].Rotate(center=center, alpha=alpha)
             return Line(name, P1, P2, self.part)
         elif self.type == "polyline":
             Points = []
-            for P in self.P:
+            for P in self.data["Points"]:
                 Points.append(P.Rotate(center=center, alpha=alpha))
             return Polyline(name, Points, self.part)
         elif self.type == "spline1":
             Points = []
-            for P in self.P:
+            for P in self.data["Points"]:
                 Points.append(P.Rotate(center=center, alpha=alpha))
             return Spline1(name, Points, self.part)
         elif self.type == "spline2":
             Points = []
-            for P in self.P:
+            for P in self.data["Points"]:
                 Points.append(P.Rotate(center=center, alpha=alpha))
             return Spline2(name, Points, self.part)
         elif self.type == "spline3":
             # grid is shared, mesh is shifted
             import Transform
             mesh = Transform.rotate(self.mesh, center, (0,0,1), alpha)
-            return Spline3(name, self.P[0], mesh, self.part)
+            return Spline3(name, self.data["Grid"], mesh, self.part)
         elif self.type == "circle":
-            C = self.P[0].Rotate(center=center, alpha=alpha)
-            return Circle(name, C, self.P[1], self.part)
+            C = self.data["Center"].Rotate(center=center, alpha=alpha)
+            return Circle(name, C, self.data["R"], self.part)
         elif self.type == "ellipse":
-            C = self.P[0].Rotate(center=center, alpha=alpha)
-            return Ellipse(name, C, self.P[1], self.P[2], self.part)
+            C = self.data["Center"].Rotate(center=center, alpha=alpha)
+            return Ellipse(name, C, self.data["R1"], self.data["R2"], self.part)
         elif self.type == "superellipse":
-            C = self.P[0].Rotate(center=center, alpha=alpha)
-            return SuperEllipse(name, C, self.P[1], self.P[2], self.P[3].v, self.P[4].v, self.part)
+            C = self.data["Center"].Rotate(center=center, alpha=alpha)
+            return SuperEllipse(name, C, self.data["R1"], self.data["R2"], self.data["N"], self.data["Samples"], self.part)
         elif self.type == "arc":
-            P1 = self.P[0].Rotate(center=center, alpha=alpha)
-            P2 = self.P[1].Rotate(center=center, alpha=alpha)
-            P3 = self.P[2].Rotate(center=center, alpha=alpha)
+            P1 = self.data["P1"].Rotate(center=center, alpha=alpha)
+            P2 = self.data["P2"].Rotate(center=center, alpha=alpha)
+            P3 = self.data["P3"].Rotate(center=center, alpha=alpha)
             return Arc(name, P1, P2, P3, self.part)
         elif self.type == "naca4":
             raise ValueError('naca entity can not be rotated.')
@@ -1099,57 +1138,62 @@ class Entity:
 # line from two parametric points
 def Line(name=None, P1=(0.,0.,0.), P2=(0.,0.,0.), part=None):
     """Define a parametric line."""
-    return Entity(name, [P1, P2], type="line", part=part)
+    return Entity(name, data={"P1": P1, "P2": P2}, type="line", part=part)
 
 # polyline from list of parametric points
 def Polyline(name=None, Points=[], part=None):
     """Define a parametric polyline."""
-    return Entity(name, Points, type="polyline", part=part)
+    return Entity(name, data={"Points": Points}, type="polyline", part=part)
 
 # spline from parametric control points
 def Spline1(name=None, CPs=[], part=None):
     """Define a parametric spline from control points."""
-    return Entity(name, CPs, type="spline1", part=part)
+    return Entity(name, data={"Points": CPs}, type="spline1", part=part)
 
 # spline from parametric approximated points
 def Spline2(name=None, Ps=[], part=None):
     """Define parametric spline from approcmiated points."""
-    return Entity(name, Ps, type="spline2", part=part)
+    return Entity(name, data={"Points": Ps}, type="spline2", part=part)
 
 # spline from parametric grid
 def Spline3(name=None, PGrid=None, mesh=None, part=None):
     """Define parametric spline from grid."""
-    return Entity(name, [PGrid], mesh=mesh, type="spline3", part=part)
+    return Entity(name, data={"Grid": PGrid}, mesh=mesh, type="spline3", part=part)
 
 # circle from parametric center and radius
 def Circle(name=None, C=(0.,0.,0.), R=1., part=None):
     """Define parametric circle."""
-    return Entity(name, [C, R], type="circle", part=part)
+    return Entity(name, data={"Center": C, "R": R}, type="circle", part=part)
 
 # ellipse from parametric center and R1, R2
 def Ellipse(name=None, C=(0.,0.,0.), R1=1., R2=1., part=None):
     """Define parametric ellipse."""
-    return Entity(name, [C, R1, R2], type="ellipse", part=part)
+    return Entity(name, data={"Center": C, "R1": R1, "R2": R2}, type="ellipse", part=part)
 
 # superellipse from parametric center C and R1, R2
 def SuperEllipse(name=None, C=(0.,0.,0.), R1=1., R2=1., N=4, samples=36, part=None):
     """Define parametric super ellipse."""
-    return Entity(name, [C, R1, R2, N, samples], type="superellipse", part=part)
+    return Entity(name, data={"Center": C, "R1": R1, "R2": R2, "N": N, "Samples": samples}, type="superellipse", part=part)
 
 # arc from 3 parametric points P1, P2, P3
 def Arc(name=None, P1=(0.,0.,0.), P2=(0.,0.,0.), P3=(0.,0.,0.), part=None):
     """"Define parametric arc."""
-    return Entity(name, [P1, P2, P3], type="arc", part=part)
+    return Entity(name, data={"P1": P1, "P2": P2, "P3": P3}, type="arc", part=part)
 
 # naca from parametric 4 digits
 def Naca(name=None, M=0., P=0., e=12., part=None):
     """Define parametric NACA profile."""
-    return Entity(name, [M, P, e], type="naca4", part=part)
+    return Entity(name, data={"M": M, "P": P, "e": e}, type="naca4", part=part)
 
-# airfoil fo any type (not parametric)
+# airfoil of any type (not parametric)
 def Airfoil(name=None, type='ONERA/ONERAOA213AIRFOIL', part=None):
     """Define non parametric airfoil."""
-    return Entity(name, [type], type="airfoil", part=part)
+    return Entity(name, data={"type": type}, type="airfoil", part=part)
+
+# CST airfoil from points
+def CST(name=None, upperPoints=[], lowerPoints=[], part=None):
+    """Define parametric CST airfoil."""
+    return Entity(name, data={"upperPoints": upperPoints, "lowerPoints": lowerPoints}, type="CST", part=part)
 
 #============================================================
 class Sketch():
@@ -2515,57 +2559,57 @@ class Part:
 
     def Line(self, name=None, P1=(0.,0.,0.), P2=(0.,0.,0.)):
         """Define a parametric line."""
-        s = Entity(name, [P1, P2], type="line", part=self)
+        s = Entity(name, data={"P1": P1, "P2": P2}, type="line", part=self)
         return s
 
     def Polyline(self, name=None, Points=[]):
         """Define a parametric polyline."""
-        s = Entity(name, Points, type="polyline", part=self)
+        s = Entity(name, data={"Points": Points}, type="polyline", part=self)
         return s
 
     def Spline1(self, name=None, CPs=[]):
         """Define a parametric spline from control points."""
-        s = Entity(name, CPs, type="spline1", part=self)
+        s = Entity(name, data={"Points": CPs}, type="spline1", part=self)
         return s
 
     def Spline2(self, name=None, Ps=[]):
         """Define parametric spline from approcmiated points."""
-        s = Entity(name, Ps, type="spline2", part=self)
+        s = Entity(name, data={"Points": Ps}, type="spline2", part=self)
         return s
 
     def Spline3(self, name=None, PGrid=None, mesh=None):
         """Define parametric spline from grid."""
-        s = Entity(name, [PGrid], mesh=mesh, type="spline3", part=self)
+        s = Entity(name, data={"Grid": PGrid}, mesh=mesh, type="spline3", part=self)
         return s
 
     def Circle(self, name=None, C=(0.,0.,0.), R=1.):
         """Define parametric circle."""
-        s = Entity(name, [C, R], type="circle", part=self)
+        s = Entity(name, data={"Center": C, "R": R}, type="circle", part=self)
         return s
 
     def Ellipse(self, name=None, C=(0.,0.,0.), R1=1., R2=1.):
         """Define parametric ellipse."""
-        s = Entity(name, [C, R1, R2], type="ellipse", part=self)
+        s = Entity(name, data={"Center": C, "R1": R1, "R2": R2}, type="ellipse", part=self)
         return s
 
     def SuperEllipse(self, name=None, C=(0.,0.,0.), R1=1., R2=1., N=4, samples=36):
         """Define parametric super ellipse."""
-        s = Entity(name, [C, R1, R2, N, samples], type="superellipse", part=self)
+        s = Entity(name, data={"Center": C, "R1": R1, "R2": R2, "N": N, "Samples": samples}, type="superellipse", part=self)
         return s
 
     def Arc(self, name=None, P1=(0.,0.,0.), P2=(0.,0.,0.), P3=(0.,0.,0.)):
         """"Define parametric arc."""
-        s = Entity(name, [P1, P2, P3], type="arc", part=self)
+        s = Entity(name, data={"P1": P1, "P2": P2, "P3": P3}, type="arc", part=self)
         return s
 
     def Naca(self, name=None, M=0., P=0., e=12.):
         """Define parametric NACA profile."""
-        s = Entity(name, [M, P, e], type="naca4", part=self)
+        s = Entity(name, data={"M": M, "P": P, "e": e}, type="naca4", part=self)
         return s
 
     def Airfoil(self, name=None, type="ONERA/ONERAOA213AIRFOIL"):
         """Define non parametric airfoil."""
-        s = Entity(name, [type], type="airfoil", part=self)
+        s = Entity(name, data={"type": type}, type="airfoil", part=self)
         return s
 
     def Sketch(self, name=None, listEntities=[], data={}, h=None, bctype=None, bcdata=None):

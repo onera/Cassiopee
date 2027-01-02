@@ -1,7 +1,7 @@
 # test Driver entities
 import Roms.Driver as D
 
-TEST = 'spline4'
+TEST = 'spline3'
 
 T1 = D.Part('test')
 
@@ -34,6 +34,7 @@ elif TEST == 'polyline':
     sketch1 = T1.Sketch('sketch1', [polyline1,polyline2,polyline3,polyline4])
 
 elif TEST == 'spline1':
+    # spline with control points
     spline1 = T1.Spline1('spline1', [P1, P2, P3])
     spline2 = spline1.Shift('spline2', vector=(0,3,0))
     spline3 = spline1.Symm('spline3', plane='yz', center=(0,0,0))
@@ -41,6 +42,7 @@ elif TEST == 'spline1':
     sketch1 = T1.Sketch('sketch1', [spline1,spline2,spline3,spline4])
 
 elif TEST == 'spline2':
+    # spline with interpolation points
     spline1 = T1.Spline2('spline1', [P1, P2, P3])
     spline2 = spline1.Shift('spline2', vector=(0,3,0))
     spline3 = spline1.Symm('spline3', plane='yz', center=(0,0,0))
@@ -48,6 +50,7 @@ elif TEST == 'spline2':
     sketch1 = T1.Sketch('sketch1', [spline1,spline2,spline3,spline4])
 
 elif TEST == 'spline3':
+    # spline from a mesh + grid
     import Geom, Generator
     naca = Geom.naca(12, N=51)
     bbox = Generator.bbox(naca)
@@ -61,6 +64,7 @@ elif TEST == 'spline3':
     sketch1 = T1.Sketch('sketch1', [spline1,spline2,spline3,spline4], h=0.01)
 
 elif TEST == 'spline4':
+    # spline from a mesh (array)
     import Geom
     naca = Geom.naca(12, N=51)
     spline1 = T1.Spline3('spline1', mesh=naca) # default grid
@@ -70,6 +74,7 @@ elif TEST == 'spline4':
     sketch1 = T1.Sketch('sketch1', [spline1,spline2,spline3,spline4], h=0.01)
 
 elif TEST == 'circle':
+    # circle
     circle1 = T1.Circle('circle1', P2, v1)
     circle2 = circle1.Shift('circle2', vector=(0,3,0))
     circle3 = circle1.Symm('circle3', plane='yz', center=(0,0,0))
@@ -77,6 +82,7 @@ elif TEST == 'circle':
     sketch1 = T1.Sketch('sketch1', [circle1,circle2,circle3,circle4])
 
 elif TEST == 'arc':
+    # arc
     arc1 = T1.Arc('arc1', P1, P2, P3)
     arc2 = arc1.Shift('arc2', vector=(0,3,0))
     arc3 = arc1.Symm('arc3', plane='yz', center=(0,0,0))
@@ -84,6 +90,7 @@ elif TEST == 'arc':
     sketch1 = T1.Sketch('sketch1', [arc1,arc2,arc3,arc4])
 
 elif TEST == 'ellipse':
+    # ellipse
     ellipse1 = T1.Ellipse('ellipse1', P2, v1, 1.5)
     ellipse2 = ellipse1.Shift('ellipse2', vector=(0,3,0))
     ellipse3 = ellipse1.Symm('ellipse3', plane='yz', center=(0,0,0))
@@ -91,6 +98,7 @@ elif TEST == 'ellipse':
     sketch1 = T1.Sketch('sketch1', [ellipse1,ellipse2,ellipse3,ellipse4])
 
 elif TEST == 'superellipse':
+    # superellipse
     superellipse1 = T1.SuperEllipse('superellipse1', P2, v1, 1.)
     superellipse2 = superellipse1.Shift('superellipse2', vector=(0,3,0))
     superellipse3 = superellipse1.Symm('superellipse3', plane='yz', center=(0,0,0))
@@ -98,11 +106,13 @@ elif TEST == 'superellipse':
     sketch1 = T1.Sketch('sketch1', [superellipse1,superellipse2,superellipse3,superellipse4])
 
 elif TEST == 'naca':
+    # naca 4 digits
     naca1 = T1.Naca('naca1', M=v1, P=v1, e=12.)
     # naca can not be shifted or rotated
     sketch1 = T1.Sketch('sketch1', [naca1], h=0.01)
 
 elif TEST == 'airfoil':
+    # arifloil from data base
     airfoil1 = T1.Airfoil('airfoil1', 'ONERA/ONERAOA213AIRFOIL')
     # airfoil can not be shifted or rotated
     sketch1 = T1.Sketch('sketch1', [airfoil1], h=0.01)
