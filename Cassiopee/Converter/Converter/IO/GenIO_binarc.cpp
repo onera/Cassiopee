@@ -143,37 +143,49 @@ void readBlockName(FILE* ptrFile, char* name)
   printf("blockname: %s\n", name);
 }
 
-void readNElemElmin(FILE* ptrFile, unsigned int& nelem, unsigned int& elmin)
+E_Int readNElemElmin(FILE* ptrFile, unsigned int& nelem, unsigned int& elmin)
 {
-  fread(&elmin, sizeof(unsigned int), 1, ptrFile); elmin = UIBE(elmin);
+  if (fread(&elmin, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  elmin = UIBE(elmin);
   printf("elmin=%u\n", elmin);
-  fread(&nelem, sizeof(unsigned int), 1, ptrFile); nelem = UIBE(nelem);
+  if (fread(&nelem, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nelem = UIBE(nelem);
   printf("nelem=%u\n", nelem);
+  return 0;
 }
 
 // Lit et decompresse un champ de floats
-double* readAndUncompress(FILE* ptrFile, unsigned int nelem, unsigned int elmin)
+double* readAndUncompress(FILE* ptrFile, unsigned int nelem, unsigned int elmin,
+                          E_Int &ierr)
 {
   // Lit comp
   unsigned char comp;
-  fread(&comp, sizeof(unsigned char), 1, ptrFile);
+  if (fread(&comp, sizeof(unsigned char), 1, ptrFile) != 1) ierr = 1;
   printf("compression=%hhu\n", comp);
   double vmin = 0.;
-  if (comp != 0) { fread(&vmin, sizeof(double), 1, ptrFile); vmin = DBE(vmin); }
+  if (comp != 0)
+  {
+    if (fread(&vmin, sizeof(double), 1, ptrFile) != 1) ierr = 1;
+    vmin = DBE(vmin);
+  }
   double vmax = 0.;
-  if (comp != 0 && comp != 4) { fread(&vmax, sizeof(double), 1, ptrFile); vmax = DBE(vmax); }
+  if (comp != 0 && comp != 4)
+  {
+    if (fread(&vmax, sizeof(double), 1, ptrFile) != 1) ierr = 1;
+    vmax = DBE(vmax);
+  }
   
   if (comp == 0) // pas de compression
   {
     double* F = new double [nelem];
-    fread(F, sizeof(double), nelem, ptrFile);
+    if (fread(F, sizeof(double), nelem, ptrFile) != (size_t)nelem) ierr = 1;
     for (size_t i = 0; i < nelem; i++) F[i] = DBE(F[i]);
     return F;
   }
   else if (comp == 1)
   {
     unsigned int* F = new unsigned int [nelem];
-    fread(F, sizeof(unsigned int), nelem, ptrFile);
+    if (fread(F, sizeof(unsigned int), nelem, ptrFile) != (size_t)nelem) ierr = 1;
     for (size_t i = 0; i < nelem; i++) F[i] = UIBE(F[i]);
     double* F2 = new double [nelem];
     //double fmin = 0;
@@ -185,7 +197,7 @@ double* readAndUncompress(FILE* ptrFile, unsigned int nelem, unsigned int elmin)
   else if (comp == 2)
   {
     unsigned short* F = new unsigned short [nelem];
-    fread(F, sizeof(unsigned short), nelem, ptrFile); 
+    if (fread(F, sizeof(unsigned short), nelem, ptrFile) != (size_t)nelem) ierr = 1;
     double* F2 = new double [nelem];
     //double fmin = 0;
     double fmax = 65535.;
@@ -196,7 +208,7 @@ double* readAndUncompress(FILE* ptrFile, unsigned int nelem, unsigned int elmin)
   else if (comp == 3)
   {
     unsigned char* F = new unsigned char [nelem];
-    fread(F, sizeof(unsigned char), nelem, ptrFile); 
+    if (fread(F, sizeof(unsigned char), nelem, ptrFile) != (size_t)nelem) ierr = 1;
     double* F2 = new double [nelem];
     //double fmin = 0;
     double fmax = 255.;
@@ -213,7 +225,7 @@ double* readAndUncompress(FILE* ptrFile, unsigned int nelem, unsigned int elmin)
   else if (comp == 5)
   {
     float* F = new float [nelem];
-    fread(F, sizeof(float), nelem, ptrFile); 
+    if (fread(F, sizeof(float), nelem, ptrFile) != (size_t)nelem) ierr = 1;
     double* F2 = new double [nelem];
     //double fmin = 0;
     double fmax = K_CONST::E_MAX_FLOAT;
@@ -235,7 +247,7 @@ void readVersion(FILE* ptrFile, unsigned char* version)
 }
 
 // Lit le titre du fichier
-void readTitle(FILE* ptrFile, char* titre, char* date, char* machine, 
+E_Int readTitle(FILE* ptrFile, char* titre, char* date, char* machine, 
                double& tempsZero, double& epsilon)
 {
   int c; E_Int i;
@@ -251,35 +263,41 @@ void readTitle(FILE* ptrFile, char* titre, char* date, char* machine,
   i = 0;
   while ((c = fgetc(ptrFile)) != '\0' && i < STRINGLENGTH-1) { machine[i] = c; i++; }
   machine[i] = '\0';
-  fread(&tempsZero, sizeof(double), 1, ptrFile); tempsZero = DBE(tempsZero);
-  fread(&epsilon, sizeof(double), 1, ptrFile); epsilon = DBE(epsilon);
+  if (fread(&tempsZero, sizeof(double), 1, ptrFile) != 1) return 1;
+  tempsZero = DBE(tempsZero);
+  if (fread(&epsilon, sizeof(double), 1, ptrFile) != 1) return 1;
+  epsilon = DBE(epsilon);
   
   if (titre != NULL) printf("titre: %s\n", titre);
   printf("date: %s\n", date);
   printf("machine: %s\n", machine);
   printf("temps0: %g\n", tempsZero);
   printf("epsilon: %g\n", epsilon);
+  return 0;
 }
 
 // Lit les donnes globales
-void readGlobal(FILE* ptrFile, unsigned char& solverType, unsigned char& dimField)
+E_Int readGlobal(FILE* ptrFile, unsigned char& solverType, unsigned char& dimField)
 {
-  fread(&solverType, sizeof(unsigned char), 1, ptrFile);
-  fread(&dimField, sizeof(unsigned char), 1, ptrFile);
+  if (fread(&solverType, sizeof(unsigned char), 1, ptrFile) != 1) return 1;
+  if (fread(&dimField, sizeof(unsigned char), 1, ptrFile) != 1) return 1;
   printf("solverType: %u\n", solverType);
   printf("dimField: %u\n", dimField);
+  return 0;
 }
 
 // Lit une espece
-void readEspece(FILE* ptrFile, int& numMel, char* nomMel, int& nespeces, char* nomEspece)
+E_Int readEspece(FILE* ptrFile, int& numMel, char* nomMel, int& nespeces, char* nomEspece)
 {
   int c;
   // numero du melange
-  fread(&numMel, sizeof(int), 1, ptrFile); numMel = IBE(numMel);
+  if (fread(&numMel, sizeof(int), 1, ptrFile) != 1) return 1;
+  numMel = IBE(numMel);
   E_Int i = 0;
   while ((c = fgetc(ptrFile) && i < STRINGLENGTH-1) != '\0') { nomMel[i] = c; i++; }
   nomMel[i] = '\0';
-  fread(&nespeces, sizeof(int), 1, ptrFile); nespeces = IBE(nespeces);
+  if (fread(&nespeces, sizeof(int), 1, ptrFile) != 1) return 1;
+  nespeces = IBE(nespeces);
   i = 0;
   for (E_Int j = 0; j < nespeces; j++)
   {
@@ -290,22 +308,26 @@ void readEspece(FILE* ptrFile, int& numMel, char* nomMel, int& nespeces, char* n
   printf("nomMel: %s\n", nomMel);
   printf("nbreEspeces: %d\n", nespeces);
   for (E_Int i = 0; i < nespeces; i++) printf(SF_D_ " %s\n", i, nomEspece);
+  return 0;
 }
 
 // Lit les donnees scalaires
-void readScalar(FILE* ptrFile, int& numGrp, char* nomGrp, int& nelem, 
-                char* nomScalar, unsigned char& typeSca)
+E_Int readScalar(FILE* ptrFile, int& numGrp, char* nomGrp, int& nelem, 
+                 char* nomScalar, unsigned char& typeSca)
 {
   int c;
-  fread(&numGrp, sizeof(int), 1, ptrFile); numGrp = IBE(numGrp);
+  if (fread(&numGrp, sizeof(int), 1, ptrFile) != 1) return 1;
+  numGrp = IBE(numGrp);
   E_Int i = 0;
   while ((c = fgetc(ptrFile)) != '\0') { nomGrp[i] = c; i++; }
   nomGrp[i] = '\0';
-  fread(&nelem, sizeof(int), 1, ptrFile); nelem = IBE(nelem);
+  if (fread(&nelem, sizeof(int), 1, ptrFile) != 1) return 1;
+  nelem = IBE(nelem);
   i = 0;
   while ((c = fgetc(ptrFile)) != '\0' && i < STRINGLENGTH-1) { nomScalar[i] = c; i++; }
   nomScalar[i] = '\0';
-  fread(&typeSca, sizeof(unsigned char), 1, ptrFile);
+  if (fread(&typeSca, sizeof(unsigned char), 1, ptrFile) != 1) return 1;
+  return 0;
 }
 
 // Lit une unite
@@ -323,13 +345,14 @@ void readUnit(FILE* ptrFile, char* name, char* unit)
 }
 
 // Lit les donnees thermo
-void readThermo(FILE* ptrFile, unsigned int& read, char* name,  
+E_Int readThermo(FILE* ptrFile, unsigned int& read, char* name,  
   unsigned int& nGe, unsigned int& nGr,
   unsigned int& ne, unsigned int& nr, 
   unsigned int*& dthGe, unsigned int*& dthGr,
   unsigned int*& dthe, double*& dthr)
 {
-  fread(&read, sizeof(unsigned int), 1, ptrFile); read = UIBE(read);
+  if (fread(&read, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  read = UIBE(read);
   printf("thermo: read %u\n", read);
   
   int c;
@@ -337,236 +360,287 @@ void readThermo(FILE* ptrFile, unsigned int& read, char* name,
   while ( (c = fgetc(ptrFile)) != '\0' && i < STRINGLENGTH-1) { name[i] = c; i++; }
   name[i] = '\0';
   printf("thermo name : %s\n", name);
-  if (read == 1) return;
-  fread(&nGe, sizeof(unsigned int), 1, ptrFile); nGe = UIBE(nGe);
-  fread(&nGr, sizeof(unsigned int), 1, ptrFile); nGr = UIBE(nGr);
-  fread(&ne, sizeof(unsigned int), 1, ptrFile); ne = UIBE(ne);
-  fread(&nr, sizeof(unsigned int), 1, ptrFile); nr = UIBE(nr);
+  if (read == 1) return 1;
+  if (fread(&nGe, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nGe = UIBE(nGe);
+  if (fread(&nGr, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nGr = UIBE(nGr);
+  if (fread(&ne, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  ne = UIBE(ne);
+  if (fread(&nr, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nr = UIBE(nr);
   printf("nGe: %u %u %u %u\n", nGe, nGr, ne, nr);
   dthGe = new unsigned int [nGe];
   dthGr = new unsigned int [nGr];
   dthe = new unsigned int [ne];
   dthr = new double [nr];
-  fread(&dthGe, sizeof(unsigned int), nGe, ptrFile); 
-  fread(&dthGr, sizeof(unsigned int), nGr, ptrFile);
-  fread(&dthe, sizeof(unsigned int), ne, ptrFile);
-  fread(&dthr, sizeof(double), nr, ptrFile);
+  if (fread(&dthGe, sizeof(unsigned int), nGe, ptrFile) != (size_t)nGe) return 1;
+  if (fread(&dthGr, sizeof(unsigned int), nGr, ptrFile) != (size_t)nGr) return 1;
+  if (fread(&dthe, sizeof(unsigned int), ne, ptrFile) != (size_t)ne) return 1;
+  if (fread(&dthr, sizeof(double), nr, ptrFile) != (size_t)nr) return 1;
+  return 0;
 }
  
 // Lit la structure d'un maillage
-void readStructure(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
+E_Int readStructure(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
 {  
   unsigned int nd;
-  fread(&nd, sizeof(unsigned int), 1, ptrFile); nd = UIBE(nd);
+  if (fread(&nd, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nd = UIBE(nd);
   mesh* m = checkMesh(nd, meshes);
   
-  fread(&m->_numutil, sizeof(unsigned int), 1, ptrFile); m->_numutil = UIBE(m->_numutil);
+  if (fread(&m->_numutil, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  m->_numutil = UIBE(m->_numutil);
 
   E_Int i = 0; int c;
   while ((c = fgetc(ptrFile)) != '\0' && i < STRINGLENGTH-1) { m->_nom[i] = c; i++; }
   m->_nom[i] = '\0';
   // type=0 (structure), type=1 (mixte), type=2 (elements finis), type=3 (particules)
-  fread(&m->_type, sizeof(unsigned char), 1, ptrFile); 
-  fread(&m->_situ, sizeof(unsigned char), 1, ptrFile); 
-  fread(&m->_num_mel, sizeof(int), 1, ptrFile); m->_num_mel = IBE(m->_num_mel);
-  fread(&m->_num_grp, sizeof(int), 1, ptrFile); m->_num_grp = IBE(m->_num_grp);
+  if (fread(&m->_type, sizeof(unsigned char), 1, ptrFile) != 1) return 1;
+  if (fread(&m->_situ, sizeof(unsigned char), 1, ptrFile) != 1) return 1;
+  if (fread(&m->_num_mel, sizeof(int), 1, ptrFile) != 1) return 1;
+  m->_num_mel = IBE(m->_num_mel);
+  if (fread(&m->_num_grp, sizeof(int), 1, ptrFile) != 1) return 1;
+  m->_num_grp = IBE(m->_num_grp);
   printf("Structure: nd=%u numutil=%u\n", nd, m->_numutil);
   printf("nom dom=%s\n", m->_nom);
   printf("type=%u, situ=%u\n", m->_type, m->_situ);
+  return 0;
 }
 
-void readDomutil(FILE* ptrFile, unsigned int& numUti, char* nomUti)
+E_Int readDomutil(FILE* ptrFile, unsigned int& numUti, char* nomUti)
 {
   int c;
   E_Int i = 0;
-  fread(&numUti, sizeof(unsigned int), 1, ptrFile); numUti = UIBE(numUti);
+  if (fread(&numUti, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  numUti = UIBE(numUti);
   while ((c = fgetc(ptrFile)) != '\0' && i < STRINGLENGTH-1) { nomUti[i] = c; i++; }
   nomUti[i] = '\0';
   printf("nom du domaine utilisateur %s\n", nomUti);
+  return 0;
 }
 
-void readNumerotation(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
+E_Int readNumerotation(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
 {
   unsigned int nd;
-  fread(&nd, sizeof(unsigned int), 1, ptrFile); nd = UIBE(nd);
+  if (fread(&nd, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nd = UIBE(nd);
   mesh* m = checkMesh(nd, meshes);
   
-  fread(&m->_temps, sizeof(double), 1, ptrFile); m->_temps = DBE(m->_temps);
+  if (fread(&m->_temps, sizeof(double), 1, ptrFile) != 1) return 1;
+  m->_temps = DBE(m->_temps);
   
-  fread(&m->_nsom, sizeof(int), 1, ptrFile); m->_nsom = IBE(m->_nsom);
-  fread(&m->_nfac, sizeof(int), 1, ptrFile); m->_nfac = IBE(m->_nfac);
-  fread(&m->_nflm, sizeof(int), 1, ptrFile); m->_nflm = IBE(m->_nflm);
-  fread(&m->_nflp, sizeof(int), 1, ptrFile); m->_nflp = IBE(m->_nflp);
-  fread(&m->_nceli, sizeof(int), 1, ptrFile); m->_nceli = IBE(m->_nceli);
+  if (fread(&m->_nsom, sizeof(int), 1, ptrFile) != 1) return 1;
+  m->_nsom = IBE(m->_nsom);
+  if (fread(&m->_nfac, sizeof(int), 1, ptrFile) != 1) return 1;
+  m->_nfac = IBE(m->_nfac);
+  if (fread(&m->_nflm, sizeof(int), 1, ptrFile) != 1) return 1;
+  m->_nflm = IBE(m->_nflm);
+  if (fread(&m->_nflp, sizeof(int), 1, ptrFile) != 1) return 1;
+  m->_nflp = IBE(m->_nflp);
+  if (fread(&m->_nceli, sizeof(int), 1, ptrFile) != 1) return 1;
+  m->_nceli = IBE(m->_nceli);
   printf("npts=%d nfaces=%d \n", m->_nsom, m->_nfac);
   printf("ncellLim=%d, ncellPart=%d, ncelli=%d\n",
          m->_nflm, m->_nflp, m->_nceli);
   m->_isomu = new int [m->_nsom];
-  fread(m->_isomu, sizeof(int), m->_nsom, ptrFile);
+  if (fread(m->_isomu, sizeof(int), m->_nsom, ptrFile) != (size_t)m->_nsom) return 1;
   int* pt = m->_isomu;
   for (E_Int i = 0; i < m->_nsom; i++) pt[i] = IBE(pt[i]);
 
   m->_ifacu = new int [m->_nfac];
-  fread(m->_ifacu, sizeof(int), m->_nfac, ptrFile);
+  if (fread(m->_ifacu, sizeof(int), m->_nfac, ptrFile) != (size_t)m->_nfac) return 1;
   pt = m->_ifacu;
   for (E_Int i = 0; i < m->_nfac; i++) pt[i] = IBE(pt[i]);
   
   E_Int size = m->_nceli+m->_nflm+m->_nflp;
   m->_icelu = new int [size];
-  fread(m->_icelu, sizeof(int), size, ptrFile);
+  if (fread(m->_icelu, sizeof(int), size, ptrFile) != (size_t)size) return 1;
   pt = m->_icelu;
   for (E_Int i = 0; i < size; i++) pt[i] = IBE(pt[i]);
+  return 0;
 }
 
-void readVariables(FILE* ptrFile, unsigned int& numUti, unsigned int& nvar, char* nomVar,
+E_Int readVariables(FILE* ptrFile, unsigned int& numUti, unsigned int& nvar, char* nomVar,
   char* nomGrp, char* nomCat, unsigned char& glob, unsigned int& elmin,
   unsigned int& nelem, double*& data)
 {
-  fread(&numUti, sizeof(unsigned int), 1, ptrFile); numUti = UIBE(numUti);
-  fread(&nvar, sizeof(unsigned int), 1, ptrFile); nvar = UIBE(nvar);
-  
+  if (fread(&numUti, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  numUti = UIBE(numUti);
+  if (fread(&nvar, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nvar = UIBE(nvar);
+  return 0;
 }
 
 // lecture de la connectivite
-void readConnexion(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
+E_Int readConnexion(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
 {
   unsigned int nd;
-  fread(&nd, sizeof(unsigned int), 1, ptrFile); nd = UIBE(nd);
+  if (fread(&nd, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nd = UIBE(nd);
   mesh* m = checkMesh(nd, meshes);
   
-  fread(&m->_temps, sizeof(double), 1, ptrFile); m->_temps = DBE(m->_temps);
-  fread(&m->_elminx, sizeof(unsigned int), 1, ptrFile); m->_elminx = UIBE(m->_elminx);
-  fread(&m->_nelemx, sizeof(unsigned int), 1, ptrFile); m->_nelemx = UIBE(m->_nelemx);
+  if (fread(&m->_temps, sizeof(double), 1, ptrFile) != 1) return 1;
+  m->_temps = DBE(m->_temps);
+  if (fread(&m->_elminx, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  m->_elminx = UIBE(m->_elminx);
+  if (fread(&m->_nelemx, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  m->_nelemx = UIBE(m->_nelemx);
   
   E_Int size = 2*m->_nelemx;
   m->_pe = new unsigned int [size];
-  fread(m->_pe, sizeof(unsigned int), size, ptrFile);
+  if (fread(m->_pe, sizeof(unsigned int), size, ptrFile) != (size_t)size) return 1;
   for (E_Int i = 0; i < size; i++) m->_pe[i] = UIBE(m->_pe[i]);
   
   m->_nbpoints = new unsigned char [m->_nelemx];
-  fread(m->_nbpoints, sizeof(unsigned char), m->_nelemx, ptrFile);
+  if (fread(m->_nbpoints, sizeof(unsigned char), m->_nelemx, ptrFile) != (size_t)m->_nelemx) return 1;
   
   E_Int nbPointsTot = 0;
   for (size_t i = 0; i < m->_nelemx; i++) nbPointsTot += (E_Int)m->_nbpoints[i];
     
   size = nbPointsTot;
   m->_numpoints = new unsigned int [size];
-  fread(m->_numpoints, sizeof(unsigned int), size, ptrFile);
+  if (fread(m->_numpoints, sizeof(unsigned int), size, ptrFile) != (size_t)size) return 1;
   for (E_Int i = 0; i < size; i++) m->_numpoints[i] = UIBE(m->_numpoints[i]);
+  return 0;
 }
 
 // Lit les coords maillage structure (type=0 ou type=1)
-void readMaillage0(FILE* ptrFile, mesh* m)
+E_Int readMaillage0(FILE* ptrFile, mesh* m)
 {
+  E_Int ierr = 0;
   double temps;
-  fread(&temps, sizeof(double), 1, ptrFile); temps = DBE(temps);
+  if (fread(&temps, sizeof(double), 1, ptrFile) != 1) return 1;
+  temps = DBE(temps);
   
-  fread(&m->_imax, sizeof(unsigned short), 1, ptrFile); 
-  fread(&m->_jmax, sizeof(unsigned short), 1, ptrFile); 
-  fread(&m->_kmax, sizeof(unsigned short), 1, ptrFile);
+  if (fread(&m->_imax, sizeof(unsigned short), 1, ptrFile) != 1) return 1;
+  if (fread(&m->_jmax, sizeof(unsigned short), 1, ptrFile) != 1) return 1;
+  if (fread(&m->_kmax, sizeof(unsigned short), 1, ptrFile) != 1) return 1;
   
-  m->_x = readAndUncompress(ptrFile, m->_imax*m->_jmax*m->_kmax, 0);
-  m->_y = readAndUncompress(ptrFile, m->_imax*m->_jmax*m->_kmax, 0);
-  m->_z = readAndUncompress(ptrFile, m->_imax*m->_jmax*m->_kmax, 0);
+  m->_x = readAndUncompress(ptrFile, m->_imax*m->_jmax*m->_kmax, 0, ierr);
+  m->_y = readAndUncompress(ptrFile, m->_imax*m->_jmax*m->_kmax, 0, ierr);
+  m->_z = readAndUncompress(ptrFile, m->_imax*m->_jmax*m->_kmax, 0, ierr);
+  return ierr;
 }
 
 // Lit un maillage non structure (type=2 ou type=3)
 // Lit les coordonnees
-void readMaillage1(FILE* ptrFile, mesh* m)
+E_Int readMaillage1(FILE* ptrFile, mesh* m)
 {
+  E_Int ierr = 0;
   double temps;
-  fread(&temps, sizeof(double), 1, ptrFile); temps = DBE(temps);
+  if (fread(&temps, sizeof(double), 1, ptrFile) != 1) return 1;
+  temps = DBE(temps);
   printf("temps=" SF_F_ "\n", temps);
   
   unsigned int elmin; unsigned int nelem;
-  readNElemElmin(ptrFile, nelem, elmin);
+  ierr = readNElemElmin(ptrFile, nelem, elmin);
   
-  m->_x = readAndUncompress(ptrFile, nelem, elmin);
-  m->_y = readAndUncompress(ptrFile, nelem, elmin);
-  m->_z = readAndUncompress(ptrFile, nelem, elmin);
+  m->_x = readAndUncompress(ptrFile, nelem, elmin, ierr);
+  m->_y = readAndUncompress(ptrFile, nelem, elmin, ierr);
+  m->_z = readAndUncompress(ptrFile, nelem, elmin, ierr);
+  return ierr;
 }
 
 // Lecture generale de maillage
-void readMaillage(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
+E_Int readMaillage(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
 {
   unsigned int nd;
-  fread(&nd, sizeof(unsigned int), 1, ptrFile); nd = UIBE(nd);
+  if (fread(&nd, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nd = UIBE(nd);
   mesh* m = checkMesh(nd, meshes);
   printf("reading type=%d for mesh no %d\n", m->_type, nd);
-  if (m->_type == 0 || m->_type == 1) readMaillage0(ptrFile, m);
-  else readMaillage1(ptrFile, m);
+  if (m->_type == 0 || m->_type == 1) return readMaillage0(ptrFile, m);
+  return readMaillage1(ptrFile, m);
 }
 
 // Lecture de CELLULES
 // contient un champ en centres 0: cellule interne, 1: cellule frontiere
-void readCellules(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
+E_Int readCellules(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
 {
   unsigned int nd;
-  fread(&nd, sizeof(unsigned int), 1, ptrFile); nd = UIBE(nd);
+  if (fread(&nd, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nd = UIBE(nd);
   double temps;
-  fread(&temps, sizeof(double), 1, ptrFile); temps = DBE(temps);
+  if (fread(&temps, sizeof(double), 1, ptrFile) != 1) return 1;
+  temps = DBE(temps);
   //mesh* m = checkMesh(nd, meshes);
   
   unsigned int elmin; unsigned int nelem;
-  readNElemElmin(ptrFile, nelem, elmin);
+  E_Int ierr = readNElemElmin(ptrFile, nelem, elmin);
+  if (ierr != 0) return ierr;
   
   unsigned char* type = new unsigned char [nelem];
-  fread(type, sizeof(unsigned char), nelem, ptrFile);
+  if (fread(type, sizeof(unsigned char), nelem, ptrFile) != (size_t)nelem) return 1;
   delete [] type;
+  return 0;
 }
 
 // Lecture des centres de gravite des cellules
-void readGraviteCellule(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
+E_Int readGraviteCellule(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
 {
+  E_Int ierr = 0;
   unsigned int nd;
-  fread(&nd, sizeof(unsigned int), 1, ptrFile); nd = UIBE(nd);
+  if (fread(&nd, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nd = UIBE(nd);
   double temps;
-  fread(&temps, sizeof(double), 1, ptrFile); temps = DBE(temps);
+  if (fread(&temps, sizeof(double), 1, ptrFile) != 1) return 1;
+  temps = DBE(temps);
   //mesh* m = checkMesh(nd, meshes);
   
   unsigned int elmin; unsigned int nelem;
-  readNElemElmin(ptrFile, nelem, elmin);
+  ierr = readNElemElmin(ptrFile, nelem, elmin);
+  if (ierr != 0) return ierr;
   
-  double* X = readAndUncompress(ptrFile, nelem, elmin);
+  double* X = readAndUncompress(ptrFile, nelem, elmin, ierr);
   delete [] X;
-  double* Y = readAndUncompress(ptrFile, nelem, elmin);
+  double* Y = readAndUncompress(ptrFile, nelem, elmin, ierr);
   delete [] Y;
-  double* Z = readAndUncompress(ptrFile, nelem, elmin);
+  double* Z = readAndUncompress(ptrFile, nelem, elmin, ierr);
   delete [] Z;
+  return ierr;
 }
 
 // Lecture des centres de gravite des cellules
-void readGraviteFace(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
+E_Int readGraviteFace(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
 {
+  E_Int ierr = 0;
   unsigned int nd;
-  fread(&nd, sizeof(unsigned int), 1, ptrFile); nd = UIBE(nd);
+  if (fread(&nd, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nd = UIBE(nd);
   double temps;
-  fread(&temps, sizeof(double), 1, ptrFile); temps = DBE(temps);
+  if (fread(&temps, sizeof(double), 1, ptrFile) != 1) return 1;
+  temps = DBE(temps);
   //mesh* m = checkMesh(nd, meshes);
   
   unsigned int elmin; unsigned int nelem;
-  readNElemElmin(ptrFile, nelem, elmin);
+  ierr = readNElemElmin(ptrFile, nelem, elmin);
+  if (ierr != 0) return ierr;
   
-  double* X = readAndUncompress(ptrFile, nelem, elmin);
+  double* X = readAndUncompress(ptrFile, nelem, elmin, ierr);
   delete [] X;
-  double* Y = readAndUncompress(ptrFile, nelem, elmin);
+  double* Y = readAndUncompress(ptrFile, nelem, elmin, ierr);
   delete [] Y;
-  double* Z = readAndUncompress(ptrFile, nelem, elmin);
+  double* Z = readAndUncompress(ptrFile, nelem, elmin, ierr);
   delete [] Z;
+  return ierr;
 }
 
 // Surface pour visu
-void readSurface(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
+E_Int readSurface(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
 {
   unsigned int nd;
-  fread(&nd, sizeof(unsigned int), 1, ptrFile); nd = UIBE(nd);
+  if (fread(&nd, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nd = UIBE(nd);
   double temps;
-  fread(&temps, sizeof(double), 1, ptrFile); temps = DBE(temps);
+  if (fread(&temps, sizeof(double), 1, ptrFile) != 1) return 1;
+  temps = DBE(temps);
   //mesh* m = checkMesh(nd, meshes);
   
   // numero absolu de la surface
   unsigned int no;
-  fread(&no, sizeof(unsigned int), 1, ptrFile); no = UIBE(no);
+  if (fread(&no, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  no = UIBE(no);
   // nom de la surface
   char nomSurf[STRINGLENGTH];
   E_Int i = 0; char c;
@@ -575,43 +649,50 @@ void readSurface(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
   printf("nom surf=%s\n", nomSurf);
   // type de la surface
   unsigned char typeSurf;
-  fread(&typeSurf, sizeof(unsigned char), 1, ptrFile);
+  if (fread(&typeSurf, sizeof(unsigned char), 1, ptrFile) != 1) return 1;
   
   unsigned int elmin; unsigned int nelem;
-  readNElemElmin(ptrFile, nelem, elmin);
+  E_Int ierr = readNElemElmin(ptrFile, nelem, elmin);
+  if (ierr != 0) return ierr;
   
   // no des faces de cette surface
   unsigned int* connect = new unsigned int [nelem];
-  fread(connect, sizeof(unsigned int), nelem, ptrFile);
+  if (fread(connect, sizeof(unsigned int), nelem, ptrFile) != (size_t)nelem) return 1;
   delete [] connect;
   // type de ces faces (tag)
   unsigned char* type = new unsigned char [nelem];
-  fread(type, sizeof(unsigned char), nelem, ptrFile);
-  delete [] type; 
+  if (fread(type, sizeof(unsigned char), nelem, ptrFile) != (size_t)nelem) return 1;
+  delete [] type;
+  return 0;
 }
 
 // Lecture d'un champ volumique
-void readValeurVolumique(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
+E_Int readValeurVolumique(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
 {
+  E_Int ierr = 0;
   // champ moyen ou instantane
   unsigned char moyen;
-  fread(&moyen, sizeof(unsigned char), 1, ptrFile); //moyen = UIBE(moyen);
+  if (fread(&moyen, sizeof(unsigned char), 1, ptrFile) != 1) return 1;
+  //moyen = UIBE(moyen);
   printf("Champ moyen=%hhu\n", moyen);
   
   unsigned int nd;
-  fread(&nd, sizeof(unsigned int), 1, ptrFile); nd = UIBE(nd);
+  if (fread(&nd, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nd = UIBE(nd);
   double temps;
-  fread(&temps, sizeof(double), 1, ptrFile); temps = DBE(temps);
+  if (fread(&temps, sizeof(double), 1, ptrFile) != 1) return 1;
+  temps = DBE(temps);
   printf("temps=" SF_F_ "\n", temps);
   mesh* m = checkMesh(nd, meshes);
 
   unsigned char classe;
-  fread(&classe, sizeof(unsigned char), 1, ptrFile); //classe = UIBE(classe);
+  if (fread(&classe, sizeof(unsigned char), 1, ptrFile) != 1) return 1;
+  //classe = UIBE(classe);
   printf("Champ de classe=%hhu\n", classe);
   
   // Unknown thing that is here (not in spec)
   char toto[20];
-  fread(toto, sizeof(char), 8, ptrFile);
+  if (fread(toto, sizeof(char), 8, ptrFile) != 8) return 1;
   
   // nom du champ
   char* nomField = new char [STRINGLENGTH];
@@ -620,40 +701,46 @@ void readValeurVolumique(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
   nomField[i] = '\0';
   
   unsigned int elmin; unsigned int nelem;
-  readNElemElmin(ptrFile, nelem, elmin);
+  ierr = readNElemElmin(ptrFile, nelem, elmin);
   
   printf("nom champ=%s\n", nomField);
   printf("taille %u (ncell=%d)\n", nelem, m->_nceli);
   
-  double* F = readAndUncompress(ptrFile, nelem, elmin);
+  double* F = readAndUncompress(ptrFile, nelem, elmin, ierr);
   
   if ((int)nelem == m->_nsom) { m->_nfieldNames.push_back(nomField); m->_nfields.push_back(F); }
   else if ((int)nelem >= m->_nceli) { m->_cfieldNames.push_back(nomField); m->_cfields.push_back(F); }
   else delete [] F;
+  return ierr;
 }
 
 // Lecture d'un vecteur volumique
-void readVecteurVolumique(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
+E_Int readVecteurVolumique(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
 {
+  E_Int ierr = 0;
   // champ moyen ou instantane
   unsigned char moyen;
-  fread(&moyen, sizeof(unsigned char), 1, ptrFile); //moyen = UIBE(moyen);
+  if (fread(&moyen, sizeof(unsigned char), 1, ptrFile) != 1) return 1;
+  //moyen = UIBE(moyen);
   printf("Champ moyen=%hhu\n", moyen);
   
   unsigned int nd;
-  fread(&nd, sizeof(unsigned int), 1, ptrFile); nd = UIBE(nd);
+  if (fread(&nd, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nd = UIBE(nd);
   double temps;
-  fread(&temps, sizeof(double), 1, ptrFile); temps = DBE(temps);
+  if (fread(&temps, sizeof(double), 1, ptrFile) != 1) return 1;
+  temps = DBE(temps);
   printf("temps=" SF_F_ "\n", temps);
   mesh* m = checkMesh(nd, meshes);
 
   unsigned char classe;
-  fread(&classe, sizeof(unsigned char), 1, ptrFile); //classe = UIBE(classe);
+  if (fread(&classe, sizeof(unsigned char), 1, ptrFile) != 1) return 1;
+  //classe = UIBE(classe);
   printf("Champ de classe=%hhu\n", classe);
   
   // Unknown thing that is here (not in spec)
   char toto[20];
-  fread(toto, sizeof(char), 8, ptrFile);
+  if (fread(toto, sizeof(char), 8, ptrFile) != 8) return 1;
   
   // nom du champ
   char nomField[STRINGLENGTH];
@@ -661,14 +748,14 @@ void readVecteurVolumique(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
   while ((c = fgetc(ptrFile)) != '\0' && i < STRINGLENGTH-1) { nomField[i] = c; i++; }
   nomField[i] = '\0';
   unsigned int elmin; unsigned int nelem;
-  readNElemElmin(ptrFile, nelem, elmin);
+  ierr = readNElemElmin(ptrFile, nelem, elmin);
   
   printf("nom champ=%s\n", nomField);
   printf("taille %u (ncell=%d)\n", nelem, m->_nceli);
   
-  double* Fx = readAndUncompress(ptrFile, nelem, elmin);
-  double* Fy = readAndUncompress(ptrFile, nelem, elmin);
-  double* Fz = readAndUncompress(ptrFile, nelem, elmin);
+  double* Fx = readAndUncompress(ptrFile, nelem, elmin, ierr);
+  double* Fy = readAndUncompress(ptrFile, nelem, elmin, ierr);
+  double* Fz = readAndUncompress(ptrFile, nelem, elmin, ierr);
   
   char* nomFieldx = new char [STRINGLENGTH+1]; strcpy(nomFieldx, nomField); strcat(nomFieldx, "X");
   char* nomFieldy = new char [STRINGLENGTH+1]; strcpy(nomFieldy, nomField); strcat(nomFieldy, "Y");
@@ -689,30 +776,36 @@ void readVecteurVolumique(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
   {
     delete [] Fx; delete [] Fy; delete [] Fz;
   }
+  return ierr;
 }
 
 // Lecture d'un tenseur volumique
-void readTenseurVolumique(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
+E_Int readTenseurVolumique(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
 {
+  E_Int ierr = 0;
   // champ moyen ou instantane
   unsigned char moyen;
-  fread(&moyen, sizeof(unsigned char), 1, ptrFile); //moyen = UIBE(moyen);
+  if (fread(&moyen, sizeof(unsigned char), 1, ptrFile) != 1) return 1;
+  //moyen = UIBE(moyen);
   printf("Champ moyen=%hhu\n", moyen);
   
   unsigned int nd;
-  fread(&nd, sizeof(unsigned int), 1, ptrFile); nd = UIBE(nd);
+  if (fread(&nd, sizeof(unsigned int), 1, ptrFile) != 1) return 1;
+  nd = UIBE(nd);
   double temps;
-  fread(&temps, sizeof(double), 1, ptrFile); temps = DBE(temps);
+  if (fread(&temps, sizeof(double), 1, ptrFile) != 1) return 1;
+  temps = DBE(temps);
   printf("temps=" SF_F_ "\n", temps);
   mesh* m = checkMesh(nd, meshes);
 
   unsigned char classe;
-  fread(&classe, sizeof(unsigned char), 1, ptrFile); //classe = UIBE(classe);
+  if (fread(&classe, sizeof(unsigned char), 1, ptrFile) != 1) return 1;
+  //classe = UIBE(classe);
   printf("Champ de classe=%hhu\n", classe);
   
   // Unknown thing that is here (not in spec)
   char toto[20];
-  fread(toto, sizeof(char), 8, ptrFile);
+  if (fread(toto, sizeof(char), 8, ptrFile) != 8) return 1;
   
   // nom du champ
   char nomField[STRINGLENGTH];
@@ -721,19 +814,19 @@ void readTenseurVolumique(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
   nomField[i] = '\0';
   
   unsigned int elmin; unsigned int nelem;
-  readNElemElmin(ptrFile, nelem, elmin);
+  ierr = readNElemElmin(ptrFile, nelem, elmin);
   
   printf("nom champ=%s\n", nomField);
   printf("taille %u (ncell=%u)\n", nelem, m->_nceli);
-  double* Fxx = readAndUncompress(ptrFile, nelem, elmin);
-  double* Fxy = readAndUncompress(ptrFile, nelem, elmin);
-  double* Fxz = readAndUncompress(ptrFile, nelem, elmin);
-  double* Fyx = readAndUncompress(ptrFile, nelem, elmin);
-  double* Fyy = readAndUncompress(ptrFile, nelem, elmin);
-  double* Fyz = readAndUncompress(ptrFile, nelem, elmin);
-  double* Fzx = readAndUncompress(ptrFile, nelem, elmin);
-  double* Fzy = readAndUncompress(ptrFile, nelem, elmin);
-  double* Fzz = readAndUncompress(ptrFile, nelem, elmin);
+  double* Fxx = readAndUncompress(ptrFile, nelem, elmin, ierr);
+  double* Fxy = readAndUncompress(ptrFile, nelem, elmin, ierr);
+  double* Fxz = readAndUncompress(ptrFile, nelem, elmin, ierr);
+  double* Fyx = readAndUncompress(ptrFile, nelem, elmin, ierr);
+  double* Fyy = readAndUncompress(ptrFile, nelem, elmin, ierr);
+  double* Fyz = readAndUncompress(ptrFile, nelem, elmin, ierr);
+  double* Fzx = readAndUncompress(ptrFile, nelem, elmin, ierr);
+  double* Fzy = readAndUncompress(ptrFile, nelem, elmin, ierr);
+  double* Fzz = readAndUncompress(ptrFile, nelem, elmin, ierr);
   
   char* nomFieldxx = new char [STRINGLENGTH+2]; strcpy(nomFieldxx, nomField); strcat(nomFieldxx, "XX");
   char* nomFieldxy = new char [STRINGLENGTH+2]; strcpy(nomFieldxy, nomField); strcat(nomFieldxy, "XY");
@@ -777,6 +870,7 @@ void readTenseurVolumique(FILE* ptrFile, std::map<unsigned int, mesh*>& meshes)
     delete [] Fyx; delete [] Fyy; delete [] Fyz;
     delete [] Fzx; delete [] Fzy; delete [] Fzz;
   }
+  return ierr;
 }
 
 //=============================================================================
@@ -825,6 +919,7 @@ E_Int K_IO::GenIO::arcread(
   }
 
   //printf("Error: arcread: not implemented.\n");
+  E_Int ierr = 0;
   unsigned char version;
   char name[STRINGLENGTH];
   char fileName[STRINGLENGTH];
@@ -863,27 +958,36 @@ E_Int K_IO::GenIO::arcread(
   {
     readBlockName(ptrFile, name);
     if (strcmp(name, "VERSION") == 0) readVersion(ptrFile, &version);
-    else if (strcmp(name, "TITRE") == 0) readTitle(ptrFile, titre, date, machine, tempsZero, epsilon);
-    else if (strcmp(name, "SANS TITRE") == 0) readTitle(ptrFile, NULL, date, machine, tempsZero, epsilon);
-    else if (strcmp(name, "GLOBAL") == 0) readGlobal(ptrFile, solverType, dimField);
-    else if (strcmp(name, "ESPECES") == 0) readEspece(ptrFile, numMel, nomMel, nespeces, nomEspece);
-    else if (strcmp(name, "SCALAIRES") == 0) readScalar(ptrFile, numGrp, nomGrp, nelem, nomScalar, typeSca);
+    else if (strcmp(name, "TITRE") == 0) ierr = readTitle(ptrFile, titre, date, machine, tempsZero, epsilon);
+    else if (strcmp(name, "SANS TITRE") == 0) ierr = readTitle(ptrFile, NULL, date, machine, tempsZero, epsilon);
+    else if (strcmp(name, "GLOBAL") == 0) ierr = readGlobal(ptrFile, solverType, dimField);
+    else if (strcmp(name, "ESPECES") == 0) ierr = readEspece(ptrFile, numMel, nomMel, nespeces, nomEspece);
+    else if (strcmp(name, "SCALAIRES") == 0) ierr = readScalar(ptrFile, numGrp, nomGrp, nelem, nomScalar, typeSca);
     else if (strcmp(name, "UNITE") == 0) readUnit(ptrFile, unitName, unit);
-    else if (strcmp(name, "THERMODYNAMIQUE") == 0) readThermo(ptrFile, read, fileName, nGe, nGr, ne, nr, dthGe, dthGr, dthe, dthr);
-    else if (strcmp(name, "DOMUTIL") == 0) readDomutil(ptrFile, numUti, nomUti);
-    else if (strcmp(name, "STRUCTURE") == 0) readStructure(ptrFile, meshes);
-    else if (strcmp(name, "NUMEROTATION") == 0) readNumerotation(ptrFile, meshes);
-    else if (strcmp(name, "CONNEXION") == 0) readConnexion(ptrFile, meshes);
-    else if (strcmp(name, "MAILLAGE") == 0) readMaillage(ptrFile, meshes);
-    else if (strcmp(name, "CELLULES") == 0) readCellules(ptrFile, meshes);
-    else if (strcmp(name, "GRAVITE CELLULE") == 0) readGraviteCellule(ptrFile, meshes);
-    else if (strcmp(name, "GRAVITE FACE") == 0) readGraviteFace(ptrFile, meshes);
-    else if (strcmp(name, "SURFACE") == 0) readSurface(ptrFile, meshes);
-    else if (strcmp(name, "VALEUR VOLUMIQUE") == 0) readValeurVolumique(ptrFile, meshes);
-    else if (strcmp(name, "VECTEUR VOLUMIQUE") == 0) readVecteurVolumique(ptrFile, meshes);
-    else if (strcmp(name, "TENSEUR VOLUMIQUE") == 0) readTenseurVolumique(ptrFile, meshes);
+    else if (strcmp(name, "THERMODYNAMIQUE") == 0) ierr = readThermo(ptrFile, read, fileName, nGe, nGr, ne, nr, dthGe, dthGr, dthe, dthr);
+    else if (strcmp(name, "DOMUTIL") == 0) ierr = readDomutil(ptrFile, numUti, nomUti);
+    else if (strcmp(name, "STRUCTURE") == 0) ierr = readStructure(ptrFile, meshes);
+    else if (strcmp(name, "NUMEROTATION") == 0) ierr = readNumerotation(ptrFile, meshes);
+    else if (strcmp(name, "CONNEXION") == 0) ierr = readConnexion(ptrFile, meshes);
+    else if (strcmp(name, "MAILLAGE") == 0) ierr = readMaillage(ptrFile, meshes);
+    else if (strcmp(name, "CELLULES") == 0) ierr = readCellules(ptrFile, meshes);
+    else if (strcmp(name, "GRAVITE CELLULE") == 0) ierr = readGraviteCellule(ptrFile, meshes);
+    else if (strcmp(name, "GRAVITE FACE") == 0) ierr = readGraviteFace(ptrFile, meshes);
+    else if (strcmp(name, "SURFACE") == 0) ierr = readSurface(ptrFile, meshes);
+    else if (strcmp(name, "VALEUR VOLUMIQUE") == 0) ierr = readValeurVolumique(ptrFile, meshes);
+    else if (strcmp(name, "VECTEUR VOLUMIQUE") == 0) ierr = readVecteurVolumique(ptrFile, meshes);
+    else if (strcmp(name, "TENSEUR VOLUMIQUE") == 0) ierr = readTenseurVolumique(ptrFile, meshes);
     else if (strcmp(name, "FIN_DU_FICHIER") == 0) { printf("Fin du fichier\n"); break; }
     else { printf("Block pas encore implemente: %s\n", name); break; }
+    if (ierr != 0)
+    {
+      if (ierr == 1)
+      {
+        printf("Error: arcread: Failed to read from file %s "
+               "(unexpected EOF or read error).\n", file);
+      }
+      return 1;
+    }
   }
   delete [] dthGe; delete [] dthGr; delete [] dthe; delete [] dthr;
   fclose(ptrFile);
