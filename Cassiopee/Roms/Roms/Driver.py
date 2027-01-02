@@ -133,12 +133,8 @@ def interpretParameter__(P, name, c, part):
         ret = P
     elif isinstance(P, Grid):
         ret = P
-    elif isinstance(P, str):
-        ret = P
-    elif P is None:
-        ret = None
     else:
-        raise(ValueError, "Wrong argument.")
+        ret = P # keep orig data
     return ret
 
 #============================================================
@@ -765,11 +761,6 @@ class Entity:
                 self.data[d] = []
                 for P in L:
                     self.data[d].append(interpretParameter__(P, name, c, part))
-                    c ++ 1
-            elif isinstance(L, tuple):
-                self.data[d] = []
-                for P in L:
-                    self.data[d].append(interpretParameter__(P, name, c, part))
                     c += 1
             else:
                 self.data[d] = interpretParameter__(L, name, c, part)
@@ -1215,7 +1206,7 @@ class Sketch():
         self.entities = listEntities
         # type
         self.type = "sketch"
-        # optional data (not interpreted for now)
+        # optional data (no interpretation for now)
         self.data = data
         # hook
         self.hook = None
@@ -1459,38 +1450,19 @@ class Surface():
         self.surfaces = listSurfaces
         # optional surfaces
         self.surfaces2 = listSurfaces2
-        # optional data
-        self.P = []
+        # parameter interpretation
         self.data = {}; c = 1
-        for n in data:
-            P = data[n]
-            if isinstance(P, Scalar):
-                self.data[n] = P
-                self.P.append(P)
-            elif isinstance(P, float):
-                self.data[n] = Scalar(name+'.P%d'%c, P, part=part)
-                self.P.append(self.data[n])
-            elif isinstance(P, int):
-                self.data[n] = Scalar(name+'.P%d'%c, P, part=part)
-                self.P.append(self.data[n])
-            elif isinstance(P, tuple) and len(P) == 3:
-                self.data[n] = Point(name+'.P%d'%c, P, part=part)
-                self.P.append(self.data[n])
-            elif isinstance(P, Point):
-                self.data[n] = P
-                self.P.append(P)
-            elif isinstance(P, tuple) and len(P) == 2:
-                self.data[n] = Vec2(name+'.P%d'%c, P, part=part)
-                self.P.append(self.data[n])
-            elif isinstance(P, Vec2):
-                self.data[n] = P
-                self.P.append(P)
-            elif isinstance(P, Grid):
-                self.data[n] = P
-                self.P.append(P)
+        for d in data:
+            L = data[d]
+            if isinstance(L, list):
+                self.data[d] = []
+                for P in L:
+                    self.data[d].append(interpretParameter__(P, name, c, part))
+                    c += 1
             else:
-                self.data[n] = P
-            c += 1
+                self.data[d] = interpretParameter__(L, name, c, part)
+                c += 1
+
         # hook
         self.hook = None
         # global position
@@ -1524,10 +1496,10 @@ class Surface():
         if name is None: name = getName(self.name+'C')
         listSketches = []
         for s in self.sketches:
-            listSketches.append(s.Copy(withTransform=True))
+            listSketches.append(s.Copy(withTransforms=True))
         listSketches2 = []
         for s in self.sketches2:
-            listSketches2.append(s.Copy(withTransform=True))
+            listSketches2.append(s.Copy(withTransforms=True))
         listSurfaces = []
         for s in self.surfaces:
             listSurfaces.append(s.Copy())
