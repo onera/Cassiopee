@@ -67,51 +67,51 @@ E_Int K_IO::GenIO::readZoneHeader75(FILE* ptrFile, E_Int& dim,
   E_Int si = sizeof(int);
 
   /* Zone marker (299) */
-  fread(&a, sizeof(float), 1, ptrFile);
+  if (fread(&a, sizeof(float), 1, ptrFile) != 1) return 1;
   if (K_FUNC::fEqualZero(a - 299.) == false) return 1;
   
   /* Zone name */
   i = 0; ib = 1;
   while (ib != 0)
   {
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     dummy[i] = (char)ib;
     i++;
   }
   strcpy(zoneName, dummy);
   
   /* type of zone */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   fmt = ib;
   if (ib <= 1) dataPacking = ib;
   else dataPacking = ib-2;
 
   /* zone color */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   
   switch (fmt)
   {
     case 0: // structure, format block
     case 1: // structure, format point
       /* ni, nj, nk */
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       if (ib > 1) dim = 1;
       ni = ib;
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       if (ib > 1) dim = 2;
       nj = ib;
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       if (ib > 1) dim = 3;
       nk = ib;
       break;
    
     case 2: // non structure, format feblock
     case 3: // non structure, format fepoint
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       npts = ib;
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       nelts = ib;
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       if (ib == 4) eltType = 1; // BAR
       else if (ib == 0) eltType = 2; // TRI
       else if (ib == 1) eltType = 3; // QUAD
@@ -153,7 +153,7 @@ E_Int K_IO::GenIO::readZoneHeader75CE(
   E_Int si = sizeof(int);
   
   /* Zone marker (299) */
-  fread(&a, sizeof(float), 1, ptr_file);
+  if (fread(&a, sizeof(float), 1, ptr_file) != 1) return 1;
   a = FBE(a);
   if (K_FUNC::fEqualZero(a - 299.) == false) return 1;
   
@@ -161,7 +161,7 @@ E_Int K_IO::GenIO::readZoneHeader75CE(
   i = 0; ib = 1;
   while (ib != 0 && i < BUFSIZE)
   {
-    fread(&ib, si, 1, ptr_file);
+    if (fread(&ib, si, 1, ptr_file) != 1) return 1;
     dummy[i] = (char)IBE(ib);
     i++;
   }
@@ -169,29 +169,29 @@ E_Int K_IO::GenIO::readZoneHeader75CE(
   strcpy(zoneName, dummy);
   
   /* Format de la zone */
-  fread(&ib, si, 1, ptr_file);
+  if (fread(&ib, si, 1, ptr_file) != 1) return 1;
   ib = IBE(ib);
   fmt = ib;
   if ( ib <= 1 ) dataPacking = ib;
   else dataPacking = ib-2;
 
   /* zone color */
-  fread(&ib, si, 1, ptr_file);
+  if (fread(&ib, si, 1, ptr_file) != 1) return 1;
 
   switch (fmt)
   {
     case 0: //block
     case 1: //point
       /* ni, nj, nk */
-      fread(&ib, si, 1, ptr_file);
+      if (fread(&ib, si, 1, ptr_file) != 1) return 1;
       ib = IBE(ib);
       if (ib > 1) dim = 1;
       ni = ib;
-      fread(&ib, si, 1, ptr_file);
+      if (fread(&ib, si, 1, ptr_file) != 1) return 1;
       ib = IBE(ib);
       if (ib > 1) dim = 2;
       nj = ib;
-      fread(&ib, si, 1, ptr_file);
+      if (fread(&ib, si, 1, ptr_file) != 1) return 1;
       ib = IBE(ib);
       if (ib > 1) dim = 3;
       nk = ib;
@@ -199,11 +199,11 @@ E_Int K_IO::GenIO::readZoneHeader75CE(
    
     case 2://feblock
     case 3://fepoint
-      fread(&ib, si, 1, ptr_file);
+      if (fread(&ib, si, 1, ptr_file) != 1) return 1;
       npts = IBE(ib);
-      fread(&ib, si, 1, ptr_file);
+      if (fread(&ib, si, 1, ptr_file) != 1) return 1;
       nelts = IBE(ib);
-      fread(&ib, si, 1, ptr_file);
+      if (fread(&ib, si, 1, ptr_file) != 1) return 1;
       if (IBE(ib) == 0) eltType = 2; // TRI
       else if (IBE(ib) == 1) eltType = 3; // QUAD
       else if (IBE(ib) == 2) eltType = 4; // TETRA
@@ -238,9 +238,9 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile, E_Int ni, E_Int nj, E_Int nk,
   E_Int npts = ni*nj*nk;
       
   // Read zone separator
-  fread(&a, sizeof(float), 1, ptrFile); // 299.
+  if (fread(&a, sizeof(float), 1, ptrFile) != 1) return 1; // 299.
   
-  fread(&ib, si, 1, ptrFile); /* repeat */
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1; /* repeat */
   if (ib != 0)
   {
     printf("readData: repeat is not supported.\n");
@@ -249,7 +249,7 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile, E_Int ni, E_Int nj, E_Int nk,
   // Variable type
   for (i = 0; i < nfield; i++)
   {
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     if (ib == 1) sizer = 4;
   }
   
@@ -259,7 +259,7 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile, E_Int ni, E_Int nj, E_Int nk,
     float* buf = new float [npts];
     for (n = 0; n < nfield; n++)
     {
-      fread(buf, sizeof(float), npts, ptrFile);
+      if (fread(buf, sizeof(float), npts, ptrFile) != (size_t)npts) return 1;
       for (i = 0; i < npts; i++) f(i,n+1) = buf[i];
     }
     delete [] buf;
@@ -268,7 +268,7 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile, E_Int ni, E_Int nj, E_Int nk,
   {
     for (n = 0; n < nfield; n++)
     {
-      fread(f.begin(n+1), sizeof(E_Float), npts, ptrFile);
+      if (fread(f.begin(n+1), sizeof(E_Float), npts, ptrFile) != (size_t)npts) return 1;
     } 
   }
   else if (sizer == 4 && dataPacking == 1) // point
@@ -276,7 +276,7 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile, E_Int ni, E_Int nj, E_Int nk,
     float* buf = new float[nfield];
     for (n = 0; n < npts; n++)
     {
-      fread(buf, sizeof(float), nfield, ptrFile);
+      if (fread(buf, sizeof(float), nfield, ptrFile) != (size_t)nfield) return 1;
       for (i = 0; i < nfield; i++) f(n, i+1) = buf[i];
     }
     delete [] buf;
@@ -286,7 +286,7 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile, E_Int ni, E_Int nj, E_Int nk,
     double* buf = new double[nfield];
     for (n = 0; n < npts; n++)
     {
-      fread(buf, sizeof(E_Float), nfield, ptrFile);
+      if (fread(buf, sizeof(E_Float), nfield, ptrFile) != (size_t)nfield) return 1;
       for (i = 0; i < nfield; i++) f(n, i+1) = buf[i];
     }
     delete [] buf;
@@ -319,9 +319,9 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile,
   E_Int si = sizeof(int);
 
   // Read zone separator
-  fread(&a, sizeof(float), 1, ptrFile); // 299.
+  if (fread(&a, sizeof(float), 1, ptrFile) != 1) return 1; // 299.
   
-  fread(&ib, si, 1, ptrFile); /* repeat */
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1; /* repeat */
   if (ib != 0)
   {
     printf("readData: repeat is not supported.\n");
@@ -330,7 +330,7 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile,
   // Variable type
   for (i = 0; i < nfield; i++)
   {
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     if (ib == 1) sizer = 4;
   }
 
@@ -340,11 +340,11 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile,
     float* buf = new float[npts];
     for (n = 0; n < nfield; n++)
     {
-      fread(buf, sizeof(float), npts, ptrFile);
+      if (fread(buf, sizeof(float), npts, ptrFile) != (size_t)npts) return 1;
       for (i = 0; i < npts; i++) f(i, n+1) = buf[i];
     }
     delete [] buf;
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     if (ib != 0)
     {
       printf("readData: repeat is not supported.\n");
@@ -352,7 +352,7 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile,
     int* buf2 = new int[eltType];
     for (n = 0; n < nelts; n++)
     {
-      fread(buf2, si, eltType, ptrFile);
+      if (fread(buf2, si, eltType, ptrFile) != (size_t)eltType) return 1;
       for (i = 0; i < eltType; i++) c(n, i+1) = buf2[i];
     }
     delete [] buf2;
@@ -362,11 +362,11 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile,
     double* buf = new double[npts];
     for (n = 0; n < nfield; n++)
     {
-      fread(buf, sizeof(double), npts, ptrFile);
+      if (fread(buf, sizeof(double), npts, ptrFile) != (size_t)npts) return 1;
       for (i = 0; i < npts; i++) f(i, n+1) = buf[i];
     } 
     delete [] buf;
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     if (ib != 0)
     {
       printf("readData: repeat is not supported.\n");
@@ -374,7 +374,7 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile,
     int* buf2 = new int[eltType];
     for (n = 0; n < nelts; n++)
     {
-      fread(buf2, si, eltType, ptrFile);
+      if (fread(buf2, si, eltType, ptrFile) != (size_t)eltType) return 1;
       for (i = 0; i < eltType; i++) c(n, i+1) = buf2[i];
     }
     delete [] buf2;
@@ -384,11 +384,11 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile,
     float* buf = new float[nfield];
     for (n = 0; n < npts; n++)
     {
-      fread(buf, sizeof(float), nfield, ptrFile);
+      if (fread(buf, sizeof(float), nfield, ptrFile) != (size_t)nfield) return 1;
       for (i = 0; i < nfield; i++) f(n, i+1) = buf[i];
     }
     delete [] buf;
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     if (ib != 0)
     {
       printf("readData: repeat is not supported.\n");
@@ -396,7 +396,7 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile,
     int* buf2 = new int[eltType];
     for (n = 0; n < nelts; n++)
     {
-      fread(buf2, si, eltType, ptrFile);
+      if (fread(buf2, si, eltType, ptrFile) != (size_t)eltType) return 1;
       for (i = 0; i < eltType; i++) c(n, i+1) = buf2[i];
     }
     delete [] buf2;
@@ -406,11 +406,11 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile,
     double* buf = new double[nfield];
     for (n = 0; n < npts; n++)
     {
-      fread(buf, sizeof(double), nfield, ptrFile);
+      if (fread(buf, sizeof(double), nfield, ptrFile) != (size_t)nfield) return 1;
       for (i = 0; i < nfield; i++) f(n, i+1) = buf[i];
     }
     delete [] buf;
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     if (ib != 0)
     {
       printf("readData: repeat is not supported.\n");
@@ -418,7 +418,7 @@ E_Int K_IO::GenIO::readData75(FILE* ptrFile,
     int* buf2 = new int[eltType];
     for (n = 0; n < nelts; n++)
     {
-      fread(buf2, si, eltType, ptrFile);
+      if (fread(buf2, si, eltType, ptrFile) != (size_t)eltType) return 1;
       for (i = 0; i < eltType; i++) c(n, i+1) = buf2[i];
     }
     delete [] buf2;
@@ -448,9 +448,9 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile, E_Int ni, E_Int nj, E_Int nk,
   E_Int si = sizeof(int);
 
   // Read zone separator
-  fread(&a, sizeof(float), 1, ptrFile); // 299.
+  if (fread(&a, sizeof(float), 1, ptrFile) != 1) return 1; // 299.
   
-  fread(&ib, si, 1, ptrFile); /* repeat */
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1; /* repeat */
   ib = IBE(ib);
   if (ib != 0)
   {
@@ -460,7 +460,8 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile, E_Int ni, E_Int nj, E_Int nk,
   // variable type
   for (i = 0; i < nfield; i++)
   {
-    fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    ib = IBE(ib);
     if (ib == 1) sizer = 4;
   }
   
@@ -471,7 +472,7 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile, E_Int ni, E_Int nj, E_Int nk,
     float* buf = new float[npts];
     for (n = 0; n < nfield; n++)
     {
-      fread(buf, sizeof(float), npts, ptrFile);
+      if (fread(buf, sizeof(float), npts, ptrFile) != (size_t)npts) return 1;
       for (i = 0; i < npts; i++) f(i, n+1) = FBE(buf[i]);
     }
     delete [] buf;
@@ -481,7 +482,7 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile, E_Int ni, E_Int nj, E_Int nk,
     double* buf = new double[npts];
     for (n = 0; n < nfield; n++)
     {
-      fread(buf, sizeof(E_Float), npts, ptrFile);
+      if (fread(buf, sizeof(E_Float), npts, ptrFile) != (size_t)npts) return 1;
       for (i = 0; i < npts; i++) f(i, n+1) = DBE(buf[i]);
     }
     delete [] buf;
@@ -491,7 +492,7 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile, E_Int ni, E_Int nj, E_Int nk,
     float* buf = new float[nfield];
     for (n = 0; n < npts; n++)
     {
-      fread(buf, sizeof(float), nfield, ptrFile);
+      if (fread(buf, sizeof(float), nfield, ptrFile) != (size_t)nfield) return 1;
       for (i = 0; i < nfield; i++) f(n, i+1) = FBE(buf[i]);
     }
     delete [] buf;
@@ -501,7 +502,7 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile, E_Int ni, E_Int nj, E_Int nk,
     double* buf = new double[nfield];
     for (n = 0; n < npts; n++)
     {
-      fread(buf, sizeof(E_Float), nfield, ptrFile);
+      if (fread(buf, sizeof(E_Float), nfield, ptrFile) != (size_t)nfield) return 1;
       for (i = 0; i < nfield; i++) f(n, i+1) = DBE(buf[i]);
     }
     delete [] buf;
@@ -535,9 +536,9 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile,
   E_Int si = sizeof(int);
 
   // Read zone separator
-  fread(&a, sizeof(float), 1, ptrFile); // 299.
+  if (fread(&a, sizeof(float), 1, ptrFile) != 1) return 1; // 299.
   
-  fread(&ib, si, 1, ptrFile); /* repeat */
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1; /* repeat */
   ib = IBE(ib);
   if (ib != 0)
   {
@@ -547,7 +548,8 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile,
   // variable type
   for (i = 0; i < nfield; i++)
   {
-    fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    ib = IBE(ib);
     if (ib == 1) sizer = 4;
   }
   
@@ -557,12 +559,13 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile,
     float* buf = new float[npts];
     for (n = 0; n < nfield; n++)
     {
-      fread(buf, sizeof(float), npts, ptrFile);
+      if (fread(buf, sizeof(float), npts, ptrFile) != (size_t)npts) return 1;
       for (i = 0; i < npts; i++) f(i, n+1) = buf[i];
     }
     delete [] buf;
 
-    fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    ib = IBE(ib);
     if (ib != 0)
     {
       printf("readData: repeat is not supported.\n");
@@ -571,7 +574,7 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile,
     int* buf2 = new int[eltType];
     for (n = 0; n < nelts; n++)
     {
-      fread(buf2, si, eltType, ptrFile);
+      if (fread(buf2, si, eltType, ptrFile) != (size_t)eltType) return 1;
       for (i = 0; i < eltType; i++) c(n, i+1) = IBE(buf2[i]);
     }
     delete [] buf2;
@@ -581,12 +584,13 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile,
     double* buf = new double[npts];
     for (n = 0; n < nfield; n++)
     {
-      fread(buf, sizeof(E_Float), npts, ptrFile);
+      if (fread(buf, sizeof(E_Float), npts, ptrFile) != (size_t)npts) return 1;
       for (i = 0; i < npts; i++) f(i, n+1) = DBE(buf[i]);
     }
     delete [] buf;
 
-    fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    ib = IBE(ib);
     if (ib != 0)
     {
       printf("readData: repeat is not supported.\n");
@@ -595,7 +599,7 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile,
     int* buf2 = new int[eltType];
     for (n = 0; n < nelts; n++)
     {
-      fread(buf2, si, eltType, ptrFile);
+      if (fread(buf2, si, eltType, ptrFile) != (size_t)eltType) return 1;
       for (i = 0; i < eltType; i++) c(n, i+1) = IBE(buf2[i]);
     }
     delete [] buf2;
@@ -605,12 +609,13 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile,
     float* buf = new float[nfield];
     for (n = 0; n < npts; n++)
     {
-      fread(buf, sizeof(float), nfield, ptrFile);
+      if (fread(buf, sizeof(float), nfield, ptrFile) != (size_t)nfield) return 1;
       for (i = 0; i < nfield; i++) f(n, i+1) = FBE(buf[i]);
     }
     delete [] buf;
     
-    fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    ib = IBE(ib);
     if (ib != 0)
     {
       printf("readData: repeat is not supported.\n");
@@ -619,7 +624,7 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile,
     int* buf2 = new int[eltType];
     for (n = 0; n < nelts; n++)
     {
-      fread(buf2, si, eltType, ptrFile);
+      if (fread(buf2, si, eltType, ptrFile) != (size_t)eltType) return 1;
       for (i = 0; i < eltType; i++) c(n, i+1) = IBE(buf2[i]);
     }
     delete [] buf2;
@@ -629,12 +634,13 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile,
     double* buf = new double[nfield];
     for (n = 0; n < npts; n++)
     {
-      fread(buf, sizeof(E_Float), nfield, ptrFile);
+      if (fread(buf, sizeof(E_Float), nfield, ptrFile) != (size_t)nfield) return 1;
       for (i = 0; i < nfield; i++) f(n, i+1) = DBE(buf[i]);
     }
     delete [] buf;
 
-    fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    ib = IBE(ib);
     if (ib != 0)
     {
       printf("readData: repeat is not supported.\n");
@@ -643,7 +649,7 @@ E_Int K_IO::GenIO::readData75CE(FILE* ptrFile,
     int* buf2 = new int[eltType];
     for (n = 0; n < nelts; n++)
     {
-      fread(buf2, si, eltType, ptrFile);
+      if (fread(buf2, si, eltType, ptrFile) != (size_t)eltType) return 1;
       for (i = 0; i < eltType; i++) c(n, i+1) = IBE(buf2[i]);
     }
     delete [] buf2;
