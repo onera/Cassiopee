@@ -709,7 +709,7 @@ if( parent_node.entries_for_sub_nodes <= parent_node.num_sub_nodes ) {
 	/** Blank out the new part of the sub-node_table **/
    for( i=parent_node.num_sub_nodes; i<(int) parent_node.entries_for_sub_nodes;
 		i++ ) {
-      strncpy( sub_node_table[i].child_name,
+      memcpy( sub_node_table[i].child_name,
 	/* "                                   ", ADF_NAME_LENGTH ) ; */
 	"unused entry in sub-node-table     ", ADF_NAME_LENGTH ) ;
       sub_node_table[i].child_location.block = 0 ;
@@ -1667,7 +1667,7 @@ for( i=0; i<(int)parent_node.num_sub_nodes; i++ ) {
          return ;
 
 	/** Also save off the child's name **/
-      strncpy( sub_node_entry->child_name, sub_node_table[i].child_name,
+      memcpy( sub_node_entry->child_name, sub_node_table[i].child_name,
 		ADF_NAME_LENGTH ) ;
       sub_node_entry->child_location.block =
 		sub_node_table[i].child_location.block ;
@@ -2861,7 +2861,7 @@ for( i=found ; i<(int) (parent_node.num_sub_nodes-1) ; i++ ) {
 i = parent_node.num_sub_nodes - 1 ;
 sub_node_table[i].child_location.block = 0 ;
 sub_node_table[i].child_location.offset = 0 ;
-strncpy ( sub_node_table[i].child_name,
+memcpy ( sub_node_table[i].child_name,
           "unused entry in sub-node-table     ", ADF_NAME_LENGTH ) ;
 
     /** Re-write the parent's sub-node table **/
@@ -4167,8 +4167,8 @@ else {	/** Add this chunk to the free table **/
       } /* end else */
 
 	/** Put the free-chunk tags in place **/
-   strncpy( free_chunk.start_tag, free_chunk_start_tag, TAG_SIZE ) ;
-   strncpy( free_chunk.end_tag, free_chunk_end_tag, TAG_SIZE ) ;
+   memcpy( free_chunk.start_tag, free_chunk_start_tag, TAG_SIZE ) ;
+   memcpy( free_chunk.end_tag, free_chunk_end_tag, TAG_SIZE ) ;
 
 	/** Write out the free chunk **/
    ADFI_write_free_chunk( file_index, block_offset, &free_chunk, error_return );
@@ -4442,15 +4442,15 @@ if( (format != IEEE_BIG_FORMAT_CHAR) && (format != IEEE_LITTLE_FORMAT_CHAR) &&
    } /* end if */
 
  /** Put the boundary tags in first.  If we then overwrite them, we'll know **/
-strncpy( file_header->tag0, file_header_tags[0], TAG_SIZE ) ;
-strncpy( file_header->tag1, file_header_tags[1], TAG_SIZE ) ;
-strncpy( file_header->tag2, file_header_tags[2], TAG_SIZE ) ;
-strncpy( file_header->tag3, file_header_tags[3], TAG_SIZE ) ;
-strncpy( file_header->tag4, file_header_tags[4], TAG_SIZE ) ;
-strncpy( file_header->tag5, file_header_tags[5], TAG_SIZE ) ;
+memcpy( file_header->tag0, file_header_tags[0], TAG_SIZE ) ;
+memcpy( file_header->tag1, file_header_tags[1], TAG_SIZE ) ;
+memcpy( file_header->tag2, file_header_tags[2], TAG_SIZE ) ;
+memcpy( file_header->tag3, file_header_tags[3], TAG_SIZE ) ;
+memcpy( file_header->tag4, file_header_tags[4], TAG_SIZE ) ;
+memcpy( file_header->tag5, file_header_tags[5], TAG_SIZE ) ;
 
 	/** The UNIX "what" string" - blank terminated **/
-strncpy( file_header->what, what_string, WHAT_STRING_SIZE ) ;
+memcpy(file_header->what, what_string, WHAT_STRING_SIZE ) ;
 if ( strlen(what_string) < WHAT_STRING_SIZE )
 {
    ADFI_blank_fill_string ( file_header->what, WHAT_STRING_SIZE ) ;
@@ -4569,8 +4569,8 @@ if( free_chunk_table == NULL ) {
    return ;
    } /* end if */
 
-strncpy( free_chunk_table->start_tag, free_chunk_table_start_tag,  TAG_SIZE ) ;
-strncpy( free_chunk_table->end_tag,   free_chunk_table_end_tag,    TAG_SIZE ) ;
+memcpy( free_chunk_table->start_tag, free_chunk_table_start_tag,  TAG_SIZE ) ;
+memcpy( free_chunk_table->end_tag,   free_chunk_table_end_tag,    TAG_SIZE ) ;
 
 	/** Small:  First and Last Blocks **/
 ADFI_set_blank_disk_pointer( &free_chunk_table->small_first_block ) ;
@@ -4608,8 +4608,8 @@ if( node_header == NULL ) {
    return ;
    } /* end if */
 
-strncpy( node_header->node_start_tag, node_start_tag,  TAG_SIZE ) ;
-strncpy( node_header->node_end_tag,   node_end_tag,    TAG_SIZE ) ;
+memcpy( node_header->node_start_tag, node_start_tag,  TAG_SIZE ) ;
+memcpy( node_header->node_end_tag,   node_end_tag,    TAG_SIZE ) ;
 
 	/** Blank out the name **/
 for( i=0; i<ADF_NAME_LENGTH; i++ )
@@ -4658,7 +4658,7 @@ void    ADFI_flush_buffers(
 		int flush_mode,
 		int *error_return )
 {
-char data;
+char data = 0;
 
 if( (int)file_index >= maximum_files || ADF_file[file_index].in_use == 0 ) {
    *error_return = ADF_FILE_NOT_OPENED ;
@@ -6380,16 +6380,16 @@ if ( ADFI_stack_control(file_index, 0, 0, GET_STK, FILE_STK,
 
 /** OK the memory tags look good, let's convert disk-formatted header
     into memory **/
-strncpy( (char *)file_header->what, &disk_header[  0], 32 ) ;
-strncpy( (char *)file_header->tag0, &disk_header[ 32], TAG_SIZE ) ;
-strncpy( (char *)file_header->creation_date, &disk_header[ 36], DATE_TIME_SIZE);
-strncpy( (char *)file_header->tag1, &disk_header[ 64], TAG_SIZE ) ;
-strncpy( (char *)file_header->modification_date, &disk_header[ 68],
+memcpy( (char *)file_header->what, &disk_header[  0], 32 ) ;
+memcpy( (char *)file_header->tag0, &disk_header[ 32], TAG_SIZE ) ;
+memcpy( (char *)file_header->creation_date, &disk_header[ 36], DATE_TIME_SIZE);
+memcpy( (char *)file_header->tag1, &disk_header[ 64], TAG_SIZE ) ;
+memcpy( (char *)file_header->modification_date, &disk_header[ 68],
 							DATE_TIME_SIZE ) ;
-strncpy( (char *)file_header->tag2, &disk_header[ 96], TAG_SIZE ) ;
+memcpy( (char *)file_header->tag2, &disk_header[ 96], TAG_SIZE ) ;
 file_header->numeric_format = disk_header[100] ;
 file_header->os_size        = disk_header[101] ;
-strncpy( (char *)file_header->tag3, &disk_header[102], TAG_SIZE ) ;
+memcpy( (char *)file_header->tag3, &disk_header[102], TAG_SIZE ) ;
 
 #if 0
 #ifdef NEW_DISK_POINTER
@@ -6463,7 +6463,7 @@ ADFI_ASCII_Hex_2_unsigned_int( 0, 255, 2, &disk_header[128],
 if( *error_return != NO_ERROR )
    return ;
 
-strncpy( file_header->tag4, &disk_header[130], TAG_SIZE ) ;
+memcpy( file_header->tag4, &disk_header[130], TAG_SIZE ) ;
 
 #ifdef NEW_DISK_POINTER
 ADFI_read_disk_pointer( file_index, &disk_header[134], &disk_header[142],
@@ -6505,7 +6505,7 @@ ADFI_disk_pointer_from_ASCII_Hex( &disk_header[170], &disk_header[178],
 if( *error_return != NO_ERROR )
    return ;
 
-strncpy( file_header->tag5, &disk_header[182], TAG_SIZE ) ;
+memcpy( file_header->tag5, &disk_header[182], TAG_SIZE ) ;
 
 
 	/** Check memory tags for proper data **/
@@ -6617,8 +6617,8 @@ if( ADFI_stridx_c( tag, free_chunk_end_tag ) != 0 ) {
    return ;
    } /* end if */
 
-strncpy( free_chunk->start_tag, free_chunk_start_tag, 4 ) ;
-strncpy( free_chunk->end_tag, free_chunk_end_tag, 4 ) ;
+memcpy( free_chunk->start_tag, free_chunk_start_tag, 4 ) ;
+memcpy( free_chunk->end_tag, free_chunk_end_tag, 4 ) ;
 } /* end of ADFI_read_free_chunk */
 /* end of file ADFI_read_free_chunk.c */
 /* file ADFI_read_free_chunk_table.c */
@@ -6686,9 +6686,9 @@ if ( ADFI_stack_control(file_index, FREE_CHUNKS_BLOCK, FREE_CHUNKS_OFFSET,
 } /* end if */
 
 	/** Convert into memory **/
-strncpy( (char *)free_chunk_table->start_tag, &disk_free_chunk_data[ 0],
+memcpy( (char *)free_chunk_table->start_tag, &disk_free_chunk_data[ 0],
 								TAG_SIZE ) ;
-strncpy( (char *)free_chunk_table->end_tag,
+memcpy( (char *)free_chunk_table->end_tag,
 	&disk_free_chunk_data[ FREE_CHUNK_TABLE_SIZE - TAG_SIZE ], TAG_SIZE ) ;
 
 #ifdef NEW_DISK_POINTER
@@ -6846,13 +6846,13 @@ if ( ADFI_stack_control(file_index, block_offset->block,
 } /* end if */
 
 	/** Convert into memory **/
-strncpy( (char *)node_header->node_start_tag, &disk_node_data[ 0], TAG_SIZE ) ;
-strncpy( (char *)node_header->node_end_tag,
+memcpy( (char *)node_header->node_start_tag, &disk_node_data[ 0], TAG_SIZE ) ;
+memcpy( (char *)node_header->node_end_tag,
 	&disk_node_data[ NODE_HEADER_SIZE - TAG_SIZE], TAG_SIZE ) ;
 
-strncpy( (char *)node_header->name,  &disk_node_data[ TAG_SIZE],
+memcpy( (char *)node_header->name,  &disk_node_data[ TAG_SIZE],
 		ADF_NAME_LENGTH ) ;
-strncpy( (char *)node_header->label, &disk_node_data[ 36], ADF_LABEL_LENGTH ) ;
+memcpy( (char *)node_header->label, &disk_node_data[ 36], ADF_LABEL_LENGTH ) ;
 
 ADFI_ASCII_Hex_2_unsigned_int( 0, MAXIMUM_32_BITS, 8, &disk_node_data[ 68],
 	&node_header->num_sub_nodes, error_return ) ;
@@ -6874,7 +6874,7 @@ ADFI_disk_pointer_from_ASCII_Hex( &disk_node_data[84], &disk_node_data[92],
 if( *error_return != NO_ERROR )
    return ;
 
-strncpy( (char *)node_header->data_type, &disk_node_data[ 96],
+memcpy( (char *)node_header->data_type, &disk_node_data[ 96],
 			ADF_DATA_TYPE_LENGTH ) ;
 
 ADFI_ASCII_Hex_2_unsigned_int( 0, 12, 2, &disk_node_data[128],
@@ -7067,7 +7067,7 @@ if ( ADFI_stack_control(file_index, block_offset->block,
 } /* end if */
 
 	/** Copy the name **/
-strncpy( sub_node_table_entry->child_name, &sub_node_entry_disk_data[0],
+memcpy( sub_node_table_entry->child_name, &sub_node_entry_disk_data[0],
 		ADF_NAME_LENGTH ) ;
 
 	/** Convert the disk-pointer **/

@@ -61,7 +61,7 @@ E_Int K_IO::GenIO::bingmshread(
 
   // Lecture de l'entete (12 chars)
   char buf[256];
-  fread(buf, sizeChar, 12, ptrFile);
+  if (fread(buf, sizeChar, 12, ptrFile) != 12) return 1;
   buf[11] = '\0';
   //printf("%s\n", buf);
   if (strcmp(buf, "$MeshFormat") != 0) { fclose(ptrFile); return 1; }
@@ -83,14 +83,14 @@ E_Int K_IO::GenIO::bingmshread(
   buf[i] = '\0';
   //printf("data size %s\n", buf);
   /* one for endianess */
-  fread(&ti, sizeInt, 1, ptrFile);
+  if (fread(&ti, sizeInt, 1, ptrFile) != 1) return 1;
   E_Bool changeEndian = true;
   if (ti == 1) changeEndian = false; // TO DO
-  fread(buf, sizeChar, 16, ptrFile); /* \n + $endMeshFormat */
+  if (fread(buf, sizeChar, 16, ptrFile) != 16) return 1; /* \n + $endMeshFormat */
   buf[16] = '\0';
 
   // Lecture Vertices (Global)
-  fread(buf, sizeChar, 7, ptrFile); /* $Nodes */
+  if (fread(buf, sizeChar, 7, ptrFile) != 7) return 1; /* $Nodes */
   buf[7] = '\0';
 
   /* Nombre de noeuds , ... en chars */
@@ -106,8 +106,9 @@ E_Int K_IO::GenIO::bingmshread(
   {
     for (E_Int i = 0; i < nb; i++)
     {
-      fread(&ti, sizeInt, 1, ptrFile); indirNodes[i] = ti;
-      fread(v, sizeFloat, 3, ptrFile); 
+      if (fread(&ti, sizeInt, 1, ptrFile) != 1) return 1;
+      indirNodes[i] = ti;
+      if (fread(v, sizeFloat, 3, ptrFile) != 3) return 1; 
       f1[i] = v[0]; f2[i] = v[1]; f3[i] = v[2];
       //printf("%f %f %f\n", f(i,1), f(i,2), f(i,3));
     }
@@ -116,17 +117,18 @@ E_Int K_IO::GenIO::bingmshread(
   {
     for (E_Int i = 0; i < nb; i++)
     {
-      fread(&ti, sizeInt, 1, ptrFile); indirNodes[i] = IBE(ti);
-      fread(v, sizeFloat, 3, ptrFile); 
+      if (fread(&ti, sizeInt, 1, ptrFile) != 1) return 1;
+      indirNodes[i] = IBE(ti);
+      if (fread(v, sizeFloat, 3, ptrFile) != 3) return 1; 
       f1[i] = DBE(v[0]); f2[i] = DBE(v[1]); f3[i] = DBE(v[2]);
       //printf("%f %f %f\n", f(i,1), f(i,2), f(i,3));
     }
   }
-  fread(buf, sizeChar, 11, ptrFile); /* \n + $endNodes */
+  if (fread(buf, sizeChar, 11, ptrFile) != 11) return 1; /* \n + $endNodes */
   buf[11] = '\0';
 
   /* Elements by zone type */
-  fread(buf, sizeChar, 10, ptrFile); /* $elements */
+  if (fread(buf, sizeChar, 10, ptrFile) != 10) return 1; /* $elements */
   buf[10] = '\0';
   i = 0; c = '1';
   while (c != ' ' && c != '\n') { c = fgetc(ptrFile); buf[i] = c; i++; }
@@ -144,13 +146,16 @@ E_Int K_IO::GenIO::bingmshread(
 #define BINARY
   if (changeEndian == false)
   {
-#define READI fread(&ti, sizeInt, 1, ptrFile)
+#define READI \
+  if (fread(&ti, sizeInt, 1, ptrFile) != 1) return 1;
 #include "GenIO_gmsh1.h"
   }
   else
   {
 #undef READI
-#define READI { fread(&ti, sizeInt, 1, ptrFile); ti = IBE(ti); }
+#define READI \
+  if (fread(&ti, sizeInt, 1, ptrFile) != 1) return 1; \
+  ti = IBE(ti);
 #include "GenIO_gmsh1.h"
   }
 
@@ -166,13 +171,16 @@ E_Int K_IO::GenIO::bingmshread(
   if (changeEndian == false)
   {
 #undef READI
-#define READI fread(&ti, sizeInt, 1, ptrFile)
+#define READI \
+  if (fread(&ti, sizeInt, 1, ptrFile) != 1) return 1;
 #include "GenIO_gmsh2.h"
   }
   else
   {
 #undef READI
-#define READI { fread(&ti, sizeInt, 1, ptrFile); ti = IBE(ti); }
+#define READI \
+  if (fread(&ti, sizeInt, 1, ptrFile) != 1) return 1; \
+  ti = IBE(ti);
 #include "GenIO_gmsh2.h"
   }
   /* Nodes duplications */

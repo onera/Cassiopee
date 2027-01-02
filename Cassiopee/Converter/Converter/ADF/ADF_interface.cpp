@@ -527,7 +527,7 @@ for ( i=0; i < name_length; i++ ) {
    } /* end for */
 
 	/** Assign the name to the new node **/
-strncpy( child_node.name, &name[ name_start ], name_length ) ;
+memcpy( child_node.name, &name[ name_start ], name_length ) ;
 
 	/** Allocate disk space for the new node **/
 ADFI_file_malloc( file_index, NODE_HEADER_SIZE, &child_block_offset,
@@ -863,8 +863,8 @@ else if( (ADFI_stridx_c( status, "NEW" ) == 0) ||
    ADFI_fill_initial_node_header( &node_header, error_return ) ;
    CHECK_ADF_ABORT( *error_return ) ;
 
-   strncpy( node_header.name,  ROOT_NODE_NAME, strlen( ROOT_NODE_NAME )) ;
-   strncpy( node_header.label, ROOT_NODE_LABEL, strlen( ROOT_NODE_LABEL ) ) ;
+   memcpy( node_header.name,  ROOT_NODE_NAME, sizeof( ROOT_NODE_NAME ) ) ;
+   memcpy( node_header.label, ROOT_NODE_LABEL, sizeof( ROOT_NODE_LABEL ) ) ;
 
 		/** Write out the root-node header **/
    ADFI_write_node_header( file_index, &file_header.root_node,
@@ -1019,7 +1019,10 @@ void	ADF_Database_Valid(
             *error_return = FILE_OPEN_ERROR;
         return;
     }
-    fread (header, sizeof(char), 32, fp);
+    if (fread (header, sizeof(char), 32, fp) != 32)
+    {
+      *error_return = FILE_OPEN_ERROR; return;
+    }
     fclose (fp);
     header[32] = 0;
     if (strncmp (&header[4], "ADF Database Version", 20))

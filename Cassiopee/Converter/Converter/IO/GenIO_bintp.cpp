@@ -105,28 +105,31 @@ E_Int K_IO::GenIO::readHeader(FILE *ptrFile, E_Int& nfield, char*& varString,
   
   /* Version */
   char c[9];
-  fread(c, sizeof(char), 8, ptrFile); // version
+  if (fread(c, sizeof(char), 8, ptrFile) != 8) return 0; // version
   c[8] = '\0';
   strcpy(version, c);
   E_Int nversion = numeralVersion(version);
   if (nversion == -1) return 0;
 
   /* endian check 1 */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 0;
   
   /* FileType (FULL, ...): ajoute depuis la version 111 */
-  if (nversion >= 111) fread(&ib, si, 1, ptrFile);
+  if (nversion >= 111)
+  {
+    if (fread(&ib, si, 1, ptrFile) != 1) return 0;
+  }
 
   /* Title */
   i = 0; ib = 1;
   while (ib != 0)
   {
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 0;
     i++;
   }
   
   /* Number of variables */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 0;
   nfield = ib;
   varString = new char [nfield*K_ARRAY::VARNAMELENGTH];
 
@@ -138,7 +141,7 @@ E_Int K_IO::GenIO::readHeader(FILE *ptrFile, E_Int& nfield, char*& varString,
     ib = 1;
     while (ib != 0)
     {
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 0;
       if (ib != 0) varString[i] = char(ib);
       else varString[i] = ','; 
       i++;

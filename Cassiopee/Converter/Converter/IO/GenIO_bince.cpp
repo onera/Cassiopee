@@ -43,28 +43,28 @@ E_Int K_IO::GenIO::readHeaderCE(FILE *ptrFile, E_Int& nfield,
 
   /* Version */
   char c[9];
-  fread(c, sizeof(char), 8, ptrFile); // version
+  if (fread(c, sizeof(char), 8, ptrFile) != 8) return 0; // version
   c[8] = '\0';
   strcpy(version, c);
   E_Int nversion = numeralVersion(version);
   if (nversion == -1) return 0;
 
   /* Endian check 1 */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 0;
 
   /* FileType: ajoute depuis la version 112 */
-  if (nversion >= 112) fread(&ib, si, 1, ptrFile);
+  if (nversion >= 112) if (fread(&ib, si, 1, ptrFile) != 1) return 0;
 
   /* Title */
   i = 0; ib = 1;
   while (ib != 0)
   {
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 0;
     i++;
   }
   
   /* Number of variables */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 0;
   nfield = IBE(ib);
   varString = new char [nfield*K_ARRAY::VARNAMELENGTH];
 
@@ -76,7 +76,7 @@ E_Int K_IO::GenIO::readHeaderCE(FILE *ptrFile, E_Int& nfield,
     ib = 1;
     while (ib != 0)
     {
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 0;
       if (ib != 0)
         varString[i] = char(IBE(ib));
       else

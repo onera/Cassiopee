@@ -79,8 +79,8 @@ E_Int K_IO::GenIO::stlread(
   E_Int sizeofshort = sizeof(short);
   for (uint32_t i = 0; i < nd; i++)
   {
-    fread(buf, sizeoffloat, 12, ptrFile);
-    fread(&count, sizeofshort, 1, ptrFile);
+    if (fread(buf, sizeoffloat, 12, ptrFile) != 12) return 1;
+    if (fread(&count, sizeofshort, 1, ptrFile) != 1) return 1;
     fx[3*i] = buf[3];
     fy[3*i] = buf[4];
     fz[3*i] = buf[5];

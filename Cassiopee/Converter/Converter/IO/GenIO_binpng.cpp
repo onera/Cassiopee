@@ -67,7 +67,7 @@ E_Int K_IO::GenIO::pngread(
 
   // Header
   png_byte header[8];    // 8 is the maximum size that can be checked
-  fread(header, 1, 8, ptrFile);
+  if (fread(header, 1, 8, ptrFile) != 8) return 1;
   if (png_sig_cmp(header, 0, 8))
   { printf("File %s is an invalid png file.\n", file); fclose(ptrFile); return 1; }
   

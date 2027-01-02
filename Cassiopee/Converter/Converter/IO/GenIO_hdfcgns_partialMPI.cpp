@@ -358,7 +358,7 @@ PyObject* K_IO::GenIOHdf::createNodePartial(hid_t& node)
                                                 DataSpace.Src_Count ,
                                                 DataSpace.Src_Block);
     for (d = 0; d < CGNSMAXDIM; d++)
-    { if (_dims2[d] == -1) break; }
+    { if (_dims2[d] == (hsize_t)-1) break; }
     dim = d;
 
     // inverse les dimensions (indexation fortran)
@@ -520,7 +520,7 @@ PyObject* K_IO::GenIOHdf::createNodePartialContigous(hid_t&    node,
                                                 DataSpace.Src_Count ,
                                                 DataSpace.Src_Block);
     for (d = 0; d < CGNSMAXDIM; d++)
-    { if (_dims2[d] == -1) break; }
+    { if (_dims2[d] == (hsize_t)-1) break; }
     dim = d;
 
     // inverse les dimensions (indexation fortran)
@@ -1615,7 +1615,7 @@ hid_t createDataSpaceOutput(hid_t nid, hsize_t *dst_dims,
   dst_size  = 1;
   dst_ndims = 0;
 
-  for (E_Int n = 0; dst_dims[n] != -1; n++)
+  for (E_Int n = 0; dst_dims[n] != (hsize_t)-1; n++)
   {
     dst_size *= dst_count[n];
     dst_size *= dst_block[n];

@@ -60,8 +60,8 @@ void getFirstWord(char* buf, char* word, E_Int& length)
 
 //========================================================================
 // read POINTS
-void readPoints(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
-                E_Int& npts, float*& bf, double*& bd)
+E_Int readPoints(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
+                 E_Int& npts, float*& bf, double*& bd)
 {
   bf = NULL; bd = NULL;
   char buf[256]; char type[256];
@@ -77,7 +77,7 @@ void readPoints(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
   buf[count] = '\0';
 
   npts = 0;
-  sscanf(buf, SF_D_, &npts);
+  if (sscanf(buf, SF_D_, &npts) != 1) return 1;
   printf("POINTS npts: " SF_D_ ", type=%s\n", npts, type);
 
   if (strcmp(type, "double") == 0)
@@ -85,17 +85,17 @@ void readPoints(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
     bd = new double [npts*3];
     if (formated == false)
     {
-        fread(bd, sizeof(double), 3*npts, ptrFile);
-        fgetc(ptrFile); // skip \n
+      if (fread(bd, sizeof(double), 3*npts, ptrFile) != (size_t)(3*npts)) return 1;
+      fgetc(ptrFile); // skip \n
     }
     else
     {
-        for (E_Int i = 0; i < npts; i++) 
-            fscanf(ptrFile, "%lf %lf %lf\n", &bd[3*i], &bd[3*i+1], &bd[3*i+2]);
+      for (E_Int i = 0; i < npts; i++) 
+        if (fscanf(ptrFile, "%lf %lf %lf", &bd[3*i], &bd[3*i+1], &bd[3*i+2]) != 3) return 1;
     }
     if (changeEndian)
     {
-        for (E_Int i = 0; i < 3*npts; i++) bd[i] = DBE(bd[i]);
+      for (E_Int i = 0; i < 3*npts; i++) bd[i] = DBE(bd[i]);
     }
     printf("point0 %lf %f %lf\n", bd[0], bd[1], bd[2]);
     printf("point1 %lf %lf %lf\n", bd[3], bd[4], bd[5]);
@@ -105,26 +105,27 @@ void readPoints(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
     bf = new float [npts*3];
     if (formated == false)
     {
-        fread(bf, sizeof(float), 3*npts, ptrFile);
-        fgetc(ptrFile); // avoid \n
+      if (fread(bf, sizeof(float), 3*npts, ptrFile) != (size_t)(3*npts)) return 1;
+      fgetc(ptrFile); // avoid \n
     }
     else
     {
-        for (E_Int i = 0; i < npts; i++) 
-            fscanf(ptrFile, "%f %f %f\n", &bf[3*i], &bf[3*i+1], &bf[3*i+2]);
+      for (E_Int i = 0; i < npts; i++) 
+        if (fscanf(ptrFile, "%f %f %f", &bf[3*i], &bf[3*i+1], &bf[3*i+2]) != 3) return 1;
     }
     if (changeEndian)
     {
-        for (E_Int i = 0; i < 3*npts; i++) bf[i] = FBE(bf[i]);
+      for (E_Int i = 0; i < 3*npts; i++) bf[i] = FBE(bf[i]);
     }
     printf("point0 %f %f %f\n", bf[0], bf[1], bf[2]);
     printf("point1 %f %f %f\n", bf[3], bf[4], bf[5]);
   }
-   
+  return 0;
 }
 
 //===========================================================================
-void readCells(FILE* ptrFile, E_Bool changeEndian, E_Bool formated, E_Int& ncells, E_Int& size, int*& cells)
+E_Int readCells(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
+                E_Int& ncells, E_Int& size, int*& cells)
 {
   char buf[256]; char buf2[256]; char cellType[256];
   readLine(ptrFile, buf);
@@ -153,7 +154,7 @@ void readCells(FILE* ptrFile, E_Bool changeEndian, E_Bool formated, E_Int& ncell
   cells = new int [size];
   if (formated == false)
   {
-    fread(cells, sizeof(int), size, ptrFile);
+    if (fread(cells, sizeof(int), size, ptrFile) != (size_t)size) return 1;
     fgetc(ptrFile); // avoid \n
   }
   else
@@ -170,33 +171,36 @@ void readCells(FILE* ptrFile, E_Bool changeEndian, E_Bool formated, E_Int& ncell
     for (E_Int i = 0; i < size; i++) cells[i] = IBE(cells[i]);
   }
   printf("cells=%d\n", cells[0]);
+  return 0;
 }
 
 //===========================================================================
-void readCellTypes(FILE* ptrFile, E_Bool changeEndian, E_Bool formated, 
-                   E_Int ncells, int*& cellTypes)
+E_Int readCellTypes(FILE* ptrFile, E_Bool changeEndian, E_Bool formated, 
+                    E_Int ncells, int*& cellTypes)
 {
   char buf[256];
   readLine(ptrFile, buf);
   cellTypes = new int [ncells];
   if (formated == false)
   {
-    fread(cellTypes, sizeof(int), ncells, ptrFile);
+    if (fread(cellTypes, sizeof(int), ncells, ptrFile) != (size_t)ncells) return 1;
     fgetc(ptrFile); // avoid \n
   }
   else
   {
-    for (E_Int i = 0; i < ncells; i++) fscanf(ptrFile, "%d", &cellTypes[i]);
+    for (E_Int i = 0; i < ncells; i++)
+      if (fscanf(ptrFile, "%d", &cellTypes[i]) != 1) return 1;
   }
   if (changeEndian)
   {
     for (E_Int i = 0; i < ncells; i++) cellTypes[i] = IBE(cellTypes[i]);
   } 
   printf("cellTypes=%d\n", cellTypes[0]);
+  return 0;
 }
 
 //=========================================================================
-void readType(FILE* ptrFile, char* rtype, E_Int& n1, E_Int& n2)
+E_Int readType(FILE* ptrFile, char* rtype, E_Int& n1, E_Int& n2)
 {
   char buf[256]; char buf2[256];
   readLine(ptrFile, buf);
@@ -223,14 +227,16 @@ void readType(FILE* ptrFile, char* rtype, E_Int& n1, E_Int& n2)
   buf2[i-is] = '\0';
   sscanf(buf2, SF_D_, &n2);
   printf("n2: " SF_D_ "\n", n2);
+  return 0;
 }
 
 //===========================================================================
-void readPolygons(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
-                  E_Int& ncells, E_Int& size, int*& cells)
+E_Int readPolygons(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
+                   E_Int& ncells, E_Int& size, int*& cells)
 {
   char celltype[256];
-  readType(ptrFile, celltype, ncells, size);
+  E_Int ierr = readType(ptrFile, celltype, ncells, size);
+  if (ierr != 0) return ierr;
   printf("ncells = " SF_D_ ", size=" SF_D_ "\n", ncells, size);
   cells = new int [size];
   E_Int num;
@@ -240,24 +246,34 @@ void readPolygons(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
       E_Int c = 0;
       for (E_Int i = 0; i < ncells; i++) 
       {
-        fscanf(ptrFile, SF_D_ " ", &num);
+        if (fscanf(ptrFile, SF_D_ " ", &num) != 1) return 1;
         cells[c] = num; c++;
-        if (num == 2) fscanf(ptrFile, "%d %d\n", &cells[c], &cells[c+1]);
-        else if (num == 3) fscanf(ptrFile, "%d %d %d\n", &cells[c], &cells[c+1], &cells[c+2]);
-        else if (num == 4) fscanf(ptrFile, "%d %d %d %d\n", &cells[c], &cells[c+1], &cells[c+2], &cells[c+3]);
+        if (num == 2)
+        {
+          if (fscanf(ptrFile, "%d %d\n", &cells[c], &cells[c+1]) != 2) return 1;
+        }
+        else if (num == 3)
+        {
+          if (fscanf(ptrFile, "%d %d %d\n", &cells[c], &cells[c+1], &cells[c+2]) != 3) return 1;
+        }
+        else if (num == 4)
+        {
+          if (fscanf(ptrFile, "%d %d %d %d\n", &cells[c], &cells[c+1], &cells[c+2], &cells[c+3]) != 4) return 1;
+        }
         c += num;
       }
   }
   else
   {
-      fread(cells, sizeof(E_Int), size, ptrFile);
+    if (fread(cells, sizeof(E_Int), size, ptrFile) != (size_t)size) return 1;
   }
   printf("cells[0]=%d %d %d\n", cells[0], cells[1], cells[2]);
+  return 0;
 }
 
 //========================================================================
-void readScalar(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
-                E_Int npts, char* varName, float*& fieldf, double*& fieldd)
+E_Int readScalar(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
+                 E_Int npts, char* varName, float*& fieldf, double*& fieldd)
 { 
   fieldf = NULL; fieldd = NULL;
 
@@ -265,7 +281,7 @@ void readScalar(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
 
   // recupere dataName, dataType, numComp
   char dataType[256]; E_Int numComp;
-  fscanf(ptrFile, " %s %s " SF_D_ "\n", varName, dataType, &numComp);
+  if (fscanf(ptrFile, " %s %s " SF_D_ "\n", varName, dataType, &numComp) != 3) return 1;
   printf("varName=%s, dataType=%s, numCom=" SF_D_ "\n", varName, dataType, numComp);
 
   // Passe lookup table
@@ -276,16 +292,17 @@ void readScalar(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
     fieldf = new float [npts];
     if (formated == false)
     {
-        fread(fieldf, sizeof(float), npts, ptrFile);
-        fgetc(ptrFile); // avoid \n
+      if (fread(fieldf, sizeof(float), npts, ptrFile) != (size_t)npts) return 1;
+      fgetc(ptrFile); // avoid \n
     }
     else
     {
-        for (E_Int i = 0; i < npts; i++) fscanf(ptrFile, "%f", &fieldf[i]);
+      for (E_Int i = 0; i < npts; i++)
+        if (fscanf(ptrFile, "%f", &fieldf[i]) != 1) return 1;
     }
     if (changeEndian)
     {
-        for (E_Int i = 0; i < npts; i++) fieldf[i] = FBE(fieldf[i]);
+      for (E_Int i = 0; i < npts; i++) fieldf[i] = FBE(fieldf[i]);
     }
   }
   else if (strcmp(dataType, "double") == 0)
@@ -293,29 +310,31 @@ void readScalar(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
     fieldd = new double [npts];
     if (formated == false)
     {
-        fread(fieldd, sizeof(double), npts, ptrFile);
-        fgetc(ptrFile); // avoid \n
+      if (fread(fieldd, sizeof(double), npts, ptrFile) != (size_t)npts) return 1;
+      fgetc(ptrFile); // avoid \n
     }
     else
     {
-        for (E_Int i = 0; i < npts; i++) fscanf(ptrFile, "%lf", &fieldd[i]);
+      for (E_Int i = 0; i < npts; i++)
+        if (fscanf(ptrFile, "%lf", &fieldd[i]) != 1) return 1;
     }
     if (changeEndian)
     {
-        for (E_Int i = 0; i < npts; i++) fieldd[i] = DBE(fieldd[i]);
+      for (E_Int i = 0; i < npts; i++) fieldd[i] = DBE(fieldd[i]);
     }
   }
+  return 0;
 }
 
 //==========================================================================
-void readVector(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
-                E_Int npts, char* varName, float*& fieldf, double*& fieldd)
+E_Int readVector(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
+                 E_Int npts, char* varName, float*& fieldf, double*& fieldd)
 { 
   fieldf = NULL; fieldd = NULL;
 
   // recupere dataName, dataType
   char dataType[256];
-  fscanf(ptrFile, " %s %s\n", varName, dataType);
+  if (fscanf(ptrFile, " %s %s\n", varName, dataType) != 2) return 1;
   printf("varName=%s, dataType=%s\n", varName, dataType);
 
   if (strcmp(dataType, "float") == 0)
@@ -323,16 +342,17 @@ void readVector(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
     fieldf = new float [3*npts];
     if (formated == false)
     {
-        fread(fieldf, sizeof(float), 3*npts, ptrFile);
-        fgetc(ptrFile); // avoid \n
+      if (fread(fieldf, sizeof(float), 3*npts, ptrFile) != (size_t)(3*npts)) return 1;
+      fgetc(ptrFile); // avoid \n
     }
     else
     {
-        for (E_Int i = 0; i < npts; i++) fscanf(ptrFile, "%f %f %f", &fieldf[3*i], &fieldf[3*i+1], &fieldf[3*i+2]);
+      for (E_Int i = 0; i < npts; i++)
+        if (fscanf(ptrFile, "%f %f %f", &fieldf[3*i], &fieldf[3*i+1], &fieldf[3*i+2]) != 3) return 1;
     }
     if (changeEndian)
     {
-        for (E_Int i = 0; i < 3*npts; i++) fieldf[i] = FBE(fieldf[i]);
+      for (E_Int i = 0; i < 3*npts; i++) fieldf[i] = FBE(fieldf[i]);
     }
   }
   else if (strcmp(dataType, "double") == 0)
@@ -340,34 +360,36 @@ void readVector(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
     fieldd = new double [3*npts];
     if (formated == false)
     {
-        fread(fieldd, sizeof(double), 3*npts, ptrFile);
-        fgetc(ptrFile); // avoid \n
+      if (fread(fieldd, sizeof(double), 3*npts, ptrFile) != (size_t)(3*npts)) return 1;
+      fgetc(ptrFile); // avoid \n
     }
     else
     {
-        for (E_Int i = 0; i < npts; i++) fscanf(ptrFile, "%lf %lf %lf", &fieldd[3*i], &fieldd[3*i+1], &fieldd[3*i+2]);
+      for (E_Int i = 0; i < npts; i++)
+        if (fscanf(ptrFile, "%lf %lf %lf", &fieldd[3*i], &fieldd[3*i+1], &fieldd[3*i+2]) != 3) return 1;
     }
     if (changeEndian)
     {
-        for (E_Int i = 0; i < 3*npts; i++) fieldd[i] = DBE(fieldd[i]);
+      for (E_Int i = 0; i < 3*npts; i++) fieldd[i] = DBE(fieldd[i]);
     }
   }
+  return 0;
 }
 
 //========================================================================
-void readField(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
-               E_Int& npts, E_Int& nfields, char* varName, float*& fieldf, double*& fieldd)
+E_Int readField(FILE* ptrFile, E_Bool changeEndian, E_Bool formated, E_Int& npts,
+                E_Int& nfields, char* varName, float*& fieldf, double*& fieldd)
 { 
   fieldf = NULL; fieldd = NULL;
 
   // recupere dataName, numArrays
   char dataName[256]; E_Int numArrays;
-  fscanf(ptrFile, " %s " SF_D_ "\n", dataName, &numArrays);
+  if (fscanf(ptrFile, " %s " SF_D_ "\n", dataName, &numArrays) != 2) return 1;
   printf("dataName=%s, numArrays=" SF_D_ "\n", dataName, numArrays);
   
   // Lit uniquement la premiere variable
   E_Int numComponents; E_Int numTuples; char dataType[256];
-  fscanf(ptrFile, "%s " SF_D2_ " %s\n", varName, &numComponents, &numTuples, dataType);
+  if (fscanf(ptrFile, "%s " SF_D2_ " %s\n", varName, &numComponents, &numTuples, dataType) != 4) return 1;
   npts = numTuples;
   nfields = numComponents;
   E_Int size = npts*nfields;
@@ -378,16 +400,17 @@ void readField(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
     fieldf = new float [size];
     if (formated == false)
     {
-        fread(fieldf, sizeof(float), size, ptrFile);
-        fgetc(ptrFile); // avoid \n
+      if (fread(fieldf, sizeof(float), size, ptrFile) != (size_t)size) return 1;
+      fgetc(ptrFile); // avoid \n
     }
     else
     {
-        for (E_Int i = 0; i < size; i++) fscanf(ptrFile, "%f", &fieldf[i]);
+      for (E_Int i = 0; i < size; i++)
+        if (fscanf(ptrFile, "%f", &fieldf[i]) != 1) return 1;
     }
     if (changeEndian)
     {
-        for (E_Int i = 0; i < size; i++) fieldf[i] = FBE(fieldf[i]);
+      for (E_Int i = 0; i < size; i++) fieldf[i] = FBE(fieldf[i]);
     }
   }
   else if (strcmp(dataType, "double") == 0)
@@ -395,23 +418,24 @@ void readField(FILE* ptrFile, E_Bool changeEndian, E_Bool formated,
     fieldd = new double [size];
     if (formated == false)
     {
-        fread(fieldd, sizeof(double), size, ptrFile);
-        fgetc(ptrFile); // avoid \n
+      if (fread(fieldd, sizeof(double), size, ptrFile) != (size_t)size) return 1;
+      fgetc(ptrFile); // avoid \n
     }
     else
     {
-        for (E_Int i = 0; i < size; i++) fscanf(ptrFile, "%lf", &fieldd[i]);
+      for (E_Int i = 0; i < size; i++)
+        if (fscanf(ptrFile, "%lf", &fieldd[i]) != 1) return 1;
     }
     if (changeEndian)
     {
-        for (E_Int i = 0; i < size; i++) fieldd[i] = DBE(fieldd[i]);
+      for (E_Int i = 0; i < size; i++) fieldd[i] = DBE(fieldd[i]);
     }
   }
+  return 0;
 }
 
 //=============================================================================
-/* binvtkread
-*/
+/* binvtkread */
 //=============================================================================
 E_Int K_IO::GenIO::binvtkread(
   char* file, char*& varString,
@@ -421,7 +445,7 @@ E_Int K_IO::GenIO::binvtkread(
   vector<FldArrayI*>& connect,
   vector<E_Int>& eltType, vector<char*>& zoneNames)
 {
-  
+  E_Int ierr = 0;
   /* File Opening */
   FILE* ptrFile;
   ptrFile = fopen(file, "rb");
@@ -476,19 +500,24 @@ E_Int K_IO::GenIO::binvtkread(
   if (strcmp(dataSetType, "POLYDATA") == 0)
   {
     // Read POINTS
-    readPoints(ptrFile, changeEndian, formated, npts, ptsf, ptsd);
+    ierr = readPoints(ptrFile, changeEndian, formated, npts, ptsf, ptsd);
+    if (ierr != 0) return ierr;
     
     // READ ngon cells (only polygons for now)
-    readPolygons(ptrFile, changeEndian, formated, ncells, size, cells);
+    ierr = readPolygons(ptrFile, changeEndian, formated, ncells, size, cells);
+    if (ierr != 0) return ierr;
   }
   else if (strcmp(dataSetType, "UNSTRUCTURED_GRID") == 0)
   {
     // Read POINTS
-    readPoints(ptrFile, changeEndian, formated, npts, ptsf, ptsd);
+    ierr = readPoints(ptrFile, changeEndian, formated, npts, ptsf, ptsd);
+    if (ierr != 0) return ierr;
     
     // READ CELLS
-    readCells(ptrFile, changeEndian, formated, ncells, size, cells);
-    readCellTypes(ptrFile, changeEndian, formated, ncells, cellTypes);
+    ierr = readCells(ptrFile, changeEndian, formated, ncells, size, cells);
+    if (ierr != 0) return ierr;
+    ierr = readCellTypes(ptrFile, changeEndian, formated, ncells, cellTypes);
+    if (ierr != 0) return ierr;
   }
   else 
   {
@@ -513,18 +542,52 @@ E_Int K_IO::GenIO::binvtkread(
     printf("keyword=%s\n", buf);
     if (strcmp(buf, "SCALARS") == 0)
     {
-        float* ff; double* fd;
-        readScalar(ptrFile, changeEndian, formated, npts, varName, ff, fd);
-        strcat(varString, ",");
-        strcat(varString, varName);
-        if (ff != NULL) { fieldsf.push_back(ff); fieldsd.push_back(NULL); }
-        else { fieldsd.push_back(fd); fieldsf.push_back(NULL); }
-        type.push_back(1);
+      float* ff; double* fd;
+      ierr = readScalar(ptrFile, changeEndian, formated, npts, varName, ff, fd);
+      if (ierr != 0) return ierr;
+      strcat(varString, ",");
+      strcat(varString, varName);
+      if (ff != NULL) { fieldsf.push_back(ff); fieldsd.push_back(NULL); }
+      else { fieldsd.push_back(fd); fieldsf.push_back(NULL); }
+      type.push_back(1);
     }
     else if (strcmp(buf, "VECTORS") == 0)
     {
-        float* ff; double *fd;
-        readVector(ptrFile, changeEndian, formated, npts, varName, ff, fd);
+      float* ff; double *fd;
+      ierr = readVector(ptrFile, changeEndian, formated, npts, varName, ff, fd);
+      if (ierr != 0) return ierr;
+      strcat(varString, ",");
+      strcat(varString, varName);
+      strcat(varString, "X,");
+      strcat(varString, varName);
+      strcat(varString, "Y,");
+      strcat(varString, varName);
+      strcat(varString, "Z");
+      if (ff != NULL) { fieldsf.push_back(ff); fieldsd.push_back(NULL); }
+      else { fieldsd.push_back(fd); fieldsf.push_back(NULL); }
+      type.push_back(3);
+    }
+    else if (strcmp(buf, "FIELD") == 0)
+    {
+      float* ff; double* fd; E_Int nfields;
+      ierr = readField(ptrFile, changeEndian, formated, npts, nfields, varName, ff, fd);
+      if (ierr != 0) return ierr;
+      if (nfields == 1)
+      {
+        strcat(varString, ",");
+        strcat(varString, varName);
+      }
+      else if (nfields == 2)
+      {
+        for (E_Int k = 0; k < nfields; k++)
+        strcat(varString, ",");
+        strcat(varString, varName);
+        strcat(varString, "X,");
+        strcat(varString, varName);
+        strcat(varString, "Y");
+      }
+      else if (nfields == 3)
+      {
         strcat(varString, ",");
         strcat(varString, varName);
         strcat(varString, "X,");
@@ -532,51 +595,17 @@ E_Int K_IO::GenIO::binvtkread(
         strcat(varString, "Y,");
         strcat(varString, varName);
         strcat(varString, "Z");
-        if (ff != NULL) { fieldsf.push_back(ff); fieldsd.push_back(NULL); }
-        else { fieldsd.push_back(fd); fieldsf.push_back(NULL); }
-        type.push_back(3);
-    }
-    else if (strcmp(buf, "FIELD") == 0)
-    {
-        float* ff; double* fd; E_Int nfields;
-        readField(ptrFile, changeEndian, formated, npts, nfields, varName, ff, fd);
-        if (nfields == 1)
-        {
-            strcat(varString, ",");
-            strcat(varString, varName);
-        }
-        else if (nfields == 2)
-        {
-            for (E_Int k = 0; k < nfields; k++)
-            strcat(varString, ",");
-            strcat(varString, varName);
-            strcat(varString, "X,");
-            strcat(varString, varName);
-            strcat(varString, "Y");
-        }
-        else if (nfields == 3)
-        {
-            strcat(varString, ",");
-            strcat(varString, varName);
-            strcat(varString, "X,");
-            strcat(varString, varName);
-            strcat(varString, "Y,");
-            strcat(varString, varName);
-            strcat(varString, "Z");
-        }
-        if (ff != NULL) { fieldsf.push_back(ff); fieldsd.push_back(NULL); }
-        else { fieldsd.push_back(fd); fieldsf.push_back(NULL); }
-        type.push_back(nfields);
+      }
+      if (ff != NULL) { fieldsf.push_back(ff); fieldsd.push_back(NULL); }
+      else { fieldsd.push_back(fd); fieldsf.push_back(NULL); }
+      type.push_back(nfields);
     }
     ret = fscanf(ptrFile, "%s", buf);
   }
 
   // remise en array
   E_Int nvars = 0;
-  for (size_t i = 0; i < type.size(); i++)
-  {
-    nvars += type[i];
-  }
+  for (size_t i = 0; i < type.size(); i++) nvars += type[i];
   
   // Concatenate arrays (fields supposed to be POINT_DATA)
   FldArrayF* f = new FldArrayF(npts, 3+nvars);
@@ -588,9 +617,9 @@ E_Int K_IO::GenIO::binvtkread(
   { 
     for (E_Int i = 0; i < npts; i++)
     {
-        fx[i] = ptsf[3*i]; // cast
-        fy[i] = ptsf[3*i+1];
-        fz[i] = ptsf[3*i+2];
+      fx[i] = ptsf[3*i]; // cast
+      fy[i] = ptsf[3*i+1];
+      fz[i] = ptsf[3*i+2];
     }
     delete [] ptsf;
   }
@@ -598,9 +627,9 @@ E_Int K_IO::GenIO::binvtkread(
   {
     for (E_Int i = 0; i < npts; i++)
     {
-        fx[i] = ptsd[3*i];
-        fy[i] = ptsd[3*i+1];
-        fz[i] = ptsd[3*i+2];
+      fx[i] = ptsd[3*i];
+      fy[i] = ptsd[3*i+1];
+      fz[i] = ptsd[3*i+2];
     }
     delete [] ptsd;
   }
@@ -610,48 +639,48 @@ E_Int K_IO::GenIO::binvtkread(
   {
     if (type[n] == 1)
     {
-       E_Float* fp = f->begin(np);
-       if (fieldsf[n] != NULL)
-        for (E_Int i = 0; i < npts; i++) fp[i] = fieldsf[n][i];
-       else for (E_Int i = 0; i < npts; i++) fp[i] = fieldsd[n][i];
-       np += 1;
+      E_Float* fp = f->begin(np);
+      if (fieldsf[n] != NULL)
+      for (E_Int i = 0; i < npts; i++) fp[i] = fieldsf[n][i];
+      else for (E_Int i = 0; i < npts; i++) fp[i] = fieldsd[n][i];
+      np += 1;
     }
     else if (type[n] == 2)
     {
-       E_Float* fx = f->begin(np);
-       E_Float* fy = f->begin(np+1);
-    
-       if (fieldsf[n] != NULL)
-       {
+      E_Float* fx = f->begin(np);
+      E_Float* fy = f->begin(np+1);
+  
+      if (fieldsf[n] != NULL)
+      {
         for (E_Int i = 0; i < npts; i++) fx[i] = fieldsf[n][2*i];
         for (E_Int i = 0; i < npts; i++) fy[i] = fieldsf[n][2*i+1];
-       }
-       else
-       {
+      }
+      else
+      {
         for (E_Int i = 0; i < npts; i++) fx[i] = fieldsd[n][2*i];
         for (E_Int i = 0; i < npts; i++) fy[i] = fieldsd[n][2*i+1];
-       }  
-       np += 2; 
+      }
+      np += 2; 
     }
     else if (type[n] == 3)
     {
-       E_Float* fx = f->begin(np);
-       E_Float* fy = f->begin(np+1);
-       E_Float* fz = f->begin(np+2);
-    
-       if (fieldsf[n] != NULL)
-       {
+      E_Float* fx = f->begin(np);
+      E_Float* fy = f->begin(np+1);
+      E_Float* fz = f->begin(np+2);
+  
+      if (fieldsf[n] != NULL)
+      {
         for (E_Int i = 0; i < npts; i++) fx[i] = fieldsf[n][3*i];
         for (E_Int i = 0; i < npts; i++) fy[i] = fieldsf[n][3*i+1];
         for (E_Int i = 0; i < npts; i++) fz[i] = fieldsf[n][3*i+2];
-       }
-       else
-       {
+      }
+      else
+      {
         for (E_Int i = 0; i < npts; i++) fx[i] = fieldsd[n][3*i];
         for (E_Int i = 0; i < npts; i++) fy[i] = fieldsd[n][3*i+1];
         for (E_Int i = 0; i < npts; i++) fz[i] = fieldsd[n][3*i+2];
-       }  
-       np += 3; 
+      }
+      np += 3; 
     }
    }
     
@@ -811,59 +840,58 @@ E_Int K_IO::GenIO::binvtkread(
    }
    else if (strcmp(dataSetType, "POLYDATA") == 0)
    {
-       // export as a surface NGON
-       E_Int sizeFN = 0; E_Int nfaces = 0;
-       E_Int nelts = 0; E_Int sizeEF = 0;
-       int* ptr = cells;
-       E_Int n;
-       for (E_Int i = 0; i < ncells; i++)
-       {
-           n = ptr[0];
-           nfaces += n;
-           sizeFN += 3*n;
-           nelts += 1;
-           sizeEF += n+1;
-           ptr += n+1;
-       }
+    // export as a surface NGON
+    E_Int sizeFN = 0; E_Int nfaces = 0;
+    E_Int nelts = 0; E_Int sizeEF = 0;
+    int* ptr = cells;
+    E_Int n;
+    for (E_Int i = 0; i < ncells; i++)
+    {
+      n = ptr[0];
+      nfaces += n;
+      sizeFN += 3*n;
+      nelts += 1;
+      sizeEF += n+1;
+      ptr += n+1;
+    }
 
-       E_Int sizeTot = 4+sizeFN+sizeEF;
-       FldArrayI* cn = new FldArrayI(sizeTot, 1); E_Int* cnp = cn->begin();
-       ptr = cells;
-       cnp[0] = nfaces;
-       cnp[1] = sizeFN;
-       cnp += 2;
-       E_Int* cn2 = cnp+sizeFN;
-       cn2[0] = nelts;
-       cn2[1] = sizeEF;
-       cn2 += 2;
-       E_Int count = 1;
-       for (E_Int i = 0; i < ncells; i++)
-       {
-           n = ptr[0];
-           for (E_Int k = 0; k < n-1; k++) 
-           {
-            cnp[0] = 2;
-            cnp[1] = ptr[k+1]+1;
-            cnp[2] = ptr[k+2]+1;
-            cnp += 3;
-           }
-           cnp[0] = 2;
-           cnp[1] = ptr[n]+1; // loop
-           cnp[2] = ptr[1]+1;
-           cnp += 3;
-           
-           cn2[0] = n;
-           for (E_Int k = 0; k < n; k++) 
-           {
-            cn2[k+1] = count+k;
-           }
-           count += n;
-           cn2 += n+1;
-
-           ptr += n+1;
-       }
-       unstructField.push_back(f); connect.push_back(cn); eltType.push_back(8);
-       delete [] cells;
+    E_Int sizeTot = 4+sizeFN+sizeEF;
+    FldArrayI* cn = new FldArrayI(sizeTot, 1); E_Int* cnp = cn->begin();
+    ptr = cells;
+    cnp[0] = nfaces;
+    cnp[1] = sizeFN;
+    cnp += 2;
+    E_Int* cn2 = cnp+sizeFN;
+    cn2[0] = nelts;
+    cn2[1] = sizeEF;
+    cn2 += 2;
+    E_Int count = 1;
+    for (E_Int i = 0; i < ncells; i++)
+    {
+      n = ptr[0];
+      for (E_Int k = 0; k < n-1; k++) 
+      {
+        cnp[0] = 2;
+        cnp[1] = ptr[k+1]+1;
+        cnp[2] = ptr[k+2]+1;
+        cnp += 3;
+      }
+      cnp[0] = 2;
+      cnp[1] = ptr[n]+1; // loop
+      cnp[2] = ptr[1]+1;
+      cnp += 3;
+      
+      cn2[0] = n;
+      for (E_Int k = 0; k < n; k++) 
+      {
+        cn2[k+1] = count+k;
+      }
+      count += n;
+      cn2 += n+1;
+      ptr += n+1;
+      }
+      unstructField.push_back(f); connect.push_back(cn); eltType.push_back(8);
+      delete [] cells;
    }
 
   fclose(ptrFile);

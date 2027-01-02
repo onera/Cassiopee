@@ -207,7 +207,7 @@ E_Int K_IO::GenIO::v3dread(
               ptrFile, _convertEndian, si, si2);
 
       E_Int nchar = s; // nombre de characters
-      fread(dummy, sizeof(char), nchar, ptrFile);
+      if (fread(dummy, sizeof(char), nchar, ptrFile) != (size_t)nchar) return 1;
  
       // Suppress the end
       i = nchar-1;
@@ -316,7 +316,7 @@ E_Int K_IO::GenIO::v3dread(
         }
       }
     
-      fread(&ib, si, 1, ptrFile); // Sep
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1; // Sep
       readInt(s, si,
               ptrFile, _convertEndian, si, si2);
       // the record size gives the real precision of the file (float or
@@ -336,21 +336,23 @@ E_Int K_IO::GenIO::v3dread(
     
       // read data
       if (fsize == (E_Int)sizeof(E_Float))
-        fread(buf->begin(currentVar+1), sizeof(E_Float), npts3, ptrFile);
+      {
+        if (fread(buf->begin(currentVar+1), sizeof(E_Float), npts3, ptrFile) != (size_t)npts3) return 1;
+      }
       else
       {
         E_Float* dst = buf->begin(currentVar+1);
         if (fsize == (E_Int)sizeof(double))
         {
           std::vector<double> tmp(npts3);
-          fread(&tmp[0], sizeof(double), npts3, ptrFile);
+          if (fread(&tmp[0], sizeof(double), npts3, ptrFile) != (size_t)npts3) return 1;
           for (E_Int i = 0; i < npts3; i++)
           { double v = tmp[i]; if (_convertEndian == true) v = DBE(v); dst[i] = (E_Float)v; }
         }
         else
         {
           std::vector<float> tmp(npts3);
-          fread(&tmp[0], sizeof(float), npts3, ptrFile);
+          if (fread(&tmp[0], sizeof(float), npts3, ptrFile) != (size_t)npts3) return 1;
           for (E_Int i = 0; i < npts3; i++)
           { float v = tmp[i]; if (_convertEndian == true) v = FBE(v); dst[i] = (E_Float)v; }
         }

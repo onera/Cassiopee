@@ -100,6 +100,7 @@ E_Int K_IO::GenIO::readZoneHeader108(
   double t;
   int ib;
   E_Int i, elt;
+  int ierr;
 
   numFaces = -1; numFaceNodes = -1;
   numBoundaryFaces = 0; numBoundaryConnections = 0;
@@ -109,30 +110,54 @@ E_Int K_IO::GenIO::readZoneHeader108(
 
   /* Zone marker (299) */
   zonemarker:
-  fread(&a, sizeof(float), 1, ptrFile);
-  if (K_FUNC::fEqualZero(a - 799.) == true)
+  if (fread(&a, sizeof(float), 1, ptrFile) != 1) return 1;
+  if (K_FUNC::fEqualZero(a - 799.))
   {
     // 799 means undocumented Aux data zone: discarded
-    ib = fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
-    ib = fread(&ib, si, 1, ptrFile);
-    ib = fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
+
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
     goto zonemarker;
   }
-  else if (K_FUNC::fEqualZero(a - 899.) == true)
+  else if (K_FUNC::fEqualZero(a - 899.))
   {
     // 899 means Variable Aux data : discarded
-    ib = fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
-    ib = fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
-    ib = fread(&ib, si, 1, ptrFile);
-    ib = fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
+
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
+
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
     goto zonemarker;
   }
-  else if (K_FUNC::fEqualZero(a - 399.) == true)
+  else if (K_FUNC::fEqualZero(a - 399.))
   {
     // Geometry
     FldArrayF* field;
@@ -140,41 +165,49 @@ E_Int K_IO::GenIO::readZoneHeader108(
     if (ret == 1) geom.push_back(field);
     goto zonemarker;
   }
-  else if (K_FUNC::fEqualZero(a - 499.) == true)
+  else if (K_FUNC::fEqualZero(a - 499.))
   {
     // Text : discarded
     ib = fread(&ib, si, 1, ptrFile);
     ib = fread(&ib, si, 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
     ib = fread(&ib, si, 1, ptrFile);
     ib = fread(&ib, si, 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
     ib = fread(&ib, si, 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
-    ib = fread(&ib, si, 1, ptrFile);
-    ib = fread(&ib, si, 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
     ib = fread(&ib, si, 1, ptrFile);
     ib = fread(&ib, si, 1, ptrFile);
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
     ib = fread(&ib, si, 1, ptrFile);
     ib = fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
     ib = fread(&ib, si, 1, ptrFile);
     ib = fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
+    ib = fread(&ib, si, 1, ptrFile);
+    ib = fread(&ib, si, 1, ptrFile);
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
     goto zonemarker;
   }
-  else if (K_FUNC::fEqualZero(a - 299.) == false) return 1;
+  else if (!K_FUNC::fEqualZero(a - 299.)) return 1;
 
   /* Zone name */
   i = 0; ib = 1;
   while (ib != 0 && i < BUFSIZE)
   {
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     dummy[i] = (char)ib;
     i++;
   }
@@ -184,22 +217,22 @@ E_Int K_IO::GenIO::readZoneHeader108(
   if (version > 101)
   {
     /* Parent zone: not used. */
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
 
     /* Strand id. */
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     strand = ib;
 
     /* Solution time. */
-    fread(&t, sizeof(double), 1, ptrFile);
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
     time = t;
   }
 
   /* Zone color: not used. */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   
   /* Zone type: checked. */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   elt = ib;
   if (elt < 0 || elt > 7)
   {
@@ -211,7 +244,7 @@ E_Int K_IO::GenIO::readZoneHeader108(
   dataPacking = 0;
   if (version < 112)
   {
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     dataPacking = ib;
     if (ib != 0 && ib != 1)
     {
@@ -221,7 +254,7 @@ E_Int K_IO::GenIO::readZoneHeader108(
   }
 
   /* Var location */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   loc.resize(nfield);
   for (E_Int i = 0; i < nfield; i++) loc[i] = 0;
   if (ib != 0)
@@ -231,7 +264,8 @@ E_Int K_IO::GenIO::readZoneHeader108(
     for (E_Int i = 0; i < nfield; i++)
     {
       center = 0;
-      fread(&ib, si, 1, ptrFile); if (ib == 1) center = 1;
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+      if (ib == 1) center = 1;
       loc[i] = center;
     }
   }
@@ -239,7 +273,7 @@ E_Int K_IO::GenIO::readZoneHeader108(
   if (version > 101)
   {
     /* Raw local 1 to 1 face neighbors supplied: not supported. */
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     if (ib != 0)
     {
       printf("Warning: readZoneHeader: raw local faces not supported.\n");
@@ -248,11 +282,12 @@ E_Int K_IO::GenIO::readZoneHeader108(
   }
 
   /* Misc user defined faces: not supported. */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   if (ib != 0)
   {
-    fread(&ib, si, 1, ptrFile); // face mode (local, 1-to-1)
-    if (elt != 0) fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1; // face mode (local, 1-to-1)
+    if (elt != 0)
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     printf("Warning: readZoneHeader: user defined faces not supported.\n");
   }
 
@@ -260,13 +295,13 @@ E_Int K_IO::GenIO::readZoneHeader108(
   {
     case 0: // Structure
       /* Size of zone: ni, nj, nk */
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       if (ib > 1) dim = 1;
       ni = ib;
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       if (ib > 1) dim = 2;
       nj = ib;
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       if (ib > 1) dim = 3;
       nk = ib;
       eltType = -1;
@@ -277,59 +312,67 @@ E_Int K_IO::GenIO::readZoneHeader108(
     case 3: // QUAD
     case 4: // TETRA
     case 5: // HEXA
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       npts = ib;
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       nelts = ib;
       if (elt == 1) eltType = 1; // BAR
       else if (elt == 2) eltType = 2; // TRI
       else if (elt == 3) eltType = 3; // QUAD
       else if (elt == 4) eltType = 4; // TETRA
       else if (elt == 5) eltType = 7; // HEXA
-      fread(&ib, si, 1, ptrFile); // cell dim
-      fread(&ib, si, 1, ptrFile);
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1; // cell dim
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       break;
 
     case 6: // POLYGON
     case 7: // POLYHEDRA
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       npts = ib;
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       numFaces = ib;
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       numFaceNodes = ib;
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       numBoundaryFaces = ib;
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       numBoundaryConnections = ib;
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       nelts = ib;
       eltType = 8; // NGON
-      fread(&ib, si, 1, ptrFile); // cell dim
-      fread(&ib, si, 1, ptrFile);
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1; // cell dim
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       break;
   }
 
   /* Auxiliary data: not supported. */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   while (ib == 1)
   {
     printf("Warning: readZoneHeader: auxiliary data is not supported.\n");
     // read name string
-    fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
 
     // read value format
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
 
     // read value string
-    fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
 
     // read next
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   }
 
   return 0;
@@ -359,6 +402,7 @@ E_Int K_IO::GenIO::readZoneHeader108CE(
   double t;
   int ib;
   E_Int i, elt;
+  int ierr;
 
   numFaces = -1; numFaceNodes = -1;
   numBoundaryFaces = 0; numBoundaryConnections = 0;
@@ -368,31 +412,58 @@ E_Int K_IO::GenIO::readZoneHeader108CE(
 
   /* Zone marker (299) */
   zonemarker:
-  fread(&a, sizeof(float), 1, ptrFile); a = FBE(a);
+  if(fread(&a, sizeof(float), 1, ptrFile) != 1) return 1;
+  a = FBE(a);
 
-  if (K_FUNC::fEqualZero(a - 799.) == true)
+  if (K_FUNC::fEqualZero(a - 799.))
   {
     // 799 means undocumented Aux data zone: discarded
     ib = fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
+
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
     ib = fread(&ib, si, 1, ptrFile);
     ib = fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
     goto zonemarker;
   }
-  else if (K_FUNC::fEqualZero(a - 899.) == true)
+  else if (K_FUNC::fEqualZero(a - 899.))
   {
     // 899 means Variable Aux data : discarded
     ib = fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
     ib = fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
     ib = fread(&ib, si, 1, ptrFile);
     ib = fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
     goto zonemarker;
   }
-  else if (K_FUNC::fEqualZero(a - 399.) == true)
+  else if (K_FUNC::fEqualZero(a - 399.))
   {
     // Geometry
     FldArrayF* field;
@@ -400,41 +471,49 @@ E_Int K_IO::GenIO::readZoneHeader108CE(
     if (ret == 1) geom.push_back(field);
     goto zonemarker;
   }
-  else if (K_FUNC::fEqualZero(a - 499.) == true)
+  else if (K_FUNC::fEqualZero(a - 499.))
   {
     // Text : discarded
     ib = fread(&ib, si, 1, ptrFile);
     ib = fread(&ib, si, 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
     ib = fread(&ib, si, 1, ptrFile);
     ib = fread(&ib, si, 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
     ib = fread(&ib, si, 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
-    ib = fread(&ib, si, 1, ptrFile);
-    ib = fread(&ib, si, 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
-    fread(&t, sizeof(double), 1, ptrFile);
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
     ib = fread(&ib, si, 1, ptrFile);
     ib = fread(&ib, si, 1, ptrFile);
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
     ib = fread(&ib, si, 1, ptrFile);
     ib = fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
     ib = fread(&ib, si, 1, ptrFile);
     ib = fread(&ib, si, 1, ptrFile);
-    while (ib != 0) fread(&ib, si, 1, ptrFile);
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
+    ib = fread(&ib, si, 1, ptrFile);
+    ib = fread(&ib, si, 1, ptrFile);
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
     goto zonemarker;
   }
-  else if (K_FUNC::fEqualZero(a - 299.) == false) return 1;
+  else if (!K_FUNC::fEqualZero(a - 299.)) return 1;
 
   /* Zone name */
   i = 0; ib = 1;
   while (ib != 0 && i < BUFSIZE)
   {
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     ib = IBE(ib);
     dummy[i] = (char)ib;
     i++;
@@ -445,22 +524,22 @@ E_Int K_IO::GenIO::readZoneHeader108CE(
   if (version > 101)
   {
     /* Parent zone: not used */
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   
     /* Strand id */
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     strand = IBE(ib);
   
     /* Solution time */
-    fread(&t, sizeof(double), 1, ptrFile);
+    if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
     time = DBE(t);
   }
 
   /* Zone color: not used */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   
   /* Zone type: checked */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   elt = IBE(ib);
   if (elt < 0 || elt > 7)
   {
@@ -472,7 +551,8 @@ E_Int K_IO::GenIO::readZoneHeader108CE(
   dataPacking = 0;
   if (version < 112)
   {
-    fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    ib = IBE(ib);
     dataPacking = ib;
     if (ib != 0 && ib != 1)
     {
@@ -482,7 +562,8 @@ E_Int K_IO::GenIO::readZoneHeader108CE(
   }
 
   /* Var location */
-  fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+  ib = IBE(ib);
   loc.resize(nfield);
   for (E_Int i = 0; i < nfield; i++) loc[i] = 0;
   if (ib != 0)
@@ -492,7 +573,8 @@ E_Int K_IO::GenIO::readZoneHeader108CE(
     for (E_Int i = 0; i < nfield; i++)
     {
       center = 0;
-      fread(&ib, si, 1, ptrFile); ib = IBE(ib); if (ib == 1) center = 1;
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+      ib = IBE(ib); if (ib == 1) center = 1;
       loc[i] = center;
     }
   }
@@ -500,7 +582,8 @@ E_Int K_IO::GenIO::readZoneHeader108CE(
   if (version > 101)
   {
     /* Raw local: not supported */
-    fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    ib = IBE(ib);
     if (ib != 0)
     {
       printf("Warning: readZoneHeader: raw local faces not supported.\n");
@@ -509,11 +592,13 @@ E_Int K_IO::GenIO::readZoneHeader108CE(
   }
 
   /* Misc user defined faces: not supported */
-  fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+  ib = IBE(ib);
   if (ib != 0)
   {
-    fread(&ib, si, 1, ptrFile); // face mode (local, 1-to-1)
-    if (elt != 0) fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1; // face mode (local, 1-to-1)
+    if (elt != 0)
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     printf("Warning: readZoneHeader: user defined faces not supported.\n");
   }
   
@@ -521,13 +606,16 @@ E_Int K_IO::GenIO::readZoneHeader108CE(
   {
     case 0: // Structure
       /* Size of zone: ni, nj, nk */
-      fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+      ib = IBE(ib);
       if (ib > 1) dim = 1;
       ni = ib;
-      fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+      ib = IBE(ib);
       if (ib > 1) dim = 2;
       nj = ib;
-      fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+      ib = IBE(ib);
       if (ib > 1) dim = 3;
       nk = ib;
       break;
@@ -537,59 +625,73 @@ E_Int K_IO::GenIO::readZoneHeader108CE(
     case 3: // QUAD
     case 4: // TETRA
     case 5: // HEXA
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       npts = IBE(ib);
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       nelts = IBE(ib);
       if (elt == 1) eltType = 1; // BAR
       else if (elt == 2) eltType = 2; // TRI
       else if (elt == 3) eltType = 3; // QUAD
       else if (elt == 4) eltType = 4; // TETRA
       else if (elt == 5) eltType = 7; // HEXA
-      fread(&ib, si, 1, ptrFile); // cell dim
-      fread(&ib, si, 1, ptrFile);
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1; // cell dim
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       break;
 
     case 6: // POLYGON
     case 7: // POLYHEDRA
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       npts = IBE(ib);
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       numFaces = IBE(ib);
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       numFaceNodes = IBE(ib);
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       numBoundaryFaces = IBE(ib);
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       numBoundaryConnections = IBE(ib);
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       nelts = IBE(ib);
       eltType = 8; // NGON
-      fread(&ib, si, 1, ptrFile); // cell dim
-      fread(&ib, si, 1, ptrFile);
-      fread(&ib, si, 1, ptrFile);
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1; // cell dim
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       break;
   }
 
   /* Auxiliary data: not supported. */
-  fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+  ib = IBE(ib);
   if (ib == 1)
   {
     printf("Warning: readZoneHeader: auxiliary data is not supported.\n");
     // read name string
-    fread(&ib, si, 1, ptrFile); ib = IBE(ib);
-    while (ib != 0) { fread(&ib, si, 1, ptrFile); ib = IBE(ib); }
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    ib = IBE(ib);
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
+    ib = IBE(ib);
 
     // read value format
-    fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    ib = IBE(ib);
 
     // read value string
-    fread(&ib, si, 1, ptrFile); ib = IBE(ib);
-    while (ib != 0) { fread(&ib, si, 1, ptrFile); ib = IBE(ib); }
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    ib = IBE(ib);
+    while (ib != 0)
+    {
+      if (fread(&ierr, si, 1, ptrFile) != 1) return 1;
+      ib = ierr;
+    }
+    ib = IBE(ib);
 
     // read next
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   }
 
   return 0;
@@ -624,14 +726,14 @@ E_Int K_IO::GenIO::readData108(E_Int version, FILE* ptrFile,
   getBeginFromLoc(loc, beginNodes, beginCenters);
     
   // Read zone separator
-  fread(&a, sizeof(float), 1, ptrFile); // 299.
-  if (K_FUNC::fEqualZero(a - 299.) == false) return 1;
+  if (fread(&a, sizeof(float), 1, ptrFile) != 1) return 1; // 299.
+  if (!K_FUNC::fEqualZero(a - 299.)) return 1;
   
   /* Type des variables */
   vector<int> varType(nfield);
   for (i = 0; i < nfield; i++)
   {
-    fread(&ib, si, 1, ptrFile); // variables type
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1; // variables type
     if (ib == 1) sizer = 4;
     varType[i] = ib; // 1=Float, 2=Double, 3=LongInt, 4=ShortInt, 5=Byte, 6=Bit
   }
@@ -642,27 +744,28 @@ E_Int K_IO::GenIO::readData108(E_Int version, FILE* ptrFile,
 
   if (version > 101)
   {
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     if (ib != 0)
     {
       for (E_Int i = 0; i < nfield; i++)
       { 
-        fread(&ib, si, 1, ptrFile);
+        if (fread(&ib, si, 1, ptrFile) != 1) return 1;
         passive[i] = ib;
       }
     }
   }
 
   /* Sharing variables */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   if (ib != 0)
   {
-    for (E_Int i = 0; i < nfield; i++) fread(&ib, si, 1, ptrFile);
+    for (E_Int i = 0; i < nfield; i++)
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     printf("Warning: this file has sharing variables. Not supported.\n");
   }
 
   /* Sharing zone */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   if (ib != -1)
   {
     printf("Warning: this file has sharing connectivity. Not supported.\n");
@@ -675,8 +778,8 @@ E_Int K_IO::GenIO::readData108(E_Int version, FILE* ptrFile,
     {
       if (passive[n] == 0)
       {
-        fread(&t, sizeof(double), 1, ptrFile);
-        fread(&t, sizeof(double), 1, ptrFile);
+        if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
+        if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
       }
     }
   }
@@ -704,31 +807,31 @@ E_Int K_IO::GenIO::readData108(E_Int version, FILE* ptrFile,
       {
         if (varType[n] == 1) 
         {  
-          fread(buf1, sizeof(float), size, ptrFile);
+          if (fread(buf1, sizeof(float), size, ptrFile) != (size_t)size) return 1;
           for (i = 0; i < size; i++) fp[i] = buf1[i];
           delete [] buf1;
         }    
         else if (varType[n] == 2) 
         {
-          fread(buf2, sizeof(double), size, ptrFile);
+          if (fread(buf2, sizeof(double), size, ptrFile) != (size_t)size) return 1;
           for (i = 0; i < size; i++) fp[i] = buf2[i];
           delete [] buf2;
         }
         else if (varType[n] == 3) 
         {
-          fread(buf3, sizeof(int64_t), size, ptrFile);
+          if (fread(buf3, sizeof(int64_t), size, ptrFile) != (size_t)size) return 1;
           for (i = 0; i < size; i++) fp[i] = buf3[i];
           delete [] buf3;
         }
         else if (varType[n] == 4) 
         {
-          fread(buf4, sizeof(int32_t), size, ptrFile);
+          if (fread(buf4, sizeof(int32_t), size, ptrFile) != (size_t)size) return 1;
           for (i = 0; i < size; i++) fp[i] = buf4[i];
           delete [] buf4;
         }
         else if (varType[n] == 5) 
         {
-          fread(buf5, sizeof(int8_t), size, ptrFile);
+          if (fread(buf5, sizeof(int8_t), size, ptrFile) != (size_t)size) return 1;
           for (i = 0; i < size; i++) fp[i] = buf5[i];
           delete [] buf5;
         }
@@ -765,7 +868,7 @@ E_Int K_IO::GenIO::readData108(E_Int version, FILE* ptrFile,
     for (n = 0; n < npts; n++)
     {
       for (i = 0; i < nfield; i++) fp(n, i+1) = 0.;
-      fread(buf, sizeof(char), bsize, ptrFile);
+      if (fread(buf, sizeof(char), bsize, ptrFile) != (size_t)bsize) return 1;
       for (i = 0; i < nfieldLoc; i++) 
       {
         switch (varType[index[i]])
@@ -811,7 +914,7 @@ E_Int K_IO::GenIO::readData108(E_Int version, FILE* ptrFile,
     FldArrayF& fp = *f;
     for (n = 0; n < npts; n++)
     {
-      fread(buf, sizeof(float), nfield, ptrFile);
+      if (fread(buf, sizeof(float), nfield, ptrFile) != (size_t)nfield) return 1;
       for (i = 0; i < nfield; i++) fp(n, i+1) = buf[i];
     }
     delete [] buf;
@@ -822,7 +925,7 @@ E_Int K_IO::GenIO::readData108(E_Int version, FILE* ptrFile,
     double* buf = new double[nfield];
     for (n = 0; n < npts; n++)
     {
-      fread(buf, sizeof(E_Float), nfield, ptrFile);
+      if (fread(buf, sizeof(E_Float), nfield, ptrFile) != (size_t)nfield) return 1;
       for (i = 0; i < nfield; i++) fp(n, i+1) = buf[i];
     }
     delete [] buf;
@@ -871,14 +974,14 @@ E_Int K_IO::GenIO::readData108(
   getBeginFromLoc(loc, beginNodes, beginCenters);
     
   // Read zone separator
-  fread(&a, sizeof(float), 1, ptrFile); // 299.
-  if (K_FUNC::fEqualZero(a - 299.) == false) return 1;
+  if (fread(&a, sizeof(float), 1, ptrFile) != 1) return 1; // 299.
+  if (!K_FUNC::fEqualZero(a - 299.)) return 1;
 
   /* Type des variables */
   vector<int> varType(nfield);
   for (i = 0; i < nfield; i++)
   {
-    fread(&ib, si, 1, ptrFile); // variables type
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1; // variables type
     if (ib == 1) sizer = 4;
     varType[i] = ib; // 1=Float, 2=Double, 3=LongInt, 4=ShortInt, 5=Byte, 6=Bit
   }
@@ -889,27 +992,28 @@ E_Int K_IO::GenIO::readData108(
   
   if (version > 101)
   {
-    fread(&ib, si, 1, ptrFile);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     if (ib != 0)
     {
       for (E_Int i = 0; i < nfield; i++)
       {
-        fread(&ib, si, 1, ptrFile);
+        if (fread(&ib, si, 1, ptrFile) != 1) return 1;
         passive[i] = ib;
       }
     }
   }
 
   /* Sharing variables */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   if (ib != 0)
   {
-    for (E_Int i = 0; i < nfield; i++) fread(&ib, si, 1, ptrFile);
+    for (E_Int i = 0; i < nfield; i++)
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     printf("Warning: this file has sharing variables. Not supported.\n");
   }
 
   /* Sharing connectivity */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   if (ib != -1)
   {
     printf("Warning: this file has sharing connectivity. Not supported.\n");
@@ -922,8 +1026,8 @@ E_Int K_IO::GenIO::readData108(
     {
       if (passive[n] == 0)
       {
-        fread(&t, sizeof(double), 1, ptrFile);
-        fread(&t, sizeof(double), 1, ptrFile);
+        if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
+        if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
       }
     }
   }
@@ -952,31 +1056,31 @@ E_Int K_IO::GenIO::readData108(
       {
         if (varType[n] == 1) 
         {
-            fread(buf1, sizeof(float), size, ptrFile);
+            if (fread(buf1, sizeof(float), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = buf1[i];
             delete [] buf1;
         }    
         else if (varType[n] == 2) 
         {
-            fread(buf2, sizeof(double), size, ptrFile);
+            if (fread(buf2, sizeof(double), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = buf2[i];
             delete [] buf2;
         }
         else if (varType[n] == 3) 
         {
-            fread(buf3, sizeof(int64_t), size, ptrFile);
+            if (fread(buf3, sizeof(int64_t), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = buf3[i];
             delete [] buf3;
         }
         else if (varType[n] == 4) 
         {
-            fread(buf4, sizeof(int32_t), size, ptrFile);
+            if (fread(buf4, sizeof(int32_t), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = buf4[i];
             delete [] buf4;
         }
         else if (varType[n] == 5) 
         {
-            fread(buf5, sizeof(int8_t), size, ptrFile);
+            if (fread(buf5, sizeof(int8_t), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = buf5[i];
             delete [] buf5;
         }
@@ -1013,7 +1117,7 @@ E_Int K_IO::GenIO::readData108(
     for (n = 0; n < npts; n++)
     {
        for (i = 0; i < nfield; i++) fp(n, i+1) = 0.;
-       fread(buf, sizeof(char), bsize, ptrFile);
+       if (fread(buf, sizeof(char), bsize, ptrFile) != (size_t)bsize) return 1;
        for (i = 0; i < nfieldLoc; i++) 
        {
            switch (varType[index[i]])
@@ -1059,7 +1163,7 @@ E_Int K_IO::GenIO::readData108(
     FldArrayF& fp = *f;
     for (n = 0; n < npts; n++)
     {
-        fread(buf, sizeof(float), nfield, ptrFile);
+        if (fread(buf, sizeof(float), nfield, ptrFile) != (size_t)nfield) return 1;
         for (i = 0; i < nfield; i++) fp(n, i+1) = buf[i];
     }
     delete [] buf;
@@ -1070,7 +1174,7 @@ E_Int K_IO::GenIO::readData108(
     double* buf = new double[nfield];
     for (n = 0; n < npts; n++)
     {
-        fread(buf, sizeof(E_Float), nfield, ptrFile);
+        if (fread(buf, sizeof(E_Float), nfield, ptrFile) != (size_t)nfield) return 1;
         for (i = 0; i < nfield; i++) fp(n, i+1) = buf[i];
     }
     delete [] buf;
@@ -1084,7 +1188,7 @@ E_Int K_IO::GenIO::readData108(
     int* buf2 = new int[eltType];
     for (n = 0; n < nelts; n++)
     {
-      fread(buf2, si, eltType, ptrFile);
+      if (fread(buf2, si, eltType, ptrFile) != (size_t)eltType) return 1;
       if (version <= 101)
       { for (i = 0; i < eltType; i++) c(n, i+1) = buf2[i]; }
       else // la numerotation a change en version 108!
@@ -1098,7 +1202,7 @@ E_Int K_IO::GenIO::readData108(
     int* offset = new int[numFaces+1];
     if (numFaceNodes != 2*numFaces) // volumic
     {
-      fread(offset, si, numFaces+1, ptrFile);
+      if (fread(offset, si, numFaces+1, ptrFile) != (size_t)(numFaces+1)) return 1;
     }
     else // surfacic
     {
@@ -1106,25 +1210,25 @@ E_Int K_IO::GenIO::readData108(
     }
     // faceNodes
     int* faceNodes = new int[numFaceNodes];
-    fread(faceNodes, si, numFaceNodes, ptrFile);
+    if (fread(faceNodes, si, numFaceNodes, ptrFile) != (size_t)numFaceNodes) return 1;
 
     // left elements
     int* left = new int[numFaces];
-    fread(left, si, numFaces, ptrFile);
+    if (fread(left, si, numFaces, ptrFile) != (size_t)numFaces) return 1;
 
     // right elements
     int* right = new int[numFaces];
-    fread(right, si, numFaces, ptrFile);
+    if (fread(right, si, numFaces, ptrFile) != (size_t)numFaces) return 1;
 
     // skip boundary data
     if (numBoundaryFaces != 0)
     {
       for (E_Int i = 0; i < numBoundaryFaces; i++)
-        fread(&ib, si, 1, ptrFile);
+        if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       for (E_Int i = 0; i < numBoundaryConnections; i++)
-        fread(&ib, si, 1, ptrFile);
+        if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       for (E_Int i = 0; i < numBoundaryConnections; i++)
-        fread(&ib, si, 1, ptrFile);
+        if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     }
 
     // Construit la connectivite array
@@ -1219,15 +1323,15 @@ E_Int K_IO::GenIO::readData108CE(E_Int version, FILE* ptrFile,
   getBeginFromLoc(loc, beginNodes, beginCenters);  
   
   // Read zone separator
-  fread(&a, sizeof(float), 1, ptrFile); // 299.
+  if (fread(&a, sizeof(float), 1, ptrFile) != 1) return 1; // 299.
   a = FBE(a);
-  if (K_FUNC::fEqualZero(a - 299.) == false) return 1;
+  if (!K_FUNC::fEqualZero(a - 299.)) return 1;
 
   /* Type des variables */
   vector<int> varType(nfield);
   for (i = 0; i < nfield; i++)
   {
-    fread(&ib, si, 1, ptrFile); // variables type
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1; // variables type
     ib = IBE(ib);
     if (ib == 1) sizer = 4;
     varType[i] = ib;
@@ -1238,27 +1342,31 @@ E_Int K_IO::GenIO::readData108CE(E_Int version, FILE* ptrFile,
   for (E_Int i = 0; i < nfield; i++) passive[i] = 0;
   if (version > 101)
   {
-    fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    ib = IBE(ib);
     if (ib != 0)
     {
       for (E_Int i = 0; i < nfield; i++) 
       {
-        fread(&ib, si, 1, ptrFile);
+        if (fread(&ib, si, 1, ptrFile) != 1) return 1;
         passive[i] = IBE(ib);
       }
     }
   }
 
   /* Sharing variables */
-  fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+  ib = IBE(ib);
   if (ib != 0)
   {
-    for (E_Int i = 0; i < nfield; i++) fread(&ib, si, 1, ptrFile);
+    for (E_Int i = 0; i < nfield; i++)
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     printf("Warning: this file has sharing variables. Not supported.\n");
   }
 
   /* Sharing connectivity  */
-  fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+  ib = IBE(ib);
   if (ib != -1)
   {
     printf("Warning: this file has sharing connectivity. Not supported.\n");
@@ -1271,8 +1379,8 @@ E_Int K_IO::GenIO::readData108CE(E_Int version, FILE* ptrFile,
     {
       if (passive[n] == 0)
       {
-        fread(&t, sizeof(double), 1, ptrFile);
-        fread(&t, sizeof(double), 1, ptrFile);
+        if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
+        if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
       }
     }
   }
@@ -1299,31 +1407,31 @@ E_Int K_IO::GenIO::readData108CE(E_Int version, FILE* ptrFile,
       {
         if (varType[n] == 1) 
         {
-            fread(buf1, sizeof(float), size, ptrFile);
+            if (fread(buf1, sizeof(float), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = FBE(buf1[i]);
             delete [] buf1;
         }    
         else if (varType[n] == 2) 
         {
-            fread(buf2, sizeof(double), size, ptrFile);
+            if (fread(buf2, sizeof(double), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = DBE(buf2[i]);
             delete [] buf2;
         }
         else if (varType[n] == 3)
         {
-            fread(buf3, sizeof(int64_t), size, ptrFile);
+            if (fread(buf3, sizeof(int64_t), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = LBE(buf3[i]);
             delete [] buf3;
         }
         else if (varType[n] == 4) 
         {
-            fread(buf4, sizeof(int32_t), size, ptrFile);
+            if (fread(buf4, sizeof(int32_t), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = IBE(buf4[i]);
             delete [] buf4;
         }
         else if (varType[n] == 5) 
         {
-            fread(buf5, sizeof(int8_t), size, ptrFile);
+            if (fread(buf5, sizeof(int8_t), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = SBE(buf5[i]);
             delete [] buf5;
         }
@@ -1360,7 +1468,7 @@ E_Int K_IO::GenIO::readData108CE(E_Int version, FILE* ptrFile,
     for (n = 0; n < npts; n++)
     {
        for (i = 0; i < nfield; i++) fp(n, i+1) = 0.;
-       fread(buf, sizeof(char), bsize, ptrFile);
+       if (fread(buf, sizeof(char), bsize, ptrFile) != (size_t)bsize) return 1;
        for (i = 0; i < nfieldLoc; i++) 
        {
            switch (varType[index[i]])
@@ -1406,7 +1514,7 @@ E_Int K_IO::GenIO::readData108CE(E_Int version, FILE* ptrFile,
     FldArrayF& fp = *f;
     for (n = 0; n < npts; n++)
     {
-        fread(&buf[0], sizeof(float), nfield, ptrFile);
+        if (fread(&buf[0], sizeof(float), nfield, ptrFile) != (size_t)nfield) return 1;
         for (i = 0; i < nfield; i++) fp(n, i+1) = FBE(buf[i]);
     }
   }
@@ -1416,7 +1524,7 @@ E_Int K_IO::GenIO::readData108CE(E_Int version, FILE* ptrFile,
     FldArrayF& fp = *f;
     for (n = 0; n < npts; n++)
     {
-        fread(&buf[0], sizeof(E_Float), nfield, ptrFile);
+        if (fread(&buf[0], sizeof(E_Float), nfield, ptrFile) != (size_t)nfield) return 1;
         for (i = 0; i < nfield; i++) fp(n, i+1) = DBE(buf[i]);
     }
   }
@@ -1461,15 +1569,16 @@ E_Int K_IO::GenIO::readData108CE(
   getBeginFromLoc(loc, beginNodes, beginCenters);
   
   // Read zone separator
-  fread(&a, sizeof(float), 1, ptrFile); // 299.
+  if (fread(&a, sizeof(float), 1, ptrFile) != 1) return 1; // 299.
   a = FBE(a);
-  if (K_FUNC::fEqualZero(a - 299.) == false) return 1;
+  if (!K_FUNC::fEqualZero(a - 299.)) return 1;
 
   /* Type des variables */
   vector<int> varType(nfield);
   for (i = 0; i < nfield; i++)
   {
-    fread(&ib, si, 1, ptrFile); ib = IBE(ib); // variable type
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    ib = IBE(ib); // variable type
     if (ib == 1) sizer = 4;
     varType[i] = ib;
   }
@@ -1479,27 +1588,30 @@ E_Int K_IO::GenIO::readData108CE(
   if (version > 101)
   {
     /* Passive variables */
-    fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+    ib = IBE(ib);
     if (ib != 0)
     {
       for (E_Int i = 0; i < nfield; i++) 
       {
-        fread(&ib, si, 1, ptrFile);
+        if (fread(&ib, si, 1, ptrFile) != 1) return 1;
         passive[i] = IBE(ib);
       }
     }
   }
 
   /* Sharing variables */
-  fread(&ib, si, 1, ptrFile); ib = IBE(ib);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
+  ib = IBE(ib);
   if (ib != 0)
   {
-    for (E_Int i = 0; i < nfield; i++) fread(&ib, si, 1, ptrFile);
+    for (E_Int i = 0; i < nfield; i++)
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     printf("Warning: this file has sharing variables. Not supported.\n");
   }
 
   /* Sharing zone connectivity */
-  fread(&ib, si, 1, ptrFile);
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1;
   if (ib != -1)
   {
     printf("This file has sharing connectivity. Not supported.\n");
@@ -1512,8 +1624,8 @@ E_Int K_IO::GenIO::readData108CE(
     {
       if (passive[n] == 0)
       {
-        fread(&t, sizeof(double), 1, ptrFile);
-        fread(&t, sizeof(double), 1, ptrFile);
+        if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
+        if (fread(&t, sizeof(double), 1, ptrFile) != 1) return 1;
       }
     }
   }
@@ -1540,31 +1652,31 @@ E_Int K_IO::GenIO::readData108CE(
       {
         if (varType[n] == 1) 
         {
-            fread(buf1, sizeof(float), size, ptrFile);
+            if (fread(buf1, sizeof(float), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = FBE(buf1[i]);
             delete [] buf1;
         }    
         else if (varType[n] == 2) 
         {
-            fread(buf2, sizeof(double), size, ptrFile);
+            if (fread(buf2, sizeof(double), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = DBE(buf2[i]);
             delete [] buf2;
         }
         else if (varType[n] == 3)
         {
-            fread(buf3, sizeof(int64_t), size, ptrFile);
+            if (fread(buf3, sizeof(int64_t), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = LBE(buf3[i]);
             delete [] buf3;
         }
         else if (varType[n] == 4) 
         {
-            fread(buf4, sizeof(int32_t), size, ptrFile);
+            if (fread(buf4, sizeof(int32_t), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = IBE(buf4[i]);
             delete [] buf4;
         }
         else if (varType[n] == 5) 
         {
-            fread(buf5, sizeof(int8_t), size, ptrFile);
+            if (fread(buf5, sizeof(int8_t), size, ptrFile) != (size_t)size) return 1;
             for (i = 0; i < size; i++) fp[i] = SBE(buf5[i]);
             delete [] buf5;
         }
@@ -1601,7 +1713,7 @@ E_Int K_IO::GenIO::readData108CE(
     for (n = 0; n < npts; n++)
     {
        for (i = 0; i < nfield; i++) fp(n, i+1) = 0.;
-       fread(buf, sizeof(char), bsize, ptrFile);
+       if (fread(buf, sizeof(char), bsize, ptrFile) != (size_t)bsize) return 1;
        for (i = 0; i < nfieldLoc; i++) 
        {
            switch (varType[index[i]])
@@ -1648,7 +1760,7 @@ E_Int K_IO::GenIO::readData108CE(
     FldArrayF& fp = *f;
     for (n = 0; n < npts; n++)
     {
-        fread(&buf[0], sizeof(float), nfield, ptrFile);
+        if (fread(&buf[0], sizeof(float), nfield, ptrFile) != (size_t)nfield) return 1;
         for (i = 0; i < nfield; i++) fp(n, i+1) = FBE(buf[i]);
     }
   }
@@ -1658,7 +1770,7 @@ E_Int K_IO::GenIO::readData108CE(
     FldArrayF& fp = *f;
     for (n = 0; n < npts; n++)
     {
-        fread(&buf[0], sizeof(E_Float), nfield, ptrFile);
+        if (fread(&buf[0], sizeof(E_Float), nfield, ptrFile) != (size_t)nfield) return 1;
         for (i = 0; i < nfield; i++) fp(n, i+1) = DBE(buf[i]);
     }
   }
@@ -1671,7 +1783,7 @@ E_Int K_IO::GenIO::readData108CE(
     vector<int> buf2(eltType);
     for (n = 0; n < nelts; n++)
     {
-      fread(&buf2[0], si, eltType, ptrFile);
+      if (fread(&buf2[0], si, eltType, ptrFile) != (size_t)eltType) return 1;
       if (version <= 101)
       { for (i = 0; i < eltType; i++) c(n, i+1) = IBE(buf2[i]); }
       else  // la numerotation a change en version 108!
@@ -1682,7 +1794,7 @@ E_Int K_IO::GenIO::readData108CE(
       int b;
       for (n = 0; n < nelts; n++)
       {
-        fread(&b, si, 1, ptrFile);
+        if (fread(&b, si, 1, ptrFile) != 1) return 1;
       }
     }
   }
@@ -1692,7 +1804,7 @@ E_Int K_IO::GenIO::readData108CE(
     vector<int> offset(numFaces+1);
     if (numFaceNodes != 2*numFaces) // volumic
     {
-      fread(&offset[0], si, numFaces+1, ptrFile);
+      if (fread(&offset[0], si, numFaces+1, ptrFile) != (size_t)(numFaces+1)) return 1;
     }
     else // surfacic
     {
@@ -1700,26 +1812,26 @@ E_Int K_IO::GenIO::readData108CE(
     }
     // faceNodes
     vector<int> faceNodes(numFaceNodes);
-    fread(&faceNodes[0], si, numFaceNodes, ptrFile);
+    if (fread(&faceNodes[0], si, numFaceNodes, ptrFile) != (size_t)numFaceNodes) return 1;
 
     // left elements
     vector<int> left(numFaces);
     //int* left = new int[numFaces];
-    fread(&left[0], si, numFaces, ptrFile);
+    if (fread(&left[0], si, numFaces, ptrFile) != (size_t)numFaces) return 1;
 
     // right elements
     vector<int> right(numFaces);
-    fread(&right[0], si, numFaces, ptrFile);
+    if (fread(&right[0], si, numFaces, ptrFile) != (size_t)numFaces) return 1;
 
     // skip boundary data
     if (numBoundaryFaces != 0)
     {
       for (E_Int i = 0; i < numBoundaryFaces; i++)
-        fread(&ib, si, 1, ptrFile);
+        if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       for (E_Int i = 0; i < numBoundaryConnections; i++)
-        fread(&ib, si, 1, ptrFile);
+        if (fread(&ib, si, 1, ptrFile) != 1) return 1;
       for (E_Int i = 0; i < numBoundaryConnections; i++)
-        fread(&ib, si, 1, ptrFile);
+        if (fread(&ib, si, 1, ptrFile) != 1) return 1;
     }
 
     // Construit la connectivite array
@@ -1799,54 +1911,59 @@ E_Int K_IO::GenIO::readGeom108(FILE* ptrFile,
   E_Float x0, y0, z0;
   E_Int fieldType = 1;
   E_Int geomType = 0;
-  fread(&ival, sizeof(int), 1, ptrFile); // position coordsys
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // position coordsys
   position = ival;
-  fread(&ival, sizeof(int), 1, ptrFile); // Scope
-  fread(&ival, sizeof(int), 1, ptrFile); // Draw order
-  fread(coord0, sizeof(double), 3, ptrFile); // X0, Y0, Z0
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Scope
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Draw order
+  if (fread(coord0, sizeof(double), 3, ptrFile) != 3) return 1; // X0, Y0, Z0
   x0 = coord0[0]; y0 = coord0[1]; z0 = coord0[2];
-  fread(&ival, sizeof(int), 1, ptrFile); // Zone
-  fread(&ival, sizeof(int), 1, ptrFile); // Color
-  fread(&ival, sizeof(int), 1, ptrFile); // Fill color
-  fread(&ival, sizeof(int), 1, ptrFile); // is filled?
-  fread(&ival, sizeof(int), 1, ptrFile); // GeomType
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Zone
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Color
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Fill color
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // is filled?
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // GeomType
   geomType = ival;
-  fread(&ival, sizeof(int), 1, ptrFile); // Line pattern
-  fread(&dval, sizeof(double), 1, ptrFile); // Pattern length
-  fread(&dval, sizeof(double), 1, ptrFile); // Line thickness
-  fread(&ival, sizeof(int), 1, ptrFile); // Num ellipse pts
-  fread(&ival, sizeof(int), 1, ptrFile); // Arrowhead style
-  fread(&ival, sizeof(int), 1, ptrFile); // Arrowhead attachment
-  fread(&dval, sizeof(double), 1, ptrFile); // Arrow head Size
-  fread(&dval, sizeof(double), 1, ptrFile); // Arrow angle
-  fread(&ival, sizeof(int), 1, ptrFile); // Macro
-  fread(&ival, sizeof(int), 1, ptrFile); // Data type
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Line pattern
+  if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1; // Pattern length
+  if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1; // Line thickness
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Num ellipse pts
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Arrowhead style
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Arrowhead attachment
+  if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1; // Arrow head Size
+  if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1; // Arrow angle
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Macro
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Data type
   fieldType = ival;
-  fread(&ival, sizeof(int), 1, ptrFile); // Clipping
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Clipping
 
   switch (geomType)
   {
     case 0: // polyline
     {
-      fread(&ival, sizeof(int), 1, ptrFile); //npl = ival;
+      if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1;
+      //npl = ival;
       E_Int npts = 0;
-      fread(&ival, sizeof(int), 1, ptrFile); npts = ival;
+      if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1;
+      npts = ival;
       if (fieldType == 1)
       {
         f = new FldArrayF(npts, 3); f->setAllValuesAtNull();
         for (E_Int i = 0; i < npts; i++)
         {
-          fread(&fval, sizeof(float), 1, ptrFile); (*f)(i,1) = x0 + fval;
+          if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
+          (*f)(i,1) = x0 + fval;
         }
         for (E_Int i = 0; i < npts; i++)
         {
-          fread(&fval, sizeof(float), 1, ptrFile); (*f)(i,2) = y0 + fval;
+          if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
+          (*f)(i,2) = y0 + fval;
         }
         if (position == 4)
         {
           for (E_Int i = 0; i < npts; i++)
           {
-            fread(&fval, sizeof(float), 1, ptrFile); (*f)(i,3) = z0 + fval;
+            if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
+            (*f)(i,3) = z0 + fval;
           }
         }
       }
@@ -1855,17 +1972,20 @@ E_Int K_IO::GenIO::readGeom108(FILE* ptrFile,
         f = new FldArrayF(npts, 3); f->setAllValuesAtNull();
         for (E_Int i = 0; i < npts; i++)
         {
-          fread(&dval, sizeof(double), 1, ptrFile); (*f)(i,1) = x0 + dval;
+          if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
+          (*f)(i,1) = x0 + dval;
         }
         for (E_Int i = 0; i < npts; i++)
         {
-          fread(&dval, sizeof(double), 1, ptrFile); (*f)(i,2) = y0 + dval;
+          if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
+          (*f)(i,2) = y0 + dval;
         }
         if (position == 4)
         {
           for (E_Int i = 0; i < npts; i++)
           {
-            fread(&dval, sizeof(double), 1, ptrFile); (*f)(i,3) = z0 + dval;
+            if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
+            (*f)(i,3) = z0 + dval;
           }
         }
       }
@@ -1878,16 +1998,16 @@ E_Int K_IO::GenIO::readGeom108(FILE* ptrFile,
       E_Float Rx, Ry;
       if (fieldType == 1)
       {
-        fread(&fval, sizeof(float), 1, ptrFile);
+        if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
         Rx = fval;
-        fread(&fval, sizeof(float), 1, ptrFile);
+        if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
         Ry = fval;
       }
       else
       {
-        fread(&dval, sizeof(double), 1, ptrFile);
+        if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
         Rx = dval;
-        fread(&dval, sizeof(double), 1, ptrFile);
+        if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
         Ry = dval;
       }
       (*f)(0,1) = x0; (*f)(0,2) = y0; (*f)(0,3) = z0;
@@ -1904,12 +2024,12 @@ E_Int K_IO::GenIO::readGeom108(FILE* ptrFile,
       E_Float R;
       if (fieldType == 1)
       {
-        fread(&fval, sizeof(float), 1, ptrFile);
+        if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
         R = fval;
       }
       else
       {
-        fread(&dval, sizeof(double), 1, ptrFile);
+        if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
         R = dval;
       }
       (*f)(0,1) = x0; (*f)(0,2) = y0; (*f)(0,3) = z0;
@@ -1929,12 +2049,12 @@ E_Int K_IO::GenIO::readGeom108(FILE* ptrFile,
       E_Float R;
       if (fieldType == 1)
       {
-        fread(&fval, sizeof(float), 1, ptrFile);
+        if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
         R = fval;
       }
       else
       {
-        fread(&dval, sizeof(double), 1, ptrFile);
+        if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
         R = dval;
       }
 
@@ -1956,16 +2076,16 @@ E_Int K_IO::GenIO::readGeom108(FILE* ptrFile,
       E_Float Rx, Ry;
       if (fieldType == 1)
       {
-        fread(&fval, sizeof(float), 1, ptrFile);
+        if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
         Rx = fval;
-        fread(&fval, sizeof(float), 1, ptrFile);
+        if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
         Ry = fval;
       }
       else
       {
-        fread(&dval, sizeof(double), 1, ptrFile);
+        if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
         Rx = dval;
-        fread(&dval, sizeof(double), 1, ptrFile);
+        if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
         Ry = dval;
       }
 
@@ -1985,8 +2105,7 @@ E_Int K_IO::GenIO::readGeom108(FILE* ptrFile,
   return 0; // nothing created
 }
 //=============================================================================
-E_Int K_IO::GenIO::readGeom108CE(FILE* ptrFile,
-                                 FldArrayF*& f)
+E_Int K_IO::GenIO::readGeom108CE(FILE* ptrFile, FldArrayF*& f)
 {
   int ival;
   double dval;
@@ -1996,56 +2115,58 @@ E_Int K_IO::GenIO::readGeom108CE(FILE* ptrFile,
   E_Float x0, y0, z0;
   E_Int fieldType = 1;
   E_Int geomType = 0;
-  fread(&ival, sizeof(int), 1, ptrFile); // position coordsys
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // position coordsys
   position = IBE(ival);
-  fread(&ival, sizeof(int), 1, ptrFile); // Scope
-  fread(&ival, sizeof(int), 1, ptrFile); // Draw order
-  fread(coord0, sizeof(double), 3, ptrFile); // X0, Y0, Z0
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Scope
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Draw order
+  if (fread(coord0, sizeof(double), 3, ptrFile) != 3) return 1; // X0, Y0, Z0
   x0 = DBE(coord0[0]); y0 = DBE(coord0[1]); z0 = DBE(coord0[2]);
-  fread(&ival, sizeof(int), 1, ptrFile); // Zone
-  fread(&ival, sizeof(int), 1, ptrFile); // Color
-  fread(&ival, sizeof(int), 1, ptrFile); // Fill color
-  fread(&ival, sizeof(int), 1, ptrFile); // is filled?
-  fread(&ival, sizeof(int), 1, ptrFile); // GeomType
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Zone
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Color
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Fill color
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // is filled?
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // GeomType
   geomType = IBE(ival);
-  fread(&ival, sizeof(int), 1, ptrFile); // Line pattern
-  fread(&dval, sizeof(double), 1, ptrFile); // Pattern length
-  fread(&dval, sizeof(double), 1, ptrFile); // Line thickness
-  fread(&ival, sizeof(int), 1, ptrFile); // Num ellipse pts
-  fread(&ival, sizeof(int), 1, ptrFile); // Arrowhead style
-  fread(&ival, sizeof(int), 1, ptrFile); // Arrowhead attachment
-  fread(&dval, sizeof(double), 1, ptrFile); // Arrow head Size
-  fread(&dval, sizeof(double), 1, ptrFile); // Arrow angle
-  fread(&ival, sizeof(int), 1, ptrFile); // Macro
-  fread(&ival, sizeof(int), 1, ptrFile); // Data type
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Line pattern
+  if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1; // Pattern length
+  if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1; // Line thickness
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Num ellipse pts
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Arrowhead style
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Arrowhead attachment
+  if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1; // Arrow head Size
+  if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1; // Arrow angle
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Macro
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Data type
   fieldType = IBE(ival);
-  fread(&ival, sizeof(int), 1, ptrFile); // Clipping
+  if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1; // Clipping
 
   switch (geomType)
   {
     case 0: // polyline
     {
-      fread(&ival, sizeof(int), 1, ptrFile); //npl = IBE(ival);
+      if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1;
+      //npl = IBE(ival);
       E_Int npts = 0;
-      fread(&ival, sizeof(int), 1, ptrFile); npts = IBE(ival);
+      if (fread(&ival, sizeof(int), 1, ptrFile) != 1) return 1;
+      npts = IBE(ival);
       if (fieldType == 1)
       {
         f = new FldArrayF(npts, 3); f->setAllValuesAtNull();
         for (E_Int i = 0; i < npts; i++)
         {
-          fread(&fval, sizeof(float), 1, ptrFile);
+          if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
           (*f)(i,1) = x0 + FBE(fval);
         }
         for (E_Int i = 0; i < npts; i++)
         {
-          fread(&fval, sizeof(float), 1, ptrFile);
+          if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
           (*f)(i,2) = y0 + FBE(fval);
         }
         if (position == 4)
         {
           for (E_Int i = 0; i < npts; i++)
           {
-            fread(&fval, sizeof(float), 1, ptrFile);
+            if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
             (*f)(i,3) = z0 + FBE(fval);
           }
         }
@@ -2055,19 +2176,19 @@ E_Int K_IO::GenIO::readGeom108CE(FILE* ptrFile,
         f = new FldArrayF(npts, 3); f->setAllValuesAtNull();
         for (E_Int i = 0; i < npts; i++)
         {
-          fread(&dval, sizeof(double), 1, ptrFile);
+          if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
           (*f)(i,1) = x0 + DBE(dval);
         }
         for (E_Int i = 0; i < npts; i++)
         {
-          fread(&dval, sizeof(double), 1, ptrFile);
+          if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
           (*f)(i,2) = y0 + DBE(dval);
         }
         if (position == 4)
         {
           for (E_Int i = 0; i < npts; i++)
           {
-            fread(&dval, sizeof(double), 1, ptrFile);
+            if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
             (*f)(i,3) = z0 + DBE(dval);
           }
         }
@@ -2081,16 +2202,16 @@ E_Int K_IO::GenIO::readGeom108CE(FILE* ptrFile,
       E_Float Rx, Ry;
       if (fieldType == 1)
       {
-        fread(&fval, sizeof(float), 1, ptrFile);
+        if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
         Rx = FBE(fval);
-        fread(&fval, sizeof(float), 1, ptrFile);
+        if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
         Ry = FBE(fval);
       }
       else
       {
-        fread(&dval, sizeof(double), 1, ptrFile);
+        if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
         Rx = DBE(dval);
-        fread(&dval, sizeof(double), 1, ptrFile);
+        if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
         Ry = DBE(dval);
       }
       (*f)(0,1) = x0; (*f)(0,2) = y0; (*f)(0,3) = z0;
@@ -2107,12 +2228,12 @@ E_Int K_IO::GenIO::readGeom108CE(FILE* ptrFile,
       E_Float R;
       if (fieldType == 1)
       {
-        fread(&fval, sizeof(float), 1, ptrFile);
+        if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
         R = FBE(fval);
       }
       else
       {
-        fread(&dval, sizeof(double), 1, ptrFile);
+        if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
         R = DBE(dval);
       }
       (*f)(0,1) = x0; (*f)(0,2) = y0; (*f)(0,3) = z0;
@@ -2132,12 +2253,12 @@ E_Int K_IO::GenIO::readGeom108CE(FILE* ptrFile,
       E_Float R;
       if (fieldType == 1)
       {
-        fread(&fval, sizeof(float), 1, ptrFile);
+        if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
         R = FBE(fval);
       }
       else
       {
-        fread(&dval, sizeof(double), 1, ptrFile);
+        if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
         R = DBE(dval);
       }
 
@@ -2159,16 +2280,16 @@ E_Int K_IO::GenIO::readGeom108CE(FILE* ptrFile,
       E_Float Rx, Ry;
       if (fieldType == 1)
       {
-        fread(&fval, sizeof(float), 1, ptrFile);
+        if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
         Rx = FBE(fval);
-        fread(&fval, sizeof(float), 1, ptrFile);
+        if (fread(&fval, sizeof(float), 1, ptrFile) != 1) return 1;
         Ry = FBE(fval);
       }
       else
       {
-        fread(&dval, sizeof(double), 1, ptrFile);
+        if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
         Rx = DBE(dval);
-        fread(&dval, sizeof(double), 1, ptrFile);
+        if (fread(&dval, sizeof(double), 1, ptrFile) != 1) return 1;
         Ry = DBE(dval);
       }
 

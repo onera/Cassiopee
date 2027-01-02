@@ -74,7 +74,7 @@ E_Int K_IO::GenIO::f3dsread(
   int is3DS = 0;
   unsigned char version;
   KFSEEK(ptrFile, 28L, SEEK_SET);
-  fread(&version, 1, 1, ptrFile);
+  if (fread(&version, 1, 1, ptrFile) != 1) return 1;
   //if (version < 3)
   //{ printf("Warning: 3dsread: this version is not really supported.\n"); }
   
@@ -84,9 +84,9 @@ E_Int K_IO::GenIO::f3dsread(
 
   while (KFTELL(ptrFile) < filelength) // Loop to scan the whole file
   {
-    fread (&l_chunk_id, 2, 1, ptrFile); // Read the chunk header 
+    if (fread (&l_chunk_id, 2, 1, ptrFile) != 1) return 1; // Read the chunk header 
     //printf("ChunkID: %x\n", l_chunk_id);
-    fread (&l_chunk_length, 4, 1, ptrFile); // Read the length of the chunk
+    if (fread (&l_chunk_length, 4, 1, ptrFile) != 1) return 1; // Read the length of the chunk
     //printf("ChunkLength: " SF_D_ "\n", l_chunk_length);
     if (l_chunk_length == 0) break;
 
@@ -123,7 +123,7 @@ E_Int K_IO::GenIO::f3dsread(
         
         do
         {
-          fread (&l_char, 1, 1, ptrFile);
+          if (fread (&l_char, 1, 1, ptrFile) != 1) return 1;
           name[i] = l_char;
           i++;
         } while(l_char != '\0' && i < 127);
@@ -149,16 +149,19 @@ E_Int K_IO::GenIO::f3dsread(
         // + sub chunks
         //-------------------------------------------
       case 0x4110:
-        fread (&l_qty, sizeof(unsigned short), 1, ptrFile);
+        if (fread (&l_qty, sizeof(unsigned short), 1, ptrFile) != 1) return 1;
         f = new FldArrayF(l_qty, 3);
         unstructField.push_back(f);
         f1 = f->begin(1); f2 = f->begin(2); f3 = f->begin(3);
         //printf(" Number of vertices: " SF_D_ "\n", l_qty);
         for (i = 0; i < l_qty; i++)
         {
-          fread (&tf, sizeof(float), 1, ptrFile); f1[i] = tf;
-          fread (&tf, sizeof(float), 1, ptrFile); f2[i] = tf;
-          fread (&tf, sizeof(float), 1, ptrFile); f3[i] = tf;
+          if (fread (&tf, sizeof(float), 1, ptrFile) != 1) return 1;
+          f1[i] = tf;
+          if (fread (&tf, sizeof(float), 1, ptrFile) != 1) return 1;
+          f2[i] = tf;
+          if (fread (&tf, sizeof(float), 1, ptrFile) != 1) return 1;
+          f3[i] = tf;
           //printf("Vertices " SF_F3_ "\n", (*f)(i,1),(*f)(i,2), (*f)(i,3));
         }
         break;
@@ -171,7 +174,7 @@ E_Int K_IO::GenIO::f3dsread(
         // + sub chunks
         //-------------------------------------------
       case 0x4120:
-        fread (&l_qty, sizeof(unsigned short), 1, ptrFile);
+        if (fread (&l_qty, sizeof(unsigned short), 1, ptrFile) != 1) return 1;
         //printf(" Number of polygons: " SF_D_ "\n", l_qty);
         eltType.push_back(2);
         cp = new FldArrayI(l_qty, 3);
@@ -179,10 +182,13 @@ E_Int K_IO::GenIO::f3dsread(
         cp1 = cp->begin(1); cp2 = cp->begin(2); cp3 = cp->begin(3); 
         for (i = 0; i < l_qty; i++)
         {
-          fread (&ti, sizeof(unsigned short), 1, ptrFile); cp1[i] = ti+1;
-          fread (&ti, sizeof(unsigned short), 1, ptrFile); cp2[i] = ti+1;
-          fread (&ti, sizeof(unsigned short), 1, ptrFile); cp3[i] = ti+1;
-          fread (&l_face_flags, sizeof(unsigned short), 1, ptrFile);
+          if (fread (&ti, sizeof(unsigned short), 1, ptrFile) != 1) return 1;
+          cp1[i] = ti+1;
+          if (fread (&ti, sizeof(unsigned short), 1, ptrFile) != 1) return 1;
+          cp2[i] = ti+1;
+          if (fread (&ti, sizeof(unsigned short), 1, ptrFile) != 1) return 1;
+          cp3[i] = ti+1;
+          if (fread (&l_face_flags, sizeof(unsigned short), 1, ptrFile) != 1) return 1;
           //printf("Face flags: %x\n", l_face_flags);
           //printf(SF_D3_ "\n", (*cp)(i,1), (*cp)(i,2), (*cp)(i,3));
         }
@@ -196,12 +202,12 @@ E_Int K_IO::GenIO::f3dsread(
         // + sub chunks
         //-------------------------------------------
       case 0x4140:
-        fread (&l_qty, sizeof (unsigned short), 1, ptrFile);
+        if (fread (&l_qty, sizeof (unsigned short), 1, ptrFile) != 1) return 1;
         for (i = 0; i < l_qty; i++)
         {
-          fread (&tf, sizeof (float), 1, ptrFile);
+          if (fread (&tf, sizeof (float), 1, ptrFile) != 1) return 1;
           //printf("Mapping list u: " SF_F_ "\n",p_object->mapcoord[i].u);
-          fread (&tf, sizeof (float), 1, ptrFile);
+          if (fread (&tf, sizeof (float), 1, ptrFile) != 1) return 1;
           //printf("Mapping list v: " SF_F_ "\n",p_object->mapcoord[i].v);
         }
         break;

@@ -30,14 +30,14 @@ using namespace std;
 // Read n reals of realLength bytes (4 or 8) from the file into an E_Float
 // array. The bytes are swapped in the type of the file (convertEndian), then
 // the values are converted to E_Float.
-static void readReals(FILE* ptrFile, E_Float* dst, E_Int n, E_Int realLength,
-                      E_Bool convertEndian)
+static E_Int readReals(FILE* ptrFile, E_Float* dst, E_Int n, E_Int realLength,
+                       E_Bool convertEndian)
 {
   if (realLength == 8)
   {
     double* buf = new double [n];
-    fread(buf, sizeof(double), n, ptrFile);
-    if (convertEndian == true)
+    if (fread(buf, sizeof(double), n, ptrFile) != (size_t)n) return 1;
+    if (convertEndian)
       for (E_Int i = 0; i < n; i++) dst[i] = (E_Float)DBE(buf[i]);
     else
       for (E_Int i = 0; i < n; i++) dst[i] = (E_Float)buf[i];
@@ -46,25 +46,26 @@ static void readReals(FILE* ptrFile, E_Float* dst, E_Int n, E_Int realLength,
   else
   {
     float* buf = new float [n];
-    fread(buf, sizeof(float), n, ptrFile);
-    if (convertEndian == true)
+    if (fread(buf, sizeof(float), n, ptrFile) != (size_t)n) return 1;
+    if (convertEndian)
       for (E_Int i = 0; i < n; i++) dst[i] = (E_Float)FBE(buf[i]);
     else
       for (E_Int i = 0; i < n; i++) dst[i] = (E_Float)buf[i];
     delete [] buf;
   }
+  return 0;
 }
 
 // Read n integers of intLength bytes (4 or 8) from the file into an E_Float
 // array (iblank stored as cellN)
-static void readIntsAsReals(FILE* ptrFile, E_Float* dst, E_Int n,
-                            E_Int intLength, E_Bool convertEndian)
+static E_Int readIntsAsReals(FILE* ptrFile, E_Float* dst, E_Int n,
+                             E_Int intLength, E_Bool convertEndian)
 {
   if (intLength == 8)
   {
     E_LONG* buf = new E_LONG [n];
-    fread(buf, sizeof(E_LONG), n, ptrFile);
-    if (convertEndian == true)
+    if (fread(buf, sizeof(E_LONG), n, ptrFile) != (size_t)n) return 1;
+    if (convertEndian)
       for (E_Int i = 0; i < n; i++) dst[i] = (E_Float)LBE(buf[i]);
     else
       for (E_Int i = 0; i < n; i++) dst[i] = (E_Float)buf[i];
@@ -73,13 +74,14 @@ static void readIntsAsReals(FILE* ptrFile, E_Float* dst, E_Int n,
   else
   {
     int* buf = new int [n];
-    fread(buf, sizeof(int), n, ptrFile);
-    if (convertEndian == true)
+    if (fread(buf, sizeof(int), n, ptrFile) != (size_t)n) return 1;
+    if (convertEndian)
       for (E_Int i = 0; i < n; i++) dst[i] = (E_Float)IBE(buf[i]);
     else
       for (E_Int i = 0; i < n; i++) dst[i] = (E_Float)buf[i];
     delete [] buf;
   }
+  return 0;
 }
 
 //=============================================================================
@@ -246,7 +248,7 @@ E_Int K_IO::GenIO::findOpenablePlot3dFiles(
         fclose(ptrFile);
       }
     }
-    if (used == false)
+    if (!used)
       printf("Warning: findOpenablePlot3dFiles: the name %s in file string can not be used.\n", split[i]);
   } // pour chaque nom splitte
   
@@ -324,7 +326,8 @@ E_Int K_IO::GenIO::findWritablePlot3dFiles(
             writable++;
           }
           else
-            printf("Warning: you gave multiple file names for xyz definition. Discarding previous one.\n");
+            printf("Warning: you gave multiple file names for xyz definition. "
+                   "Discarding previous one.\n");
           strcpy(xyzFile, split[i]);
         }
       }
@@ -348,7 +351,8 @@ E_Int K_IO::GenIO::findWritablePlot3dFiles(
             writable++;
           }
           else
-            printf("Warning: you gave multiple file names for q definition. Discarding previous one.\n");
+            printf("Warning: you gave multiple file names for q definition. "
+                   "Discarding previous one.\n");
           strcpy(qFile, split[i]);
         }
       }
@@ -369,7 +373,8 @@ E_Int K_IO::GenIO::findWritablePlot3dFiles(
           writable++;
         }
         else
-          printf("Warning: you gave multiple file names for f definition. Discarding previous one.\n");
+          printf("Warning: you gave multiple file names for f definition. "
+                 "Discarding previous one.\n");
         strcpy(fFile, split[i]);
       }
     }
@@ -463,10 +468,9 @@ E_Int K_IO::GenIO::xyzread(
   ptrFile = fopen(file, "rb");
 
   // Read number of zones in file
-  fread(&ib, si, 1, ptrFile); // sep : taille int
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1; // sep : taille int
   E_Int nzones;
-  readInt(nzones, _intLength, 
-          ptrFile, _convertEndian, si, si2);
+  readInt(nzones, _intLength, ptrFile, _convertEndian, si, si2);
   readInt(s, si, // sep : taille int
           ptrFile, _convertEndian, si, si2);
   if (s != _intLength)
@@ -489,12 +493,9 @@ E_Int K_IO::GenIO::xyzread(
   for (E_Int i = 0; i < nzones; i++)
   {
     E_Int ip, jp, kp;
-    readInt(ip, _intLength, 
-            ptrFile, _convertEndian, si, si2);    
-    readInt(jp, _intLength, 
-            ptrFile, _convertEndian, si, si2);    
-    readInt(kp, _intLength, 
-            ptrFile, _convertEndian, si, si2);
+    readInt(ip, _intLength, ptrFile, _convertEndian, si, si2);    
+    readInt(jp, _intLength, ptrFile, _convertEndian, si, si2);    
+    readInt(kp, _intLength, ptrFile, _convertEndian, si, si2);
 
     ni.push_back(ip);
     nj.push_back(jp);
@@ -517,7 +518,7 @@ E_Int K_IO::GenIO::xyzread(
   for (E_Int i = 0; i < nzones; i++)
   {
     readInt(s, si, // sep taille dom * 3 * taille float
-          ptrFile, _convertEndian, si, si2);
+            ptrFile, _convertEndian, si, si2);
     E_Int np = ni[i]*nj[i]*nk[i];
 
     if (s == np*(3*8+_intLength))
@@ -547,32 +548,37 @@ E_Int K_IO::GenIO::xyzread(
       return 1;
     }
    
+    E_Int ierr = 0;
     E_Int ip = ni[i];
     E_Int jp = nj[i];
     E_Int kp = nk[i];
     E_Int ipjpkp = ip*jp*kp;
     FldArrayF* f = NULL;
-    if (iblank == true)
+    if (iblank)
     {
       f = new FldArrayF(ipjpkp, 4);
-      readReals(ptrFile, f->begin(), 3*ipjpkp, _realLength, _convertEndian);
-      readIntsAsReals(ptrFile, f->begin(4), ipjpkp, _intLength, _convertEndian);
+      ierr = readReals(ptrFile, f->begin(), 3*ipjpkp, _realLength, _convertEndian);
+      if (ierr != 0) return ierr;
+      ierr = readIntsAsReals(ptrFile, f->begin(4), ipjpkp, _intLength, _convertEndian);
+      if (ierr != 0) return ierr;
     }
     else
     {
       f = new FldArrayF(ipjpkp, 3);
-      readReals(ptrFile, f->begin(), 3*ipjpkp, _realLength, _convertEndian);
+      ierr = readReals(ptrFile, f->begin(), 3*ipjpkp, _realLength, _convertEndian);
+      if (ierr != 0) return ierr;
     }
     field.push_back(f);
     
     readInt(s, si, // sep taille dom *3 ou *4 taille float
-          ptrFile, _convertEndian, si, si2);
+            ptrFile, _convertEndian, si, si2);
+    if (ierr != 0) return ierr;
   }
 
   fclose(ptrFile);
 
   // Build varString
-  if (iblank == true)
+  if (iblank)
     strcpy(varString, "x,y,z,cellN");
   else
     strcpy(varString, "x,y,z");
@@ -590,6 +596,7 @@ E_Int K_IO::GenIO::p3dqread(
   FILE* ptrFile;
   E_Int s;
   int ib;
+  E_Int ierr = 0;
 
   E_Int xyzdone = false;
   if (ni.size() != 0) xyzdone = true;
@@ -635,10 +642,9 @@ E_Int K_IO::GenIO::p3dqread(
   ptrFile = fopen(file, "rb");
 
   // Read number of zones in file
-  fread(&ib, si, 1, ptrFile); // sep
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1; // sep
   E_Int nzones;
-  readInt(nzones, _intLength, 
-          ptrFile, _convertEndian, si, si2);
+  readInt(nzones, _intLength, ptrFile, _convertEndian, si, si2);
   readInt(s, si, // sep : taille int
           ptrFile, _convertEndian, si, si2);
   if (s != _intLength)
@@ -649,15 +655,14 @@ E_Int K_IO::GenIO::p3dqread(
   }
 
   // Coherence
-  if (xyzdone == true)
+  if (xyzdone)
   {
     E_Int nisize = ni.size();
     if (nisize != nzones)
       printf("Warning: qread: the number of zones in q and xyz files is different.\n");
   }
 
-  readInt(s, si, 
-          ptrFile, _convertEndian, si, si2);
+  readInt(s, si, ptrFile, _convertEndian, si, si2);
   if (s != _intLength*3*nzones) // sep : nombre de zones * 3 * taille int
   {
     printf("Warning: binary file corrupted.\n");
@@ -669,15 +674,12 @@ E_Int K_IO::GenIO::p3dqread(
   for (E_Int i = 0; i < nzones; i++)
   {
     E_Int ip, jp, kp;
-    readInt(ip, _intLength, 
-            ptrFile, _convertEndian, si, si2);    
-    readInt(jp, _intLength, 
-            ptrFile, _convertEndian, si, si2);    
-    readInt(kp, _intLength, 
-            ptrFile, _convertEndian, si, si2);
+    readInt(ip, _intLength, ptrFile, _convertEndian, si, si2);    
+    readInt(jp, _intLength, ptrFile, _convertEndian, si, si2);    
+    readInt(kp, _intLength, ptrFile, _convertEndian, si, si2);
 
     // Coherence
-    if (xyzdone == true)
+    if (xyzdone)
     {
       if (ip != ni[i] || jp != nj[i] || kp != nk[i])
         printf("Warning: zones in q file and xyz are different.\n");
@@ -691,8 +693,7 @@ E_Int K_IO::GenIO::p3dqread(
   }
   
   // Sep
-  readInt(s, si, 
-          ptrFile, _convertEndian, si, si2);
+  readInt(s, si, ptrFile, _convertEndian, si, si2);
   if (s != _intLength*3*nzones) // sep : nombre de zones * 3 * taille int
   {
     printf("Warning: binary file corrupted.\n");
@@ -703,8 +704,7 @@ E_Int K_IO::GenIO::p3dqread(
   // Read ro, rou, rov, row, roE
   for (E_Int i = 0; i < nzones; i++)
   {
-    readInt(s, si, 
-            ptrFile, _convertEndian, si, si2);
+    readInt(s, si, ptrFile, _convertEndian, si, si2);
     E_Int realLength = 0; // precision of the file, from the separator (4 reals)
     if (s == 4*8) realLength = 8;
     else if (s == 4*4) realLength = 4;
@@ -716,7 +716,7 @@ E_Int K_IO::GenIO::p3dqread(
     }
 
     for (E_Int p = 0; p < 4*realLength/si; p++)
-      fread(&ib, si, 1, ptrFile); // Mach, etc..
+      if (fread(&ib, si, 1, ptrFile) != 1) return 1; // Mach, etc..
     
     readInt(s, si, 
             ptrFile, _convertEndian, si, si2);
@@ -730,8 +730,7 @@ E_Int K_IO::GenIO::p3dqread(
     E_Int ip = ni[i];
     E_Int jp = nj[i];
     E_Int kp = nk[i];
-    readInt(s, si, 
-            ptrFile, _convertEndian, si, si2);
+    readInt(s, si, ptrFile, _convertEndian, si, si2);
     E_Int sizeBytes = 5*realLength*ip*jp*kp;
     if (s != sizeBytes) // sep 5 * taille float * taille ndom
     {
@@ -741,7 +740,7 @@ E_Int K_IO::GenIO::p3dqread(
     }
     
     E_Int start = 1;
-    if (xyzdone == false)
+    if (!xyzdone)
     {
       FldArrayF* f = new FldArrayF(ip*jp*kp, 5);
       field.push_back(f);
@@ -762,13 +761,15 @@ E_Int K_IO::GenIO::p3dqread(
         start = nfld;
       }
     }
-    readReals(ptrFile, field[i]->begin(start), 5*ip*jp*kp, realLength, _convertEndian);
-    fread(&ib, si, 1, ptrFile); // sep taille dom * 5 * taille float
+    ierr = readReals(ptrFile, field[i]->begin(start), 5*ip*jp*kp, realLength,
+                     _convertEndian);
+    if (ierr != 0) return ierr;
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1; // sep taille dom * 5 * taille float
   }
   fclose(ptrFile);
 
   // Build varString
-  if (xyzdone == false)
+  if (!xyzdone)
     strcpy(varString, "ro,rou,rov,row,roE");
   else
   {
@@ -790,6 +791,7 @@ E_Int K_IO::GenIO::p3dfread(
 {
   FILE* ptrFile;
   int ib;
+  E_Int ierr = 0;
   vector<E_Int> nvar;
 
   // Un fichier a deja ete lu
@@ -799,7 +801,7 @@ E_Int K_IO::GenIO::p3dfread(
 
   // Le cellN a ete lu
   E_Bool cellN = false;
-  if (xyzdone == true)
+  if (xyzdone)
   {
     E_Int l = strlen(varString);
     if (l >= 5 && varString[l-5] == 'c' && varString[l-4] == 'e' &&
@@ -849,21 +851,20 @@ E_Int K_IO::GenIO::p3dfread(
   ptrFile = fopen(file, "rb");
 
   // Read number of zones in file
-  fread(&ib, si, 1, ptrFile); // sep taille int
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1; // sep taille int
   E_Int nzones;
-  readInt(nzones, _intLength, 
-          ptrFile, _convertEndian, si, si2);
+  readInt(nzones, _intLength, ptrFile, _convertEndian, si, si2);
 
   // Coherence
-  if (xyzdone == true)
+  if (xyzdone)
   {
     E_Int niSize = ni.size();
     if (niSize != nzones)
       printf("Warning: fread: the number of zones in f and xyz or q files is different.\n");
   }
 
-  fread(&ib, si, 1, ptrFile); // sep taille int
-  fread(&ib, si, 1, ptrFile); // sep nombre de zones * 4 * taille int
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1; // sep taille int
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1; // sep nombre de zones * 4 * taille int
   
   // Read dimensions and number of variables of zones
   for (E_Int i = 0; i < nzones; i++)
@@ -876,7 +877,7 @@ E_Int K_IO::GenIO::p3dfread(
     nvar.push_back(nv);
 
     // Coherence
-    if (xyzdone == true)
+    if (xyzdone)
     {
       if (ip != ni[i] || jp != nj[i] || kp != nk[i])
         printf("Warning: zones in f file and xyz or q files are different.\n");
@@ -888,7 +889,7 @@ E_Int K_IO::GenIO::p3dfread(
   }
   
   // Sep
-  fread(&ib, si, 1, ptrFile); // sep nombre de zone * taille int * 4
+  if (fread(&ib, si, 1, ptrFile) != 1) return 1; // sep nombre de zone * taille int * 4
 
   // Read additional variables
   for (E_Int i = 0; i < nzones; i++)
@@ -904,7 +905,7 @@ E_Int K_IO::GenIO::p3dfread(
     E_Int realLength = (nv*ip*jp*kp > 0) ? sep/(nv*ip*jp*kp) : (E_Int)sizeof(E_Float);
     if (realLength != 4 && realLength != 8) realLength = sizeof(E_Float);
     E_Int start = 1;
-    if (xyzdone == false)
+    if (!xyzdone)
     {
       FldArrayF* f = new FldArrayF(ip*jp*kp, nv);
       field.push_back(f);
@@ -916,7 +917,7 @@ E_Int K_IO::GenIO::p3dfread(
       E_Int nfld = f->getNfld();
       f->reAlloc(size, nv+nfld);
       start = nfld+1;
-      if (cellN == true)
+      if (cellN)
       {
         // Deplacement de cellN a la fin, les variables prennent sa place
         E_Float* pf = f->begin();
@@ -925,14 +926,16 @@ E_Int K_IO::GenIO::p3dfread(
         start = nfld;
       }
     }
-    readReals(ptrFile, field[i]->begin(start), nv*ip*jp*kp, realLength, _convertEndian);
-    fread(&ib, si, 1, ptrFile); // sep taille dom * nvar * taille float
+    ierr = readReals(ptrFile, field[i]->begin(start), nv*ip*jp*kp, realLength,
+                     _convertEndian);
+    if (ierr != 0) return ierr;
+    if (fread(&ib, si, 1, ptrFile) != 1) return 1; // sep taille dom * nvar * taille float
   }
   fclose(ptrFile);
 
   // Build varString
   char no[128];
-  if (cellN == false)
+  if (!cellN)
   {
     E_Int nv = nvar[0];
     for (E_Int p = 0 ; p < nv; p++)
@@ -1093,7 +1096,7 @@ E_Int K_IO::GenIO::xyzwrite(
   {
     // Get buffer
     FldArrayF buf(*field[i]);
-    if (convertEndian == true)
+    if (convertEndian)
       convertEndianField(buf);
 
     // Sep: taille dom * nvar * taille float
@@ -1117,7 +1120,7 @@ E_Int K_IO::GenIO::xyzwrite(
       if (isize == si)
       {
         int* iblank = new int[ni[i]*nj[i]*nk[i]];
-        if (convertEndian == true)
+        if (convertEndian)
         {
           for (E_Int ind = 0; ind < ni[i]*nj[i]*nk[i]; ind++)
           {
@@ -1138,7 +1141,7 @@ E_Int K_IO::GenIO::xyzwrite(
       else
       {
         E_LONG* iblank = new E_LONG[ni[i]*nj[i]*nk[i]];
-        if (convertEndian == true)
+        if (convertEndian)
         {
           for (E_Int ind = 0; ind < ni[i]*nj[i]*nk[i]; ind++)
           {
@@ -1231,7 +1234,7 @@ E_Int K_IO::GenIO::qwrite(
   {
     // Get buffer
     FldArrayF buf(*field[i]);
-    if (convertEndian == true) convertEndianField(buf);
+    if (convertEndian) convertEndianField(buf);
     
     // Sep : 4 * taille double
     writeInt(4 * sizeof(E_Float), si,
@@ -1339,7 +1342,7 @@ E_Int K_IO::GenIO::ffwrite(
     for (E_Int nv = 1; nv <= nvar; nv++)
     {
       if (nv == resx+1 || nv == resy+1 || nv == resz+1) continue;
-      if (writeConservative == false && 
+      if (!writeConservative && 
           (nv == res1+1 || nv == res2+1 || nv == res3+1 ||
            nv == res4+1 || nv == res5+1)) continue;
       c++;
@@ -1373,7 +1376,7 @@ E_Int K_IO::GenIO::ffwrite(
 
     // Get buffer
     FldArrayF buf(*field[i]);
-    if (convertEndian == true) convertEndianField(buf);
+    if (convertEndian) convertEndianField(buf);
 
     // Sep : taille dom * nvar ecrites * taille float
     writeInt(ni[i]*nj[i]*nk[i] * sizeof(E_Float) * nvw[i], si,
@@ -1382,7 +1385,7 @@ E_Int K_IO::GenIO::ffwrite(
     for (E_Int nv = 1; nv <= nvar; nv++)
     {
       if (nv == resx+1 || nv == resy+1 || nv == resz+1) continue;
-      if (writeConservative == false && 
+      if (!writeConservative && 
           (nv == res1+1 || nv == res2+1 || nv == res3+1 ||
            nv == res4+1 || nv == res5+1)) continue;
       fwrite(buf.begin(nv), sizeof(E_Float), 

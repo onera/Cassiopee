@@ -71,15 +71,16 @@ E_Int K_IO::GenIO::fv3dread(
 
   // Read varstring
   block = 0;
-  fscanf(ptrFile, "%s", t);
+  if (fscanf(ptrFile, "%255s", t) != 1) return 1;
 
   block:
-  if (strcmp(t, "va") == 0) fscanf(ptrFile, "%s", t);
+  if (strcmp(t, "va") == 0)
+    if (fscanf(ptrFile, "%255s", t) != 1) return 1;
   if (block == 0) strcpy(varString, t);
   strcpy(var, t);
 
   // Read format
-  fscanf(ptrFile, "%s", t);
+  if (fscanf(ptrFile, "%255s", t) != 1) return 1;
   E_Int formatLength = getFormatLength(t);
   
   // Read im, jm, km
@@ -122,15 +123,18 @@ E_Int K_IO::GenIO::fv3dread(
   // Read other vars
   for (E_Int nvar = 2; nvar <= nfld; nvar++)
   {
-    fscanf(ptrFile, "%s", t);
-    if (strcmp(t, "va") == 0) fscanf(ptrFile, "%s", t);
+    if (fscanf(ptrFile, "%255s", t) != 1) return 1;
+    if (strcmp(t, "va") == 0)
+    {
+      if (fscanf(ptrFile, "%255s", t) != 1) return 1;
+    }
 
     if (block == 0)
     {
       strcat(varString, ",");
       strcat(varString, t);
     }
-    fscanf(ptrFile, "%s", t);
+    if (fscanf(ptrFile, "%255s", t) != 1) return 1;
     ret = readDouble(ptrFile, value);
     ret = readDouble(ptrFile, value);
     ret = readDouble(ptrFile, value);
@@ -149,7 +153,7 @@ E_Int K_IO::GenIO::fv3dread(
     }
   }
 
-  ret = fscanf(ptrFile, "%s", t); 
+  ret = fscanf(ptrFile, "%255s", t);
   if (ret != EOF)
   {
     block++;
