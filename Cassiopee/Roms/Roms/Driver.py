@@ -881,7 +881,7 @@ class Entity:
             #Converter.convertArrays2File(m, 'out.plt')
             #import sys; sys.exit()
             OCC._addSpline(self.hook, m[1], 1, 3)
-            
+
         else:
             raise(ValueError, "Unknown entity type %s."%self.type)
 
