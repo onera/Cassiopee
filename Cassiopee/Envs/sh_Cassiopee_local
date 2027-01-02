@@ -9,6 +9,17 @@ if [ -z "$CASSIOPEE" ]; then
     exit
 fi
 
+# Auto-detect installation prefix if not explicitly set
+if [ -z "$CASSIOPEE_INSTALL_PREFIX" ]; then
+    if [ -n "$VIRTUAL_ENV" ]; then
+        CASSIOPEE_INSTALL_PREFIX="$VIRTUAL_ENV"
+    elif [ -n "$CONDA_PREFIX" ]; then
+        CASSIOPEE_INSTALL_PREFIX="$CONDA_PREFIX"
+    elif command -v pyenv >/dev/null 2>&1 \
+        && [ "$(pyenv version-name 2>/dev/null)" != "system" ]; then
+        CASSIOPEE_INSTALL_PREFIX="$(pyenv prefix)"
+    fi
+fi
 INSTALLPATH="${CASSIOPEE_INSTALL_PREFIX:-$CASSIOPEE/Dist/bin}"
 
 # Environment

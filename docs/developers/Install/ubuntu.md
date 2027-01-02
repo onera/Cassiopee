@@ -125,7 +125,6 @@ pip install \
 
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu  # int32, set to ubuntu_i8 for int64
-export CASSIOPEE_INSTALL_PREFIX="$VIRTUAL_ENV"
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
 cd $CASSIOPEE && ./install
 deactivate
@@ -174,7 +173,6 @@ python -m pip install \
 
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu  # int32, set to ubuntu_i8 for int64
-export CASSIOPEE_INSTALL_PREFIX="$(pyenv prefix)"
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
 cd $CASSIOPEE && ./install
 pyenv deactivate
@@ -220,7 +218,6 @@ uv pip install \
 
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu  # int32, set to ubuntu_i8 for int64
-export CASSIOPEE_INSTALL_PREFIX="$VIRTUAL_ENV"
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
 cd $CASSIOPEE && ./install
 deactivate
@@ -258,7 +255,6 @@ conda create -y -n cassiopee -c conda-forge --strict-channel-priority \
 conda activate cassiopee
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu_conda  # int32, set to ubuntu_conda_i8 for int64
-export CASSIOPEE_INSTALL_PREFIX="$CONDA_PREFIX"
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
 cd $CASSIOPEE && ./install
 conda deactivate
@@ -297,7 +293,6 @@ mamba create -y -n cassiopee -c conda-forge --strict-channel-priority \
 mamba activate cassiopee
 export CASSIOPEE=<path to git repo>
 export MACHINE=ubuntu_conda  # int32, set to ubuntu_conda_i8 for int64
-export CASSIOPEE_INSTALL_PREFIX="$CONDA_PREFIX"
 source $CASSIOPEE/Cassiopee/Envs/sh_Cassiopee_r8
 cd $CASSIOPEE && ./install
 mamba deactivate

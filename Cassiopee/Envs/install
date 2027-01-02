@@ -5,6 +5,17 @@ if [ -z "$CASSIOPEE" ]; then
     exit 1
 fi
 
+# Auto-detect installation prefix if not explicitly set
+if [ -z "$CASSIOPEE_INSTALL_PREFIX" ]; then
+    if [ -n "$VIRTUAL_ENV" ]; then
+        CASSIOPEE_INSTALL_PREFIX="$VIRTUAL_ENV"
+    elif [ -n "$CONDA_PREFIX" ]; then
+        CASSIOPEE_INSTALL_PREFIX="$CONDA_PREFIX"
+    elif command -v pyenv >/dev/null 2>&1 \
+        && [ "$(pyenv version-name 2>/dev/null)" != "system" ]; then
+        CASSIOPEE_INSTALL_PREFIX="$(pyenv prefix)"
+    fi
+fi
 DEST="${CASSIOPEE_INSTALL_PREFIX:-$CASSIOPEE/Dist}"
 rm -f sh_Cassiopee_user
 cp $CASSIOPEE/etc/sh_Cassiopee_user . 2>/dev/null
