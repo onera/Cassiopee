@@ -1635,7 +1635,7 @@ PyObject* K_IO::GenIOHdf::createNode(hid_t& node, PyObject* dataShape, PyObject*
   {
     HDF_Get_DataDimensions(node, _dims2);
     for (d = 0; d < CGNSMAXDIM; d++)
-    { if (_dims2[d] == -1) break; }
+    { if (_dims2[d] == (hsize_t)-1) break; }
     dim = d;
 
     // inverse les dimensions (indexation fortran)

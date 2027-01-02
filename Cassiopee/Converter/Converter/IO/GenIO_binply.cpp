@@ -55,13 +55,13 @@ E_Int K_IO::GenIO::plyread(
   
   // Header
   char dummy[81];
-  fscanf(ptrFile, "%s", dummy);
+  if (fscanf(ptrFile, "%80s", dummy) != 1) return 1;
   if (strcmp(dummy, "ply") != 0) { fclose(ptrFile); return 1; }
   
-  fscanf(ptrFile, "%s", dummy);
+  if (fscanf(ptrFile, "%80s", dummy) != 1) return 1;
   if (strcmp(dummy, "format") != 0) { fclose(ptrFile); return 1; }
 
-  fscanf(ptrFile, "%s", dummy);
+  if (fscanf(ptrFile, "%80s", dummy) != 1) return 1;
   if (strcmp(dummy, "ascii") == 0) { fclose(ptrFile); return 1; }
   int endian = 0;
   if (strcmp(dummy, "binary_little_endian") == 0) endian = 0;
@@ -75,13 +75,13 @@ E_Int K_IO::GenIO::plyread(
   E_Int found = 0;
   while (found == 0)
   { 
-    fscanf(ptrFile, "%s", dummy);
+    if (fscanf(ptrFile, "%80s", dummy) != 1) return 1;
     if (strcmp(dummy, "element") == 0) found = 1; 
   }
-  fscanf(ptrFile, "%s", dummy); // type element
+  if (fscanf(ptrFile, "%80s", dummy) != 1) return 1; // type element
   
   if (strcmp(dummy, "vertex") != 0) { fclose(ptrFile); return 1; }
-  fscanf(ptrFile, "%s", dummy); // nbre de vertex
+  if (fscanf(ptrFile, "%80s", dummy) != 1) return 1; // nbre de vertex
   E_Int nd = atoi(dummy);
   
   // Recherche property
@@ -89,19 +89,19 @@ E_Int K_IO::GenIO::plyread(
   char nameVar[20][128];
   E_Int nvar, type;
 
-  fscanf(ptrFile, "%s", dummy);
+  if (fscanf(ptrFile, "%80s", dummy) != 1) return 1;
   nvar = 0;
   while (strcmp(dummy, "property") == 0 && nvar < 20)
   {
-    fscanf(ptrFile, "%s", dummy); // type
+    if (fscanf(ptrFile, "%80s", dummy) != 1) return 1; // type
     type = 0;
     if (strcmp(dummy, "float") == 0) type = 0;
     else if (strcmp(dummy, "double") == 0) type = 1;
     typeVar[nvar] = type;
-    fscanf(ptrFile, "%s", dummy); // variable
+    if (fscanf(ptrFile, "%80s", dummy) != 1) return 1; // variable
     strcpy(nameVar[nvar], dummy);
     nvar++;
-    fscanf(ptrFile, "%s", dummy);
+    if (fscanf(ptrFile, "%80s", dummy) != 1) return 1;
   }
   
   // recherche element face
@@ -110,33 +110,33 @@ E_Int K_IO::GenIO::plyread(
 
   while (found == 0)
   { 
-    fscanf(ptrFile, "%s", dummy);
+    if (fscanf(ptrFile, "%80s", dummy) != 1) return 1;
     if (strcmp(dummy, "element") == 0) found = 1; 
   }
-  fscanf(ptrFile, "%s", dummy); // type element
+  if (fscanf(ptrFile, "%80s", dummy) != 1) return 1; // type element
   if (strcmp(dummy, "face") != 0) {fclose(ptrFile); return 1;}
 
-  fscanf(ptrFile, "%s", dummy); // nbre de face
+  if (fscanf(ptrFile, "%80s", dummy) != 1) return 1; // nbre de face
   E_Int ne = atoi(dummy);
   
   // Recherche property
   //E_Int typec = 0;
-  fscanf(ptrFile, "%s", dummy);
+  if (fscanf(ptrFile, "%80s", dummy) != 1) return 1;
   if (strcmp(dummy, "property") != 0) {fclose(ptrFile); return 1;}
-  fscanf(ptrFile, "%s", dummy);
+  if (fscanf(ptrFile, "%80s", dummy) != 1) return 1;
   if (strcmp(dummy, "list") != 0) {fclose(ptrFile); return 1;}
-  fscanf(ptrFile, "%s", dummy); // type
+  if (fscanf(ptrFile, "%80s", dummy) != 1) return 1; // type
   //if (strcmp(dummy, "uchar") == 0) typec = 0;
   //else if (strcmp(dummy, "int") == 0) typec = 1;
   //else if (strcmp(dummy, "uint") == 0) typec = 2;
-  fscanf(ptrFile, "%s", dummy); // variable
+  if (fscanf(ptrFile, "%80s", dummy) != 1) return 1; // variable
   
   while(strcmp(dummy, "end_header") != 0)
   {
-    fscanf(ptrFile, "%s", dummy);
+    if (fscanf(ptrFile, "%80s", dummy) != 1) return 1;
   }
   char buf[1];
-  fread(buf, sizeof(char), 1, ptrFile); // rid of \n
+  if (fread(buf, sizeof(char), 1, ptrFile) != 1) return 1; // rid of \n
 
   // Champ
   FldArrayF* f = new FldArrayF(nd, 3);
@@ -155,35 +155,41 @@ E_Int K_IO::GenIO::plyread(
       {
         if (typeVar[nv] == 0 && strcmp(nameVar[nv], "x") == 0)
         {
-          fread(fbuf, sizeof(float), 1, ptrFile); fx[i] = fbuf[0];
+          if (fread(fbuf, sizeof(float), 1, ptrFile) != 1) return 1;
+          fx[i] = fbuf[0];
         }
         else if (typeVar[nv] == 0 && strcmp(nameVar[nv], "y") == 0)
         {
-          fread(fbuf, sizeof(float), 1, ptrFile); fy[i] = fbuf[0];
+          if (fread(fbuf, sizeof(float), 1, ptrFile) != 1) return 1;
+          fy[i] = fbuf[0];
         }
         else if (typeVar[nv] == 0 && strcmp(nameVar[nv], "z") == 0)
         {
-          fread(fbuf, sizeof(float), 1, ptrFile); fz[i] = fbuf[0];
+          if (fread(fbuf, sizeof(float), 1, ptrFile) != 1) return 1;
+          fz[i] = fbuf[0];
         }
         else if (typeVar[nv] == 0)
         {
-          fread(fbuf, sizeof(float), 1, ptrFile); // lost
+          if (fread(fbuf, sizeof(float), 1, ptrFile) != 1) return 1; // lost
         }
         else if (typeVar[nv] == 1 && strcmp(nameVar[nv], "x") == 0)
         {
-          fread(dbuf, sizeof(double), 1, ptrFile); fx[i] = dbuf[0];
+          if (fread(dbuf, sizeof(double), 1, ptrFile) != 1) return 1;
+          fx[i] = dbuf[0];
         }
         else if (typeVar[nv] == 1 && strcmp(nameVar[nv], "y") == 0)
         {
-          fread(dbuf, sizeof(double), 1, ptrFile); fy[i] = dbuf[0];
+          if (fread(dbuf, sizeof(double), 1, ptrFile) != 1) return 1;
+          fy[i] = dbuf[0];
         }
         else if (typeVar[nv] == 1 && strcmp(nameVar[nv], "z") == 0)
         {
-          fread(dbuf, sizeof(double), 1, ptrFile); fz[i] = dbuf[0];
+          if (fread(dbuf, sizeof(double), 1, ptrFile) != 1) return 1;
+          fz[i] = dbuf[0];
         }
         else if (typeVar[nv] == 1)
         {
-          fread(dbuf, sizeof(double), 1, ptrFile); // lost
+          if (fread(dbuf, sizeof(double), 1, ptrFile) != 1) return 1; // lost
         }
         //else printf("missed\n");
       }
@@ -197,35 +203,41 @@ E_Int K_IO::GenIO::plyread(
       {
         if (typeVar[nv] == 0 && strcmp(nameVar[nv], "x") == 0)
         {
-          fread(fbuf, sizeof(float), 1, ptrFile); fx[i] = FBE(fbuf[0]);
+          if (fread(fbuf, sizeof(float), 1, ptrFile) != 1) return 1;
+          fx[i] = FBE(fbuf[0]);
         }
         else if (typeVar[nv] == 0 && strcmp(nameVar[nv], "y") == 0)
         {
-          fread(fbuf, sizeof(float), 1, ptrFile); fy[i] = FBE(fbuf[0]);
+          if (fread(fbuf, sizeof(float), 1, ptrFile) != 1) return 1;
+          fy[i] = FBE(fbuf[0]);
         }
         else if (typeVar[nv] == 0 && strcmp(nameVar[nv], "z") == 0)
         {
-          fread(fbuf, sizeof(float), 1, ptrFile); fz[i] = FBE(fbuf[0]);
+          if (fread(fbuf, sizeof(float), 1, ptrFile) != 1) return 1;
+          fz[i] = FBE(fbuf[0]);
         }
         else if (typeVar[nv] == 0)
         {
-          fread(fbuf, sizeof(float), 1, ptrFile); // lost
+          if (fread(fbuf, sizeof(float), 1, ptrFile) != 1) return 1; // lost
         }
         else if (typeVar[nv] == 1 && strcmp(nameVar[nv], "x") == 0)
         {
-          fread(dbuf, sizeof(double), 1, ptrFile); fx[i] = DBE(dbuf[0]);
+          if (fread(dbuf, sizeof(double), 1, ptrFile) != 1) return 1;
+          fx[i] = DBE(dbuf[0]);
         }
         else if (typeVar[nv] == 1 && strcmp(nameVar[nv], "y") == 0)
         {
-          fread(dbuf, sizeof(double), 1, ptrFile); fy[i] = DBE(dbuf[0]);
+          if (fread(dbuf, sizeof(double), 1, ptrFile) != 1) return 1;
+          fy[i] = DBE(dbuf[0]);
         }
         else if (typeVar[nv] == 1 && strcmp(nameVar[nv], "z") == 0)
         {
-          fread(dbuf, sizeof(double), 1, ptrFile); fz[i] = DBE(dbuf[0]);
+          if (fread(dbuf, sizeof(double), 1, ptrFile) != 1) return 1;
+          fz[i] = DBE(dbuf[0]);
         }
         else if (typeVar[nv] == 1)
         {
-          fread(dbuf, sizeof(double), 1, ptrFile); // lost
+          if (fread(dbuf, sizeof(double), 1, ptrFile) != 1) return 1; // lost
         }
         //else printf("missed\n");
       }
@@ -248,29 +260,29 @@ E_Int K_IO::GenIO::plyread(
   // Je ne lis que uchar uint pour l'instant
   unsigned char buf1[1];
   unsigned int buf2[5];
-  int nt = 0;
+  size_t nt = 0;
   int ntri = 0; int nquad = 0;
 
   for (E_Int i = 0; i < ne; i++)
   {
-    fread(buf1, sizeof(unsigned char), 1, ptrFile);
+    if (fread(buf1, sizeof(unsigned char), 1, ptrFile) != 1) return 1;
     nt = buf1[0];
     if (nt == 3) // TRI
     {
-      fread(buf2, sizeof(unsigned int), 3, ptrFile);
+      if (fread(buf2, sizeof(unsigned int), 3, ptrFile) != 3) return 1;
       ct1[ntri] = buf2[0]+1;
       ct2[ntri] = buf2[1]+1;
       ct3[ntri] = buf2[2]+1; ntri++;
     }
     else if (nt == 4) // QUAD
     {
-      fread(buf2, sizeof(unsigned int), 4, ptrFile);
+      if (fread(buf2, sizeof(unsigned int), 4, ptrFile) != 4) return 1;
       cq1[nquad] = buf2[0]+1;
       cq2[nquad] = buf2[1]+1;
       cq3[nquad] = buf2[2]+1;
       cq4[nquad] = buf2[3]+1; nquad++;
     }
-    else fread(buf2, sizeof(unsigned int), nt, ptrFile); // lost 
+    else if (fread(buf2, sizeof(unsigned int), nt, ptrFile) != nt) return 1; // lost 
   }
 
   if (ntri > 0 && nquad == 0)
