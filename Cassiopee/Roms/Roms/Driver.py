@@ -771,7 +771,7 @@ class Entity:
                 for P in L:
                     self.data[d].append(interpretParameter__(P, name, c, part))
                     c += 1
-            else: 
+            else:
                 self.data[d] = interpretParameter__(L, name, c, part)
                 c += 1
 
