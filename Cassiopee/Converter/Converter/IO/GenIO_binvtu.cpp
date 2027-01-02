@@ -120,7 +120,7 @@ E_Int base64Decode(const char* in, E_Int inLen, unsigned char*& out)
 // Read appended data block, handling both compressed and uncompressed cases.
 // Returns a newly allocated buffer in data and its size in bytes in dataSize.
 // Caller is responsible for freeing data.
-void readAppendedBlock(FILE* ptrFile, const off_t base, const off_t offset,
+E_Int readAppendedBlock(FILE* ptrFile, const off_t base, const off_t offset,
   const E_Bool compressed, const E_Bool inlineBinary, const char* headerType,
   void*& data, E_Int& dataSize)
 {
@@ -171,7 +171,7 @@ void readAppendedBlock(FILE* ptrFile, const off_t base, const off_t offset,
       E_Int headerB64Len = (strcmp(headerType, "UInt64") == 0) ? 12 : 8;
       unsigned char* decodedHeader = NULL;
       base64Decode(lineBuf, headerB64Len, decodedHeader);
-      if (decodedHeader == NULL) { printf("Warning: vturead: failed to decode header.\n"); return; }
+      if (decodedHeader == NULL) { printf("Warning: vturead: failed to decode header.\n"); return 1; }
       if (strcmp(headerType, "UInt64") == 0) dataSize = (E_Int)(*(uint64_t*)decodedHeader);
       else dataSize = (E_Int)(*(uint32_t*)decodedHeader);
       delete [] decodedHeader;
@@ -181,7 +181,7 @@ void readAppendedBlock(FILE* ptrFile, const off_t base, const off_t offset,
       E_Int dataBlockLen = len - headerB64Len;
       while (dataBlockLen % 4 != 0 && dataBlockLen > 0) dataBlockLen--;
       base64Decode(lineBuf + headerB64Len, dataBlockLen, decodedData);
-      if (decodedData == NULL) { printf("Warning: vturead: failed to decode data.\n"); return; }
+      if (decodedData == NULL) { printf("Warning: vturead: failed to decode data.\n"); return 1; }
       data = decodedData;
     }
     else
@@ -191,7 +191,7 @@ void readAppendedBlock(FILE* ptrFile, const off_t base, const off_t offset,
       E_Int headerFixedB64Len = (strcmp(headerType, "UInt64") == 0) ? 32 : 16;
       unsigned char* decodedFixed = NULL;
       base64Decode(lineBuf, headerFixedB64Len, decodedFixed);
-      if (decodedFixed == NULL) { printf("Warning: vturead: failed to decode fixed header.\n"); return; }
+      if (decodedFixed == NULL) { printf("Warning: vturead: failed to decode fixed header.\n"); return 1; }
       uint32_t nblocks = *(uint32_t*)decodedFixed;
       delete [] decodedFixed;
 
@@ -200,14 +200,18 @@ void readAppendedBlock(FILE* ptrFile, const off_t base, const off_t offset,
       E_Int headerB64Len = ((headerBytes + 2) / 3) * 4;
       unsigned char* decodedHeader = NULL;
       base64Decode(lineBuf, headerB64Len, decodedHeader);
-      if (decodedHeader == NULL) { printf("Warning: vturead: failed to decode header.\n"); return; }
+      if (decodedHeader == NULL) { printf("Warning: vturead: failed to decode header.\n"); return 1; }
 
       // decode data block
       unsigned char* decodedData = NULL;
       E_Int dataBlockLen = len - headerB64Len;
       while (dataBlockLen % 4 != 0 && dataBlockLen > 0) dataBlockLen--;
       base64Decode(lineBuf + headerB64Len, dataBlockLen, decodedData);
-      if (decodedData == NULL) { printf("Warning: vturead: failed to decode data.\n"); delete [] decodedHeader; return; }
+      if (decodedData == NULL)
+      {
+        printf("Warning: vturead: failed to decode data.\n");
+        delete [] decodedHeader; return 1;
+      }
 
       uint32_t* h = (uint32_t*)decodedHeader;
       uint32_t uncompBlockSize = h[1];
@@ -243,30 +247,30 @@ void readAppendedBlock(FILE* ptrFile, const off_t base, const off_t offset,
       if (strcmp(headerType, "Int64") == 0)
       {
         uint64_t byteCount;
-        fread(&byteCount, sizeof(uint64_t), 1, ptrFile);
+        if (fread(&byteCount, sizeof(uint64_t), 1, ptrFile) != 1) return 1;
         dataSize = (E_Int)byteCount;
       }
       else
       {
         uint32_t byteCount;
-        fread(&byteCount, sizeof(uint32_t), 1, ptrFile);
+        if (fread(&byteCount, sizeof(uint32_t), 1, ptrFile) != 1) return 1;
         dataSize = (E_Int)byteCount;
       }
       data = new unsigned char[dataSize];
-      fread(data, 1, dataSize, ptrFile);
+      if (fread(data, 1, dataSize, ptrFile) != (size_t)dataSize) return 1;
     }
     else
     {
       // [nblocks][uncompBlockSize][lastBlockSize][compSize0]...[data0]...
       uint32_t nblocks, uncompBlockSize, lastBlockSize;
-      fread(&nblocks, sizeof(uint32_t), 1, ptrFile);
-      fread(&uncompBlockSize, sizeof(uint32_t), 1, ptrFile);
-      fread(&lastBlockSize, sizeof(uint32_t), 1, ptrFile);
+      if (fread(&nblocks, sizeof(uint32_t), 1, ptrFile) != 1) return 1;
+      if (fread(&uncompBlockSize, sizeof(uint32_t), 1, ptrFile) != 1) return 1;
+      if (fread(&lastBlockSize, sizeof(uint32_t), 1, ptrFile) != 1) return 1;
       printf("nblocks%" PRIu32 " uncompBlockSize=%" PRIu32 " lastBlockSize=%" PRIu32 "\n",
              nblocks, uncompBlockSize, lastBlockSize);
 
       uint32_t* compSizes = new uint32_t[nblocks];
-      fread(compSizes, sizeof(uint32_t), nblocks, ptrFile);
+      if (fread(compSizes, sizeof(uint32_t), nblocks, ptrFile) != (size_t)nblocks) return 1;
 
       dataSize = (nblocks - 1) * (E_Int)uncompBlockSize + (E_Int)lastBlockSize;
       data = new unsigned char[dataSize];
@@ -275,7 +279,7 @@ void readAppendedBlock(FILE* ptrFile, const off_t base, const off_t offset,
       for (uint32_t b = 0; b < nblocks; b++)
       {
         unsigned char* compBuf = new unsigned char[compSizes[b]];
-        fread(compBuf, 1, compSizes[b], ptrFile);
+        if (fread(compBuf, 1, compSizes[b], ptrFile) != (size_t)compSizes[b]) return 1;
         uLongf destLen = (b < nblocks - 1) ? uncompBlockSize : lastBlockSize;
         int ierr = uncompress(outPtr, &destLen, compBuf, compSizes[b]);
         if (ierr != Z_OK)
@@ -286,11 +290,12 @@ void readAppendedBlock(FILE* ptrFile, const off_t base, const off_t offset,
       delete [] compSizes;
     }
   }
+  return 0;
 }
 
 //========================================================================
 // read POINTS
-void readPointsVTU(
+E_Int readPointsVTU(
   FILE* ptrFile, const E_Bool changeEndian, const E_Bool compressed,
   const char* headerType, const E_Int npts, E_Bool& formatted, double*& coords
 )
@@ -300,6 +305,7 @@ void readPointsVTU(
   char format[64] = "";
   off_t offset = 0;
   char* p;
+  E_Int ierr = 0;
 
   // find <Points>
   while (readLine(ptrFile, buf, bufsize) == 0)
@@ -322,7 +328,7 @@ void readPointsVTU(
   {
     formatted = true;
     for (E_Int i = 0; i < npts; i++)
-      fscanf(ptrFile, "%lf %lf %lf", &coords[3*i], &coords[3*i+1], &coords[3*i+2]);
+      if (fscanf(ptrFile, "%lf %lf %lf", &coords[3*i], &coords[3*i+1], &coords[3*i+2]) != 3) return 1;
     // skip until </DataArray>
     while (readLine(ptrFile, buf, bufsize) == 0)
       if (strstr(buf, "</DataArray>") != NULL) break;
@@ -343,9 +349,12 @@ void readPointsVTU(
     }
     // read raw, appended, or inline binary block
     void* data; E_Int dataSize;
-    readAppendedBlock(ptrFile, base, offset,
-                      compressed, inlineBinary, headerType,
-                      data, dataSize);
+    ierr = readAppendedBlock(
+      ptrFile, base, offset,
+      compressed, inlineBinary, headerType,
+      data, dataSize
+    );
+    if (ierr != 0) return ierr;
 
     // fill coords from data buffer
     if (isDoublePrecision)
@@ -369,11 +378,12 @@ void readPointsVTU(
   printf("point0 %lf %lf %lf\n", coords[0], coords[1], coords[2]);
   // printf("point1 %lf %lf %lf\n", coords[3], coords[4], coords[5]);
   // printf("point2 %lf %lf %lf\n", coords[6], coords[7], coords[8]);
+  return ierr;
 }
 
 //===========================================================================
 // read CELLS
-void readCellsVTU(
+E_Int readCellsVTU(
   FILE* ptrFile,
   const E_Bool changeEndian, const E_Bool compressed, const E_Bool formatted,
   const char* headerType, const E_Int ntotElts,
@@ -386,6 +396,7 @@ void readCellsVTU(
   off_t offConn = 0, offOffsets = 0, offTypes = 0;
   char formatConn[64] = "";
   char* p;
+  E_Int ierr = 0;
   cells = NULL; vtuOffsets = NULL;
 
   const E_Int nmaxVTKTypes = 32;
@@ -448,7 +459,8 @@ void readCellsVTU(
   if (inlineBinary)
   {
     // read connectivity data line
-    readAppendedBlock(ptrFile, 0, 0, compressed, true, headerType, data, dataSize);
+    ierr = readAppendedBlock(ptrFile, 0, 0, compressed, true, headerType, data, dataSize);
+    if (ierr != 0) return ierr;
     printf("connectivity dataSize=" SF_D_ "\n", dataSize);
     if (strcmp(connType, "Int64") == 0)
     {
@@ -507,7 +519,8 @@ void readCellsVTU(
 
     // read offsets data line
     void* offData; E_Int offDataSize;
-    readAppendedBlock(ptrFile, 0, 0, compressed, true, headerType, offData, offDataSize);
+    ierr = readAppendedBlock(ptrFile, 0, 0, compressed, true, headerType, offData, offDataSize);
+    if (ierr != 0) return ierr;
     printf("offsets dataSize=" SF_D_ "\n", offDataSize);
     vtuOffsets = new E_Int[ntotElts];
     if (strcmp(offType, "Int64") == 0)
@@ -559,7 +572,8 @@ void readCellsVTU(
     printf("types header: %s\n", buf);
 
     // read types data line
-    readAppendedBlock(ptrFile, 0, 0, compressed, true, headerType, data, dataSize);
+    ierr = readAppendedBlock(ptrFile, 0, 0, compressed, true, headerType, data, dataSize);
+    if (ierr != 0) return ierr;
     printf("types dataSize=" SF_D_ "\n", dataSize);
   }
   else
@@ -592,7 +606,8 @@ void readCellsVTU(
     printf("base=%jd\n", (intmax_t)base);
 
     // read connectivity
-    readAppendedBlock(ptrFile, base, offConn, compressed, false, headerType, data, dataSize);
+    ierr = readAppendedBlock(ptrFile, base, offConn, compressed, false, headerType, data, dataSize);
+    if (ierr != 0) return ierr;
     printf("connectivity dataSize=" SF_D_ "\n", dataSize);
     if (strcmp(connType, "Int64") == 0)
     {
@@ -643,7 +658,9 @@ void readCellsVTU(
 
     // read offsets
     void* offData; E_Int offDataSize;
-    readAppendedBlock(ptrFile, base, offOffsets, compressed, false, headerType, offData, offDataSize);
+    ierr = readAppendedBlock(ptrFile, base, offOffsets, compressed, false,
+                             headerType, offData, offDataSize);
+    if (ierr != 0) return ierr;
     printf("offsets dataSize=" SF_D_ "\n", offDataSize);
     vtuOffsets = new E_Int[ntotElts];
     if (strcmp(offType, "Int64") == 0)
@@ -690,7 +707,9 @@ void readCellsVTU(
     }
 
     // read types
-    readAppendedBlock(ptrFile, base, offTypes, compressed, false, headerType, data, dataSize);
+    ierr = readAppendedBlock(ptrFile, base, offTypes, compressed, false,
+                             headerType, data, dataSize);
+    if (ierr != 0) return ierr;
     printf("types dataSize=" SF_D_ "\n", dataSize);
   }
 
@@ -748,6 +767,7 @@ void readCellsVTU(
     }
   }
   printf("readCellsVTU done\n");
+  return ierr;
 }
 
 //========================================================================
@@ -918,6 +938,7 @@ E_Int K_IO::GenIO::binvturead(
   E_Int api
 )
 {
+  E_Int ierr = 0;
   // Open file
   FILE* ptrFile;
   ptrFile = fopen(file, "rb");
@@ -985,14 +1006,25 @@ E_Int K_IO::GenIO::binvturead(
   // Read vertices and whether this is formatted or binary
   E_Bool formatted = true;  // default unless appended/binary detected
   double* coords = new double[3*npts];
-  readPointsVTU(ptrFile, changeEndian, compressed, headerType, npts, formatted, coords);
+  ierr = readPointsVTU(ptrFile, changeEndian, compressed, headerType, npts,
+                       formatted, coords);
+  if (ierr != 0)
+  {
+    printf("Error: vturead: cannot read coordinates in file %s.\n", file);
+    return ierr;
+  }
 
   // Read elements
   E_Int* cells; E_Int* vtuOffsets;
   char* eltString = new char[K_ARRAY::VARSTRINGLENGTH];
   std::vector<E_Int> nepc, eltMap, offsets;
-  readCellsVTU(ptrFile, changeEndian, compressed, formatted, headerType,
-               ntotElts, cells, vtuOffsets, nepc, eltString, eltMap, offsets);
+  ierr = readCellsVTU(ptrFile, changeEndian, compressed, formatted, headerType,
+                      ntotElts, cells, vtuOffsets, nepc, eltString, eltMap, offsets);
+  if (ierr != 0)
+  {
+    printf("Error: vturead: cannot read elements in file %s.\n", file);
+    return ierr;
+  }
 
   // Close file
   fclose(ptrFile);
