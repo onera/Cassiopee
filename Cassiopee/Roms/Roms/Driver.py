@@ -862,7 +862,7 @@ class Entity:
             OCC._addSpline(self.hook, airfoil[1], 1, 3)
 
         elif self.type == "CST": # CST airfoil
-            import Geom, Transform
+            import Geom, Transform, Converter
             # y of trailing edge
             yTeUpper = self.data['yTeUpper']
             yTeLower = self.data['yTeLower']
@@ -870,16 +870,18 @@ class Entity:
             pts = []
             for P in self.data["upperPoints"]: pts.append(P.v())
             pts = Geom.polyline(pts)
-            upper = Geom.bezier(pts, N=100)
-            C._initVars(upper, '{yu} = {y}*{x}**0.5*(1.0-{x})+{x}*%g'%yTeUpper)
+            upper = Geom.bezier(pts, N=20)
+            C._initVars(upper, '{y} = {y}*{x}**0.5*(1.0-{x})+{x}*%g'%yTeUpper.v)
             pts = []
             for P in self.data["lowerPoints"]: pts.append(P.v())
             pts = Geom.polyline(pts)
-            lower = Geom.bezier(pts, N=100)
-            C._initVars(lower, '{yl} = {y}*{x}**0.5*(1.0-{x})+{x}*%g'%yTeLower)
+            lower = Geom.bezier(pts, N=20)
+            C._initVars(lower, '{y} = {y}*{x}**0.5*(1.0-{x})+{x}*%g'%yTeLower.v)
             m = Transform.join([lower, upper])
+            #Converter.convertArrays2File(m, 'out.plt')
+            #import sys; sys.exit()
             OCC._addSpline(self.hook, m[1], 1, 3)
-
+            
         else:
             raise(ValueError, "Unknown entity type %s."%self.type)
 
@@ -955,6 +957,8 @@ class Entity:
             return Naca(name, self.data["M"], self.data["P"], self.data["e"], self.part)
         elif self.type == "airfoil":
             return Airfoil(name, self.data["type"], self.part)
+        elif self.type == "CST":
+            return AirfoilCST(name, self.data["upperPoints"], self.data["lowerPoints"], self.part)
         else:
             raise NotImplementedError('no copy for this entity type.')
         return None
@@ -1008,6 +1012,8 @@ class Entity:
             raise ValueError('naca entity can not be shifted.')
         elif self.type == "airfoil":
             raise ValueError('airfoil entity can not be shifted.')
+        elif self.type == "CST":
+            raise ValueError('airfoilCST entity can not be shifted.')
         else:
             raise NotImplementedError('no shift for this entity type.')
         return None
@@ -1067,6 +1073,8 @@ class Entity:
             raise ValueError('naca entity can not be symmetrized.')
         elif self.type == "airfoil":
             raise ValueError('airfoil entity can not be symmetrized.')
+        elif self.type == "CST":
+            raise ValueError('airfoilCST entity can not be symmetrized.')
         else:
             raise NotImplementedError('no symmetrize for this entity type.')
         return None
@@ -1121,6 +1129,8 @@ class Entity:
             raise ValueError('naca entity can not be rotated.')
         elif self.type == "airfoil":
             raise ValueError('airfoil entity can not be rotated.')
+        elif self.type == "CST":
+            raise ValueError('airfoilCST entity can not be rotated.')
         else:
             raise NotImplementedError('no rotate for this entity type.')
         return None
@@ -1182,9 +1192,9 @@ def Airfoil(name=None, type='ONERA/ONERAOA213AIRFOIL', part=None):
     return Entity(name, data={"type": type}, type="airfoil", part=part)
 
 # CST airfoil from points
-def CST(name=None, upperPoints=[], lowerPoints=[], part=None):
+def AirfoilCST(name=None, upperPoints=[], lowerPoints=[], part=None):
     """Define parametric CST airfoil."""
-    return Entity(name, data={"upperPoints": upperPoints, "lowerPoints": lowerPoints}, type="CST", part=part)
+    return Entity(name, data={"upperPoints": upperPoints, "lowerPoints": lowerPoints, "yTeUpper": 0.0, "yTeLower": 0.0}, type="CST", part=part)
 
 #============================================================
 class Sketch():
@@ -2583,6 +2593,10 @@ class Part:
         """Define non parametric airfoil."""
         s = Entity(name, data={"type": type}, type="airfoil", part=self)
         return s
+
+    def AirfoilCST(self, name=None, upperPoints=[], lowerPoints=[]):
+        """Define parametric CST airfoil."""
+        return Entity(name, data={"upperPoints": upperPoints, "lowerPoints": lowerPoints, "yTeUpper": 0.0, "yTeLower": 0.0}, type="CST", part=self)
 
     def Sketch(self, name=None, listEntities=[], data={}, h=None, bctype=None, bcdata=None):
         """Create a sketch for list of entities."""

@@ -1,7 +1,7 @@
 # test Driver entities
 import Roms.Driver as D
 
-TEST = 'spline3'
+TEST = 'CST'
 
 T1 = D.Part('test')
 
@@ -112,9 +112,16 @@ elif TEST == 'naca':
     sketch1 = T1.Sketch('sketch1', [naca1], h=0.01)
 
 elif TEST == 'airfoil':
-    # arifloil from data base
+    # airfoil from data base
     airfoil1 = T1.Airfoil('airfoil1', 'ONERA/ONERAOA213AIRFOIL')
     # airfoil can not be shifted or rotated
+    sketch1 = T1.Sketch('sketch1', [airfoil1], h=0.01)
+
+elif TEST == 'CST':
+    # airfoil from CST parametrization
+    upperPoints = [(0,0,0), (0.5,0.1,0), (1.,0,0)]
+    lowerPoints = [(0,0,0), (0.5,-0.1,0), (1.,0,0)]
+    airfoil1 = T1.AirfoilCST('arfoil1', upperPoints, lowerPoints)
     sketch1 = T1.Sketch('sketch1', [airfoil1], h=0.01)
 
 T1.solve()
