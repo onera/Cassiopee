@@ -81,8 +81,8 @@ int cgio_check_file (const char *filename, int *file_type)
             return CGIO_ERR_TOO_MANY;
         return CGIO_ERR_FILE_OPEN;
     }
-    fread (buf, 1, sizeof(buf), fp);
-    buf[sizeof(buf)-1] = 0;
+    n = fread(buf, 1, sizeof(buf) - 1, fp);
+    buf[n] = '\0';
     fclose (fp);
 
     /* check for ADF */
